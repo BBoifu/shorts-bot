@@ -4773,7 +4773,9 @@ def folk_sound_events(durs, beats, impacts, sounds, hits=None, quiet=None, origi
     hits = hits or {}
     quiet = quiet if quiet is not None else []
     ev = [{"file": sounds["eerie"], "at": 0.05, "vol": 0.9},
-          {"file": sounds["scream"], "at": 0.1, "vol": 0.6, "max": 1.2}]
+          {"file": sounds["scream"], "at": 0.1, "vol": 0.6, "max": 1.2},
+          {"file": sounds["boom"], "at": 0.08, "vol": 0.8},                    # the jump-scare hit lands with the torn picture
+          {"file": sounds["heart"], "at": 0.7, "vol": 0.4}, {"file": sounds["heart"], "at": 1.2, "vol": 0.45}]
     at = 0.0
     for i, d in enumerate(durs):
         if i:

@@ -7,7 +7,7 @@ import math
 import os
 import random
 import subprocess
-from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
+from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance, ImageChops
 import numpy as np
 
 W, H = 1080, 1920       # drawing size
@@ -596,6 +596,48 @@ def limb(pen, hx, hy, phase, l1, l2, w, col, amp=0.55, lift=0.7, claws=False):
     a2 = a1 * 0.2 - lift * max(0.0, math.cos(phase))
     fx, fy = kx + math.sin(a2) * l2, ky + math.cos(a2) * l2
     pen.line([(hx, hy), (kx, ky), (fx, fy)], w, col)
+    pen.ell(fx + 6, fy, w * 0.75, w * 0.4, dark(col, 0.8), rim=False)
+    if claws:
+        for k in range(3):
+            pen.poly([(fx + 14 + k * 15, fy - 4), (fx + 40 + k * 17, fy + 10), (fx + 10 + k * 15, fy + 12)], (235, 230, 215), rim=False)
+
+
+# ---------------------------------------------------------------- skeleton animation: legs with real joints and planted feet
+RIG = {"on": True}
+
+
+def _leg_pose(hx, hy, phase, l1, l2, stride, lift, ground=0.0, stance=0.6, bias=30.0):
+    """A leg as two bones (thigh, shin) joined at a knee, solved backwards from where the foot is. The foot has a path: during the stance part
+    of the step it stays flat on the ground and slides back at an even speed (so it does not skate), then it lifts and swings forward in an
+    arc and lands again. The knee is worked out from the bone lengths, so the bones never stretch. Returns (knee, foot)."""
+    c = (phase / (2 * math.pi)) % 1.0
+    if c < stance:
+        s = c / stance
+        fx, fy = hx + bias + stride * (0.5 - s), ground
+    else:
+        s = (c - stance) / (1.0 - stance)
+        e = s * s * (3 - 2 * s)
+        fx, fy = hx + bias + stride * (-0.5 + e), ground - lift * math.sin(math.pi * s)
+    dx, dy = fx - hx, fy - hy
+    d = math.hypot(dx, dy)
+    L1, L2 = l1 * 1.06, l2 * 1.06                       # a little longer than straight, so the knee always has a bend to it
+    d = min(d, L1 + L2 - 1.0)
+    a = math.atan2(dy, dx)
+    cosk = (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d)
+    k = math.acos(max(-1.0, min(1.0, cosk)))
+    ang = a - k                                          # the knee points forward (towards +x), like a theropod's
+    kx, ky = hx + math.cos(ang) * L1, hy + math.sin(ang) * L1
+    # the foot is where the second bone really ends
+    ex, ey = kx + (hx + dx * (d / max(math.hypot(dx, dy), 1e-6)) - kx), ky + (hy + dy * (d / max(math.hypot(dx, dy), 1e-6)) - ky)
+    return (kx, ky), (ex, ey)
+
+
+def limb_ik(pen, hx, hy, phase, l1, l2, w, col, amp=0.55, lift=0.7, claws=False, stride=150.0):
+    """Drop-in for `limb` with the skeleton: planted feet, a knee that bends, a foot that lifts and lands."""
+    moving = amp > 0.1
+    (kx, ky), (fx, fy) = _leg_pose(hx, hy, phase, l1, l2, stride if moving else 0.0, 70.0 * lift if moving else 0.0, ground=hy + 0.0 + (l1 + l2) * 0.985)
+    pen.line([(hx, hy), (kx, ky), (fx, fy)], w, col)
+    pen.dot(kx, ky, w * 0.52, col)                     # a rounded knee, so the joint reads
     pen.ell(fx + 6, fy, w * 0.75, w * 0.4, dark(col, 0.8), rim=False)
     if claws:
         for k in range(3):
@@ -1335,8 +1377,11 @@ def draw_theropod(pen, sp, ph, st):
     bob = (-abs(math.sin(ph)) * 14) if moving else math.sin(t * 2.2) * 5
     sway = math.sin(ph * 0.9) * 40 if moving else math.sin(t * 1.3) * 18
     # far leg, tail
-    limb(pen, -20, -335 + bob, ph + math.pi, 165, 175, 58, dk, 0.5 * amp + 0.03, 0.8, claws=True)
-    tp = [(-150 - i * 82, -335 + bob + 36 * i * (1 - i / 14.0) * 0.1 + sway * (i / 6.0) ** 1.4 + 6 * i) for i in range(7)]
+    (limb_ik if RIG["on"] else limb)(pen, -20, -335 + bob, ph + math.pi, 165, 175, 58, dk, 0.5 * amp + 0.03, 0.8, claws=True)
+    if RIG["on"]:      # the tail follows the hips with a delay: each joint is a little behind the one before it (a wave, not a stiff pole)
+        tp = [(-150 - i * 82, -335 + bob + 36 * i * (1 - i / 14.0) * 0.1 + (math.sin(ph * 0.9 - i * 0.55) * 40 if moving else math.sin(t * 1.3 - i * 0.5) * 18) * (i / 6.0) ** 1.2 + 6 * i) for i in range(7)]
+    else:
+        tp = [(-150 - i * 82, -335 + bob + 36 * i * (1 - i / 14.0) * 0.1 + sway * (i / 6.0) ** 1.4 + 6 * i) for i in range(7)]
     _taper(pen, tp, 120, 22, col)
     # the body
     back = [(-170, -345), (-120, -430), (-20, -480), (90, -505), (170, -525), (245, -545)]
@@ -1360,7 +1405,7 @@ def draw_theropod(pen, sp, ph, st):
         pen.poly([(325 + k * 8, -400 + bob), (352 + k * 8, -380 + bob), (322 + k * 8, -384 + bob)], bone, rim=False)
     # near leg
     pen.ell(0, -345 + bob, 92, 108, col)
-    limb(pen, 40, -335 + bob, ph, 170, 175, 66, col, 0.5 * amp + 0.03, 0.8, claws=True)
+    (limb_ik if RIG["on"] else limb)(pen, 40, -335 + bob, ph, 170, 175, 66, col, 0.5 * amp + 0.03, 0.8, claws=True)
     # neck and skull
     pen.line([(190, -480 + bob), (270, -545 + bob)], 150, col)
     o = 190 * open_ * 0.9
@@ -2633,6 +2678,24 @@ def write_video(out, dur, painter, world, cwd=None, cam_dir=1, cam_fn=None):
             print(f"[toon] {os.path.basename(str(out))}: {dur:.1f}s of video drawn {mode} in {w:.0f}s", flush=True)
 
 
+TIMEWARP = {"on": True, "ti": None}
+
+
+def warp_time(t, ti, W=0.5, depth=0.55):
+    """A speed ramp that ends exactly on the impact: the last half second before time `ti` runs at less than half speed (smoothly in and out),
+    and the time that costs is made up by running the earlier part a little faster (under 20%), so the impact still lands at `ti` and the
+    sound and the narration stay in step. Returns the time the scene should draw."""
+    T0 = ti - W
+    if T0 < 0.5 or t >= ti:
+        return t
+    D = depth * W / 2.0
+    c = D / T0
+    if t < T0:
+        return t * (1.0 + c)
+    x = t - T0
+    return T0 * (1.0 + c) + x - depth * (x / 2.0 - W / (4 * math.pi) * math.sin(2 * math.pi * x / W))
+
+
 def _write_video(out, dur, painter, world, cwd, cam_dir, cam_fn, rs, fast=False):
     n = max(int(dur * FPS), 2)
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{OW}x{OH}",
@@ -2643,6 +2706,7 @@ def _write_video(out, dur, painter, world, cwd, cam_dir, cam_fn, rs, fast=False)
     else:
         proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, cwd=cwd)
     _LIGHT_WORLD[0] = world
+    _ti, TIMEWARP["ti"] = TIMEWARP.get("ti"), None                       # a scene asks for a speed ramp once, for its own render
     REACT.update(t=-99.0, power=0.0)
     BODY.clear()
     _MOT.clear()
@@ -2674,7 +2738,11 @@ def _write_video(out, dur, painter, world, cwd, cam_dir, cam_fn, rs, fast=False)
             d = ImageDraw.Draw(im, "RGBA")
             _BOXES.clear()
             _CLOSEUP[0] = False
-            ov = painter(im, d, t, u, cam)
+            if _ti and TIMEWARP["on"]:
+                tp_ = warp_time(t, _ti)
+                ov = painter(im, d, tp_, min(1.0, tp_ * FPS / max(n - 1, 1)), cam)
+            else:
+                ov = painter(im, d, t, u, cam)
             if ov is not None:
                 im = ov
             if rs != 1.0 and _psize(im) != _big():
@@ -2786,6 +2854,64 @@ def _step_fx(d, world, x, k, seed=1, size=1.0):
         _dust(d, x, y, k, seed=seed, size=size * 0.8)
 
 
+WEIGHT = {"on": True}
+WEIGHT_OF = {"sauropod": 1.0, "theropod": 0.85, "dragon": 0.6, "beast": 0.5}
+
+
+def weight_of(sp):
+    """How heavy a creature feels when it steps (0 = nothing special): the big dinosaurs and the horror beasts shake the ground."""
+    return WEIGHT_OF.get(sp.get("kind"), 0.0) * min(1.5, max(0.6, sp.get("scale", 1.0))) if WEIGHT["on"] else 0.0
+
+
+def dino_steps(sp, dur):
+    """When each foot lands (seconds into the scene), from the same phase the body bobs with: the body is lowest when sin(phase) is zero."""
+    rate = STEP * 0.5
+    out, n = [], 1
+    while n * math.pi / rate < dur:
+        out.append(round(n * math.pi / rate, 3))
+        n += 1
+    return out
+
+
+def weight_fx(im, d, t, steps, foot_x, gy, wgt, size=1.0):
+    """What a heavy footfall does besides raise dust: the whole picture jolts (more for heavier creatures), a few chunks of earth are thrown up
+    and fall back, and a crack runs out of the footprint and slowly fades. Returns nothing; draws on d and may shift im."""
+    if wgt <= 0:
+        return
+    jolt = 0.0
+    for n_, tc in enumerate(steps):
+        ag = t - tc
+        if ag < -0.01 or ag > 2.0:
+            continue
+        x = foot_x(n_)
+        rnd = random.Random(n_ * 17 + 5)
+        if 0 <= ag < 0.18:
+            jolt = max(jolt, wgt * (1 - ag / 0.18) ** 2)
+        if 0 <= ag < 0.9:                                                      # chunks of earth: up, then back down
+            for i in range(7):
+                vx, vy = rnd.uniform(-1, 1) * 260, -rnd.uniform(0.6, 1.0) * 520 * (0.6 + 0.5 * wgt)
+                px, py = x + vx * ag * size, gy + (vy * ag + 900 * ag * ag) * size
+                if py > gy + 14:
+                    continue
+                r = rnd.uniform(8, 17) * size * (0.7 + wgt * 0.4)
+                a = rnd.uniform(0, 6.28)
+                d.polygon([(px + math.cos(a + q * 2.1) * r * (1 if q != 1 else 0.6), py + math.sin(a + q * 2.1) * r * (1 if q != 1 else 0.6)) for q in range(3)],
+                          fill=(62, 50, 40, int(235 * (1 - ag / 0.9))))
+        if ag >= 0:                                                            # the crack
+            grow = min(1.0, ag / 0.15)
+            fade = max(0.0, 1.0 - ag / 2.0)
+            for i in range(4):
+                a = math.radians(-18 + i * 12 + rnd.uniform(-5, 5)) + (0 if i % 2 else math.pi)
+                L = (130 + 170 * wgt) * grow * size * rnd.uniform(0.7, 1.1)
+                pts = [(x, gy + 22)]
+                for q in range(1, 5):
+                    pts.append((x + math.cos(a) * L * q / 4 + rnd.uniform(-5, 5), gy + 22 + math.sin(a) * L * q / 12 * 1.0 + rnd.uniform(-3, 3)))
+                d.line(pts, fill=(18, 12, 10, int(190 * fade)), width=max(3, int(5 * size)))
+    if jolt > 0.02:
+        dx, dy = int(9 * jolt * math.sin(t * 95)), int(14 * jolt)
+        im.paste(ImageChops.offset(im, dx, dy), (0, 0))
+
+
 def walk_scene(out, dur, world, sp, facing=1, zoom=(1.0, 1.0), hybrid_roar_end=False, cwd=None,
                intro=None, outro=None):
     """One creature walking across the scene. intro/outro = (creature, seconds): a close-up of
@@ -2817,10 +2943,15 @@ def walk_scene(out, dur, world, sp, facing=1, zoom=(1.0, 1.0), hybrid_roar_end=F
                 _step_fx(d, world, (400 if facing == 1 else 680) + (-1) ** n_ * 70 * z * facing + 40 * facing, (t - tc) / 0.7, seed=n_ + 3, size=z)
         if roar > 0.3:                                                              # a roar shakes loose a ring of dust / sparks
             _step_fx(d, world, (400 if facing == 1 else 680) - 90 * facing, (t * 1.7) % 1.0, seed=int(t * 9), size=1.1)
+        if _wgt > 0 and sp["kind"] != "chimera":                                    # a heavy creature: the ground jolts, earth flies, cracks run
+            weight_fx(im, d, t, _fx_steps, lambda n_: (400 if facing == 1 else 680) + (-1) ** n_ * 70 * z * facing + 40 * facing, GROUND, _wgt, z)
     try:
         _fx_steps = _contacts(sp, lambda t_: t_ * STEP * 0.5, dur, lambda t_: True)
     except Exception:
         _fx_steps = []
+    _wgt = weight_of(sp)
+    if _wgt > 0 and sp["kind"] != "chimera":
+        _fx_steps = dino_steps(sp, dur)
     cf = None
     if sp["kind"] == "chimera":
         cf = (lambda t, g0=chim_ground(sp): t * g0 * facing)
@@ -3231,6 +3362,7 @@ def attack_scene(out, dur, world, sp, cwd=None):
         if k < 0.35:
             return red_wash(im, 0.5 * (1 - k / 0.35))
     world.shake = 7.0
+    TIMEWARP["ti"] = dur * t_hit                         # the run-up to the bite is drawn in slow motion
     write_video(out, dur, paint, world, cwd, cam_dir=2.2)
     return info
 
@@ -10742,8 +10874,32 @@ def hook_frame(t, eye=(255, 170, 40), seed=3):
 _hook_frame_impl = hook_frame
 
 
+HOOK_GLITCH = {"on": True}
+
+
+def _hook_glitch(im, t):
+    """The first third of a second hits like a jump scare: the picture tears sideways in bands, the red and blue channels split apart and the
+    whole frame jolts. It settles within 0.4 s, so the eyes that follow read calmly."""
+    if not HOOK_GLITCH["on"] or t >= 0.4:
+        return im
+    k = max(0.0, 1.0 - t / 0.4) ** 1.5
+    a = np.asarray(im.convert("RGB"), dtype=np.uint8)
+    rs = np.random.RandomState(int(t * 30) + 11)
+    out = a.copy()
+    sh = int(30 * k)
+    out[..., 0] = np.roll(a[..., 0], sh, axis=1)                         # red slides one way
+    out[..., 2] = np.roll(a[..., 2], -sh, axis=1)                        # blue the other
+    for _ in range(int(2 + 9 * k)):                                       # torn bands
+        y0 = rs.randint(0, a.shape[0] - 40)
+        h_ = rs.randint(12, 120)
+        out[y0:y0 + h_] = np.roll(out[y0:y0 + h_], rs.randint(-90, 90) * (1 if k > 0.3 else 0), axis=1)
+    out = np.roll(out, (int(26 * k * math.sin(t * 90)), int(18 * k * math.cos(t * 70))), axis=(0, 1))   # the jolt
+    return Image.fromarray(out)
+
+
 def hook_frame(*a, **k):
-    return _raw(_hook_frame_impl, *a, **k)
+    im = _raw(_hook_frame_impl, *a, **k)
+    return _hook_glitch(im, a[0]) if a else im
 
 
 def hook_clip(out, eye=(255, 170, 40), cwd=None):
