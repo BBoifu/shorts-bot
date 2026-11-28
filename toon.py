@@ -2626,7 +2626,7 @@ def _scene_mode(dur):
 
     def in_time(cost):
         return end is None or now + cost <= end
-    cost_hr = dur * hr + remaining * lo
+    cost_hr = (dur * hr + remaining * lo) * 1.1             # a safety margin: a heavy creature scene can take far longer than the average so far
     if HR_SCALE > 1.0 and spent + cost_hr <= RENDER_BUDGET_S and in_time(cost_hr):
         return "hr"
     if in_time((dur + remaining) * lo):
