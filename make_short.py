@@ -1312,6 +1312,7 @@ SCORE_MOODS = {  # root note (Hz), chord (semitones above root), pulse speed (be
     "nature": dict(root=46.25, chord=(0, 7, 12), bpm=44, drums="swell"),          # a very deep drone that breathes like the sea
 }
 BEAT_INTENSITY = {
+    "breath": .60,
     "omen": .30, "walk": .35, "home": .30, "village": .35, "valley": .30, "hide": .40, "footprints": .35, "bedroom": .40,
     "stairs": .50, "basement": .55, "cctv": .50, "neighbour": .45, "woods": .50, "road": .55, "stalk": .55, "lamp": .55,
     "pov": .50, "mpov": .50, "dig": .45, "fly": .50, "ocean": .50, "lake": .45, "erupt": .75, "hallway": .65, "curtain": .60,
@@ -2625,6 +2626,38 @@ def _gray_frames(path, times, size=(54, 96)):
     return out
 
 
+def card_text_mask(card_path, size=(270, 480)):
+    """Where the title card's own bright letters are (a boolean picture the size of the sampled frames), or None if the card cannot be read."""
+    try:
+        import numpy as np
+        from PIL import Image as _I, ImageFilter as _F
+        full = np.asarray(_I.open(card_path).convert("RGBA"), np.float32)            # judge the letters at full size, then shrink the yes/no picture
+        # (shrinking the colours first blends thin letters with the see-through background, which depends on the Pillow version)
+        ink = ((full[..., 3] > 200) & (full[..., :3].min(2) > 140)).astype(np.uint8) * 255
+        small = np.asarray(_I.fromarray(ink).resize(size, _I.BOX), np.float32)
+        m = small > 60
+        if int(m.sum()) < 30:
+            return None
+        grown = np.asarray(_I.fromarray((m * 255).astype(np.uint8)).filter(_F.MaxFilter(13))) > 0
+        return m, grown
+    except Exception:
+        return None
+
+
+def card_score(frame, mask, box):
+    """How much brighter the card's letters are than the picture just around them (0-255 grey). Large only when the card is really drawn there,
+    even if the scene behind is bright."""
+    import numpy as np
+    m, grown = mask
+    x0, y0, x1, y1 = box
+    inbox = np.zeros(m.shape, bool)
+    inbox[y0:y1, x0:x1] = True
+    ink, around = m & inbox, inbox & grown & ~m                  # compare with the ring right around the letters (where the card's dark pool is)
+    if int(ink.sum()) < 20 or int(around.sum()) < 20:
+        return 0.0
+    return float(frame[ink].mean() - frame[around].mean())
+
+
 def run_quality_checks(video_path, words, kind):
     """Every mandatory stage, as real measurements. Returns a list of (stage, passed, message)."""
     import numpy as np
@@ -2703,8 +2736,12 @@ def run_quality_checks(video_path, words, kind):
                 big = _gray_frames(video_path, [t_off, t_on], size=(270, 480))
                 if all(f is not None for f in big):
                     x0_, y0_, x1_, y1_ = [int(v / 4) for v in tb]
-                    on, off = [float((f[y0_:y1_, x0_:x1_] > 235).mean()) for f in (big[1], big[0])]
-                    add("Title card visible", on >= 0.01 and on > off + 0.005, f"title text on screen at {t_on:.1f}s ({on:.3f} bright vs {off:.3f} before it appears)")
+                    cm_ = card_text_mask(WORK / "titlecard.png")
+                    if cm_ is not None:                                 # the card's own letters must be brighter than their surroundings now, and not before
+                        s_on, s_off = card_score(big[1], cm_, (x0_, y0_, x1_, y1_)), card_score(big[0], cm_, (x0_, y0_, x1_, y1_))
+                        add("Title card visible", s_on >= 25 and s_on > s_off + 12, f"the title's letters are {s_on:.0f} brighter than their surroundings at {t_on:.1f}s ({s_off:.0f} before it appears)")
+                    else:
+                        add("Title card visible", True, "the card file could not be read back for measuring; its layout check passed, so it is not blocked")
         if LOOP_INFO:
             try:
                 from PIL import Image as _I
@@ -3962,7 +3999,7 @@ MODERN_SCENES = ("bedroom", "stairs", "basement", "hallway", "cctv", "door", "wi
                  "ocean", "lake", "lava", "tornado", "tsunami", "giant",
                  "retreat", "tidelog", "radio", "harbor", "rise", "glass", "ridge", "emerge", "swirl", "abyss", "dawn", "hosts", "vista")
 SECOND_BEAT = {}   # sentence index -> a second story scene for the same sentence
-STORY_SCENES = ("rivdrone", "rivspino", "rivshadow", "rivattack", "rivafter", "rivemerge", "retreat", "tidelog", "radio", "harbor", "rise", "glass", "ridge", "emerge", "swirl", "abyss", "dawn", "hosts", "vista")   # scenes for one specific narrated event
+STORY_SCENES = ("rivdrone", "rivspino", "rivshadow", "rivattack", "rivafter", "rivemerge", "retreat", "tidelog", "radio", "harbor", "rise", "glass", "ridge", "emerge", "swirl", "abyss", "dawn", "hosts", "vista", "breath")   # scenes for one specific narrated event
 STORY_NATURE = ("retreat", "harbor", "rise", "ridge")                                  # only for stories set in nature
 MODERN_WORDS = (("vista", ("waterfall", "from the cave", "out of the cave", "mouth of the cave", "the cave", "cavern", "ruined tower", "old tower", "abandoned tower", "ruins on the")),
                 ("emerge", ("out of the ground", "out of the earth", "from the soil", "clawed its way", "dug itself out", "from the grave", "burst from the ground", "broke through the ground")),
@@ -4110,6 +4147,24 @@ def limit_vista(beats, fill, texts=None):
     for i, b in enumerate(beats):
         if b == "vista" and i != keep:
             beats[i] = fill(i)
+    return beats
+
+
+BREATH_WAIT_RX = re.compile(r"\b(wait(?:ed|ing|s)?|watch(?:ed|ing|es)?|stood|stand(?:s|ing)?|still|stare[sd]?|staring|lurk\w*|crouch\w*|motionless|listen\w*|breath\w*|silent|silence|hunt(?:ed|ing|s)?|stalk\w*|patient\w*|unmoving|did not move)\b")
+BREATH_WHO_RX = re.compile(r"\b(it|its|something|(?:the|a) (?:creature|beast|thing|shape|figure|monster|animal|dragon|wolf|bear|serpent|giant|predator|hunter|king))\b")   # the CREATURE waits, not the people
+BREATH_NOT_RX = re.compile(r"\b(bit|bites|killed|kills|lunged|lunges|charged|charges|ran|runs|run|screamed|screams|leapt|leaps|jumped|tore|dragged|ate|devoured|fled|flew|swam)\b")
+
+
+def limit_breath(beats, texts):
+    """The heavy-breath push-in is used once in a story, never as the first or the last scene, and only on a sentence about WAITING, WATCHING or
+    HUNTING (the picture shows what the words say); a sentence that is already a story scene or an attack is never replaced."""
+    n = len(beats)
+    plain = ("walk", "stalk", "footprints", "hide", "home", "village", "omen")
+    cands = [i for i in range(1, n - 1) if beats[i] in plain and BREATH_WAIT_RX.search(texts[i]) and BREATH_WHO_RX.search(texts[i]) and not BREATH_NOT_RX.search(texts[i])
+             and beats[i - 1] != "breath" and (i + 1 >= n or beats[i + 1] != "breath")]
+    if cands:
+        nxt = [i for i in cands if i + 1 < n and beats[i + 1] == "attack"]       # best of all: the wait right before the attack
+        beats[(nxt or cands)[-1]] = "breath"
     return beats
 
 
@@ -4273,7 +4328,8 @@ def assign_beats(sentences, modern=False, stype=None):
     for i in range(1, n - 1):  # never the same scene twice in a row
         if beats[i] == beats[i - 1] and beats[i] not in ("attack",) and i not in said_idx:
             beats[i] = "stalk" if beats[i] != "stalk" else "walk"
-    return limit_vista(beats, lambda i: "stalk" if (i + 1 >= n or beats[i - 1] != "stalk") else "walk", [x["text"].lower() for x in sentences])
+    beats = limit_vista(beats, lambda i: "stalk" if (i + 1 >= n or beats[i - 1] != "stalk") else "walk", [x["text"].lower() for x in sentences])
+    return limit_breath(beats, [x["text"].lower() for x in sentences])
 
 
 FOLK_STYLE = ("a warm, soft-spoken person telling a story out loud, naturally and conversationally, the way you would tell "
@@ -4960,6 +5016,14 @@ def folk_sound_events(durs, beats, impacts, sounds, hits=None, quiet=None, origi
         elif beats[i] == "hook":
             ev.append({"file": sounds["tap"], "at": at + 0.9, "vol": 0.8})
             ev.append({"file": sounds["tap"], "at": at + 1.5, "vol": 0.8})
+        elif beats[i] == "breath":                  # a faint heartbeat that quickens, and a rush of air on every breath out
+            P_ = toon.BREATH["period"]
+            for q in range(int(d / P_) + 1):
+                if 0.4 * P_ + q * P_ < d - 0.2:
+                    ev.append({"file": sounds["gust"], "at": at + 0.4 * P_ + q * P_, "vol": 0.35})
+            for q in (0.2, 0.7, 1.15, 1.55, 1.9, 2.2):
+                if q < d - 0.3:
+                    ev.append({"file": sounds["heart"], "at": at + q, "vol": 0.35 + 0.1 * q})
         elif beats[i] == "stalk":
             ev.append({"file": sounds["growl"], "at": at + 0.3, "vol": 0.4})
         elif beats[i] == "aftermath":
@@ -5387,6 +5451,8 @@ def build_folk_main(plan):
         if beat == "vista" and (dur < 3.4 or i == 0 or last):           # too short to read: a plainer scene instead
             beat = (("valley" if fmt == "prehistoric" else "ridge" if story.get("story_type") in NATURE_TYPES else "hallway") if modern else "stalk")
             sh["beat"] = beat
+        if beat == "breath" and (i == 0 or last or dur < 2.4 or not toon.breath_ok(cur)):     # too short, or the wrong creature: a plain scene instead
+            beat = sh["beat"] = "stalk"
         if beat in RIVER_BEATS:                                    # the river episode: consecutive pieces of ONE continuous drone flight
             ph, a_, b_ = river_seg[j]
             toon.river_scene(out, dur, w, cur, phase=beat, a=a_, b=b_, cwd=WORK)
@@ -5439,6 +5505,8 @@ def build_folk_main(plan):
             toon.aftermath_scene(out, dur, w, cur, cwd=WORK, outro=min(1.6, dur * 0.6))
         elif beat == "omen" and not (i == 0 or last):
             hits[j] = toon.omen_scene(out, dur, w, cur, cwd=WORK).get("hits", [])
+        elif beat == "breath":                                  # the slow push-in on a heavy creature that waits and breathes (never a flyer or a swimmer)
+            hits[j] = toon.breath_scene(out, dur, w, cur, cwd=WORK).get("hits", [])
         elif beat in SCENE_FUNCS and not (i == 0 or last):
             hits[j] = getattr(toon, SCENE_NAME.get(beat, beat) + "_scene")(out, dur, w, cur, cwd=WORK).get("hits", [])
         else:

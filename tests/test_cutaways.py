@@ -54,5 +54,48 @@ check("no hook idea starts with a calm scene any more", not any("calm detail" in
 check("the title card is fully visible for at least half a second", (ms.CARD_OFF - 0.7) - (ms.CARD_ON + 0.8) >= 0.5)
 check("the card check samples inside the fully-visible time", ms.CARD_ON + 0.8 <= (ms.CARD_ON + 0.8 + ms.CARD_OFF - 0.7) / 2 <= ms.CARD_OFF - 0.7 and "2.6], size=(270, 480)" not in src)
 check("the card check's 'before' sample is before the card starts", "t_off = max(0.0, CARD_ON - 0.2)" in src)
+
+# ---- the title-card visibility check judges the card's own letters, not how bright the scene is
+import numpy as _np
+from PIL import Image as _Img, ImageDraw as _Dr
+_card = _Img.new("RGBA", (1080, 1920), (0, 0, 0, 0)); _Dr.Draw(_card).text((300, 800), "THE TAPPING STARTS", fill=(255, 255, 255, 255), font=None)
+_card = _card.resize((1080, 1920)); _td = pathlib.Path(__import__("tempfile").mkdtemp()) / "c.png"
+_d2 = _Dr.Draw(_card)
+for k in range(0, 600, 48):
+    _d2.rectangle((200 + k, 900, 224 + k, 980), fill=(255, 255, 255, 255))
+_card.save(_td)
+_cm = ms.card_text_mask(_td)
+check("the card's letters are found", _cm is not None)
+_bx = (40, 200, 240, 260)
+_dark = _np.full((480, 270), 30.0, _np.float32); _lit = _dark.copy(); _lit[_cm[0]] = 250.0
+check("letters on a dark picture score high", ms.card_score(_lit, _cm, _bx) > 100)
+check("a dark picture with no card scores about zero", abs(ms.card_score(_dark, _cm, _bx)) < 5)
+_bright = _np.full((480, 270), 245.0, _np.float32)
+check("a bright scene with no card scores about zero (this is what failed on GitHub)", abs(ms.card_score(_bright, _cm, _bx)) < 5)
+_bl = _bright.copy(); _bl[_cm[0]] = 255.0; _bl[_cm[1] & ~_cm[0]] = 215.0
+check("the card is still found on a bright scene when it has its shadow pool", ms.card_score(_bl, _cm, _bx) > 25)
+check("a missing card file does not crash the check", ms.card_text_mask(pathlib.Path("/nonexistent.png")) is None)
+
+# ---- the title-card check on a REAL card (made by title_card_png) must work: the letters are found, a bright lamp behind the title does not fool it
+import numpy as np, tempfile
+from PIL import Image
+_wd = pathlib.Path(tempfile.mkdtemp())
+_rep = ms.title_card_png("DARK FOLKLORE", 36, "Why Does the Tapping Start at 3:07?", "OHIO", _wd / "titlecard.png")
+_bx = tuple(int(v / 4) for v in _rep["boxes"]["title"])
+_cm2 = ms.card_text_mask(_wd / "titlecard.png")
+check("the real card's letters are found (the check can use the strong method)", _cm2 is not None)
+_card = np.asarray(Image.open(_wd / "titlecard.png").convert("RGBA").resize((270, 480)), np.float32)
+def _frame(with_card, lamp):
+    f = np.full((480, 270), 20.0, np.float32)
+    if lamp:
+        f[_bx[1]:_bx[3]:6, _bx[0]:_bx[2]] = 250.0
+    if with_card:
+        a = _card[..., 3:4] / 255.0
+        f = f * (1 - a[..., 0]) + _card[..., :3].mean(2) * a[..., 0]
+    return f
+for lamp in (False, True):
+    s_on, s_off = ms.card_score(_frame(True, lamp), _cm2, _bx), ms.card_score(_frame(False, lamp), _cm2, _bx)
+    check(f"card on screen is found{' with a lamp behind it' if lamp else ''} (score {s_on:.0f}, before {s_off:.0f})", s_on >= 25 and s_on > s_off + 12)
+    check(f"no card is caught{' even with a lamp behind' if lamp else ''}", not (ms.card_score(_frame(False, lamp), _cm2, _bx) >= 25))
 print("ALL CUTAWAY CHECKS PASSED" if ok else "SOME CHECKS FAILED")
 sys.exit(0 if ok else 1)

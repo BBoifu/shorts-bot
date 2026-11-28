@@ -4835,6 +4835,103 @@ def mirror_scene(out, dur, world, sp, cwd=None):
 
 
 # ---------------------------------------------------------------- the creature DOING things: digging, taking off
+SECONDARY = {"on": True}
+
+
+# ---------------------------------------------------------------- dinosaur skin: realism WITHOUT touching the shapes
+SKIN = {"on": True}
+SKIN_KINDS = ("theropod", "sauropod")
+_SKIN_TILE = {}
+
+
+def _skin_tile():
+    """A 256x256 tile of small overlapping scales (1.0 in the middle of a scale, darker in the gaps between them). Made once."""
+    if "t" not in _SKIN_TILE:
+        import numpy as np
+        rnd = random.Random(7)
+        im = Image.new("L", (256, 256), 150)
+        d = ImageDraw.Draw(im)
+        for r_, row in enumerate(range(-1, 18)):
+            for c_ in range(-1, 18):
+                x = c_ * 16 + (8 if r_ % 2 else 0) + rnd.uniform(-1.5, 1.5)
+                y = row * 14 + rnd.uniform(-1.5, 1.5)
+                d.ellipse((x - 8, y - 7, x + 8, y + 7), fill=int(205 + rnd.uniform(-22, 22)))
+        im = im.filter(ImageFilter.GaussianBlur(0.7))
+        _SKIN_TILE["t"] = np.asarray(im, np.float32) / 205.0
+    return _SKIN_TILE["t"]
+
+
+def _dino_skin(layer, sp):
+    """Gives a dinosaur a hide: small scales, a darker back and a lighter belly, soft mottled bands across the back, a darker edge where the
+    body turns away from the light and a thin bright edge along the top. It only recolours pixels the creature already covers: the
+    outline, the proportions and the pose are exactly what they were."""
+    if not SKIN["on"] or sp.get("kind") not in SKIN_KINDS:
+        return layer
+    import numpy as np
+    box = layer.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox()
+    if not box:
+        return layer
+    x0, y0, x1, y1 = box
+    crop = layer.crop(box)
+    a_img = crop.getchannel("A")
+    a = np.asarray(a_img, np.float32) / 255.0
+    rgb = np.asarray(crop.convert("RGB"), np.float32)
+    h, w = a.shape
+    tile = _skin_tile()
+    sc = max(0.6, min(2.2, w / 900.0))                                # bigger creatures get bigger scales, so they read the same at any size
+    ts = int(256 * sc)
+    key = ("tile", ts)
+    if key not in _SKIN_TILE:
+        _SKIN_TILE[key] = np.asarray(Image.fromarray((tile * 205).astype(np.uint8)).resize((ts, ts), Image.BILINEAR), np.float32) / 205.0
+    tt = _SKIN_TILE[key]
+    reps_y, reps_x = h // ts + 1, w // ts + 1
+    tex = np.tile(tt, (reps_y, reps_x))[:h, :w]
+    yy = np.linspace(0.0, 1.0, h, dtype=np.float32)[:, None]
+    xx = np.arange(w, dtype=np.float32)[None, :]
+    shade = 0.80 + 0.34 * yy                                          # dark along the back, light at the belly
+    band = np.maximum(0.0, np.sin(xx / (95.0 * sc) + 0.9 * np.sin(yy * 9.0))) ** 2 * np.clip(1.4 - yy * 1.9, 0.0, 1.0)
+    mult = shade * (0.62 + 0.38 * tex) * (1.0 - 0.38 * band)
+    # the body turns away from the light at its edge: a soft dark band just inside the outline
+    edge_r = max(3.0, 11.0 * sc)
+    inner = np.asarray(a_img.filter(ImageFilter.GaussianBlur(edge_r)), np.float32) / 255.0
+    mult *= 1.0 - 0.42 * np.clip(1.0 - inner, 0.0, 1.0) * a
+    out = rgb * mult[..., None]
+    # a thin bright edge where the body meets the sky above it
+    dy = max(2, int(5 * sc))
+    above = np.zeros_like(a)
+    above[dy:] = a[:-dy]
+    rim = np.clip(a - above, 0.0, 1.0)
+    rim = np.asarray(Image.fromarray((rim * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2)), np.float32) / 255.0
+    lit = np.clip((rgb.mean(2) - 20) / 30.0, 0.0, 1.0)                    # not on the ground shadow
+    out = out + (rim * lit)[..., None] * np.array([46, 42, 34], np.float32)
+    res = np.dstack([np.clip(out, 0, 255), a * 255.0]).astype(np.uint8)
+    skin = Image.fromarray(res, "RGBA")
+    # keep the original line work (outline, teeth, eye): only the body colour changes, so blend the new skin in over the old pixels
+    new = layer.copy()
+    new.paste(Image.blend(crop, skin, 0.88), (x0, y0))
+    return new
+
+
+def _secondary_motion(layer, anchor, t, moving, roar, facing):
+    """Life in the whole body, always pivoting on the feet (so they never slide): it breathes (taller and narrower, then back), sways a little,
+    bounces with each step while moving, and leans back when it roars. One affine transform, so it is cheap."""
+    if not SECONDARY["on"]:
+        return layer
+    fx, fy = anchor
+    if moving:
+        k = 0.020 * abs(math.sin(t * 4.5)) - 0.008                      # a squash and stretch with each step
+    else:
+        k = 0.013 * math.sin(t * 2.5)                                   # slow breathing
+    sy, sx = 1.0 + k, 1.0 - 0.5 * k                                      # taller means a little narrower: the body keeps its volume
+    th = math.radians((1.8 * max(0.0, roar - 0.2) * facing) + 0.45 * math.sin(t * 1.3 + 0.7))
+    c, s_ = math.cos(th), math.sin(th)
+    # forward: p' = R(th) * S * (p - a) + a ; the transform wants the inverse (output -> input)
+    a11, a12, a21, a22 = c * sx, -s_ * sy, s_ * sx, c * sy
+    det = a11 * a22 - a12 * a21
+    i11, i12, i21, i22 = a22 / det, -a12 / det, -a21 / det, a11 / det
+    return layer.transform(layer.size, Image.AFFINE, (i11, i12, fx - i11 * fx - i12 * fy, i21, i22, fy - i21 * fx - i22 * fy), resample=Image.BILINEAR)
+
+
 def _sprite(sp, scale, t, facing=1, moving=False, roar=0.2, wings=0.0, flying=False):
     """The creature on its own transparent layer. Returns (layer, (feet_x, feet_y), s). `wings` (0..1.6) draws
     leathery bat wings that fold out and flap, for creatures that need to take off."""
@@ -4869,6 +4966,9 @@ def _sprite(sp, scale, t, facing=1, moving=False, roar=0.2, wings=0.0, flying=Fa
         _REC_OFF[0], _REC_OFF[1] = 0, 0
         if _BOXES:
             _BOXES.pop()
+    layer = _dino_skin(layer, sp)
+    if not (wings > 0 or flying or sp.get("flying")):
+        layer = _secondary_motion(layer, (fx, fy), t, moving, roar, facing)
     return layer, (fx, fy), s
 
 
@@ -5473,6 +5573,108 @@ def birth_scene(out, dur, world, sp, cwd=None):
             return red_wash(im, 0.2)
     write_video(out, dur, paint, world, cwd, cam_dir=0)
     return {"hits": hits}
+
+
+# ---------------------------------------------------------------- the heavy breath: a slow push-in on a waiting creature
+BREATH = {"period": 2.3}                       # seconds per breath: slow, heavy
+HEAVY_KINDS = ("beast", "theropod", "quad")    # only big, weighty creatures breathe like this (never flyers or swimmers)
+
+
+def breath_ok(sp):
+    """True when this creature may be shown breathing heavily: a heavy kind that does not fly."""
+    return bool(sp) and sp.get("kind") in HEAVY_KINDS and "flying" not in (sp.get("traits") or ()) and not sp.get("flying")
+
+
+def _breath_k(t):
+    """Breath size 0..1 and whether it is breathing out. In (rises for 40% of a breath), out (the rest)."""
+    P = BREATH["period"]
+    ph = (t % P) / P
+    if ph < 0.4:
+        return _smooth(ph / 0.4), False
+    return 1 - _smooth((ph - 0.4) / 0.6), True
+
+
+def _head_of(layer, facing):
+    """Roughly where the head is on a creature layer: the top of the body and its front. Returns (x, y, nose_x, nose_y) in layer pixels."""
+    import numpy as np
+    a = np.asarray(layer.getchannel("A"))
+    rows = np.where((a > 40).sum(1) > 3)[0]
+    if rows.size == 0:
+        return layer.width / 2, layer.height / 2, layer.width / 2, layer.height / 2
+    top = int(rows[0])
+    band = a[top:top + max(30, int((rows[-1] - top) * 0.22))]
+    cols = np.where((band > 40).any(0))[0]
+    hx = float(cols.mean())
+    front = float(cols.max() if facing > 0 else cols.min())
+    hy = top + band.shape[0] * 0.55
+    return hx, hy, front, hy + band.shape[0] * 0.15
+
+
+def breath_scene(out, dur, world, sp, cwd=None):
+    """The creature stands still in the dark and BREATHES, heavily. The camera creeps in on its head: the chest heaves, steam pours from its
+    nose on every breath out, fog crawls along the ground, the picture darkens at the edges. Then (in the story) it moves."""
+    gy = 1640
+    facing = -1
+    world.push, world.shake = 0.0, 0.0
+    rnd = random.Random(23)
+    puffs = [(rnd.uniform(-1, 1), rnd.uniform(-1, 1), rnd.uniform(0.7, 1.3)) for _ in range(14)]
+    cache = {}
+    n_breaths = int(dur / BREATH["period"]) + 2
+
+    def paint(im, d, t, u, cam):
+        _panorama(im, 1100, t, _pano_seed(world, 5), 1.1, 200, 420)
+        d = ImageDraw.Draw(im, "RGBA")
+        _land(im, 1250, "clash", t, 4, ridges=False)
+        im.paste(im.filter(ImageFilter.GaussianBlur(5)), (0, 0))      # the background is soft: all the eye wants is the creature
+        z = 1.5 + 0.7 * _smooth(u)                                     # the slow push-in: close, and creeping closer
+        k, out_ = _breath_k(t)
+        if "base" not in cache:                                        # a standing pose, drawn once (the legs must not walk while it waits)
+            cache["base"] = _sprite(sp, 1.0, 0.7, facing=facing, moving=False, roar=0.2)
+        lay, anc, s = cache["base"]
+        lay = _secondary_motion(lay, anc, t, False, 0.2, facing)
+        fx, fy = anc
+        # an extra, deliberately heavy breath: the chest and shoulders rise and the body widens a little (about 4%)
+        kk = 0.045 * k
+        sy, sx = 1.0 + kk, 1.0 + 0.5 * kk
+        lay = lay.transform(lay.size, Image.AFFINE, (1 / sx, 0, fx - fx / sx, 0, 1 / sy, fy - fy / sy), resample=Image.BILINEAR)
+        if "head" not in cache:
+            cache["head"] = _head_of(lay, facing)
+        hx, hy, nx, ny = cache["head"]
+        hx_t, hy_t = 560, 900                                            # the head stays here; the body grows around it
+        dx = 5 * math.sin(t * 1.7) + 3 * math.sin(t * 3.1)               # a little handheld drift
+        dy = 4 * math.sin(t * 1.3 + 1.0)
+        feet_x = hx_t - (hx - fx) * z + dx
+        feet_y = hy_t + (fy - hy) * z + dy + 30 * k * z                  # the head dips as the chest rises
+        _BOXES.append(_put_sprite(im, lay, anc, feet_x, feet_y, zoom=z))
+        d = ImageDraw.Draw(im, "RGBA")
+        # steam from the nose on every breath out
+        nose_x = feet_x + (nx - fx) * z
+        nose_y = feet_y + (ny - fy) * z
+        P = BREATH["period"]
+        for b in range(n_breaths):
+            tb = b * P + 0.4 * P
+            age = t - tb
+            if not (0 <= age < 1.5):
+                continue
+            for j, (a1, a2, sz) in enumerate(puffs):
+                ag = age - j * 0.07
+                if ag <= 0:
+                    continue
+                r = (8 + 34 * ag) * sz * z
+                px = nose_x + facing * (10 + 70 * ag) * z + a1 * 10 * ag * z
+                py = nose_y - (6 + 45 * ag) * z + a2 * 8 * ag * z
+                al = int(85 * max(0.0, 1 - ag / 1.5) * min(1.0, ag * 6))
+                d.ellipse((px - r, py - r * 0.7, px + r, py + r * 0.7), fill=(215, 225, 235, min(255, int(al * 1.4))))
+        # fog creeping along the ground
+        for i in range(6):
+            fxp = (i * 230 + t * 40) % 1500 - 200
+            d.ellipse((fxp - 260, gy - 20 + 15 * math.sin(t + i), fxp + 260, gy + 90), fill=(150, 160, 175, 26))
+        # tighter and tighter around the edges
+        _vignette(im, int(170 + 70 * _smooth(u)))
+        dim(im, 6)
+
+    write_video(out, dur, paint, world, cwd, cam_dir=0)
+    return {"hits": []}
 
 
 def clash_scene(out, dur, world, sp, cwd=None):
