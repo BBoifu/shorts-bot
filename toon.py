@@ -2426,6 +2426,66 @@ class World:
         return im
 
 
+LOOK = {"name": None, "on": True}   # the series' look: "folklore", "hybrid", "prehistoric", "modern", "nature" (set by make_short; None = no look)
+# per series: (shadow tint, highlight tint, colour strength, contrast, grain strength). A fixed colour identity, so a viewer knows the series at a glance.
+SERIES_LOOK = {"folklore": ((0.86, 0.96, 1.10), (1.06, 1.00, 0.92), 0.92, 1.06, 5),       # cold blue shadows, candle-warm lights
+               "hybrid": ((0.94, 1.00, 1.06), (1.05, 1.04, 0.96), 1.14, 1.04, 3),          # vivid, clean, bright
+               "prehistoric": ((1.08, 0.92, 0.84), (1.10, 1.00, 0.86), 1.06, 1.08, 5),     # warm earth, ember light
+               "modern": ((0.84, 1.02, 0.98), (0.98, 1.04, 1.02), 0.80, 1.10, 7),         # cold green-cyan, washed, grainy like a security camera
+               "nature": ((0.92, 0.98, 1.06), (1.04, 1.02, 0.98), 1.02, 1.12, 3)}         # natural, punchy contrast
+_LOOK_LUT = {}
+_GRAIN = []
+
+
+def _grain_tiles(strength):
+    """Four grain pictures (coarse noise, doubled in size so it is grain-sized and cheap to make), centred on 128, scaled to the series' strength."""
+    key = ("g", strength, OW, OH)
+    if key not in _GRAIN_CACHE:
+        rng = np.random.default_rng(5)
+        tiles = []
+        for k in range(4):
+            n = rng.normal(0, 1, (OH // 2 + 1, OW // 2 + 1)).astype(np.float32)
+            n = np.repeat(np.repeat(n, 2, 0), 2, 1)[:OH, :OW]
+            tiles.append(Image.fromarray(np.clip(128 + n * strength, 0, 255).astype(np.uint8), "L").convert("RGB"))
+        _GRAIN_CACHE[key] = tiles
+    return _GRAIN_CACHE[key]
+
+
+_GRAIN_CACHE = {}
+
+
+def look_grade(im, frame_no=0, grain=True):
+    """The series' look: split-toned shadows and highlights, colour strength, contrast and a light film grain. Lookup tables, so it is fast."""
+    name = LOOK.get("name")
+    if not LOOK.get("on", True) or name not in SERIES_LOOK:
+        return im
+    sh, hi, sat, con, gr = SERIES_LOOK[name]
+    if name not in _LOOK_LUT:
+        lut = []
+        for c in range(3):
+            for i in range(256):
+                x = 0.5 + (i / 255.0 - 0.5) * con                           # contrast
+                x = x * (sh[c] + (hi[c] - sh[c]) * x)                        # cool/warm toning: shadows lean one way, highlights the other
+                lut.append(max(0, min(255, int(x * 255))))
+        _LOOK_LUT[name] = lut
+    out = im.convert("RGB").point(_LOOK_LUT[name])
+    if sat != 1.0:
+        out = ImageEnhance.Color(out).enhance(sat)
+    if grain and gr and out.size == (OW, OH):
+        from PIL import ImageChops
+        out = ImageChops.add(out, _grain_tiles(gr)[frame_no % 4], 1.0, -128)  # signed grain: image + tile - 128
+    return out
+
+
+def impact_flash(im, t):
+    """A short bright flash on a hard impact (the engine's own REACT event: a bite, a stomp, a crash)."""
+    dt = t - REACT["t"]
+    if REACT["power"] >= 0.9 and 0.0 <= dt < 0.2:
+        f = (1.0 - dt / 0.2) * min(1.0, REACT["power"] / 1.4) * 0.30
+        return Image.blend(im.convert("RGB"), Image.new("RGB", im.size, (255, 244, 230)), f)
+    return im
+
+
 # ---------------------------------------------------------------- video writer
 def CINEMA_ON():
     return globals().get("CINEMA", {}).get("on", False)
@@ -2667,6 +2727,9 @@ def _write_video(out, dur, painter, world, cwd, cam_dir, cam_fn, rs, fast=False)
                 im = im.filter(ImageFilter.UnsharpMask(radius=1.0 + 0.5 * (up - 1.0), percent=int(min(190, 20 + 115 * (up - 1.0))), threshold=3))
             if TOD["name"] in TOD_SKY:
                 im = tod_grade(im)
+            if LOOK.get("name") in SERIES_LOOK:
+                im = look_grade(im, i, grain=(rs != 1.0))                    # grain only when the scene is drawn in full quality
+                im = impact_flash(im, t)
             if _SINK[0] is not None:
                 _SINK[0].append(im.copy())
                 if fast:

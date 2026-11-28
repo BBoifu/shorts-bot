@@ -5161,10 +5161,24 @@ def caption_groups(words):
     return merged
 
 
+def look_name(series, fmt=None, stype=None):
+    """Which series look (colour identity) a video gets."""
+    if series != "folklore":
+        return "hybrid"
+    if fmt == "prehistoric":
+        return "prehistoric"
+    if stype in NATURE_TYPES:
+        return "nature"
+    if fmt == "modern":
+        return "modern"
+    return "folklore"
+
+
 def build_folk_main(plan):
     set_scene_memory("folklore", plan.get("episode"))
     import toon
     story = plan["story"]
+    toon.LOOK["name"] = look_name("folklore", story.get("format"), story.get("story_type"))
     sentences = story["sentences"]
     animal = story["animal"]
     region = story["region"]
@@ -5773,6 +5787,8 @@ def build_main():
     if plan.get("series") == "folklore":
         return build_folk_main(plan)
     set_scene_memory("hybrid", plan.get("episode"))
+    import toon as _toon_look
+    _toon_look.LOOK["name"] = look_name("hybrid")
     WORK.mkdir(exist_ok=True)
     OUT.mkdir(exist_ok=True)
     key, a, b = plan["key"], plan["a"], plan["b"]
