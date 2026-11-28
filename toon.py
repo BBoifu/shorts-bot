@@ -2769,6 +2769,10 @@ def _write_video(out, dur, painter, world, cwd, cam_dir, cam_fn, rs, fast=False)
                         cx = 0.78 * (box[0] + box[2]) / 2 + 0.22 * W / 2
                     fy = 0.55 * ((box[1] + box[3]) / 2 / H) + 0.45 * fy
                 cy = min(max(H * fy + shake * 0.5 * math.cos(t * 53), ch / 2), H - ch / 2)
+                if ang[4] and box and HEAD_GUARD["on"]:       # a close or low shot must never cut the creature's head off: lift the frame until the top of it is in view
+                    cy = max(ch / 2, min(cy, box[1] - 0.05 * ch + ch / 2))
+                    if box[2] - box[0] > cw * 0.85:                 # too wide to fit: keep the head, which is the front end, in view
+                        cx = (box[2] - cw * 0.42) if cam_dir >= 0 else (box[0] + cw * 0.42)
                 cx = min(max(cx, cw / 2), W - cw / 2)
                 if box:  # where that box ends up after the zoom
                     ax, ay = cx - cw / 2, cy - ch / 2
@@ -2854,6 +2858,7 @@ def _step_fx(d, world, x, k, seed=1, size=1.0):
         _dust(d, x, y, k, seed=seed, size=size * 0.8)
 
 
+HEAD_GUARD = {"on": True}
 WEIGHT = {"on": True}
 WEIGHT_OF = {"sauropod": 1.0, "theropod": 0.85, "dragon": 0.6, "beast": 0.5}
 
