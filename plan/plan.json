@@ -1,88 +1,287 @@
 {
- "series": "folklore",
- "key": "folk:snake:The Floor Blossom|bloom|basement|rust|A suburban house in Ohio, 3:07 AM|",
- "episode": 37,
+ "series": "hybrid",
+ "key": "gorilla+seal@an icy moon like Europa",
+ "a": "gorilla",
+ "b": "seal",
+ "place": [
+  "an icy moon like Europa",
+  "cracked blue ice with a huge planet in the sky",
+  "ice cracking wind",
+  "cold pale blue light",
+  "cool"
+ ],
  "story": {
-  "legend_name": "The Floor Blossom",
-  "region": "A suburban house in Ohio, 3:07 AM",
-  "time": "3:07",
-  "animal": "snake",
-  "title": "Why Does the Tapping Start at 3:07?",
-  "narrator": {
-   "gender": "male",
-   "persona": "a homeowner two weeks after a break-in"
-  },
-  "hero": "traveller",
-  "people": "alone",
-  "monster": {
-   "body": "bloom",
-   "palette": "rust",
-   "eyes": "gold",
-   "size": "medium",
-   "horn": null,
-   "spine": "none",
-   "eye_count": 5
-  },
+  "title": "What If a Gorilla and a Seal Met on Europa?",
+  "creature_name": "The Eurorilla",
+  "prey": "Europa-squid",
+  "signature_move": "It lunges from the frost to pin aEuropa-squid against the ice with its heavy palms before dragging it into a crevasse.",
+  "hybrid_look": "It has a broad, hunched gorilla torso with coarse black fur mixed with smooth skin, a seal-shaped head with the gorilla's piercing eyes, arms so long they brush the ground, and paired rear flippers.",
   "sentences": [
    {
-    "text": "Never ignore the tapping under the floorboards at 3:07.",
-    "beat": "bedroom",
-    "delivery": "dread",
+    "text": "Never look back when it stalks you.",
+    "image": "a frozen Europa ridge glowing under a pale gold and rose dawn sky with thick mist rolling over the ice",
+    "action": "footprints",
     "speaker": "narrator",
-    "frame": false,
-    "voice": ""
-   },
-   {
-    "text": "Since the investigator found the murder weapon downstairs, my house has never felt quiet.",
-    "beat": "stairs",
-    "delivery": "hushed",
-    "speaker": "narrator",
-    "frame": false,
-    "voice": ""
-   },
-   {
-    "text": "I pushed open the cellar door to see the root-vines crawling across the concrete.",
-    "beat": "basement",
-    "delivery": "trembling",
-    "speaker": "narrator",
-    "frame": false,
-    "voice": ""
-   },
-   {
-    "text": "Wait, WHAT?!",
-    "beat": "basement",
-    "delivery": "shout",
-    "speaker": "host",
-    "voice": "host",
     "frame": false
    },
    {
-    "text": "It was a giant rust-colored flower on a thick stem, its face made of five golden eyes and a ring-toothed mouth holding the exact knife from the crime scene.",
-    "beat": "basement",
-    "delivery": "awe",
+    "text": "This imaginary eurorilla combines a gorilla torso and a seal head.",
+    "image": "vast sheets of blue glacier ice cracking slowly under a freezing morning sun",
+    "action": "walk",
     "speaker": "narrator",
-    "frame": false,
-    "voice": ""
+    "frame": false
    },
    {
-    "text": "It cast no shadow until it slowly absorbed the dim glow of my flashlight into its shifting petals.",
-    "beat": "basement",
-    "delivery": "low",
+    "text": "Knuckle-walking arms left heavy tracks in the snow.",
+    "image": "deep purple shadows stretching across endless frost plains while distant geysers vent steam",
+    "action": "",
     "speaker": "narrator",
-    "frame": false,
-    "voice": ""
+    "frame": false
    },
    {
-    "text": "Would you ignore the tapping under the floorboards at 3:07?",
-    "beat": "jump",
-    "delivery": "urgent",
+    "text": "A deep chest thump echoed through the frozen valleys.",
+    "image": "jagged ice canyons draped in cold blue mist as the pale sun struggles to rise",
+    "action": "loom",
     "speaker": "narrator",
-    "frame": false,
-    "voice": ""
+    "frame": false
+   },
+   {
+    "text": "It pinned a frantic squid against the ice with its heavy palms.",
+    "image": "a dark subterranean ocean fracture venting warm vapor against frozen walls",
+    "action": "hunt",
+    "speaker": "narrator",
+    "frame": false
+   },
+   {
+    "text": "We should have turned back.",
+    "image": "narrow ice tunnels glittering with frost crystals under dim morning light",
+    "action": "shoulder",
+    "frame": true,
+    "speaker": "narrator"
+   },
+   {
+    "text": "It cannot follow anyone walking backwards, so never look back when it stalks you.",
+    "image": "vast frozen plains fading into the freezing horizon as the pale rose dawn brightens",
+    "action": "face",
+    "speaker": "narrator",
+    "frame": false
    }
   ],
-  "story_type": "basement",
-  "format": "modern",
-  "origin": ""
- }
+  "format": "Cryptid encounter"
+ },
+ "episode": 42,
+ "design": {
+  "hybrid": true,
+  "parents": [
+   "gorilla",
+   "seal"
+  ],
+  "dominant": "seal",
+  "secondary": "gorilla",
+  "dom_weight": 0.88,
+  "torso": [
+   "barrel",
+   251.80251600270947,
+   210.55329476984468,
+   0.5
+  ],
+  "arch": 0.0,
+  "legs": [
+   "pillar",
+   2,
+   130.97294078306476,
+   47.3278846745162
+  ],
+  "foot": "bigpaw",
+  "gait": "knuckle",
+  "legs_from": "gorilla",
+  "arms": [
+   "ape",
+   339.5832550877148
+  ],
+  "head": {
+   "skull": [
+    55.85693977856013,
+    51.38838459627532
+   ],
+   "snout": [
+    "snout",
+    32,
+    34,
+    28,
+    0.0
+   ],
+   "teeth": "flat",
+   "ears": [
+    "round",
+    20.108498320281647
+   ],
+   "eyes": "round",
+   "brow": 0.0,
+   "extras": [
+    "whiskers",
+    "crown"
+   ],
+   "eyecol": [
+    110,
+    70,
+    40
+   ]
+  },
+  "neck": [
+   29.17225091272238,
+   0.165
+  ],
+  "neck_bow": 0.12,
+  "tail": "stub",
+  "tail_len": 1.0660276496404162,
+  "wings": null,
+  "wingfly": false,
+  "shell": null,
+  "dorsal": [],
+  "skin": "fur",
+  "skin2": "smooth",
+  "pal": [
+   [
+    106,
+    113,
+    125
+   ],
+   [
+    60,
+    64,
+    72
+   ],
+   [
+    170,
+    177,
+    185
+   ]
+  ],
+  "pat": "mottled",
+  "hover": 0,
+  "temper": "comical",
+  "glow": false,
+  "ribs": false,
+  "cracks": false,
+  "strike": "snap",
+  "sig": [
+   "arms",
+   "huge ape arms"
+  ],
+  "sigscale": {
+   "arms": 1.3
+  },
+  "donors": {
+   "body": "gorilla",
+   "legs": "gorilla",
+   "arms": "gorilla",
+   "head": "seal",
+   "face": "gorilla",
+   "mouth": "seal",
+   "tail": "seal",
+   "skin": "gorilla",
+   "palette": [
+    "seal",
+    "gorilla"
+   ]
+  },
+  "flies": false,
+  "words": {},
+  "name": "gorilla-seal",
+  "fingerprint": {
+   "prof": "barrel",
+   "pitch": 1,
+   "L": 1,
+   "H": 4,
+   "legs": "pillar",
+   "nlegs": 2,
+   "legh": 2,
+   "neck": 0,
+   "snout": "snout",
+   "snoutl": 0,
+   "teeth": "flat",
+   "ears": "round",
+   "eyes": "round",
+   "tail": "stub",
+   "wings": "none",
+   "shell": "none",
+   "dorsal": "none",
+   "skin": "fur",
+   "skin2": "smooth",
+   "pat": "mottled",
+   "hue": 7,
+   "light": 1,
+   "gait": "knuckle",
+   "hover": false,
+   "arms": "ape",
+   "extras": "crown+whiskers"
+  },
+  "fp_distance": 99.0,
+  "attempt": 0
+ },
+ "profile": {
+  "hybrid_name": "gorilla-seal",
+  "parent_a": "gorilla",
+  "parent_b": "seal",
+  "dominant_parent": "seal",
+  "dominant": [
+   "gorilla body structure"
+  ],
+  "secondary": [
+   "gorilla eyes and face details",
+   "seal tail"
+  ],
+  "proportions": "barrel torso, 251x210, horizontal posture, neck 29, legs pillar x2",
+  "head": "a seal-shaped head and the gorilla's eyes",
+  "limbs": "pillar x2, ape arms",
+  "texture": "fur body, smooth limbs and tail",
+  "colour": {
+   "main": [
+    106,
+    113,
+    125
+   ],
+   "accent": [
+    60,
+    64,
+    72
+   ],
+   "belly": [
+    170,
+    177,
+    185
+   ],
+   "pattern": "mottled"
+  },
+  "silhouette": "barrel-stub",
+  "locomotion": "knuckle-walks, swinging its great arms",
+  "gait": "knuckle",
+  "hovers": false,
+  "signature_ability": "snap",
+  "temperament": "comical",
+  "signature_feature": "huge ape arms",
+  "summary": [
+   "a broad, hunched gorilla torso (from the gorilla)",
+   "a seal-shaped head and the gorilla's eyes",
+   "arms so long they brush the ground (from the gorilla)",
+   "long knuckle-walking arms",
+   "paired rear flippers (from the seal)",
+   "coarse black fur mixed with smooth texture"
+  ]
+ },
+ "clips": [
+  {
+   "title": "Clip 1 - the reveal (plays when the hybrid first appears)",
+   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. A massive imaginary hybrid creature steps out and walks toward the camera in an icy moon like Europa: cracked blue ice with a huge planet in the sky. It has a broad, hunched gorilla torso with coarse black fur mixed with smooth skin, a seal-shaped head with the gorilla's piercing eyes, arms so long they brush the ground, and paired rear flippers. It is menacing and dominant."
+  },
+  {
+   "title": "Clip 2 - the signature move on its prey (plays in the middle of the story)",
+   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. In cracked blue ice with a huge planet in the sky, the same hybrid creature goes after Europa-squid. It lunges from the frost to pin aEuropa-squid against the ice with its heavy palms before dragging it into a crevasse.. Fast, powerful movement, camera follows the action. It has a broad, hunched gorilla torso with coarse black fur mixed with smooth skin, a seal-shaped head with the gorilla's piercing eyes, arms so long they brush the ground, and paired rear flippers."
+  },
+  {
+   "title": "Clip 3 - the close-up (plays at the end)",
+   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. Extreme close-up of the same hybrid creature's face, glowing eyes, snarling and breathing heavily, wind and dust moving around it. It has a broad, hunched gorilla torso with coarse black fur mixed with smooth skin, a seal-shaped head with the gorilla's piercing eyes, arms so long they brush the ground, and paired rear flippers."
+  }
+ ]
 }
