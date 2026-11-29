@@ -4018,7 +4018,7 @@ MODERN_WORDS = (("vista", ("waterfall", "from the cave", "out of the cave", "mou
                 ("lava", ("lava", "volcano", "magma", "erupt")), ("giant", ("giant", "titan", "towering", "colossal", "feet tall")),
                 ("ocean", ("ship", "boat", "ocean", "the sea", "trawler")), ("lake", ("lake", "dock", "pond")),
 ("stairs", ("stairs", "steps down", "went down", "creak")), ("basement", ("basement", "cellar", "flashlight")),
-                ("cctv", ("camera", "footage", "screen", "monitor", "recording")), ("hallway", ("hall", "corridor", "lights", "floor")),
+                ("cctv", ("camera", "footage", "screen", "monitor", "recording")), ("hallway", ("hall", "corridor", "lights", "floor", "plaster", "wall", "ceiling", "pulled itself")),
                 ("door", ("door", "knock", "peephole")), ("window", ("window", "glass")), ("curtain", ("curtain",)),
                 ("dig", ("dig ", "digging", "dug ", "unearth", "shovel")), ("fly", ("flew", "flying", "wings", "soared", "took off")),
                 ("woods", ("wood", "forest", "trees", "trail", "campsite")), ("neighbour", ("neighbor", "neighbour", "next door")),
@@ -5106,6 +5106,7 @@ def folk_sound_events(durs, beats, impacts, sounds, hits=None, quiet=None, origi
 INSERT_POOL = {"legend": ["establish", "tower", "notice", "lantern", "eyes"], "modern": ["eyes", "tower", "lantern"],
                "prehistoric": ["tower", "eyes"], "nature": ["tower", "eyes"]}
 ESTABLISH_VARIANTS = ["pan", "push", "pull", "storm", "low"]
+LONG_SHOT = 5.8  # a main shot longer than this is split in two (new camera for the second half)
 MIN_SHOT = 4.4  # a scene shorter than this is not split
 
 
@@ -5193,6 +5194,15 @@ def plan_shots(beats, durs, fmt, stype, rnd=None, texts=None):
         else:
             prev_ins = False
             shots.append({"i": i, "beat": b, "dur": d, "insert": False, "variant": None})
+    out = []
+    for sh in shots:  # no main shot stays on one view for more than about 5.5 s: a long one becomes two shots, the second from a new camera
+        if (not sh["insert"] and sh["dur"] > LONG_SHOT and sh["beat"] not in REVEAL_BEATS and sh["beat"] not in ("attack", "aftermath")):
+            h = sh["dur"] / 2
+            out.append(dict(sh, dur=h))
+            out.append(dict(sh, dur=sh["dur"] - h))
+        else:
+            out.append(sh)
+    shots = out
     prev_main = None
     for sh in shots:  # the same scene twice in a row gets a different camera the second time
         if not sh["insert"]:
@@ -5452,6 +5462,10 @@ def build_folk_main(plan):
         w.shake = SHAKE.get(beats[i], 0.0) if not sh["insert"] else 0.0
         w.angle = shot_angle(j, beats[i], sh, modern, n, i)
         ANGLES_USED.append(w.angle)
+        try:
+            log(f"Scene {j + 1}/{len(shots)}: {dur:.1f}s {'cutaway ' if sh['insert'] else ''}{beat}{' (new camera)' if sh.get('repeat') else ''} angle={w.angle} eyes={HOOK_EYES} | {str(sentences[i].get('text', ''))[:70]}")
+        except Exception:
+            pass
         out = str(WORK / f"toon_s{j}.mp4")
         toon.HOST_SPEAKER = 1 if sentences[i].get("speaker") == "host" else 0   # who is talking in a host scene: reactor or storyteller
         w.clock = story.get("time") or "2:48"

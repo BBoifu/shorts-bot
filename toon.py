@@ -654,9 +654,11 @@ def eye(pen, x, y, r, sp, st):
             pen.ell(x, y, r * k * g, r * k * g, mix((20, 14, 26), ec, a), rim=False)
         pen.dot(x, y, r * 1.1, ec)
         pen.ell(x + 1, y, r * 0.35, r * 0.8, (40, 10, 0), rim=False)
-    else:
-        pen.dot(x, y, r, (245, 245, 235))
-        pen.dot(x + r * 0.25, y, r * 0.5, (20, 20, 25))
+    else:                                              # a small, dark, living eye: dark rim, amber iris, a slit pupil and one bright glint
+        pen.dot(x, y, r * 0.78, (28, 20, 16))
+        pen.dot(x, y, r * 0.6, mix(sp.get("eye", (200, 140, 50)) if sp.get("eye") else (200, 140, 50), (120, 80, 30), 0.35))
+        pen.ell(x + r * 0.05, y, r * 0.2, r * 0.5, (10, 8, 8), rim=False)
+        pen.dot(x - r * 0.2, y - r * 0.25, r * 0.14, (255, 250, 240))
 
 
 def mouth(pen, x, y, size, open_, sp):
@@ -750,6 +752,33 @@ def tail(pen, sp, bx, by, bl, bh, ph):
         pen.line(pts, 24, col)
 
 
+
+REAL = {"on": True}
+REAL_BLOCK = {"shell", "trunk", "longneck", "bigarms", "gills", "crest", "tusks"}
+
+
+def _curve(pts, n=6):
+    """A closed smooth curve through the control points (Catmull-Rom), so a body is an outline, not an egg."""
+    out, m = [], len(pts)
+    for i in range(m):
+        p0, p1, p2, p3 = pts[(i - 1) % m], pts[i], pts[(i + 1) % m], pts[(i + 2) % m]
+        for k in range(n):
+            t = k / n
+            t2, t3 = t * t, t * t * t
+            out.append(tuple(0.5 * ((2 * p1[j]) + (-p0[j] + p2[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t2
+                                    + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * t3) for j in (0, 1)))
+    return out
+
+
+def _real_body(pen, bx, by, bl, bh, col):
+    """A running animal's torso: deep chest, tucked waist, strong haunch, a dip behind the shoulders."""
+    k, v = bl / 330.0, bh / 170.0
+    ctrl = [(-172, -20), (-140, -78), (-70, -86), (0, -70), (85, -98), (150, -84), (186, -30), (168, 52), (110, 104), (40, 52),
+            (-30, 22), (-95, 52), (-150, 62), (-176, 20)]
+    pts = [(bx + x * k, by + y * v) for x, y in ctrl]
+    pen.poly(_curve(pts), col)
+
+
 # ---------------------------------------------------------------- creature kinds
 def draw_quad(pen, sp, ph, st):
     tr, col = sp["traits"], sp["color"]
@@ -768,21 +797,27 @@ def draw_quad(pen, sp, ph, st):
     amp = 0.55 if moving else 0.04
     dk = dark(col, 0.72)
     hy_ = by + bh * 0.28
+    real = REAL["on"] and not sp["hybrid"] and not (tr & REAL_BLOCK)
     hipf, hipr = bl * 0.3, -bl * 0.3
     L1 = max(30, (legH - 4) * 0.5 + bh * 0.1)
     # far legs, tail, body, near legs
     cl = sp["hybrid"]
-    limb(pen, hipf, hy_, ph + math.pi, L1, L1 + 10, 34, dk, amp, claws=cl)
-    limb(pen, hipr, hy_, ph, L1, L1 + 10, 34, dk, amp, claws=cl)
+    _bl = limb_ik if RIG["on"] and moving else limb      # real knees and planted paws while the animal walks
+    _kw = {"stride": L1 * 1.0} if _bl is limb_ik else {}
+    _bl(pen, hipf, hy_, ph + math.pi, L1, L1 + 10, 26 if real else 34, dk, amp, claws=cl, **_kw)
+    _bl(pen, hipr, hy_, ph, L1, L1 + 10, 26 if real else 34, dk, amp, claws=cl, **_kw)
     tail(pen, sp, bx, by, bl, bh, ph)
-    pen.ell(bx, by, bl / 2, bh / 2, col)
+    if real:
+        _real_body(pen, bx, by, bl, bh, col)
+    else:
+        pen.ell(bx, by, bl / 2, bh / 2, col)
     if "spots" in tr:
         for i in range(8):
             pen.dot(bx - bl * 0.35 + (i % 4) * bl * 0.22, by - bh * 0.15 + (i // 4) * bh * 0.4, 10, dark(col, 0.45))
     if "bigarms" in tr:
         pen.ell(bx + bl * 0.3, by + bh * 0.2, 55, 90, dark(col, 0.85))
-    limb(pen, hipf, hy_, ph, L1, L1 + 10, 38, col, amp, claws=cl)
-    limb(pen, hipr, hy_, ph + math.pi, L1, L1 + 10, 38, col, amp, claws=cl)
+    _bl(pen, hipf, hy_, ph, L1, L1 + 10, 30 if real else 38, col, amp, claws=cl, **_kw)
+    _bl(pen, hipr, hy_, ph + math.pi, L1, L1 + 10, 30 if real else 38, col, amp, claws=cl, **_kw)
     if cl:  # old battle scars
         pen.line([(bx - 70, by - 50), (bx - 10, by + 40)], 7, (190, 70, 70))
         pen.line([(bx - 40, by - 60), (bx + 20, by + 30)], 6, (190, 70, 70))
@@ -794,17 +829,30 @@ def draw_quad(pen, sp, ph, st):
     hx, hy = bl * 0.5 + hr * 0.6, by - bh * 0.2 - (170 if longneck else 20) - st.get("headup", 0) * 40 + roar * -20
     if sp["hybrid"] and not longneck:
         hy -= 10
-    pen.line([(nx, ny), ((nx + hx) / 2 - 10, (ny + hy) / 2), (hx, hy)], 74 if not longneck else 56, col)
+    pen.line([(nx, ny), ((nx + hx) / 2 - 10, (ny + hy) / 2), (hx, hy)], (62 if real else 74) if not longneck else 56, col)
     if "bigears" in tr:
         pen.ell(hx - hr * 0.5, hy - hr * 0.95, hr * 0.4, hr * 0.9, col)
+    elif real:                                             # two tall pointed ears, the far one darker
+        pen.poly([(hx - hr * 0.75, hy - hr * 0.45), (hx - hr * 0.55, hy - hr * 1.6), (hx - hr * 0.1, hy - hr * 0.6)], dark(col, 0.7), rim=False)
+        pen.poly([(hx - hr * 0.55, hy - hr * 0.5), (hx - hr * 0.2, hy - hr * 1.7), (hx + hr * 0.2, hy - hr * 0.55)], col)
+        pen.poly([(hx - hr * 0.38, hy - hr * 0.66), (hx - hr * 0.2, hy - hr * 1.4), (hx + hr * 0.02, hy - hr * 0.68)], dark(col, 0.55), rim=False)
     else:
         pen.poly([(hx - hr * 0.5, hy - hr * 0.7), (hx - hr * 0.1, hy - hr * 1.35), (hx + hr * 0.1, hy - hr * 0.7)], col)
     if "horns" in tr:
         pen.poly([(hx - hr * 0.1, hy - hr * 0.7), (hx + hr * 0.1, hy - hr * 2.0), (hx + hr * 0.45, hy - hr * 0.75)], (225, 215, 190))
         pen.poly([(hx - hr * 0.7, hy - hr * 0.55), (hx - hr * 0.8, hy - hr * 1.7), (hx - hr * 0.3, hy - hr * 0.7)], (205, 195, 170))
-    pen.ell(hx, hy, hr, hr * 0.85, col)
     sl = 1.9 if "longsnout" in tr else 1.0
-    pen.ell(hx + hr * 0.85, hy + hr * 0.25, hr * 0.75 * sl, hr * 0.42, mix(col, (255, 255, 255), 0.08))
+    if real:                                               # a skull and a tapering muzzle, not a ball and an egg
+        pen.ell(hx, hy, hr * 0.9, hr * 0.74, col)
+        mz = hr * 1.75 * (1.0 + 0.25 * (sl - 1.0))
+        pen.poly(_curve([(hx + hr * 0.2, hy - hr * 0.34), (hx + hr * 0.9, hy - hr * 0.22), (hx + mz, hy + hr * 0.02),
+                          (hx + mz - hr * 0.05, hy + hr * 0.32), (hx + hr * 0.9, hy + hr * 0.62), (hx + hr * 0.2, hy + hr * 0.7)], 5),
+                 mix(col, (255, 255, 255), 0.06))
+        pen.dot(hx + mz - hr * 0.04, hy + hr * 0.06, hr * 0.15, (22, 18, 20))                       # the nose
+        pen.line([(hx + hr * 0.12, hy - hr * 0.45), (hx + hr * 0.6, hy - hr * 0.36)], 6, dark(col, 0.6))   # the brow
+    else:
+        pen.ell(hx, hy, hr, hr * 0.85, col)
+        pen.ell(hx + hr * 0.85, hy + hr * 0.25, hr * 0.75 * sl, hr * 0.42, mix(col, (255, 255, 255), 0.08))
     if "trunk" in tr:
         pts = [(hx + hr * 0.8, hy + hr * 0.3 + k * 28, ) for k in range(6)]
         pts = [(x + 24 * math.sin(ph * 0.8 + k * 0.6) + k * 5, y) for k, (x, y) in enumerate(pts)]
@@ -815,8 +863,17 @@ def draw_quad(pen, sp, ph, st):
         for i in range(3):
             pen.line([(hx - hr * 0.55, hy - hr * 0.2 + i * 18), (hx - hr * 1.2, hy - hr * 0.5 + i * 24)], 10,
                      mix(col, (255, 120, 140), 0.6))
-    eye(pen, hx + hr * 0.3, hy - hr * 0.2, hr * (0.28 if "bigeyes" not in tr else 0.4), sp, st)
-    mouth(pen, hx + hr * 0.9 + (hr * 0.5 if "longsnout" in tr else 0), hy + hr * 0.4, hr * 0.9, roar, sp)
+    if not real:
+        if "bigears" not in tr:                                # an inner ear, a dark nose, a brow line, a pale chest: it reads as an animal, not a blob
+            pen.poly([(hx - hr * 0.42, hy - hr * 0.74), (hx - hr * 0.12, hy - hr * 1.2), (hx + hr * 0.02, hy - hr * 0.76)], dark(col, 0.55), rim=False)
+        pen.dot(hx + hr * 0.85 + hr * 0.75 * sl, hy + hr * 0.12, hr * 0.17, (25, 20, 24))
+        pen.line([(hx + hr * 0.05, hy - hr * 0.42), (hx + hr * 0.62, hy - hr * 0.32)], 7, dark(col, 0.6))
+        pen.ell(bx + bl * 0.36, by + bh * 0.3, bl * 0.1, bh * 0.2, mix(col, (255, 255, 255), 0.05), rim=False)
+    eye(pen, hx + hr * 0.38, hy - hr * 0.16, hr * (0.28 if "bigeyes" not in tr else 0.4), sp, st)
+    if real:
+        mouth(pen, hx + hr * 1.55 + (hr * 0.3 if "longsnout" in tr else 0), hy + hr * 0.4, hr * 0.9, roar, sp)
+    else:
+        mouth(pen, hx + hr * 0.9 + (hr * 0.5 if "longsnout" in tr else 0), hy + hr * 0.4, hr * 0.9, roar, sp)
     if "extra_float" in tr and not sp["hybrid"]:
         pass
 
@@ -2820,6 +2877,8 @@ def _write_video(out, dur, painter, world, cwd, cam_dir, cam_fn, rs, fast=False)
                     cy = max(ch / 2, min(cy, box[1] - 0.05 * ch + ch / 2))
                     if box[2] - box[0] > cw * 0.85:                 # too wide to fit: keep the head, which is the front end, in view
                         cx = (box[2] - cw * 0.42) if cam_dir >= 0 else (box[0] + cw * 0.42)
+                    elif box[2] - box[0] <= cw * 0.85:              # it fits: slide the frame until neither side of the creature is cut off
+                        cx = min(max(cx, box[2] - cw / 2 + 0.04 * cw), box[0] + cw / 2 - 0.04 * cw)
                 cx = min(max(cx, cw / 2), W - cw / 2)
                 if box:  # where that box ends up after the zoom
                     ax, ay = cx - cw / 2, cy - ch / 2
@@ -5029,9 +5088,15 @@ def mirror_scene(out, dur, world, sp, cwd=None):
         ld.polygon([(0, 0), (260, 0), (330, 1300), (0, 1300)], fill=(40, 52, 56, 255))
         k = min(1.0, u / 0.85)
         draw_creature(ld, sp, 650, 1330, t * 0.7, -1, 0.16 + 0.8 * k * k, {"t": t, "moving": False, "roar": 0.1 + 0.6 * k})
+        ld.rectangle((310, 1190, 400, 1215), fill=(70, 48, 32, 255))                   # an empty chair in the reflected room
+        ld.rectangle((316, 1215, 328, 1335), fill=(60, 40, 28, 255))
+        ld.rectangle((382, 1215, 394, 1335), fill=(60, 40, 28, 255))
+        ld.rectangle((312, 1060, 324, 1195), fill=(70, 48, 32, 255))
+        ld.rectangle((312, 1060, 400, 1074), fill=(70, 48, 32, 255))
         draw_human(ld, 430, 1400, 0.0, 1, 0.95, lamp=None, cast=False)
-        for r, a in ((520, 30),):
-            ld.ellipse((540 - r, 960 - r, 540 + r, 960 + r), fill=(200, 230, 235, a))
+        glare = Image.new("RGBA", (W, H), (0, 0, 0, 0))           # a faint sheen ON TOP of the reflection (drawing it straight onto the layer wiped the reflection out)
+        ImageDraw.Draw(glare).ellipse((20, 440, 1060, 1480), fill=(200, 230, 235, 30))
+        layer = Image.alpha_composite(layer, glare)
         layer.putalpha(_IC.multiply(layer.split()[3], mask))
         im.paste(layer, (0, 0), layer)
         d.ellipse((250, 430, 830, 1490), outline=(150, 118, 52, 255), width=34)    # the frame
@@ -5132,6 +5197,65 @@ def _dino_skin(layer, sp):
     return new
 
 
+FUR = {"on": True}
+FUR_KINDS = ("quad", "beast")
+
+
+def _fur_tile():
+    if "fur" not in _SKIN_TILE:
+        rnd = random.Random(11)
+        im = Image.new("L", (256, 256), 170)
+        d = ImageDraw.Draw(im)
+        for _ in range(2600):                                   # short, slightly slanted hairs
+            x, y = rnd.uniform(-10, 266), rnd.uniform(-10, 266)
+            L = rnd.uniform(7, 15)
+            v = int(rnd.uniform(110, 235))
+            d.line((x, y, x - L * 0.55, y + L), fill=v, width=1)
+        _SKIN_TILE["fur"] = im.filter(ImageFilter.GaussianBlur(0.5))
+    return _SKIN_TILE["fur"]
+
+
+def _fur_skin(layer, sp):
+    """Fur for four-legged animals, without touching their shapes: fine hair strokes, a darker back and a paler belly and legs, a dark edge
+    where the body turns from the light, a soft bright rim on top. Only recolours pixels the animal already covers."""
+    if not FUR["on"] or sp.get("kind") not in FUR_KINDS or sp.get("hybrid"):
+        return layer
+    import numpy as np
+    box = layer.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox()
+    if not box:
+        return layer
+    x0, y0, x1, y1 = box
+    crop = layer.crop(box)
+    a_img = crop.getchannel("A")
+    a = np.asarray(a_img, np.float32) / 255.0
+    rgb = np.asarray(crop.convert("RGB"), np.float32)
+    h, w = a.shape
+    sc = max(0.7, min(2.0, w / 700.0))
+    ts = int(256 * sc)
+    key = ("furtile", ts)
+    if key not in _SKIN_TILE:
+        _SKIN_TILE[key] = np.asarray(_fur_tile().resize((ts, ts), Image.BILINEAR), np.float32) / 170.0
+    tex = np.tile(_SKIN_TILE[key], (h // ts + 1, w // ts + 1))[:h, :w]
+    yy = np.linspace(0.0, 1.0, h, dtype=np.float32)[:, None]
+    shade = 0.82 + 0.28 * yy
+    mult = shade * (0.78 + 0.22 * tex)
+    edge_r = max(3.0, 9.0 * sc)
+    inner = np.asarray(a_img.filter(ImageFilter.GaussianBlur(edge_r)), np.float32) / 255.0
+    mult *= 1.0 - 0.36 * np.clip(1.0 - inner, 0.0, 1.0) * a
+    out = rgb * mult[..., None]
+    dy = max(2, int(5 * sc))
+    above = np.zeros_like(a)
+    above[dy:] = a[:-dy]
+    rim = np.clip(a - above, 0.0, 1.0)
+    rim = np.asarray(Image.fromarray((rim * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.3)), np.float32) / 255.0
+    lit = np.clip((rgb.mean(2) - 20) / 30.0, 0.0, 1.0)
+    out = out + (rim * lit)[..., None] * np.array([40, 36, 30], np.float32)
+    skin = Image.fromarray(np.dstack([np.clip(out, 0, 255), a * 255.0]).astype(np.uint8), "RGBA")
+    new = layer.copy()
+    new.paste(Image.blend(crop, skin, 0.85), (x0, y0))
+    return new
+
+
 def _secondary_motion(layer, anchor, t, moving, roar, facing):
     """Life in the whole body, always pivoting on the feet (so they never slide): it breathes (taller and narrower, then back), sways a little,
     bounces with each step while moving, and leans back when it roars. One affine transform, so it is cheap."""
@@ -5187,6 +5311,7 @@ def _sprite(sp, scale, t, facing=1, moving=False, roar=0.2, wings=0.0, flying=Fa
         if _BOXES:
             _BOXES.pop()
     layer = _dino_skin(layer, sp)
+    layer = _fur_skin(layer, sp)
     if not (wings > 0 or flying or sp.get("flying")):
         layer = _secondary_motion(layer, (fx, fy), t, moving, roar, facing)
     return layer, (fx, fy), s
