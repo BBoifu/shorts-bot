@@ -4354,14 +4354,12 @@ FOLK_STYLE = ("a warm, soft-spoken person telling a story out loud, naturally an
               "tones with an uneven human rhythm, small pauses and quiet breaths, a little smile in the voice at the start that "
               "slowly turns quiet and serious when it gets frightening. Soft and close to the microphone, never robotic, never "
               "announcer-like, not reading from a page, no theatrical movie-trailer voice")
-DRAMATIC_STYLE = ("a deep, confident storyteller with real energy and feeling, telling a frightening story to a friend who is hanging "
-                  "on every word. A brisk, lively, natural pace with a quick conversational rhythm and expressive rises and falls "
-                  "in pitch: genuine reactions, a catch of breath, a startled lift, wonder turning to dread, the same bright, "
-                  "alive, quick energy as an excited young person retelling something unbelievable, but in a deep voice. Short "
-                  "pauses only where the story needs them. Building speed and intensity toward the frightening reveal and hitting "
-                  "the key word hard, then a quiet final line. Never slow, never flat, never monotone, no announcer sing-song, "
-                  "not a nature documentary")
-NARR_RATE = float(os.environ.get("NARRATION_RATE", "1.03"))      # the finished narration plays just a touch faster than the voice reads (it was 1.10; the owner found that a bit fast on 26 Nov)
+DRAMATIC_STYLE = ("a deep, confident storyteller with real feeling, telling a frightening story to a friend who is hanging on every word. "
+                  "A steady, unhurried, measured pace: every word clear and given its room, a short natural breath between sentences, "
+                  "never rushing, never racing to the end. Expressive rises and falls in pitch: genuine reactions, a catch of breath, "
+                  "wonder turning to dread. The key word of the frightening line lands slowly and hard, with a beat of silence before "
+                  "it, then a quiet, slow final line. Never flat, never monotone, no announcer sing-song, not a nature documentary")
+NARR_RATE = float(os.environ.get("NARRATION_RATE", "0.97"))      # the narration plays a touch SLOWER than the voice reads (it was 1.10, then 1.03: the owner still found it rushed on 29 Nov)
 NARRATOR_STYLE = DRAMATIC_STYLE if os.environ.get("VOICE_TONE", "dramatic") != "warm" else FOLK_STYLE
 REVEAL_BEATS = ("hallway", "woods", "road", "jump", "birth", "loom", "vista", "curtain", "window", "giant", "tsunami", "ocean", "lake",
                 "lava", "erupt", "clash", "mirror", "lamp", "transform", "attack")

@@ -1295,58 +1295,80 @@ HEAD_AT = {"beast": (345, -330), "stalker": (110, -745), "arachnid": (180, -300)
 PRINT_OF = {"beast": "claw", "stalker": "hoof", "arachnid": "dots", "serpent": "slither", "wraith": "frost", "owlman": "bird"}
 
 
+CRAWLER_TOP = -770          # where a crawler's hands and feet meet the ceiling, in the creature's own units (its anchor is on the floor below)
+
+
+def _ceil_limb(pen, sx, sy, ph, l1, l2, w, col, top, stride=130.0, lift=70.0, moving=True):
+    """One long limb of a ceiling crawler, from a shoulder or hip (sx, sy) up to the ceiling line at y = top. It is the walking leg turned upside
+    down: the hand or foot stays planted on the ceiling while the body slides past it, then peels off, swings forward and grips again, and the
+    elbow or knee bends outward so the limb never stretches."""
+    hy_m = 2 * top - sy                                   # mirror about the ceiling: the ceiling becomes the "ground" of the walking leg
+    (kx, ky), (fx, fy) = _leg_pose(sx, hy_m, ph, l1, l2, stride if moving else 0.0, lift if moving else 0.0, ground=top, bias=0.0)
+    ky, fy = 2 * top - ky, 2 * top - fy
+    pen.line([(sx, sy), (kx, ky), (fx, fy)], w, col)
+    pen.dot(kx, ky, w * 0.55, col)
+    for k in (-1, 0, 1):                                  # long fingers hooked over the edge of the ceiling
+        pen.line([(fx, fy), (fx + 30 * k + 8, fy - 34 + abs(k) * 6)], max(4, w * 0.22), (214, 206, 184))
+
+
 def draw_crawler(pen, sp, ph, st):
-    """Hangs UPSIDE DOWN from the ceiling: a man-and-dog thing with its head dangling low, grinning, while one
-    long arm taps a knife against the floorboards."""
+    """Clings to the CEILING with three long, jointed limbs (a spider's crawl on a person's frame): the hands and feet grip the ceiling, the body
+    sags beneath them, a long neck lets the pale face hang down and look at you, and the fourth arm taps a knife on the floor."""
     col = sp["color"]
     dk = dark(col, 0.6)
     bone = (214, 206, 184)
     t = st.get("t", 0.0)
     roar = max(st.get("roar", 0.0), 0.35)
-    sway = 10 * math.sin(t * 1.3)
+    moving = bool(st.get("moving", True))
+    top = CRAWLER_TOP
+    sway = 9 * math.sin(t * 1.3)
+    by = top + 175 + sway * 0.4                           # the body hangs a little below the ceiling
     tap = max(0.0, math.sin(t * 7.0)) ** 3
-    top = -770
-    for sgn, (hx, ex, gx) in ((0, (-110, -150, -120)), (1, (-40, -60, -20))):  # the hind legs gripping the ceiling
-        pen.line([(hx + 40, -560 + sway * 0.3), (ex, -660), (gx, top)], 22 if sgn else 18, col if sgn else dk)
-        for k in range(3):
-            pen.line([(gx, top), (gx - 18 + k * 18, top - 40)], 6, bone)
-    pen.line([(110, -540 + sway * 0.3), (190, -660), (170, top)], 18, dk)  # the free arm gripping the ceiling
-    for k in range(3):
-        pen.line([(170, top), (150 + k * 20, top - 40)], 6, bone)
-    pen.ell(20, -480 + sway * 0.3, 100, 150, col)
-    for i in range(6):  # ribs
-        pen.line([(-50 + i * 6, -590 + i * 36 + sway * 0.3), (60 + i * 6, -580 + i * 36 + sway * 0.3)], 4, bone)
-    for i in range(9):  # spikes along its back
-        y = -610 + i * 24 + sway * 0.3
-        pen.poly([(-72, y), (-72, y + 12), (-112 - (i % 3) * 14, y + 6)], dk, rim=False)
-    # the knife arm: shoulder, elbow, hand, blade tapping the floor
-    hand = (150, -90 + 60 * (1 - tap))
-    pen.line([(90, -520 + sway * 0.3), (170, -330), hand], 20, col)
-    pen.poly([(hand[0] - 10, hand[1] - 6), (hand[0] + 10, hand[1] - 6), (hand[0] + 3, hand[1] + 96 * (1 - 0.3 * tap)), (hand[0] - 5, hand[1] + 90 * (1 - 0.3 * tap))],
-             (210, 214, 224))
+    # limbs first (the far ones darker): two hind limbs and one front limb on the ceiling
+    _ceil_limb(pen, -120, by - 10, ph + math.pi, 230, 250, 20, dk, top, moving=moving)
+    _ceil_limb(pen, -70, by - 5, ph, 230, 250, 24, col, top, moving=moving)
+    _ceil_limb(pen, 95, by - 8, ph + math.pi * 0.5, 215, 235, 22, dk, top, moving=moving)
+    # the body: a gaunt, long trunk, wide at the chest and thin at the waist, spine knuckles along the underside
+    body = [(-150, by - 20), (-60, by - 48), (60, by - 62), (125, by - 40), (140, by + 5), (60, by + 52), (-40, by + 36), (-130, by + 24)]
+    pen.poly(body, col)
+    for i in range(8):
+        x = -125 + i * 34
+        pen.poly([(x - 9, by + 24 + 4 * math.sin(i)), (x + 9, by + 26 + 4 * math.sin(i)), (x, by + 52 + 10 * (i % 2))], dk, rim=False)
+    for i in range(5):                                    # ribs showing through the thin skin on its flank
+        pen.line([(-20 + i * 22, by - 34), (-4 + i * 22, by + 8)], 3, mix(col, bone, 0.45))
+    # the knife arm hangs from the far shoulder, elbow out, blade tapping the floor
+    hand = (300, -90 + 60 * (1 - tap))
+    pen.line([(105, by + 20), (330, by + 60), (322, -300), hand], 18, col)
+    pen.poly([(hand[0] - 10, hand[1] - 6), (hand[0] + 10, hand[1] - 6), (hand[0] + 3, hand[1] + 96 * (1 - 0.3 * tap)), (hand[0] - 5, hand[1] + 90 * (1 - 0.3 * tap))], (210, 214, 224))
     pen.line([(hand[0] - 2, hand[1] + 10), (hand[0] + 1, hand[1] + 70)], 3, (255, 255, 255))
     pen.dot(hand[0], hand[1] - 8, 12, (60, 40, 30))
-    # the neck goes down, and the head hangs upside down: jaw on top, eyes below, hair hanging
-    pen.line([(110, -440 + sway * 0.3), (150, -330), (165 + sway, -262)], 40, col)
-    hx0, hy0 = 165 + sway, -225
-    pen.ell(hx0, hy0 - 8, 86, 66, col)
-    pen.poly([(hx0 + 40, hy0 - 40), (hx0 + 175, hy0 - 12), (hx0 + 180, hy0 + 6), (hx0 + 40, hy0 + 2)], dk)  # a long dog muzzle, pointing forward
-    pen.poly([(hx0 - 50, hy0 - 56), (hx0 - 60, hy0 - 120), (hx0 - 10, hy0 - 70)], dk, rim=False)       # ear
-    mo = 22 + 30 * roar
-    pen.poly([(hx0 - 58, hy0 - 34), (hx0 + 150, hy0 - 40 - mo * 0.2), (hx0 + 170, hy0 - 40 - mo), (hx0 - 50, hy0 - 70 - mo * 0.5)], (70, 6, 14), rim=False)
-    for i in range(8):  # a wide grin of teeth
-        x = hx0 - 40 + i * 24
-        pen.poly([(x, hy0 - 36 - mo * 0.2 * i / 7), (x + 11, hy0 - 38 - mo * 0.2 * i / 7), (x + 5, hy0 - 12 - (i % 2) * 8)], (245, 240, 225), rim=False)
-    eye(pen, hx0 + 50, hy0 + 18, 14, sp, st)
-    eye(pen, hx0 - 12, hy0 + 24, 10, sp, st)
-    for i in range(9):  # lank hair hanging down from the forehead
-        pen.line([(hx0 - 60 + i * 14, hy0 + 40), (hx0 - 66 + i * 14 + 6 * math.sin(t * 2 + i), hy0 + 110 + (i % 3) * 20)], 4, (16, 14, 18))
-    pen.poly([(hx0 + 160, hy0 - 20), (hx0 + 178, hy0 - 6), (hx0 + 168, hy0 + 8)], (8, 6, 10), rim=False)  # the nose
+    # a long neck that droops from the chest and curls, so the head hangs low and swings a little
+    hx0, hy0 = 170 + sway * 1.4, -235
+    neck = [(120, by - 10), (175, by + 90), (195 + sway * 0.6, by + 200), (hx0 + 5, hy0 - 70)]
+    for i in range(len(neck) - 1):
+        pen.line([neck[i], neck[i + 1]], 38 - 5 * i, col)
+    # the face: pale, long, hanging, with the eyes it really has and a wide grin of teeth
+    for i in range(9):                                    # lank hair, behind the face and hanging past it
+        pen.line([(hx0 - 58 + i * 14, hy0 - 80), (hx0 - 70 + i * 17 + 8 * math.sin(t * 2 + i), hy0 + 130 + (i % 3) * 26)], 3, (16, 14, 18))
+    pale = mix(col, (206, 196, 184), 0.62)
+    pen.ell(hx0, hy0, 74, 98, pale)
+    pen.poly([(hx0 - 64, hy0 - 46), (hx0 - 30, hy0 - 112), (hx0 + 30, hy0 - 112), (hx0 + 64, hy0 - 46)], dark(pale, 0.82), rim=False)      # a heavy brow
+    n_eyes = eye_count_of(sp)
+    for ox, oy, esz in eye_layout(n_eyes):
+        ex_, ey_ = hx0 + ox * 34, hy0 - 22 + oy * 10
+        pen.ell(ex_, ey_, 20 * esz, 15 * esz, (10, 6, 10), rim=False)                                                                    # a dark socket ...
+        eye(pen, ex_, ey_, 11 * esz, sp, st)                                                                                             # ... with the glowing eye in it
+    mo = 16 + 40 * roar
+    pen.ell(hx0, hy0 + 52, 50, mo * 0.8, (60, 4, 12), rim=False)                                                                         # the mouth, wide open on a roar
+    for i in range(9):
+        x = hx0 - 46 + i * 11.5
+        pen.poly([(x - 5, hy0 + 52 - mo * 0.7), (x + 5, hy0 + 52 - mo * 0.7), (x, hy0 + 52 - mo * 0.7 + 22 + 8 * (i % 2))], (245, 240, 225), rim=False)
+        pen.poly([(x - 5, hy0 + 52 + mo * 0.7), (x + 5, hy0 + 52 + mo * 0.7), (x, hy0 + 52 + mo * 0.7 - 18 - 6 * (i % 2))], (235, 228, 210), rim=False)
 
 
 KINDS["crawler"] = draw_crawler
 KIND_SCALE["crawler"] = 0.9
-HEAD_AT["crawler"] = (160, -230)
+HEAD_AT["crawler"] = (170, -235)
 PRINT_OF["crawler"] = "dots"
 
 
@@ -4323,10 +4345,36 @@ def _smooth(x):
 _RV = {"t0": None, "last": -9.0}
 
 
-def reveal_creature(im, sp, cx, gy, scale, t, lit, facing=1, moving=True, roar=0.2):
+def _crawler_ceiling(im, cx, yc, s, slab=True):
+    """A ceiling for a ceiling crawler to hang from. Its hands and feet grip a surface at height yc: a dark slab across the top of the picture, a
+    pale edge where it ends, the shadow it throws, scuffs where the fingers dig in. Without it the creature seems to float with its arms up."""
+    if yc < -40:
+        return
+    d = ImageDraw.Draw(im, "RGBA")
+    yc = int(min(yc, H - 200))
+    half = int(max(380, 760 * s))
+    x0, x1 = int(cx - half), int(cx + half)
+    if slab:
+        d.rectangle((x0, 0, x1, yc), fill=(16, 12, 15, 245))
+        for k in range(0, half * 2, max(60, int(120 * s))):                              # boards running away, so it reads as a ceiling
+            d.line((x0 + k, 0, x0 + k + (cx - (x0 + k)) * 0.08, yc), fill=(30, 24, 28, 200), width=3)
+        d.rectangle((x0, yc - 6, x1, yc + 2), fill=(70, 58, 62, 255))                    # the pale edge of the slab
+        for q in range(1, 9):                                                            # the shadow it casts downward, fading
+            d.rectangle((x0, yc + 2 + q * 7, x1, yc + 9 + q * 7), fill=(0, 0, 0, int(70 - q * 8)))
+    else:                                                                                # the scene has its own ceiling: only the shadow under the hands
+        for q in range(1, 7):
+            d.ellipse((cx - 260 * s, yc - 4, cx + 260 * s, yc + 10 + q * 9 * s), fill=(0, 0, 0, int(34 - q * 4)))
+    for off in (-230, -120, 110, 240):                                                   # scuffs and dents where the hands and feet grip
+        r = 26 * s + 6
+        d.ellipse((cx + off * s - r, yc - r * 0.35, cx + off * s + r, yc + r * 0.55), fill=(4, 3, 4, 230))
+
+
+def reveal_creature(im, sp, cx, gy, scale, t, lit, facing=1, moving=True, roar=0.2, ceiling=True):
     """The creature as a black silhouette. It sweeps in from the head down, and when `lit` goes on its eyes glow first,
     then the face, then the whole body slowly comes back to colour."""
     s = 1.4 * scale * sp.get("scale", 1.0) * KIND_SCALE.get(sp["kind"], 1.0)
+    if sp.get("kind") == "crawler" and ceiling:
+        _crawler_ceiling(im, cx, gy + CRAWLER_TOP * s, s)
     x0, x1 = int(max(0, cx - 520 * s)), int(min(W, cx + 520 * s))
     y0, y1 = int(max(0, gy - 1250 * s)), int(min(H, gy + 80 * s))
     if x1 - x0 < 4 or y1 - y0 < 4:
@@ -4597,7 +4645,13 @@ def hallway_scene(out, dur, world, sp, cwd=None):
             if popped and fl:
                 for r, a in ((520, 36), (330, 60), (190, 90)):
                     d.ellipse((vx - r, gy - 900 * sc * 1.4 - r * 0.5, vx + r, gy - 900 * sc * 1.4 + r * 1.2), fill=(255, 226, 170, a))
-            reveal_creature(im, sp, vx + 6 * math.sin(t * 0.9), gy, sc, t, 1.0 if (popped and fl) else 0.0, moving=not popped)
+            if sp.get("kind") == "crawler":                               # it comes along the CEILING of the corridor, hands gripping it
+                s_ = 1.4 * sc * sp.get("scale", 1.0) * KIND_SCALE.get("crawler", 1.0)
+                yc_ = (vy - 70) * (1.0 - 0.6 * p ** 1.3)
+                _crawler_ceiling(im, vx + 6 * math.sin(t * 0.9), yc_, s_, slab=False)
+                reveal_creature(im, sp, vx + 6 * math.sin(t * 0.9), yc_ - CRAWLER_TOP * s_, sc, t, 1.0 if (popped and fl) else 0.0, moving=not popped, ceiling=False)
+            else:
+                reveal_creature(im, sp, vx + 6 * math.sin(t * 0.9), gy, sc, t, 1.0 if (popped and fl) else 0.0, moving=not popped)
         if u > 0.9:
             return red_wash(im, 0.2)
     write_video(out, dur, paint, world, cwd, cam_dir=0)

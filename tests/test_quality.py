@@ -89,7 +89,7 @@ g = np.asarray(Image.open(TD / "night_out.png").convert("L"), dtype=np.float32)
 check(f"the finished night picture is bright (mean {g.mean():.0f}) yet has deep darks (2% darkest <= {np.percentile(g, 2):.0f})", g.mean() >= 55 and np.percentile(g, 2) <= 24)
 
 # ---- 4. the voice
-check("narration plays at a steady, slightly lively pace (x1.0 to x1.10; the owner set it to 1.03 on 26 Nov)", 1.0 <= ms.NARR_RATE <= 1.10)
-check("the narrator style asks for energy, not slowness", "brisk" in ms.NARRATOR_STYLE and "Never slow" in ms.NARRATOR_STYLE and "Slow, deliberate" not in ms.NARRATOR_STYLE)
+check("narration plays at a steady, unhurried pace (x0.92 to x1.0; the owner found 1.03 rushed on 29 Nov)", 0.92 <= ms.NARR_RATE <= 1.0)
+check("the narrator style asks for a measured, unhurried pace with feeling (the owner found it rushed on 29 Nov)", "unhurried" in ms.NARRATOR_STYLE and "never rushing" in ms.NARRATOR_STYLE and "Never flat" in ms.NARRATOR_STYLE)
 print("ALL QUALITY CHECKS PASSED" if ok else "SOME CHECKS FAILED")
 sys.exit(0 if ok else 1)
