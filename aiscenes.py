@@ -21,7 +21,7 @@ OW, OH = (1080, 1920) if os.environ.get("OUT_RES", "1440") == "1080" else (1440,
 FPS = 30
 RW, RH = OW // 2, OH // 2          # frames are made at half size (the painted pictures are about that big) and scaled up by ffmpeg: 4x faster
 
-AI = {"on": os.environ.get("AI_SCENES", "1") != "0", "max": int(os.environ.get("AI_MAX", "10")), "used": 0, "fails": 0,
+AI = {"on": os.environ.get("AI_SCENES", "1") != "0", "max": int(os.environ.get("AI_MAX", "14")), "used": 0, "fails": 0,
       "provider": None}
 IMAGE_MODELS = [m for m in os.environ.get("AI_IMAGE_MODELS", "gemini-2.5-flash-image,gemini-2.0-flash-preview-image-generation").split(",") if m]
 MAX_FAILS = 3          # after this many failures in a row the service is treated as down for the rest of the run
@@ -40,7 +40,7 @@ STYLE = {
 def build_prompt(sentence, setting, creature_desc, kind="folklore", beat=""):
     """The picture is made from the sentence itself, so what you see is what is being said."""
     s = " ".join(str(sentence).split())[:300]
-    parts = [f"Scene: {s}"]
+    parts = [f"Illustrate exactly this sentence, showing every subject, animal, object and action it names, clearly visible: {s}"]
     if setting:
         parts.append(f"Place: {setting}")
     if creature_desc:

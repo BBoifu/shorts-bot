@@ -5503,11 +5503,11 @@ def build_folk_main(plan):
         if beat == "breath" and (i == 0 or last or dur < 2.4 or not toon.breath_ok(cur)):     # too short, or the wrong creature: a plain scene instead
             beat = sh["beat"] = "stalk"
         _ai_done = False                                           # AI-painted scene with cinematic motion (falls back to the drawn scene on any problem)
-        if (fmt != "prehistoric" and not sh["insert"] and beat not in RIVER_BEATS and beat not in ("attack", "jump", "aftermath")
+        if (not sh["insert"] and beat not in RIVER_BEATS and beat not in ("attack", "jump", "aftermath")
                 and i != 0 and not last):
             try:
                 import aiscenes
-                _ai_done = aiscenes.scene_clip(sentences[i].get("text", ""), str(settings[i]), str(story.get("creature_look") or story.get("legend_name") or ""),
+                _ai_done = aiscenes.scene_clip(sentences[i].get("text", ""), str(settings[i]), str(story.get("creature_look") or story.get("animal") or story.get("legend_name") or ""),
                                                "modern" if modern else "folklore", beat, out, dur, j, key=GEMINI_API_KEY, cwd=str(WORK))
                 if _ai_done:
                     log(f"Scene {j + 1}: AI-painted ({aiscenes.AI['provider']}), {aiscenes.AI['used']}/{aiscenes.AI['max']} used")
