@@ -5988,6 +5988,9 @@ def build_main():
     prev_shot = None
     vista_done = False
     arm_clock(total)                                                                          # the scenes share one time budget
+    # the four opening clips (the two parents, the meeting, the hybrid) were drawn before the clock was armed, but they are part of the total:
+    # without this the planner thinks 13 seconds more video are still to come and draws the last scenes in the emergency mode for nothing
+    toon.RENDER_PLAN["done"] += float(t["la"] + t["lb"] + t["lm"] + t["lh"])
     scene_tracks = {}
     used_places = []
     for i_, sc_ in enumerate(scenes):         # which scenes must DEMONSTRATE an ability the narration describes
@@ -6018,8 +6021,12 @@ def build_main():
         w.angle = hybrid_angle(i, sc, hunt_at, ANGLES_USED[-1] if ANGLES_USED else None)
         ANGLES_USED.append(w.angle)
         PLACES_USED.append(sc.get("place", place_name))
-        print(f"Scene {i}: {sc['dur']:.1f}s, {sc['kind']}{' host' if sc.get('host') else ''}{' hunt' if i == hunt_at else ''}, action {sentences[sc['si']].get('action')}, "
-              f"camera {w.angle}, eyes {toon.eye_count_of(sh)}, place {loc} | {sentences[sc['si']].get('text', '')[:60]}")
+        _sent = sentences[sc["si"]] if sc.get("si") is not None and sc["si"] < len(sentences) else {}      # the closing "hold" scene has no sentence of its own
+        try:
+            print(f"Scene {i}: {sc['dur']:.1f}s, {sc['kind']}{' host' if sc.get('host') else ''}{' hunt' if i == hunt_at else ''}, action {_sent.get('action')}, "
+                  f"camera {w.angle}, eyes {toon.eye_count_of(sh)}, place {loc} | {_sent.get('text', '')[:60]}")
+        except Exception as e_:        # a log line must never stop a video
+            print("Scene", i, "(log line failed:", e_, ")")
         out = str(WORK / f"toon_s{i}.mp4")
         if sc["kind"] == "hold":
             toon.walk_scene(out, sc["dur"], w, sh, 1, (1.0, 1.15), cwd=WORK, outro=(sh, min(1.5, sc["dur"] * 0.6)))
