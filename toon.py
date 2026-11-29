@@ -10,6 +10,26 @@ import subprocess
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance, ImageChops
 import numpy as np
 
+
+def _plain(v):
+    """A numpy number (for example a scene length that came from the audio analysis) is turned into a normal float: PIL compares a blur
+    radius with (0, 0), and for a numpy number that comparison gives an array and crashes ("truth value of an array is ambiguous")."""
+    return float(v) if isinstance(v, np.generic) else v
+
+
+class _SafeGaussianBlur(ImageFilter.GaussianBlur):
+    def __init__(self, radius=2):
+        super().__init__(_plain(radius) if not isinstance(radius, (tuple, list)) else tuple(_plain(r) for r in radius))
+
+
+class _SafeBoxBlur(ImageFilter.BoxBlur):
+    def __init__(self, radius):
+        super().__init__(_plain(radius) if not isinstance(radius, (tuple, list)) else tuple(_plain(r) for r in radius))
+
+
+ImageFilter.GaussianBlur = _SafeGaussianBlur
+ImageFilter.BoxBlur = _SafeBoxBlur
+
 W, H = 1080, 1920       # drawing size
 # size sent to ffmpeg. The camera zoom is cut straight from the 1080x1920 drawing into this size in ONE step (no second enlargement later),
 # and sharpened according to how much it was enlarged. OUT_RES=1080 gives the old size.
@@ -704,7 +724,7 @@ def traits_on_back(pen, sp, bx, by, bl, bh, ph, st):
             pen.poly([(x - 14, by - bh * 0.42), (x + 14, by - bh * 0.42), (x + 4, by - bh * 0.42 - h)], light(col, 0.15))
     if "fins" in tr:
         pen.poly([(bx - 20, by - bh * 0.4), (bx + 70, by - bh * 0.4), (bx - 10, by - bh * 1.0)], dk)
-    if "mane" in tr:
+    if "mane" in tr and sp.get("name") not in QUAD_PROFILE:
         for i in range(9):
             a = -0.2 + i * 0.5
             pen.ell(bx + bl * 0.38 + math.cos(a) * 55, by - bh * 0.1 + math.sin(a) * 55, 40, 40, mix(col, (80, 40, 10), 0.45))
@@ -754,7 +774,24 @@ def tail(pen, sp, bx, by, bl, bh, ph):
 
 
 REAL = {"on": True}
-REAL_BLOCK = {"shell", "trunk", "longneck", "bigarms", "gills", "crest", "tusks"}
+REAL_BLOCK = {"shell", "trunk", "longneck", "bigarms", "gills", "crest", "tusks", "spikes", "curltail", "bigeyes", "hump"}
+REAL_NOT = {"seal", "crocodile", "chameleon", "gecko", "lizard", "axolotl", "frog", "turtle", "camel", "elephant", "gorilla"}
+# what makes each animal look like itself: body size, shoulder hump, leg thickness, head size, muzzle length, ear style
+NOEAR = {"crocodile", "lizard", "gecko", "chameleon", "turtle", "frog", "axolotl", "seal"}      # these have no pointed ears
+FLATHEAD = {"crocodile": 2.4, "lizard": 1.7, "gecko": 1.5, "chameleon": 1.2, "turtle": 1.0, "axolotl": 1.0, "frog": 1.1, "seal": 1.0}
+QUAD_LOW = {"crocodile": (0.62, 1.2), "lizard": (0.55, 1.05), "gecko": (0.55, 1.0), "chameleon": (0.8, 0.8), "frog": (0.85, 0.7),
+            "axolotl": (0.6, 1.05), "seal": (0.95, 1.15)}      # body height and length factors
+QUAD_PROFILE = {
+    "bear": {"bh": 1.22, "bl": 0.95, "hump": 22, "leg_w": 12, "head": 1.12, "muz": 0.62, "ear": "round", "leg": 0.85},
+    "polar bear": {"bh": 1.2, "bl": 1.02, "hump": 14, "leg_w": 12, "head": 1.0, "muz": 0.7, "ear": "round", "leg": 0.85},
+    "bull": {"bh": 1.28, "bl": 0.95, "hump": 30, "leg_w": 8, "head": 1.1, "muz": 0.7, "ear": "side", "leg": 0.9},
+    "lion": {"bh": 1.06, "hump": 0, "leg_w": 6, "head": 1.05, "muz": 0.62, "ear": "round", "mane": True},
+    "cheetah": {"bh": 0.82, "bl": 1.08, "hump": -6, "leg_w": -6, "head": 0.72, "muz": 0.7, "ear": "round", "leg": 1.1},
+    "fox": {"bh": 0.8, "bl": 0.88, "hump": 0, "leg_w": -7, "head": 0.8, "muz": 1.1, "leg": 0.95},
+    "wolf": {"bh": 1.0, "hump": 8, "leg_w": 0},
+    "hare": {"bh": 0.9, "bl": 0.85, "hump": 18, "leg_w": -6, "head": 0.8, "muz": 0.5, "ear": "long", "leg": 1.05},
+    "boar": {"bh": 1.15, "bl": 0.92, "hump": 26, "leg_w": 4, "head": 1.1, "muz": 0.95, "ear": "side", "leg": 0.7},
+}
 
 
 def _curve(pts, n=6):
@@ -770,10 +807,10 @@ def _curve(pts, n=6):
     return out
 
 
-def _real_body(pen, bx, by, bl, bh, col):
+def _real_body(pen, bx, by, bl, bh, col, hump=0.0):
     """A running animal's torso: deep chest, tucked waist, strong haunch, a dip behind the shoulders."""
     k, v = bl / 330.0, bh / 170.0
-    ctrl = [(-172, -20), (-140, -78), (-70, -86), (0, -70), (85, -98), (150, -84), (186, -30), (168, 52), (110, 104), (40, 52),
+    ctrl = [(-172, -20), (-140, -78), (-70, -86), (0, -70), (85, -98 - hump), (150, -84 - hump * 0.5), (186, -30), (168, 52), (110, 104), (40, 52),
             (-30, 22), (-95, 52), (-150, 62), (-176, 20)]
     pts = [(bx + x * k, by + y * v) for x, y in ctrl]
     pen.poly(_curve(pts), col)
@@ -791,24 +828,31 @@ def draw_quad(pen, sp, ph, st):
     bh = 170 if "shell" not in tr else 150
     if "bigarms" in tr:
         bh = 200
+    real = REAL["on"] and not sp["hybrid"] and not (tr & REAL_BLOCK) and sp.get("name") not in REAL_NOT
+    prof = QUAD_PROFILE.get(sp.get("name"), {}) if real else {}
+    if not real and not sp["hybrid"] and sp.get("name") in QUAD_LOW:
+        bh *= QUAD_LOW[sp["name"]][0]
+        bl *= QUAD_LOW[sp["name"]][1]
+    bh *= prof.get("bh", 1.0)
+    bl *= prof.get("bl", 1.0)
+    legH *= prof.get("leg", 1.0)
     legH *= (1 - 0.5 * crouch)
     bob = -abs(math.sin(ph)) * 9 if moving else math.sin(ph * 0.4) * 3
     bx, by = 0, -legH - bh / 2 + bob
     amp = 0.55 if moving else 0.04
     dk = dark(col, 0.72)
     hy_ = by + bh * 0.28
-    real = REAL["on"] and not sp["hybrid"] and not (tr & REAL_BLOCK)
     hipf, hipr = bl * 0.3, -bl * 0.3
     L1 = max(30, (legH - 4) * 0.5 + bh * 0.1)
     # far legs, tail, body, near legs
     cl = sp["hybrid"]
     _bl = limb_ik if RIG["on"] and moving else limb      # real knees and planted paws while the animal walks
     _kw = {"stride": L1 * 1.0} if _bl is limb_ik else {}
-    _bl(pen, hipf, hy_, ph + math.pi, L1, L1 + 10, 26 if real else 34, dk, amp, claws=cl, **_kw)
-    _bl(pen, hipr, hy_, ph, L1, L1 + 10, 26 if real else 34, dk, amp, claws=cl, **_kw)
+    _bl(pen, hipf, hy_, ph + math.pi, L1, L1 + 10, (26 + prof.get("leg_w", 0)) if real else 34, dk, amp, claws=cl, **_kw)
+    _bl(pen, hipr, hy_, ph, L1, L1 + 10, (26 + prof.get("leg_w", 0)) if real else 34, dk, amp, claws=cl, **_kw)
     tail(pen, sp, bx, by, bl, bh, ph)
     if real:
-        _real_body(pen, bx, by, bl, bh, col)
+        _real_body(pen, bx, by, bl, bh, col, prof.get("hump", 0.0))
     else:
         pen.ell(bx, by, bl / 2, bh / 2, col)
     if "spots" in tr:
@@ -816,22 +860,35 @@ def draw_quad(pen, sp, ph, st):
             pen.dot(bx - bl * 0.35 + (i % 4) * bl * 0.22, by - bh * 0.15 + (i // 4) * bh * 0.4, 10, dark(col, 0.45))
     if "bigarms" in tr:
         pen.ell(bx + bl * 0.3, by + bh * 0.2, 55, 90, dark(col, 0.85))
-    _bl(pen, hipf, hy_, ph, L1, L1 + 10, 30 if real else 38, col, amp, claws=cl, **_kw)
-    _bl(pen, hipr, hy_, ph + math.pi, L1, L1 + 10, 30 if real else 38, col, amp, claws=cl, **_kw)
+    _bl(pen, hipf, hy_, ph, L1, L1 + 10, (30 + prof.get("leg_w", 0)) if real else 38, col, amp, claws=cl, **_kw)
+    _bl(pen, hipr, hy_, ph + math.pi, L1, L1 + 10, (30 + prof.get("leg_w", 0)) if real else 38, col, amp, claws=cl, **_kw)
     if cl:  # old battle scars
         pen.line([(bx - 70, by - 50), (bx - 10, by + 40)], 7, (190, 70, 70))
         pen.line([(bx - 40, by - 60), (bx + 20, by + 30)], 6, (190, 70, 70))
     traits_on_back(pen, sp, bx, by, bl, bh, ph, st)
     # neck and head
     longneck = "longneck" in tr
-    hr = 62 * (1.1 if sp["hybrid"] else 1.0)
+    hr = 62 * (1.1 if sp["hybrid"] else 1.0) * prof.get("head", 1.0)
     nx, ny = bl * 0.36, by - bh * 0.25
     hx, hy = bl * 0.5 + hr * 0.6, by - bh * 0.2 - (170 if longneck else 20) - st.get("headup", 0) * 40 + roar * -20
     if sp["hybrid"] and not longneck:
         hy -= 10
     pen.line([(nx, ny), ((nx + hx) / 2 - 10, (ny + hy) / 2), (hx, hy)], (62 if real else 74) if not longneck else 56, col)
-    if "bigears" in tr:
+    if sp.get("name") in NOEAR and not sp["hybrid"]:
+        pass
+    elif "bigears" in tr:
         pen.ell(hx - hr * 0.5, hy - hr * 0.95, hr * 0.4, hr * 0.9, col)
+    elif real and prof.get("ear") == "round":              # small round ears set on the side of the head
+        pen.ell(hx - hr * 0.55, hy - hr * 0.72, hr * 0.28, hr * 0.28, dark(col, 0.7), rim=False)
+        pen.ell(hx - hr * 0.2, hy - hr * 0.78, hr * 0.3, hr * 0.3, col)
+        pen.ell(hx - hr * 0.2, hy - hr * 0.78, hr * 0.16, hr * 0.16, dark(col, 0.55), rim=False)
+    elif real and prof.get("ear") == "side":               # ears out to the side
+        pen.poly([(hx - hr * 0.7, hy - hr * 0.2), (hx - hr * 1.3, hy - hr * 0.55), (hx - hr * 0.5, hy - hr * 0.55)], dark(col, 0.7), rim=False)
+        pen.poly([(hx - hr * 0.5, hy - hr * 0.5), (hx - hr * 0.95, hy - hr * 1.1), (hx - hr * 0.1, hy - hr * 0.6)], col)
+    elif real and prof.get("ear") == "long":               # long upright ears
+        pen.poly([(hx - hr * 0.7, hy - hr * 0.4), (hx - hr * 0.9, hy - hr * 2.3), (hx - hr * 0.3, hy - hr * 0.5)], dark(col, 0.7), rim=False)
+        pen.poly([(hx - hr * 0.5, hy - hr * 0.5), (hx - hr * 0.5, hy - hr * 2.5), (hx, hy - hr * 0.55)], col)
+        pen.poly([(hx - hr * 0.42, hy - hr * 0.7), (hx - hr * 0.42, hy - hr * 2.2), (hx - hr * 0.1, hy - hr * 0.7)], dark(col, 0.6), rim=False)
     elif real:                                             # two tall pointed ears, the far one darker
         pen.poly([(hx - hr * 0.75, hy - hr * 0.45), (hx - hr * 0.55, hy - hr * 1.6), (hx - hr * 0.1, hy - hr * 0.6)], dark(col, 0.7), rim=False)
         pen.poly([(hx - hr * 0.55, hy - hr * 0.5), (hx - hr * 0.2, hy - hr * 1.7), (hx + hr * 0.2, hy - hr * 0.55)], col)
@@ -842,14 +899,31 @@ def draw_quad(pen, sp, ph, st):
         pen.poly([(hx - hr * 0.1, hy - hr * 0.7), (hx + hr * 0.1, hy - hr * 2.0), (hx + hr * 0.45, hy - hr * 0.75)], (225, 215, 190))
         pen.poly([(hx - hr * 0.7, hy - hr * 0.55), (hx - hr * 0.8, hy - hr * 1.7), (hx - hr * 0.3, hy - hr * 0.7)], (205, 195, 170))
     sl = 1.9 if "longsnout" in tr else 1.0
+    if real and prof.get("mane"):                              # a lion's mane: a dark ruff behind and around the head
+        pen.ell(hx - hr * 0.15, hy + hr * 0.12, hr * 1.5, hr * 1.4, mix(col, (70, 40, 15), 0.55))
+        pen.ell(hx - hr * 0.25, hy + hr * 0.2, hr * 1.2, hr * 1.1, mix(col, (70, 40, 15), 0.35), rim=False)
     if real:                                               # a skull and a tapering muzzle, not a ball and an egg
         pen.ell(hx, hy, hr * 0.9, hr * 0.74, col)
-        mz = hr * 1.75 * (1.0 + 0.25 * (sl - 1.0))
+        mz = hr * 1.75 * prof.get("muz", 1.0) * (1.0 + 0.25 * (sl - 1.0))
         pen.poly(_curve([(hx + hr * 0.2, hy - hr * 0.34), (hx + hr * 0.9, hy - hr * 0.22), (hx + mz, hy + hr * 0.02),
                           (hx + mz - hr * 0.05, hy + hr * 0.32), (hx + hr * 0.9, hy + hr * 0.62), (hx + hr * 0.2, hy + hr * 0.7)], 5),
                  mix(col, (255, 255, 255), 0.06))
         pen.dot(hx + mz - hr * 0.04, hy + hr * 0.06, hr * 0.15, (22, 18, 20))                       # the nose
         pen.line([(hx + hr * 0.12, hy - hr * 0.45), (hx + hr * 0.6, hy - hr * 0.36)], 6, dark(col, 0.6))   # the brow
+    elif sp.get("name") in FLATHEAD and not sp["hybrid"]:   # a reptile / amphibian / seal head: flat and wedge-shaped, no ears, no wolf snout
+        L = FLATHEAD[sp["name"]]
+        pen.poly(_curve([(hx - hr * 0.75, hy - hr * 0.4), (hx + hr * 0.5, hy - hr * 0.42), (hx + hr * L, hy - hr * 0.16), (hx + hr * L + hr * 0.08, hy + hr * 0.12),
+                         (hx + hr * 0.5, hy + hr * 0.5), (hx - hr * 0.7, hy + hr * 0.56)], 5), col)
+        pen.line([(hx + hr * 0.3, hy + hr * 0.3), (hx + hr * L, hy + hr * 0.22)], 5, dark(col, 0.55))
+        pen.dot(hx + hr * L - hr * 0.05, hy - hr * 0.06, hr * 0.1, (20, 18, 16))
+        if sp["name"] == "frog":
+            pen.ell(hx + hr * 0.25, hy - hr * 0.5, hr * 0.4, hr * 0.36, col)
+        if sp["name"] == "seal":
+            for k_ in (-1, 0, 1):
+                pen.line([(hx + hr * 0.7, hy + hr * (0.18 + 0.1 * k_)), (hx + hr * 1.4, hy + hr * (0.1 + 0.28 * k_))], 3, (235, 235, 225))
+        if sp["name"] in ("crocodile", "lizard", "gecko"):
+            for k_ in range(4):
+                pen.poly([(hx + hr * (0.4 + 0.3 * k_), hy - hr * 0.4), (hx + hr * (0.5 + 0.3 * k_), hy - hr * 0.62), (hx + hr * (0.6 + 0.3 * k_), hy - hr * 0.4)], dark(col, 0.8), rim=False)
     else:
         pen.ell(hx, hy, hr, hr * 0.85, col)
         pen.ell(hx + hr * 0.85, hy + hr * 0.25, hr * 0.75 * sl, hr * 0.42, mix(col, (255, 255, 255), 0.08))
@@ -863,7 +937,7 @@ def draw_quad(pen, sp, ph, st):
         for i in range(3):
             pen.line([(hx - hr * 0.55, hy - hr * 0.2 + i * 18), (hx - hr * 1.2, hy - hr * 0.5 + i * 24)], 10,
                      mix(col, (255, 120, 140), 0.6))
-    if not real:
+    if not real and not (sp.get("name") in FLATHEAD and not sp["hybrid"]):
         if "bigears" not in tr:                                # an inner ear, a dark nose, a brow line, a pale chest: it reads as an animal, not a blob
             pen.poly([(hx - hr * 0.42, hy - hr * 0.74), (hx - hr * 0.12, hy - hr * 1.2), (hx + hr * 0.02, hy - hr * 0.76)], dark(col, 0.55), rim=False)
         pen.dot(hx + hr * 0.85 + hr * 0.75 * sl, hy + hr * 0.12, hr * 0.17, (25, 20, 24))
@@ -871,15 +945,134 @@ def draw_quad(pen, sp, ph, st):
         pen.ell(bx + bl * 0.36, by + bh * 0.3, bl * 0.1, bh * 0.2, mix(col, (255, 255, 255), 0.05), rim=False)
     eye(pen, hx + hr * 0.38, hy - hr * 0.16, hr * (0.28 if "bigeyes" not in tr else 0.4), sp, st)
     if real:
-        mouth(pen, hx + hr * 1.55 + (hr * 0.3 if "longsnout" in tr else 0), hy + hr * 0.4, hr * 0.9, roar, sp)
+        mouth(pen, hx + hr * (0.8 + 0.75 * prof.get("muz", 1.0)) + (hr * 0.3 if "longsnout" in tr else 0), hy + hr * 0.4, hr * 0.9 * min(1.0, 0.45 + 0.55 * prof.get("muz", 1.0)), roar, sp)
+    elif sp.get("name") in FLATHEAD and not sp["hybrid"]:
+        mouth(pen, hx + hr * FLATHEAD[sp["name"]] - hr * 0.1, hy + hr * 0.2, hr * 0.5 * FLATHEAD[sp["name"]] ** 0.6, roar, sp)
     else:
         mouth(pen, hx + hr * 0.9 + (hr * 0.5 if "longsnout" in tr else 0), hy + hr * 0.4, hr * 0.9, roar, sp)
     if "extra_float" in tr and not sp["hybrid"]:
         pass
 
 
+BIRD_REAL = {"on": True}
+REAL_BIRDS = ("eagle", "owl", "penguin", "bat", "hummingbird")
+
+
+def _feather(pen, x, y, ang, L, w, col):
+    """One feather: a long, rounded blade from (x, y) in direction `ang`."""
+    ca, sa = math.cos(ang), math.sin(ang)
+    px, py = -sa, ca
+    pts = [(x + px * w * 0.35, y + py * w * 0.35), (x + ca * L * 0.55 + px * w * 0.5, y + sa * L * 0.55 + py * w * 0.5),
+           (x + ca * L, y + sa * L), (x + ca * L * 0.55 - px * w * 0.5, y + sa * L * 0.55 - py * w * 0.5), (x - px * w * 0.35, y - py * w * 0.35)]
+    pen.poly(pts, col, rim=False)
+    pen.line([(x, y), (x + ca * L * 0.95, y + sa * L * 0.95)], 2, dark(col, 0.7))
+
+
+def _real_bird(pen, sp, ph, st):
+    """Eagle, owl, penguin, bat and hummingbird with a real build: a feathered body, layered wings, a tail fan, talons, a proper head."""
+    name, col = sp.get("name"), sp["color"]
+    flying = "flying" in sp["traits"]
+    flap = math.sin(ph * (3.0 if flying else 1.0))
+    t = st.get("t", 0)
+    dk, lt = dark(col, 0.72), mix(col, (255, 255, 255), 0.25)
+    if name == "penguin":
+        by = -170 - abs(math.sin(ph)) * 6
+        for k in (0, 1):
+            pen.poly([(-5 + k * 40, by + 150), (28 + k * 40, by + 168), (-20 + k * 40, by + 172)], (236, 150, 50), rim=False)   # webbed feet
+        pen.poly(_curve([(-30, by - 150), (60, by - 120), (92, by - 20), (80, by + 90), (20, by + 160), (-60, by + 140), (-90, by + 40), (-80, by - 70)], 5), (24, 28, 38))
+        pen.poly(_curve([(10, by - 105), (62, by - 60), (66, by + 30), (40, by + 120), (0, by + 140), (-20, by + 60), (-14, by - 40)], 5), (238, 238, 232), rim=False)
+        pen.poly(_curve([(-40, by - 60), (-100, by - 10 + 20 * flap), (-120, by + 60 + 20 * flap), (-70, by + 40)], 4), dk)     # flipper
+        pen.ell(32, by - 150, 52, 48, (24, 28, 38))
+        pen.poly([(66, by - 160), (128, by - 142), (66, by - 132)], (240, 160, 50))
+        pen.ell(20, by - 120, 40, 16, (240, 196, 70), rim=False)                                                                  # the yellow patch on the neck
+        eye(pen, 46, by - 166, 10, sp, st)
+        return True
+    if name == "hummingbird":
+        by = -260 + 18 * math.sin(ph * 0.9)
+        pen.poly(_curve([(-70, by - 24), (-20, by - 36), (40, by - 22), (50, by + 10), (0, by + 34), (-60, by + 14)], 5), col)
+        pen.poly([(-60, by), (-170, by + 20), (-150, by + 34), (-52, by + 18)], dk, rim=False)                                      # tail
+        pen.ell(-6, by + 12, 38, 16, lt, rim=False)
+        for sgn, a0 in ((1, -1.7), (-1, -1.4)):                                                                                  # a blur of wings
+            for k in range(3):
+                _feather(pen, -10, by - 22, a0 + 0.5 * flap * 1.2 + 0.18 * k, 150 - 14 * k, 26, mix(col, (255, 255, 255), 0.45 - 0.1 * k))
+        pen.ell(60, by - 14, 28, 26, col)
+        pen.poly([(80, by - 16), (260, by - 2), (82, by - 6)], (40, 34, 36), rim=False)                                          # the long thin beak
+        eye(pen, 68, by - 20, 6, sp, st)
+        return True
+    if name == "bat":
+        by = -250 - 30 * math.sin(ph * 0.7)
+        pen.poly(_curve([(-50, by - 30), (10, by - 40), (50, by - 10), (30, by + 40), (-20, by + 60), (-60, by + 20)], 5), dk)
+        for sgn in (-1, 1):                                    # the far wing first, then the near one
+            th = 0.45 + 0.85 * flap - (0.28 if sgn < 0 else 0.0)
+            L = 330
+            S = (-4 + 18 * (sgn < 0), by - 12)
+            def at(r, a, dy=0.0):
+                return (S[0] - L * r * math.cos(a), S[1] - L * r * math.sin(a) + dy)
+            T, M1, M2 = at(1.0, th), at(0.74, th - 0.3, 30), at(0.42, th - 0.62, 60)
+            pen.poly([S, T, M1, M2, (-14, by + 46)], mix(col, (46, 34, 56), 0.55 if sgn > 0 else 0.3), rim=False)
+            for q in (T, M1, M2):
+                pen.line([S, q], 5, dark(col, 0.5))
+            pen.line([S, at(0.5, th + 0.15)], 7, dark(col, 0.5))
+        pen.ell(70, by - 30, 40, 36, col)
+        pen.poly([(48, by - 54), (58, by - 110), (80, by - 56)], dk)
+        pen.poly([(76, by - 54), (96, by - 104), (104, by - 48)], dk)
+        eye(pen, 84, by - 34, 8, sp, st)
+        pen.poly([(98, by - 20), (116, by - 8), (94, by - 6)], (230, 225, 215), rim=False)
+        return True
+    # eagle and owl: perched or flying
+    big = 1.25 if name == "eagle" else 1.0
+    y0 = -240 - 40 * math.sin(ph * 0.7) if flying else -170
+    by = y0 - (0 if flying else abs(math.sin(ph)) * 4)
+    body = [(-130, by + 30), (-60, by - 70), (30, by - 90), (86, by - 40), (80, by + 40), (20, by + 110), (-50, by + 90)] if name == "eagle" else \
+           [(-70, by + 60), (-60, by - 70), (20, by - 100), (70, by - 40), (70, by + 50), (10, by + 120), (-40, by + 100)]
+    sc = big
+    body = [(x * sc, by + (y - by) * sc) for x, y in body]
+    if not flying:                                                                                                              # legs with talons
+        for k in (0, 1):
+            lx = -10 + k * 34
+            pen.line([(lx, by + 90 * sc), (lx + 4, by + 150)], 12, (226, 176, 60))
+            for tt in (-1, 0, 1):
+                pen.line([(lx + 4, by + 150), (lx + 4 + 22 + tt * 4, by + 156 + tt * 6)], 7, (226, 176, 60))
+                pen.poly([(lx + 4 + 22 + tt * 4, by + 152 + tt * 6), (lx + 36 + tt * 4, by + 164 + tt * 6), (lx + 22 + tt * 4, by + 160 + tt * 6)], (40, 36, 34), rim=False)
+    for k in range(5):                                                                                                          # tail fan
+        _feather(pen, body[0][0] + 30, body[0][1], math.pi + 0.5 - k * 0.26, 140 * sc, 34, mix(col, (30, 22, 18), 0.25 + 0.1 * (k % 2)))
+    pen.poly(_curve(body, 5), col)
+    chest = mix(col, (240, 230, 210), 0.55 if name == "owl" else 0.35)
+    pen.ell(40 * sc, by + 20 * sc, 42 * sc, 62 * sc, chest, rim=False)
+    if name == "owl":                                                                                                            # barring on the chest
+        for k in range(4):
+            pen.line([(14 + 8 * k, by - 20 + 28 * k), (66 - 6 * k, by - 10 + 28 * k)], 5, dark(col, 0.65))
+    # the wing: layered flight feathers, raised or folded
+    wa = (-1.95 + 0.8 * flap) if flying else (2.78 + 0.05 * flap)
+    sx, sy = -20 * sc, by - 40 * sc
+    for k in range(7):
+        _feather(pen, sx - 14 * k * 0.4, sy + 8 * k * 0.5, wa + k * (0.15 if flying else -0.045), (280 if flying else 175) * sc - (12 if flying else 8) * k, 46 if flying else 38, mix(col, (25, 18, 14), 0.1 + 0.07 * (k % 3)))
+    pen.ell(sx + 10, sy + 14, 62 * sc, 36 * sc, dark(col, 0.85), rim=False)
+    # the head
+    hx, hy = 64 * sc, by - 96 * sc
+    if name == "owl":
+        hx, hy = 40, by - 112
+        pen.ell(hx, hy, 70, 62, col)
+        pen.poly([(hx - 52, hy - 40), (hx - 40, hy - 92), (hx - 14, hy - 50)], dark(col, 0.8))
+        pen.poly([(hx + 14, hy - 50), (hx + 40, hy - 92), (hx + 52, hy - 36)], dark(col, 0.8))
+        pen.ell(hx - 4, hy + 4, 56, 48, mix(col, (245, 235, 215), 0.7), rim=False)                                               # the facial disc
+        eye(pen, hx + 12, hy - 4, 17, sp, st)
+        eye(pen, hx - 30, hy - 4, 15, sp, st)
+        pen.poly([(hx - 6, hy + 4), (hx + 12, hy + 34), (hx - 16, hy + 34)], (232, 196, 92), rim=False)
+    else:
+        pen.ell(hx, hy, 46 * sc, 42 * sc, mix(col, (245, 240, 230), 0.75))                                                       # the white head of a bald eagle
+        pen.poly([(hx + 28 * sc, hy - 8), (hx + 96 * sc, hy + 14), (hx + 84 * sc, hy + 40), (hx + 70 * sc, hy + 30), (hx + 66 * sc, hy + 46), (hx + 26 * sc, hy + 20)], (240, 190, 50))   # a hooked beak
+        pen.line([(hx - 10, hy - 22), (hx + 40, hy - 12)], 7, dark(col, 0.5))                                                    # the heavy brow
+        eye(pen, hx + 24 * sc, hy - 6, 10, sp, st)
+    return True
+
+
 def draw_bird(pen, sp, ph, st):
     tr, col = sp["traits"], sp["color"]
+    if BIRD_REAL["on"] and not sp["hybrid"] and sp.get("name") in REAL_BIRDS and _real_bird(pen, sp, ph, st):
+        return
+    if BUG_REAL["on"] and not sp["hybrid"] and sp.get("name") == "dragonfly" and _real_bug(pen, sp, ph, st):
+        return
     flying = "flying" in tr
     flap = math.sin(ph * (3.0 if flying else 1.0))
     y0 = -230 - 40 * math.sin(ph * 0.7) if flying else -150
@@ -981,8 +1174,117 @@ def draw_snake(pen, sp, ph, st):
     mouth(pen, hx + 70, hy - 5, 70, st.get("roar", 0), sp)
 
 
+BUG_REAL = {"on": True}
+REAL_BUGS = ("ant", "spider", "scorpion", "crab", "dragonfly")
+
+
+def _jleg(pen, hx, hy, ph, dirx, reach, rise, w, col):
+    """A jointed insect/spider leg: hip, a high knee, a foot that steps on the ground."""
+    st_ = math.sin(ph)
+    fx = hx + dirx * reach + 22 * st_
+    fy = -max(0.0, 20 * math.cos(ph))
+    kx, ky = hx + dirx * reach * 0.45, hy - rise
+    pen.line([(hx, hy), (kx, ky), (fx, fy)], w, col)
+    pen.dot(kx, ky, w * 0.6, col)
+
+
+def _real_bug(pen, sp, ph, st):
+    name, col = sp.get("name"), sp["color"]
+    dk, lt = dark(col, 0.7), mix(col, (255, 255, 255), 0.18)
+    if name == "spider":
+        y0 = -135
+        for side in (0, 1):
+            for i in range(4):
+                a = (-1.0 + i * 0.75) if True else 0
+                dirx = [1.0, 0.8, -0.7, -1.1][i]
+                _jleg(pen, 40 - i * 22, y0 + 8, ph + i * 1.3 + side * math.pi, dirx, 190 + 14 * (i % 2), 100 + 10 * i, 9 if side else 8, dk if side == 0 else col)
+        pen.ell(-95, y0 + 6, 112, 86, col)                                                                                     # the abdomen
+        pen.poly([(-150, y0 - 20), (-60, y0 - 20), (-105, y0 + 55)], mix(col, (200, 40, 30), 0.5), rim=False)                  # a pale hourglass mark
+        pen.ell(48, y0 - 4, 66, 50, lt)                                                                                         # the front body
+        for k in range(2):
+            pen.line([(86 + k * 18, y0 + 24), (102 + k * 18, y0 + 66)], 10, dk)                                                 # fangs
+        for k in range(4):
+            pen.dot(72 + k * 7, y0 - 20 + (k % 2) * 10, 7 if k < 2 else 5, (230, 230, 225))                                     # a cluster of eyes
+        pen.dot(74, y0 - 18, 6, (20, 10, 12))
+        return True
+    if name == "ant":
+        y0 = -85
+        for side in (0, 1):
+            for i in range(3):
+                _jleg(pen, 10 + i * 26 - 20, y0 + 8, ph + i * 2.1 + side * math.pi, [1.0, 0.1, -1.0][i], 110, 80, 8, dk if side == 0 else col)
+        pen.ell(-105, y0 + 10, 82, 56, col)                                                                                    # the abdomen
+        pen.line([(-50, y0 + 6), (-10, y0 - 6)], 14, dk)                                                                       # the narrow waist
+        pen.ell(10, y0 - 6, 44, 34, lt)                                                                                        # the thorax
+        pen.ell(92, y0 - 16, 48, 40, col)                                                                                      # the head
+        pen.line([(110, y0 - 44), (150, y0 - 100), (190, y0 - 90)], 6, dk)                                                      # antennae with an elbow
+        pen.line([(100, y0 - 44), (130, y0 - 110), (172, y0 - 120)], 6, dk)
+        pen.poly([(126, y0 - 4), (170, y0 + 10), (132, y0 + 24)], dk, rim=False)                                                # mandibles
+        eye(pen, 108, y0 - 26, 8, sp, st)
+        return True
+    if name == "scorpion":
+        y0 = -64
+        for side in (0, 1):
+            for i in range(4):
+                _jleg(pen, -40 + i * 38, y0 + 6, ph + i * 1.5 + side * math.pi, [1.0, 0.5, -0.5, -1.0][i], 120, 55, 7, dk if side == 0 else col)
+        pen.ell(-10, y0, 105, 40, col)
+        tail_pts = [(-90, y0 - 8), (-150, y0 - 50), (-170, y0 - 120), (-130, y0 - 185), (-60, y0 - 200), (-8, y0 - 160)]      # the tail arches over the back
+        pen.line(tail_pts, 26, col)
+        for k, (tx, ty) in enumerate(tail_pts[1:]):
+            pen.ell(tx, ty, 20 - 1.5 * k, 17 - 1.2 * k, mix(col, (255, 255, 255), 0.05 * k))
+        pen.poly([(-22, y0 - 160), (-2, y0 - 120), (8, y0 - 170)], (232, 222, 200), rim=False)                                  # the sting
+        pen.ell(104, y0 - 4, 34, 28, lt)
+        for sgn, off in ((1, 0), (-1, 1)):                                                                                      # two claws held forward
+            bx_, by_ = 130, y0 - 6 + sgn * 8
+            pen.line([(100, y0 - 4), (bx_ + 54, by_ - 34 * sgn - 26), (bx_ + 100, by_ - 20 * sgn - 30)], 14, dk if off else col)
+            op = 0.35 + 0.15 * math.sin(ph * 2 + off)
+            pen.poly([(bx_ + 100, by_ - 20 * sgn - 30 - 14), (bx_ + 180, by_ - 20 * sgn - 30 - 34 * op - 8), (bx_ + 140, by_ - 20 * sgn - 30 + 4), (bx_ + 96, by_ - 20 * sgn - 30 + 10)], col)
+            pen.poly([(bx_ + 100, by_ - 20 * sgn - 30 + 8), (bx_ + 176, by_ - 20 * sgn - 30 + 30 * op + 6), (bx_ + 130, by_ - 20 * sgn - 30 + 22), (bx_ + 96, by_ - 20 * sgn - 30 + 24)], lt)
+        eye(pen, 112, y0 - 18, 6, sp, st)
+        return True
+    if name == "crab":
+        y0 = -92
+        for side in (-1, 1):
+            for i in range(3):
+                _jleg(pen, side * (40 + i * 24), y0 + 18, ph * 1.3 + i * 1.3 + (0 if side > 0 else math.pi), side * 1.0, 120 + 12 * i, 70, 10, dk)
+        pen.poly(_curve([(-160, y0 + 10), (-130, y0 - 54), (0, y0 - 74), (130, y0 - 54), (160, y0 + 10), (110, y0 + 56), (-110, y0 + 56)], 5), col)
+        pen.ell(0, y0 - 26, 100, 30, lt, rim=False)
+        for k in (-1, 1):
+            pen.line([(k * 50, y0 - 50), (k * 56, y0 - 100)], 8, dk)
+            pen.dot(k * 56, y0 - 108, 13, (235, 235, 225))
+            pen.dot(k * 56 + 3, y0 - 108, 6, (15, 12, 12))
+            ax = k * 205
+            sw = 12 * math.sin(ph * 2 + k)
+            pen.line([(k * 120, y0 - 8), (ax, y0 - 80 + sw), (ax + k * 24, y0 - 150)], 22, dk)
+            op = 0.45 + 0.3 * math.sin(ph * 2 + k)                                                                               # the claws open and close
+            cx_, cy_ = ax + k * 24, y0 - 150
+            pen.poly(_curve([(cx_, cy_ + 16), (cx_ + k * 70, cy_ - 40 * op - 6), (cx_ + k * 96, cy_ - 46 * op - 34), (cx_ + k * 20, cy_ - 36)], 4), col)
+            pen.poly(_curve([(cx_, cy_ + 16), (cx_ + k * 74, cy_ + 20 * op + 10), (cx_ + k * 92, cy_ + 10 * op - 14), (cx_ + k * 20, cy_ - 20)], 4), lt)
+        return True
+    if name == "dragonfly":
+        by = -240 + 14 * math.sin(ph * 0.8)
+        fl = math.sin(ph * 6)
+        for k, (wx, sgn) in enumerate(((10, -1), (-30, -1), (10, 1), (-30, 1))):                                               # four veined glassy wings
+            a = (-1.45 if k < 2 else -1.8) + 0.35 * fl * (1 if k % 2 == 0 else -1)
+            ca, sa = math.cos(a), math.sin(a)
+            Lw = 240
+            pts = [(wx, by - 10), (wx + ca * Lw * 0.5 - sa * 22, by - 10 + sa * Lw * 0.5 + ca * 22), (wx + ca * Lw, by - 10 + sa * Lw), (wx + ca * Lw * 0.5 + sa * 22, by - 10 + sa * Lw * 0.5 - ca * 22)]
+            pen.poly(pts, mix((205, 235, 240), col, 0.15), rim=False)
+            for v in (0.3, 0.6):
+                pen.line([(wx, by - 10), (wx + ca * Lw * 0.95 - sa * 14 * v * 2, by - 10 + sa * Lw * 0.95)], 2, (110, 150, 160))
+        for k in range(9):                                                                                                      # a long segmented body
+            pen.ell(-170 + k * 24, by + 4 + 4 * math.sin(k * 0.5 + ph), 20 - k * 0.4, 9, mix(col, (30, 60, 90), 0.4 * (k % 2)))
+        pen.ell(-4, by, 38, 20, dk)
+        pen.ell(56, by - 4, 34, 30, col)
+        pen.dot(70, by - 14, 22, mix(col, (255, 255, 255), 0.2))
+        pen.dot(76, by - 16, 9, (20, 24, 30))
+        return True
+    return False
+
+
 def draw_bug(pen, sp, ph, st):
     tr, col = sp["traits"], sp["color"]
+    if BUG_REAL["on"] and not sp["hybrid"] and sp.get("name") in REAL_BUGS and _real_bug(pen, sp, ph, st):
+        return
     nl = 4 if "eight" in tr else 3
     y0 = -90
     for side in (0, 1):
@@ -1007,6 +1309,8 @@ def draw_bug(pen, sp, ph, st):
 
 def draw_crab(pen, sp, ph, st):
     col = sp["color"]
+    if BUG_REAL["on"] and not sp["hybrid"] and sp.get("name") == "crab" and _real_bug(pen, sp, ph, st):
+        return
     y0 = -100
     for side in (-1, 1):
         for i in range(3):
@@ -5218,7 +5522,7 @@ def _fur_tile():
 def _fur_skin(layer, sp):
     """Fur for four-legged animals, without touching their shapes: fine hair strokes, a darker back and a paler belly and legs, a dark edge
     where the body turns from the light, a soft bright rim on top. Only recolours pixels the animal already covers."""
-    if not FUR["on"] or sp.get("kind") not in FUR_KINDS or sp.get("hybrid"):
+    if not FUR["on"] or sp.get("kind") not in FUR_KINDS or sp.get("hybrid") or sp.get("name") in NOEAR:   # reptiles and amphibians have no fur
         return layer
     import numpy as np
     box = layer.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox()

@@ -4016,13 +4016,13 @@ MODERN_WORDS = (("vista", ("waterfall", "from the cave", "out of the cave", "mou
                 ("rise", ("trench", "rose out", "rose from", "rose from the", "emerged from", "surfaced", "from the deep", "rising from", "mountain of")),
                 ("tsunami", ("tsunami", "wall of water", "great wave")), ("tornado", ("tornado", "twister", "funnel")),
                 ("lava", ("lava", "volcano", "magma", "erupt")), ("giant", ("giant", "titan", "towering", "colossal", "feet tall")),
-                ("ocean", ("ship", "boat", "ocean", "the sea", "trawler")), ("lake", ("lake", "dock", "pond")),
+                ("ocean", ("ship", "boat", "ocean", "the sea", "trawler")), ("lake", ("lake", "dock", "pond", "swam", "swim", "river", "stream", "drowned", "sank", "sinking", "the water", "waves")),
 ("stairs", ("stairs", "steps down", "went down", "creak")), ("basement", ("basement", "cellar", "flashlight")),
                 ("cctv", ("camera", "footage", "screen", "monitor", "recording")), ("hallway", ("hall", "corridor", "lights", "floor", "plaster", "wall", "ceiling", "pulled itself")),
                 ("door", ("door", "knock", "peephole")), ("window", ("window", "glass")), ("curtain", ("curtain",)),
-                ("dig", ("dig ", "digging", "dug ", "unearth", "shovel")), ("fly", ("flew", "flying", "wings", "soared", "took off")),
+                ("dig", ("dig ", "digging", "dug ", "unearth", "shovel", "buried", "burying", "bury ")), ("fly", ("flew", "flying", "wings", "soared", "took off", "swooped")),
                 ("woods", ("wood", "forest", "trees", "trail", "campsite")), ("neighbour", ("neighbor", "neighbour", "next door")),
-                ("lamp", ("lamp", "wish", "genie", "smoke")), ("road", ("drive", "driving", "headlights", "highway", "car ")),
+                ("lamp", ("lamp", "wish", "genie", "smoke")), ("road", ("drive", "driving", "drove", "headlights", "highway", "car ")),
                 ("mirror", ("mirror", "reflection")),
                 ("bedroom", ("bed", "clock", "awake", "sleep", "night", "tapping")))
 MODERN_FILL = ("bedroom", "hallway", "cctv", "door", "stairs", "basement", "window", "curtain")
@@ -4200,7 +4200,13 @@ def assign_modern_beats(sentences, stype=None):
         if said and (said not in STORY_NATURE or stype in NATURE_TYPES) and s.get("speaker", "narrator") == "narrator":
             b = said                                    # what the sentence SAYS decides the picture, not a guess
         if b not in MODERN_SCENES and s.get("speaker") != "host":
-            b = next((name for name, words in MODERN_WORDS if any(w in low for w in words)), fresh_order(MODERN_FILL)[i % len(MODERN_FILL)])
+            b = next((name for name, words in MODERN_WORDS if any(w in low for w in words)), None)
+            if b is None:                                # no drawn scene for what this sentence says: a neutral house shot, and it is logged
+                b = fresh_order(MODERN_FILL)[i % len(MODERN_FILL)]
+                try:
+                    print(f"No drawn scene for sentence {i + 1}: '{s['text'][:60]}' (using {b})", flush=True)
+                except Exception:
+                    pass
         if s.get("speaker") == "host" and 0 < i < n - 1:
             b = "hosts"                                 # the two hosts react to what was just narrated
         elif not hits_ and frame_line(s) and 0 < i < n - 1 and beats[-1:] != ["hosts"] and beats.count("hosts") < 4 and sentences[i + 1].get("speaker") != "host":
@@ -4211,9 +4217,15 @@ def assign_modern_beats(sentences, stype=None):
     beats[-1] = "jump"
     special = ("woods", "neighbour", "lamp", "road", "mirror", "dig", "fly", "ocean", "lake", "lava", "tornado", "tsunami", "giant")
     final = "giant" if stype in NATURE_TYPES else "jump"
+    said_ok, used_sp = ("dig", "fly", "ocean", "lake", "road", "woods", "mirror"), {}
+    words_of = dict(MODERN_WORDS)
     for i, b in enumerate(beats):  # the special places only appear in stories built around them
         if b in STORY_SCENES and b not in STORY_NATURE:
             continue                                   # radio / tower log / eyes through glass fit any story that says so
+        if (b in said_ok and used_sp.get(b, 0) < 2 and not (place and b in place) and sentences[i].get("speaker", "narrator") == "narrator"
+                and any(w in sentences[i]["text"].lower() for w in words_of.get(b, ()))):
+            used_sp[b] = used_sp.get(b, 0) + 1         # the narrator SAYS it (swam, dug, flew, drove...): the picture shows it, even in a house story
+            continue
         if b in special and (not place or b not in place) or (b in STORY_NATURE and (not place or b not in place)):
             beats[i] = fill[i % len(fill)]
     if place and place[0] not in beats:
@@ -5034,6 +5046,7 @@ def folk_sound_events(durs, beats, impacts, sounds, hits=None, quiet=None, origi
             ev.append({"file": sounds["tap"], "at": at + 0.9, "vol": 0.8})
             ev.append({"file": sounds["tap"], "at": at + 1.5, "vol": 0.8})
         elif beats[i] == "breath":                  # a faint heartbeat that quickens, and a rush of air on every breath out
+            import toon                                 # (this function is outside the render function, where toon is imported)
             P_ = toon.BREATH["period"]
             for q in range(int(d / P_) + 1):
                 if 0.4 * P_ + q * P_ < d - 0.2:
@@ -5485,7 +5498,21 @@ def build_folk_main(plan):
             sh["beat"] = beat
         if beat == "breath" and (i == 0 or last or dur < 2.4 or not toon.breath_ok(cur)):     # too short, or the wrong creature: a plain scene instead
             beat = sh["beat"] = "stalk"
-        if beat in RIVER_BEATS:                                    # the river episode: consecutive pieces of ONE continuous drone flight
+        _ai_done = False                                           # AI-painted scene with cinematic motion (falls back to the drawn scene on any problem)
+        if (fmt != "prehistoric" and not sh["insert"] and beat not in RIVER_BEATS and beat not in ("attack", "jump", "aftermath")
+                and i != 0 and not last):
+            try:
+                import aiscenes
+                _ai_done = aiscenes.scene_clip(sentences[i].get("text", ""), str(settings[i]), str(story.get("creature_look") or story.get("legend_name") or ""),
+                                               "modern" if modern else "folklore", beat, out, dur, j, key=GEMINI_API_KEY, cwd=str(WORK))
+                if _ai_done:
+                    log(f"Scene {j + 1}: AI-painted ({aiscenes.AI['provider']}), {aiscenes.AI['used']}/{aiscenes.AI['max']} used")
+            except Exception as e:
+                log(f"AI scene skipped ({e})")
+                _ai_done = False
+        if _ai_done:
+            hits[j] = []
+        elif beat in RIVER_BEATS:                                    # the river episode: consecutive pieces of ONE continuous drone flight
             ph, a_, b_ = river_seg[j]
             toon.river_scene(out, dur, w, cur, phase=beat, a=a_, b=b_, cwd=WORK)
             if beat == "rivattack":                                # the first arm closes on the Spinosaurus: the boom lands there
