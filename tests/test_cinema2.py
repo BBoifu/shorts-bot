@@ -35,5 +35,16 @@ check("a footfall jolts the picture", np.abs(np.asarray(im).astype(int) - before
 im2 = Image.new("RGB", (400, 400), (20, 20, 20)); b2 = np.asarray(im2).copy()
 toon.weight_fx(im2, ImageDraw.Draw(im2, "RGBA"), st[0] - 0.5, st, lambda n: 200, 300, 1.0)
 check("nothing happens between footfalls", (np.asarray(im2) == b2).all())
+
+import make_short as ms
+prev = None; seq = []
+for i in range(10):
+    a = ms.hybrid_angle(i, {"kind": "scene", "dur": 6.0}, 99, prev); seq.append(a); prev = a
+check(f"long hybrid scenes never use a tight angle twice in a row or at all ({seq})", not any(x in ms.TIGHT_ANGLES for x in seq))
+seq = []; prev = None
+for i in range(12):
+    a = ms.hybrid_angle(i, {"kind": "scene", "dur": 2.5}, 99, prev); seq.append(a); prev = a
+check(f"short scenes: no two tight angles in a row ({seq})", not any(a in ms.TIGHT_ANGLES and b in ms.TIGHT_ANGLES for a, b in zip(seq, seq[1:])))
+check("hosts and the hunt stay wide", ms.hybrid_angle(2, {"kind": "scene", "dur": 3, "host": True}, 99, "close") == "wide" and ms.hybrid_angle(4, {"kind": "scene", "dur": 3}, 4, None) == "wide")
 print("ALL CINEMA CHECKS PASSED" if ok else "SOME CINEMA CHECKS FAILED")
 sys.exit(0 if ok else 1)

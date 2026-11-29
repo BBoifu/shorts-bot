@@ -1085,11 +1085,18 @@ def draw_beast(pen, sp, ph, st):
     elif horn == "twin":
         pen.line([(hx0 + 40, hy0 - 70), (hx0 - 70, hy0 - 190), (hx0 - 210, hy0 - 215)], 18, bone)
         pen.line([(hx0 + 75, hy0 - 70), (hx0 - 10, hy0 - 205), (hx0 - 150, hy0 - 275)], 14, dk)
-    eye(pen, hx0 + 112, hy0 - 30, 12, sp, st)
-    eye(pen, hx0 + 62, hy0 - 40, 7, sp, st)
-    eye(pen, hx0 + 160, hy0 - 22, 6, sp, st)
-    for k in range(max(0, sp.get("eyes", 3) - 3)):  # more eyes along the brow
-        eye(pen, hx0 + 85 + k * 38, hy0 - 56 - (k % 2) * 8, 5, sp, st)
+    n_eyes = eye_count_of(sp) if isinstance(sp.get("eyes"), (int, float)) else 3            # the monster's own number of eyes: none, one, two or more
+    if n_eyes == 1:
+        eye(pen, hx0 + 112, hy0 - 32, 19, sp, st)                                          # one big eye
+    elif n_eyes == 2:
+        eye(pen, hx0 + 112, hy0 - 30, 12, sp, st)
+        eye(pen, hx0 + 62, hy0 - 40, 9, sp, st)
+    elif n_eyes >= 3:
+        eye(pen, hx0 + 112, hy0 - 30, 12, sp, st)
+        eye(pen, hx0 + 62, hy0 - 40, 7, sp, st)
+        eye(pen, hx0 + 160, hy0 - 22, 6, sp, st)
+        for k in range(max(0, n_eyes - 3)):  # more eyes along the brow
+            eye(pen, hx0 + 85 + k * 38, hy0 - 56 - (k % 2) * 8, 5, sp, st)
     for k in range(3):  # drool
         x = hx0 + 100 + L - k * 40
         pen.line([(x, hy0 + 18 + o * 0.9), (x, hy0 + 40 + o * 0.9 + 30 + 10 * k)], 4, (205, 215, 220))
@@ -1781,7 +1788,7 @@ PLACES["a dark forest"] = dict(sky=("#08141a", "#1f4440"), far="#173a34", near="
 PLACES["a graveyard at night"] = dict(sky=("#0b1020", "#2a3558"), far="#1a2340", near="#0b1022", ground="#070a14",
                                       sil="graves", sun="#e6e6d8", part="fog", fog=0.5, stars=True)
 PLACES["a misty river bank"] = dict(sky=("#0e1a2a", "#324a5e"), far="#1f3345", near="#0e1c28", ground="#08121a",
-                                    sil="reeds", sun="#cfd8e0", part="fog", fog=0.6, stars=True)
+                                    sil="reeds", sun="#cfd8e0", part="fog", fog=0.6, stars=True, water=True)
 PLACES["a moonlit field"] = dict(sky=("#0a1030", "#2a3a68"), far="#16224a", near="#0b1330", ground="#080d20",
                                  sil="wheat", sun="#f0ecd0", part="leaves", fog=0.1, stars=True)
 PLACES["a stormy hillside"] = dict(sky=("#0b0e1a", "#444e6c"), far="#2a3350", near="#141a2e", ground="#06080f",
@@ -2293,7 +2300,25 @@ class World:
                 L_ = rnd.uniform(90, 260) * (0.4 + y / gh)
                 for off in (0, -PW):
                     d.arc((x + off, y, x + off + L_, y + 26), 200, 340, fill=lightc + (70,), width=2)
-        return big.reduce(SS).convert("RGB")
+        res_img = big.reduce(SS).convert("RGB")
+        if st.get("water"):                                                       # a real river: a band of water between the far bank and the path in front
+            arr_ = np.asarray(res_img, dtype=np.float32)
+            y0, y1 = 26, int(gh * 0.52)
+            yy = np.arange(gh, dtype=np.float32)[:, None]
+            inw = np.clip((yy - y0) / 10.0, 0, 1) * np.clip((y1 - yy) / 14.0, 0, 1)            # soft edges at the far bank and the near bank
+            wcol = np.array(mix(rgb(st["sky"][1]), rgb("#071c26"), 0.62), dtype=np.float32)
+            xx_ = np.arange(PW, dtype=np.float32)[None, :]
+            streak = np.zeros((gh, PW), dtype=np.float32)
+            for k_ in range(5):                                                      # the moon's light broken into soft shimmering ripples
+                cx_ = (k_ * 0.2 * PW + 60 * math.sin(k_ * 2.3)) % PW
+                dxw = np.minimum(np.abs(xx_ - cx_), PW - np.abs(xx_ - cx_))
+                streak += np.exp(-((dxw / (38 + 6 * k_)) ** 2)) * np.clip(0.55 + 0.45 * np.sin(yy * (1.3 + 0.17 * k_) + k_ * 1.7 + n1 * 4.0), 0, 1) * 0.55
+            rip = 0.5 + 0.5 * np.sin(yy * 1.9 + n1 * 6.0)                            # long thin ripples
+            wl = wcol[None, None, :] * (0.8 + 0.4 * np.clip((yy - y0) / (y1 - y0), 0, 1))[..., None]
+            wl = wl * (1 + 0.16 * rip[..., None]) + np.clip(streak, 0, 1)[..., None] * np.array([40, 58, 66], np.float32)
+            arr_ = arr_ * (1 - inw[..., None]) + wl * inw[..., None]
+            return Image.fromarray(np.clip(arr_, 0, 255).astype(np.uint8))
+        return res_img
 
     def _cloud_strip(self, sx, sunset=False):
         """Thin, soft, wide clouds (tileable) that drift slowly across the night sky and catch the moonlight."""
@@ -3074,7 +3099,7 @@ def folk_creature(name, design=None):
         sp["horn"] = design.get("horn") if design.get("horn") in HORNS else None
         sp["spine"] = design.get("spine") if design.get("spine") in ("bone", "none", "long") else "bone"
         try:
-            sp["eyes"] = max(2, min(6, int(design.get("eye_count", 3))))
+            sp["eyes"] = max(0, min(6, int(design.get("eye_count", 3))))
         except Exception:
             sp["eyes"] = 3
     if body in ("theropod", "dragon"):
@@ -3382,7 +3407,7 @@ def _float_xy(sp, p, scale, t, cx_mid):
     hxo, hyo = HEAD_AT.get(kind, (60, -350))
     s_eff = 1.4 * scale * sp.get("scale", 1.0) * KIND_SCALE.get(kind, 1.0)
     if kind in AIR_KINDS:                                   # high in the sky when far away, sinking towards the person as it nears
-        cy = -640 + 380 * p ** 1.3 + 12 * math.sin(t * 2.3)
+        cy = -215 - 45 * p ** 1.3 + 12 * math.sin(t * 2.3) * (0.5 + p)     # it rises from the low ground (the reeds, the water) and drifts in at a person's height, not from the sky
         return cx_mid - hxo * s_eff + 14 * math.sin(t * 1.7), GROUND + cy - hyo * s_eff
     far = (1 - p) ** 2                                      # on the ground: far things sit higher on the screen
     return cx_mid - hxo * s_eff + 8 * math.sin(t * 1.9), GROUND + 20 - 150 * far + 6 * math.sin(t * 3.1)
@@ -3410,7 +3435,7 @@ def float_attack_scene(out, dur, world, sp, cwd=None):
     def at(u):
         """size and horizontal position of the creature's middle along its approach."""
         p = min(1.0, u / t_hit)
-        scale = 0.16 * (1.55 / 0.16) ** (p ** 1.5)          # it grows the way something coming straight at you grows
+        scale = 0.24 * (1.55 / 0.24) ** (p ** 1.5)          # it grows the way something coming straight at you grows (never a tiny speck)
         mid = 130 + (hx - 90 - 130) * p ** 1.7
         return p, scale, mid
 
@@ -3433,6 +3458,10 @@ def float_attack_scene(out, dur, world, sp, cwd=None):
             if air:
                 sh_w = 230 * s_eff / 1.4
                 d.ellipse((gcx - sh_w, GROUND + 14, gcx + sh_w, GROUND + 14 + sh_w * 0.16), fill=(0, 0, 0, int(80 * min(1.0, 0.3 + p))))
+                for q_ in range(3):                                  # rings spreading on the water or wet ground under it, so it is clearly above something
+                    rp = ((t * 0.9 + q_ / 3.0) % 1.0)
+                    rw = sh_w * (0.5 + 0.9 * rp)
+                    d.ellipse((gcx - rw, GROUND + 14 + sh_w * 0.08 - rw * 0.1, gcx + rw, GROUND + 14 + sh_w * 0.08 + rw * 0.1), outline=(215, 230, 240, int(90 * (1 - rp) * min(1.0, 0.4 + p))), width=3)
             draw_companion(d, comp_x, GROUND + 20, pph, 1, 1.0)
             if u >= t_leap:                                  # in front of the person: it is on them
                 if u < t_walk:
@@ -6037,8 +6066,9 @@ def _one_eye(base, x, y, s, ec, amp, lid, slit, look=0.0, flip=1):
     base.paste(L.convert("RGB"), (int(x - wd / 2), int(y - ht / 2 - 9 * s)), L.getchannel("A"))
 
 
-def _eye_pair(d, x, y, s, t, ec, appear, hybrid=True, blink_seed=0.3):
-    """Two glowing, detailed eyes in the dark. They fade in, blink, and the glow breathes."""
+def _eye_pair(d, x, y, s, t, ec, appear, hybrid=True, blink_seed=0.3, n=2):
+    """The glowing, detailed eyes of a creature in the dark (n of them: 0 = none, 1 = one big one, 2 = a pair, more = along the brow). They fade in,
+    blink, and the glow breathes. (The name is old: it started as a pair.)"""
     ph = (t * 0.55 + blink_seed) % 1.0
     lid = 1.0 - min(1.0, abs(ph - 0.955) / 0.03) if ph > 0.925 else 0.0   # a quick blink
     amp = appear
@@ -6047,23 +6077,33 @@ def _eye_pair(d, x, y, s, t, ec, appear, hybrid=True, blink_seed=0.3):
     gap = 130 * s
     glow = 0.85 + 0.15 * math.sin(t * 7 + blink_seed)
     base = getattr(d, "_image", None)
-    for sx in (-1, 1):
-        ex = x + sx * gap
+    lay = eye_layout(n)
+    if not lay:                                                          # no eyes: only a slow pale glow where a face would be, and the teeth
+        for r_, a_ in ((260, 14), (170, 24), (100, 38)):
+            d.ellipse((x - r_ * s, y - r_ * 0.4 * s, x + r_ * s, y + r_ * 0.4 * s), fill=(ec[0], ec[1], ec[2], int(a_ * amp * glow)))
+        for k_ in range(9):
+            tx = x + (k_ - 4) * 24 * s
+            d.polygon([(tx - 7 * s, y), (tx + 7 * s, y), (tx, y + (22 + 8 * (k_ % 2)) * s)], fill=(235, 226, 200, int(230 * amp)))
+        return
+    for sx_, oy_, sz_ in lay:
+        ex = x + sx_ * gap * (1.0 if len(lay) <= 2 else 1.5)
+        ey = y + oy_ * 18 * s
+        sz = s * sz_ * (1.0 if len(lay) <= 2 else 0.9)
         if base is not None and base.mode == "RGB":    # a smooth blurred glow, no visible rings
-            R = int(150 * s * glow)
+            R = max(4, int(150 * sz * glow))
             gl = Image.new("L", (R * 4, R * 3), 0)
             ImageDraw.Draw(gl).ellipse((R, int(R * 0.7), R * 3, int(R * 2.3)), fill=int(150 * amp))
             gl = gl.filter(ImageFilter.GaussianBlur(R * 0.42))
-            base.paste(tuple(int(c) for c in ec[:3]), (int(ex - R * 2), int(y - R * 1.5)), gl)
+            base.paste(tuple(int(c) for c in ec[:3]), (int(ex - R * 2), int(ey - R * 1.5)), gl)
         else:
             for r, a in ((125, 16), (78, 36), (46, 70)):
-                rr = r * s * glow
-                d.ellipse((ex - rr, y - rr * 0.7, ex + rr, y + rr * 0.7), fill=(ec[0], ec[1], ec[2], int(a * amp)))
+                rr = r * sz * glow
+                d.ellipse((ex - rr, ey - rr * 0.7, ex + rr, ey + rr * 0.7), fill=(ec[0], ec[1], ec[2], int(a * amp)))
         if base is not None and base.mode == "RGB":
-            _one_eye(base, ex, y, s, ec, amp, 1.0 - lid, bool(hybrid), look=0.35 * math.sin(t * 0.7 + blink_seed), flip=sx)
+            _one_eye(base, ex, ey, sz, ec, amp, 1.0 - lid, bool(hybrid), look=0.35 * math.sin(t * 0.7 + blink_seed), flip=1 if sx_ >= 0 else -1)
         else:
-            w, h = 28 * s, (12 + 8 * (1 - lid)) * s
-            d.ellipse((ex - w, y - h, ex + w, y + h), fill=(min(255, ec[0] + 40), min(255, ec[1] + 50), min(255, ec[2] + 60), int(255 * amp)))
+            w, h = 28 * sz, (12 + 8 * (1 - lid)) * sz
+            d.ellipse((ex - w, ey - h, ex + w, ey + h), fill=(min(255, ec[0] + 40), min(255, ec[1] + 50), min(255, ec[2] + 60), int(255 * amp)))
 
 
 def _mist(d, t, seed, strength=1.0, tint=(150, 160, 190)):
@@ -6088,7 +6128,7 @@ def eyes_scene(out, dur, world, sp, cwd=None):
         s = 0.55 + 1.5 * k
         x = x0 + (540 - x0) * 0.75 * k + 14 * math.sin(t * 0.8)
         y = y0 + (860 - y0) * 0.6 * k
-        _eye_pair(d, x, y, s, t, ec, _sm(u / 0.22), bool(sp.get("hybrid")), blink_seed=0.3)
+        _eye_pair(d, x, y, s, t, ec, _sm(u / 0.22), bool(sp.get("hybrid")), blink_seed=0.3, n=eye_count_of(sp))
         _vignette(im, 215)
     write_video(out, dur, paint, world, cwd, cam_dir=0.0)
     return {"hits": [dur * 0.4]}
@@ -6170,7 +6210,7 @@ def notice_scene(out, dur, world, sp, cwd=None):
         sc = 1.1 + (0.0 if moving else 0.01 * math.sin(t * 2.2))  # breathing
         draw_human(d, x, GROUND + 20, ph if moving else 0.35 + 0.05 * math.sin(t * 2.0), 1, sc, cast=False)
         k = _sm((u - 0.5) / 0.15)
-        _eye_pair(d, 880, GROUND - 330, 0.55, t, ec, k, bool(sp.get("hybrid")), blink_seed=0.6)
+        _eye_pair(d, 880, GROUND - 330, 0.55, t, ec, k, bool(sp.get("hybrid")), blink_seed=0.6, n=eye_count_of(sp))
     write_video(out, dur, paint, world, cwd, cam_dir=0.35)
     return {"hits": [dur * stop_u, dur * 0.55]}
 
@@ -7321,6 +7361,8 @@ def _head(pen, hx, hy, rot, g, roar, t, st):
     if kind in ("tiny", "none", "trunk"):
         opn = roar * 0.5
     eyes = hd["eyes"]
+    if int(hd.get("eye_count", 2)) == 0:        # an eyeless creature: no eye of any style is drawn on its face
+        eyes = "gone"
     ex_, ey_ = rx * 0.34, -ry * 0.26
     ear_k, ear_s = hd["ears"]
     extras = hd["extras"]
@@ -9218,7 +9260,7 @@ def skeletal_folk(name, design=None):
     elif horn == "bull":
         g["head"]["extras"] = tuple(g["head"]["extras"]) + (("horns_bull",) if "horns_bull" not in g["head"]["extras"] else ())
     try:
-        g["head"]["eye_count"] = max(2, min(6, int(design.get("eye_count", 2))))
+        g["head"]["eye_count"] = max(0, min(6, int(design.get("eye_count", 2))))
     except Exception:
         g["head"]["eye_count"] = 2
     sp = chimera_spec(g)
@@ -9527,8 +9569,8 @@ _install_skeletons()
 def eye_total(sp, default=2):
     for v in (sp.get("eyes"), (sp.get("g") or {}).get("head", {}).get("eye_count") if isinstance(sp.get("g"), dict) else None):
         try:
-            if v:
-                return max(2, min(6, int(v)))
+            if isinstance(v, (int, float)) and not isinstance(v, bool):
+                return max(0, min(6, int(v)))
         except Exception:
             pass
     return default
@@ -10827,7 +10869,38 @@ INSERT_FUNCS["maul"] = maul_scene
 HOOK_LEN = 1.7
 
 
-def hook_frame(t, eye=(255, 170, 40), seed=3):
+def eye_layout(n):
+    """Where each eye sits, for a creature with n eyes (0 to 6), as (x offset in units of half the eye gap, y offset in units of the eye size, size).
+    0 = none, 1 = one big eye in the middle, 2 = a pair, 3 or more = spread along the brow in a gentle zig-zag, smaller as there are more."""
+    n = max(0, min(6, int(n)))
+    if n == 0:
+        return []
+    if n == 1:
+        return [(0.0, 0.0, 1.7)]
+    if n == 2:
+        return [(-1.0, 0.0, 1.0), (1.0, 0.0, 1.0)]
+    sz = 1.0 - 0.07 * (n - 3)
+    return [(-1.0 + 2.0 * i / (n - 1), (-1.4 if i % 2 else 0.0), sz * (1.15 if i in (n // 2,) else 1.0)) for i in range(n)]
+
+
+def eye_count_of(sp):
+    """How many eyes this creature has (0 to 6): its own design says so; creatures that never said have two."""
+    if not sp:
+        return 2
+    cands = [sp.get("eyes"), sp.get("eye_count")]
+    g = sp.get("g")
+    if isinstance(g, dict):
+        cands.append((g.get("head") or {}).get("eye_count"))
+    for v in cands:
+        if isinstance(v, bool):
+            continue
+        if isinstance(v, (int, float)):
+            return max(0, min(6, int(v)))
+    st = sp.get("eyes") if isinstance(sp.get("eyes"), str) else (((g or {}).get("head") or {}).get("eyes") if isinstance(g, dict) else None)
+    return {"none": 0, "multi": 4, "compound": 5}.get(st, 2)
+
+
+def hook_frame(t, eye=(255, 170, 40), seed=3, neyes=2):
     im = Image.new("RGB", (W, H), (4, 3, 6))
     cache = _MAUL_CACHE.get("hookfog")
     if cache is None:
@@ -10867,12 +10940,25 @@ def hook_frame(t, eye=(255, 170, 40), seed=3):
     spread = 190 * s
     r = 15 * s
     blink = 1.0 - (1.0 - min(1.0, abs(t - 0.78) / 0.07)) * 0.95 if abs(t - 0.78) < 0.07 else 1.0
-    for sgn in (-1, 1):
-        x = cx + sgn * spread / 2
-        for rr, al in ((r * 5.0, 26), (r * 3.0, 56), (r * 1.9, 110)):
-            d.ellipse((x - rr, cy - rr * blink, x + rr, cy + rr * blink), fill=tuple(eye) + (int(al * a),))
-        d.ellipse((x - r * 1.15, cy - r * 0.8 * blink, x + r * 1.15, cy + r * 0.8 * blink), fill=tuple(min(255, c + 40) for c in eye) + (int(255 * a),))
-        d.ellipse((x - r * 0.28, cy - r * 0.8 * blink, x + r * 0.28, cy + r * 0.8 * blink), fill=(8, 6, 10, int(255 * a)))
+    lay = eye_layout(neyes)
+    if not lay:                                                       # no eyes at all: a slow, pale glow and a thin grin of teeth coming closer
+        w_ = min(430.0, 215 * s)
+        for rr, al in ((w_ * 1.1, 22), (w_ * 0.8, 40), (w_ * 0.5, 64)):
+            d.ellipse((cx - rr, cy + 40 - rr * 0.35, cx + rr, cy + 40 + rr * 0.35), fill=tuple(eye) + (int(al * a),))
+        pts = [(cx - w_ + 2 * w_ * i / 24, cy + 40 + 34 * s * math.sin(math.pi * i / 24) + 5 * math.sin(i * 1.7 + t * 3)) for i in range(25)]
+        d.line(pts, fill=(235, 225, 200, int(255 * a)), width=max(3, int(7 * s)))
+        for i in range(2, 23, 2):
+            x_, y_ = pts[i]
+            d.polygon([(x_ - 7 * s, y_), (x_ + 7 * s, y_), (x_, y_ + (26 + 14 * (i % 4 == 0)) * s)], fill=(238, 228, 200, int(255 * a)))
+        return im
+    for ox, oy, sz in lay:
+        x = cx + ox * spread / 2 * (1.0 if len(lay) <= 2 else 1.5)
+        y = cy + oy * r
+        rr0 = r * sz
+        for rr, al in ((rr0 * 5.0, 26), (rr0 * 3.0, 56), (rr0 * 1.9, 110)):
+            d.ellipse((x - rr, y - rr * blink, x + rr, y + rr * blink), fill=tuple(eye) + (int(al * a),))
+        d.ellipse((x - rr0 * 1.15, y - rr0 * 0.8 * blink, x + rr0 * 1.15, y + rr0 * 0.8 * blink), fill=tuple(min(255, c + 40) for c in eye) + (int(255 * a),))
+        d.ellipse((x - rr0 * 0.28, y - rr0 * 0.8 * blink, x + rr0 * 0.28, y + rr0 * 0.8 * blink), fill=(8, 6, 10, int(255 * a)))
     return im
 
 
@@ -10907,7 +10993,7 @@ def hook_frame(*a, **k):
     return _hook_glitch(im, a[0]) if a else im
 
 
-def hook_clip(out, eye=(255, 170, 40), cwd=None):
+def hook_clip(out, eye=(255, 170, 40), cwd=None, n=2):
     """The hook as its own clip. The final video lays it over the first 1.7 seconds."""
     w = World("a dark forest", seed=1)
     w.push, w.shake = 0.0, 0.0
@@ -10915,7 +11001,7 @@ def hook_clip(out, eye=(255, 170, 40), cwd=None):
 
     def paint(im, d, t, u, cam):
         _CLOSEUP[0] = True
-        return hook_frame(t, eye)
+        return hook_frame(t, eye, neyes=n)
     write_video(out, HOOK_LEN, paint, w, cwd, cam_dir=0)
 
 

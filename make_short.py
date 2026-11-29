@@ -2606,6 +2606,7 @@ def plan_scenes(sentences, total, ds=None):
     return scenes
 
 
+HOOK_EYES = 2                # how many eyes the creature has (0 to 6): the opening hook shows exactly that many
 HOOK_EYE = (255, 170, 40)     # the colour of the creature's eyes in the opening hook; each story sets its own
 
 
@@ -2862,7 +2863,7 @@ def build_video(scenes, assets, audio_name, captions_name, out_path):
     if os.environ.get("HOOK", "1") != "0":
         try:     # the opening hook: fangs on the scream, glowing eyes pushing in, then the story dissolves in
             import toon
-            toon.hook_clip(str(WORK / "hook.mp4"), tuple(HOOK_EYE), cwd=WORK)
+            toon.hook_clip(str(WORK / "hook.mp4"), tuple(HOOK_EYE), cwd=WORK, n=HOOK_EYES)
             graph.append(f"[{n_in}:v]format=rgba,scale={OW_}:{OH_}:flags=lanczos,fade=t=out:st={toon.HOOK_LEN - 0.3:.2f}:d=0.3:alpha=1[hk];"
                          f"[{cur}][hk]overlay=0:0:eof_action=pass:enable='lt(t,{toon.HOOK_LEN:.2f})'[h1]")
             cur, n_in = "h1", n_in + 1
@@ -2878,8 +2879,8 @@ def build_video(scenes, assets, audio_name, captions_name, out_path):
     if os.environ.get("LOOP", "1") != "0" and T_end > 8:
         try:     # the loop: the last second sinks into the same dark fog the opening starts in, a pair of eyes watches, then it all restarts
             import toon
-            toon.hook_frame(0.0, tuple(HOOK_EYE)).save(WORK / "loop_fog.png")
-            toon.hook_frame(0.62, tuple(HOOK_EYE)).save(WORK / "loop_eyes.png")
+            toon.hook_frame(0.0, tuple(HOOK_EYE), neyes=HOOK_EYES).save(WORK / "loop_fog.png")
+            toon.hook_frame(0.62, tuple(HOOK_EYE), neyes=HOOK_EYES).save(WORK / "loop_eyes.png")
             LOOP_LEN = 1.3
             hook_in += ["-loop", "1", "-t", f"{LOOP_LEN + 1.5:.2f}", "-i", "loop_fog.png", "-loop", "1", "-t", f"{LOOP_LEN + 1.5:.2f}", "-i", "loop_eyes.png"]
             t0_ = T_end - LOOP_LEN
@@ -3575,7 +3576,7 @@ Return ONLY valid JSON, no markdown, in exactly this shape:
   "monster": {{"body": "ONE of: {", ".join(var["bodies"])}", "palette": "ONE of: {", ".join(var["palettes"])}",
               "eyes": "one of: red, gold, green, white, violet, orange, blue", "size": "small, medium or huge",
               "horn": "none, antlers, ram, twin or bull (only matters for body beast)", "spine": "bone, long or none",
-              "eye_count": "a number from 2 to 6"}},
+              "eye_count": "a number from 0 to 6: 0 = a blind monster, 1 = a one-eyed monster, 2 = normal, 3 to 6 = many eyes; choose what suits this monster; the story must agree: never mention eyes for 0, say one eye for 1"}},
   "sentences": [{{"text": "one spoken sentence", "beat": "one scene word from the list below", "setting": "one place word from the list below", "delivery": "one voice mood from the list below", "speaker": "narrator, person, creature, mimic or host", "voice": "only for person and mimic lines: man, woman, boy, girl, old_man or old_woman"}}]
 }}
 
@@ -3760,7 +3761,7 @@ Return ONLY valid JSON, no markdown, in exactly this shape:
   "people": "alone",
   "monster": {{"body": "ONE of: {", ".join(var["bodies"])}", "palette": "ONE of: {", ".join(var["palettes"])}",
               "eyes": "one of: red, gold, green, white, violet, orange, blue", "size": "small, medium or huge",
-              "horn": "none", "spine": "bone, long or none", "eye_count": "a number from 2 to 6"}},
+              "horn": "none", "spine": "bone, long or none", "eye_count": "a number from 0 to 6: 0 = a blind monster, 1 = a one-eyed monster, 2 = normal, 3 to 6 = many eyes; choose what suits this monster; the story must agree: never mention eyes for 0, say one eye for 1"}},
   "sentences": [{{"text": "one spoken sentence", "beat": "one scene word from the list below", "delivery": "one voice mood from the list below", "speaker": "narrator, person, creature, mimic or host", "voice": "only for person and mimic lines: man, woman, boy, girl, old_man or old_woman"}}]
 }}
 
@@ -4088,7 +4089,7 @@ SCENE_WORDS = (("dig", ("dig ", "digging", "dug ", "unearth", "shovel", "burying
 
 SETTING_WORDS = (("forest", ("forest", "wood", "trees", "jungle")),
                  ("graveyard", ("grave", "cemetery", "tomb", "buried")),
-                 ("river", ("river", "lake", "water", "ford", "stream", "mist")),
+                 ("river", ("river", "lake", "water", "ford", "stream", "mist", "ferry", "reed", "marsh", "swamp", "bog", "pond", "shore", "boat", "canal", "creek", "moat", "lagoon", "ripple", "wade")),
                  ("village", ("village", "home", "house", "hut", "street", "door", "window")),
                  ("field", ("field", "farm", "paddy", "crop", "meadow")),
                  ("hills", ("hill", "mountain", "storm", "ridge", "cliff", "thunder")))
@@ -4166,6 +4167,22 @@ def limit_breath(beats, texts):
         nxt = [i for i in cands if i + 1 < n and beats[i + 1] == "attack"]       # best of all: the wait right before the attack
         beats[(nxt or cands)[-1]] = "breath"
     return beats
+
+
+TIGHT_ANGLES = ("close", "low")
+
+
+def hybrid_angle(i, sc, hunt_at, prev):
+    """The camera angle for scene i of a hybrid story. The cycle gives variety, but two tight shots in a row (or a tight shot that lasts more than
+    5 seconds) sit on nearly the same picture, and viewers leave: after a tight shot, or for a long scene, the angle opens out instead."""
+    if sc.get("host") or i == hunt_at or sc["kind"] == "hold":
+        return "wide"
+    a = ANGLE_CYCLE[i % len(ANGLE_CYCLE)]
+    if a in TIGHT_ANGLES and (prev in TIGHT_ANGLES or sc.get("dur", 0) > 5.0):
+        return "drift" if prev != "drift" else "high"
+    if a == prev and sc.get("dur", 0) > 4.0:
+        return "drift" if a != "drift" else "wide"
+    return a
 
 
 def assign_modern_beats(sentences, stype=None):
@@ -5344,6 +5361,7 @@ def build_folk_main(plan):
 
     creature = toon.folk_creature(animal, story.get("monster"))
     globals()["HOOK_EYE"] = tuple(creature.get("eye", (255, 170, 40)))[:3]      # the opening hook shows THIS creature's eyes
+    globals()["HOOK_EYES"] = toon.eye_count_of(creature)                       # ... and this many of them
     if durs is None:
         chars = [max(len(s["text"]), 1) for s in sentences]
         speech_len = total - lead - (tail if lead else 0.0)
@@ -5997,9 +6015,11 @@ def build_main():
         w = toon.World(loc, i + 2)
         w.focus_y = 0.70
         w.push = 0.18 if i % 2 == 0 else 0.0     # a slow push-in on every other shot, otherwise a locked frame
-        w.angle = "wide" if (sc.get("host") or i == hunt_at or sc["kind"] == "hold") else ANGLE_CYCLE[i % len(ANGLE_CYCLE)]
+        w.angle = hybrid_angle(i, sc, hunt_at, ANGLES_USED[-1] if ANGLES_USED else None)
         ANGLES_USED.append(w.angle)
         PLACES_USED.append(sc.get("place", place_name))
+        print(f"Scene {i}: {sc['dur']:.1f}s, {sc['kind']}{' host' if sc.get('host') else ''}{' hunt' if i == hunt_at else ''}, action {sentences[sc['si']].get('action')}, "
+              f"camera {w.angle}, eyes {toon.eye_count_of(sh)}, place {loc} | {sentences[sc['si']].get('text', '')[:60]}")
         out = str(WORK / f"toon_s{i}.mp4")
         if sc["kind"] == "hold":
             toon.walk_scene(out, sc["dur"], w, sh, 1, (1.0, 1.15), cwd=WORK, outro=(sh, min(1.5, sc["dur"] * 0.6)))
@@ -6017,6 +6037,7 @@ def build_main():
             sc["hosts"] = True
         elif i == hunt_at:
             globals()["HOOK_EYE"] = tuple(sh.get("eye", (255, 170, 40)))[:3]
+            globals()["HOOK_EYES"] = toon.eye_count_of(sh)
             if os.environ.get("HYBRID_GORE", "0") == "1":
                 hunt_info = toon.pounce_scene(out, sc["dur"], w, sh, story.get("prey", ""), cwd=WORK)
             else:       # this series stays non-graphic: a multi-shot chase with the whole prey in view
