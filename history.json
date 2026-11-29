@@ -78,6 +78,7 @@
  "lion+turtle@the deep ocean",
  "folk:snake:The Floor Blossom|bloom|basement|rust|A suburban house in Ohio, 3:07 AM|",
  "gorilla+seal@an icy moon like Europa",
+ "folk:snake:Ochiul Mla\u0219tinei|tendril|crossing|teal|Maramures, Romania|shadow",
  "scenes|hybrid|38|turn,pov,loom,shoulder,face,feed,walk,face,turn,hunt,walkback,footprints",
  "scenes|folklore|34|valley,valley,valley,erupt,erupt,birth,birth,clash,reign",
  "scenes|hybrid|39|pov,loom,shoulder,face,feed,turn,face,walk,hunt,turn,walkback,footprints,feed,turn",
@@ -86,5 +87,6 @@
  "scenes|folklore|36|walk,omen,transform,window,stalk,pov,door,aftermath,stalk",
  "scenes|hybrid|41|face,feed,turn,loom,shoulder,pov,face,walk,hunt,footprints,turn,walkback,feed",
  "scenes|folklore|37|bedroom,stairs,curtain,hosts,basement,basement,jump",
- "scenes|hybrid|42|face,feed,turn,loom,shoulder,pov,footprints,walk,loom,hunt,shoulder,face"
+ "scenes|hybrid|42|face,feed,turn,loom,shoulder,pov,footprints,walk,loom,hunt,shoulder,face",
+ "scenes|folklore|38|walk,hosts,omen,hosts,attack,aftermath,stalk"
 ]
