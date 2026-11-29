@@ -2994,6 +2994,10 @@ def upload_to_youtube(video_path, title, description, tags):
     response = None
     while response is None:
         _, response = request.next_chunk()
+    try:
+        (OUT / "uploaded.flag").write_text(str(response["id"]))   # so the self-healing retry never uploads a second copy
+    except Exception:
+        pass
     return response["id"]
 
 
@@ -6202,9 +6206,32 @@ def build_main():
 
 
 
+def run_build_with_retry():
+    """Self-healing: if the build crashes, run it again with the newer features switched off (level 1), and once more with the plainest drawing
+    (level 2). A crash in a new feature then costs some polish, not the day's video. Planned exits (missing secret, no plan, ...) are not retried,
+    and nothing is retried after the video was uploaded."""
+    if DRY_RUN or os.environ.get("NIGHTREEL_NO_RETRY"):
+        return build_with_story_fit(build_main)
+    import subprocess as _sp
+    level = int(os.environ.get("NIGHTREEL_SAFE") or 0)
+    try:
+        build_with_story_fit(build_main)
+    except SystemExit:
+        raise
+    except Exception as e_:
+        if level >= 2 or (OUT / "uploaded.flag").exists():
+            raise
+        import traceback as _tb
+        _tb.print_exc()
+        nxt = level + 1
+        print(f"[safe mode] the build crashed ({type(e_).__name__}: {str(e_)[:160]}). Trying again in safe mode {nxt}.", flush=True)
+        env = dict(os.environ, NIGHTREEL_SAFE=str(nxt), AI_SCENES="0", NIGHTREEL_RETRY="1")
+        sys.exit(_sp.call([sys.executable, os.path.abspath(__file__), "build"], env=env))
+
+
 if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else "build"
     if mode == "plan":
         plan_main()
     else:
-        build_with_story_fit(build_main)
+        run_build_with_retry()

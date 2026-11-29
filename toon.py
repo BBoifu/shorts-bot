@@ -15940,3 +15940,14 @@ def river_scene(out, dur, world=None, sp=None, phase="rivdrone", a=0.0, b=1.0, c
     if rc != 0:
         raise RuntimeError(f"river render failed (ffmpeg code {rc})")
     return {"hits": []}
+
+
+# ---------------------------------------------------------------- safe mode
+# make_short.py re-runs a crashed build with NIGHTREEL_SAFE=1 (then 2): the newer visual features are switched off and the proven, older drawing is used,
+# so a bug in a new feature can cost some polish but never the day's video.
+if os.environ.get("NIGHTREEL_SAFE"):
+    for _d in (RIG, REAL, BIRD_REAL, BUG_REAL, TIMEWARP, HEAD_GUARD, WEIGHT, SKIN, FUR, HOOK_GLITCH):
+        _d["on"] = False
+    if os.environ.get("NIGHTREEL_SAFE") == "2":
+        for _d in (SECONDARY, CINEMA, LIGHT):
+            _d["on"] = False
