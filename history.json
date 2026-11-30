@@ -81,6 +81,7 @@
  "folk:snake:Ochiul Mla\u0219tinei|tendril|crossing|teal|Maramures, Romania|shadow",
  "frog+octopus@a mountain peak above the clouds",
  "folk:bat:The Silver Duplicate|crawler|mirror|bone|A flat in Leeds, 6:40 PM|",
+ "crocodile+shark@Antarctica",
  "scenes|hybrid|38|turn,pov,loom,shoulder,face,feed,walk,face,turn,hunt,walkback,footprints",
  "scenes|folklore|34|valley,valley,valley,erupt,erupt,birth,birth,clash,reign",
  "scenes|hybrid|39|pov,loom,shoulder,face,feed,turn,face,walk,hunt,turn,walkback,footprints,feed,turn",
@@ -92,5 +93,6 @@
  "scenes|hybrid|42|face,feed,turn,loom,shoulder,pov,footprints,walk,loom,hunt,shoulder,face",
  "scenes|folklore|38|walk,hosts,omen,hosts,attack,aftermath,stalk",
  "scenes|hybrid|43|feed,turn,loom,shoulder,face,pov,footprints,vista,loom,shoulder,chase,face,walk",
- "scenes|folklore|39|mirror,hallway,hosts,door,mirror,jump"
+ "scenes|folklore|39|mirror,hallway,hosts,door,mirror,jump",
+ "scenes|hybrid|44|turn,pov,loom,shoulder,face,feed,face,walk,turn,feed,hunt,walkback"
 ]

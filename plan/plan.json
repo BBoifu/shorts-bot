@@ -1,80 +1,284 @@
 {
- "series": "folklore",
- "key": "folk:bat:The Silver Duplicate|crawler|mirror|bone|A flat in Leeds, 6:40 PM|",
- "episode": 39,
+ "series": "hybrid",
+ "key": "crocodile+shark@Antarctica",
+ "a": "crocodile",
+ "b": "shark",
+ "place": [
+  "Antarctica",
+  "a frozen white ice plain under a stormy sky",
+  "arctic wind blizzard",
+  "flat cold blue overcast light",
+  "cool"
+ ],
  "story": {
-  "legend_name": "The Silver Duplicate",
-  "region": "A flat in Leeds, 6:40 PM",
-  "time": "6:40",
-  "animal": "bat",
-  "title": "Why Did the Mirror Show a Second Chair at 6:40?",
-  "narrator": {
-   "gender": "male",
-   "persona": "a tired tenant fixing up an old flat"
-  },
-  "hero": "traveller",
-  "people": "alone",
-  "monster": {
-   "body": "crawler",
-   "palette": "bone",
-   "eyes": "white",
-   "size": "medium",
-   "horn": null,
-   "spine": "bone",
-   "eye_count": 2
-  },
+  "title": "What If a Crocodile Was Mixed With a Shark?",
+  "creature_name": "Sharkodile",
+  "prey": "Weddell seal",
+  "signature_move": "It uses its shark torpedo body for momentum and its powerful crocodile jaws to snap shut on the seal.",
+  "hybrid_look": "Its streamlined torpedo body has a shark-shaped head with unblinking crocodile eyes, short sprawling legs, fin wings, a crescent tail fin, and a back covered in osteoderms and a large fin over smooth sandpaper hide mixed with scutes.",
   "sentences": [
    {
-    "text": "The mirror in the hall showed an empty chair, yet someone was sitting in it.",
-    "beat": "mirror",
-    "delivery": "dread",
+    "text": "This impossible beast speaks in the lost voices of the missing.",
+    "image": "a blinding white expanse of glistening glacier ice under a piercingly bright midday sun",
+    "action": "face",
     "speaker": "narrator",
-    "frame": false,
-    "voice": ""
+    "frame": false
    },
    {
-    "text": "Every evening at precisely 6:40, the glass added one new object to the reflection that was never in the room.",
-    "beat": "hallway",
-    "delivery": "cold",
+    "text": "Meet the Sharkodile, an imaginary hybrid inheriting shark senses and crocodile armor.",
+    "image": "vast sheets of blue glacial ice stretching endlessly toward a clear turquoise horizon",
+    "action": "walk",
     "speaker": "narrator",
-    "frame": false,
-    "voice": ""
+    "frame": false
    },
    {
-    "text": "I was there that night, watching the silver surface frost over with a thin, greasy film.",
-    "beat": "bedroom",
-    "delivery": "hushed",
+    "text": "The shark's speed races the crocodile's raw power in frozen waters.",
+    "image": "bright sunlight reflecting fiercely off towering walls of ancient blue ice cliffs",
+    "action": "turn",
     "speaker": "narrator",
-    "frame": true,
-    "voice": ""
+    "frame": false
    },
    {
-    "text": "It takes exactly one person each night, and the police files from the flat upstairs proved it always knew who was counted last.",
-    "beat": "door",
-    "delivery": "sorrow",
+    "text": "A chorus of human whispers echoes from its mouth across the open snow.",
+    "image": "deep azure meltwater pools sparkling brilliantly beneath an unclouded polar sky",
+    "action": "feed",
     "speaker": "narrator",
-    "frame": false,
-    "voice": ""
+    "frame": false
    },
    {
-    "text": "A long, pale face with double joints unhinged itself from the plaster above my head.",
-    "beat": "jump",
-    "delivery": "urgent",
+    "text": "It crawls low on short legs, then explodes forward to hunt its prey.",
+    "image": "sharp ridges of wind-sculpted snow casting short shadows in the high noon sun",
+    "action": "hunt",
     "speaker": "narrator",
-    "frame": false,
-    "voice": ""
+    "frame": false
    },
    {
-    "text": "Would you have looked into the glass when the mirror in the hall showed an empty chair, yet someone was sitting in it?",
-    "beat": "jump",
-    "delivery": "calm",
+    "text": "Freezing air slows its heavy scutes, yet this beautiful monster still speaks in the lost voices of the missing.",
+    "image": "bright daylight illuminating a vast frozen shoreline of cracked white sea ice",
+    "action": "walkback",
     "speaker": "narrator",
-    "frame": false,
-    "voice": ""
+    "frame": false
    }
   ],
-  "story_type": "mirror",
-  "format": "modern",
-  "origin": ""
- }
+  "format": "Which parent wins?"
+ },
+ "episode": 44,
+ "design": {
+  "hybrid": true,
+  "parents": [
+   "crocodile",
+   "shark"
+  ],
+  "dominant": "crocodile",
+  "secondary": "shark",
+  "dom_weight": 0.62,
+  "torso": [
+   "teardrop",
+   408.54491370431083,
+   114.564847588782,
+   0.0
+  ],
+  "arch": 0.0,
+  "legs": [
+   "sprawl",
+   4,
+   62.75307805236142,
+   38.53258912596731
+  ],
+  "foot": "webbed",
+  "gait": "sprawl",
+  "legs_from": "crocodile",
+  "arms": null,
+  "head": {
+   "skull": [
+    48.32582916174684,
+    40.59369649586735
+   ],
+   "snout": [
+    "cone",
+    125,
+    40,
+    12,
+    0.0
+   ],
+   "teeth": "rows",
+   "ears": [
+    "none",
+    0
+   ],
+   "eyes": "bump",
+   "brow": 0.25,
+   "extras": [
+    "gills"
+   ],
+   "eyecol": [
+    220,
+    190,
+    60
+   ]
+  },
+  "neck": [
+   0.0,
+   0.0
+  ],
+  "neck_bow": 0.12,
+  "tail": "lunate",
+  "tail_len": 0.937756252388648,
+  "wings": [
+   "fin",
+   132.11265249623904
+  ],
+  "wingfly": false,
+  "shell": null,
+  "dorsal": [
+   "osteoderm",
+   "fin_big"
+  ],
+  "skin": "smooth",
+  "skin2": "scutes",
+  "pal": [
+   [
+    96,
+    124,
+    92
+   ],
+   [
+    64,
+    84,
+    80
+   ],
+   [
+    195,
+    206,
+    202
+   ]
+  ],
+  "pat": "countershade",
+  "hover": 0,
+  "temper": "cold",
+  "glow": true,
+  "ribs": false,
+  "cracks": true,
+  "strike": "snap",
+  "sig": [
+   "snout",
+   "a cone snout"
+  ],
+  "sigscale": {
+   "snout": 1.3
+  },
+  "donors": {
+   "body": "shark",
+   "legs": "crocodile",
+   "head": "shark",
+   "face": "crocodile",
+   "mouth": "shark",
+   "tail": "shark",
+   "wings": "shark",
+   "skin": "shark",
+   "palette": [
+    "crocodile",
+    "shark"
+   ]
+  },
+  "flies": false,
+  "words": {},
+  "name": "crocodile-shark",
+  "fingerprint": {
+   "prof": "teardrop",
+   "pitch": 0,
+   "L": 3,
+   "H": 1,
+   "legs": "sprawl",
+   "nlegs": 4,
+   "legh": 1,
+   "neck": 0,
+   "snout": "cone",
+   "snoutl": 2,
+   "teeth": "rows",
+   "ears": "none",
+   "eyes": "bump",
+   "tail": "lunate",
+   "wings": "fin",
+   "shell": "none",
+   "dorsal": "fin_big+osteoderm",
+   "skin": "smooth",
+   "skin2": "scutes",
+   "pat": "countershade",
+   "hue": 3,
+   "light": 1,
+   "gait": "sprawl",
+   "hover": false,
+   "arms": "none",
+   "extras": "gills"
+  },
+  "fp_distance": 99.0,
+  "attempt": 0
+ },
+ "profile": {
+  "hybrid_name": "crocodile-shark",
+  "parent_a": "crocodile",
+  "parent_b": "shark",
+  "dominant_parent": "crocodile",
+  "dominant": [
+   "shark body structure"
+  ],
+  "secondary": [
+   "crocodile eyes and face details",
+   "shark tail",
+   "shark wings"
+  ],
+  "proportions": "teardrop torso, 408x114, horizontal posture, neck 0, legs sprawl x4",
+  "head": "a shark-shaped head and the crocodile's eyes",
+  "limbs": "sprawl x4",
+  "texture": "smooth body, scutes limbs and tail",
+  "colour": {
+   "main": [
+    96,
+    124,
+    92
+   ],
+   "accent": [
+    64,
+    84,
+    80
+   ],
+   "belly": [
+    195,
+    206,
+    202
+   ],
+   "pattern": "countershade"
+  },
+  "silhouette": "teardrop-wings-lunate-osteoderm+fin_big",
+  "locomotion": "crawls low, then explodes forward",
+  "gait": "sprawl",
+  "hovers": false,
+  "signature_ability": "snap",
+  "temperament": "cold",
+  "signature_feature": "a cone snout",
+  "summary": [
+   "a streamlined torpedo body (from the shark)",
+   "a shark-shaped head and the crocodile's eyes",
+   "short, sprawling legs (from the crocodile)",
+   "fin wings (from the shark)",
+   "a crescent tail fin (from the shark)",
+   "a back with osteoderm and fin big",
+   "smooth sandpaper hide mixed with scutes texture"
+  ]
+ },
+ "clips": [
+  {
+   "title": "Clip 1 - the reveal (plays when the hybrid first appears)",
+   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. A massive imaginary hybrid creature steps out and walks toward the camera in Antarctica: a frozen white ice plain under a stormy sky. Its streamlined torpedo body has a shark-shaped head with unblinking crocodile eyes, short sprawling legs, fin wings, a crescent tail fin, and a back covered in osteoderms and a large fin over smooth sandpaper hide mixed with scutes. It is menacing and dominant."
+  },
+  {
+   "title": "Clip 2 - the signature move on its prey (plays in the middle of the story)",
+   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. In a frozen white ice plain under a stormy sky, the same hybrid creature goes after Weddell seal. It uses its shark torpedo body for momentum and its powerful crocodile jaws to snap shut on the seal.. Fast, powerful movement, camera follows the action. Its streamlined torpedo body has a shark-shaped head with unblinking crocodile eyes, short sprawling legs, fin wings, a crescent tail fin, and a back covered in osteoderms and a large fin over smooth sandpaper hide mixed with scutes."
+  },
+  {
+   "title": "Clip 3 - the close-up (plays at the end)",
+   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. Extreme close-up of the same hybrid creature's face, glowing eyes, snarling and breathing heavily, wind and dust moving around it. Its streamlined torpedo body has a shark-shaped head with unblinking crocodile eyes, short sprawling legs, fin wings, a crescent tail fin, and a back covered in osteoderms and a large fin over smooth sandpaper hide mixed with scutes."
+  }
+ ]
 }
