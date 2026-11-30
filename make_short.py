@@ -1312,7 +1312,7 @@ SCORE_MOODS = {  # root note (Hz), chord (semitones above root), pulse speed (be
     "nature": dict(root=46.25, chord=(0, 7, 12), bpm=44, drums="swell"),          # a very deep drone that breathes like the sea
 }
 BEAT_INTENSITY = {
-    "breath": .60,
+    "breath": .60, "ambush": .55,
     "omen": .30, "walk": .35, "home": .30, "village": .35, "valley": .30, "hide": .40, "footprints": .35, "bedroom": .40,
     "stairs": .50, "basement": .55, "cctv": .50, "neighbour": .45, "woods": .50, "road": .55, "stalk": .55, "lamp": .55,
     "pov": .50, "mpov": .50, "dig": .45, "fly": .50, "ocean": .50, "lake": .45, "erupt": .75, "hallway": .65, "curtain": .60,
@@ -4160,6 +4160,25 @@ BREATH_WHO_RX = re.compile(r"\b(it|its|something|(?:the|a) (?:creature|beast|thi
 BREATH_NOT_RX = re.compile(r"\b(bit|bites|killed|kills|lunged|lunges|charged|charges|ran|runs|run|screamed|screams|leapt|leaps|jumped|tore|dragged|ate|devoured|fled|flew|swam)\b")
 
 
+AMBUSH_RX = re.compile(r"\b(hid(?:e|es|ing|den)?|lurk\w*|crouch\w*|crept|creep\w*|ambush\w*|bush(?:es)?|grass|reeds|thicket|undergrowth|shadows?|watch(?:ed|ing|es)?|waited|waiting|stalk\w*|cave|behind)\b")
+AMBUSH_NOT_RX = re.compile(r"\b(bit|bites|killed|kills|lunged|lunges|charged|charges|ran|runs|screamed|screams|leapt|leaps|jumped|tore|dragged|ate|devoured|fled|flew|swam)\b")
+
+
+def limit_ambush(beats, texts):
+    """Once in a story, a sentence about HIDING or WAITING is shown as an ambush: only glowing eyes between bushes, then the head rising out of
+    them. Never the first or last scene, never replaces an attack, a story scene or the heavy-breath scene."""
+    if os.environ.get("NIGHTREEL_SAFE"):
+        return beats
+    n = len(beats)
+    plain = ("walk", "stalk", "footprints", "hide", "home", "village", "omen", "woods")
+    cands = [i for i in range(1, n - 1) if beats[i] in plain and AMBUSH_RX.search(texts[i]) and not AMBUSH_NOT_RX.search(texts[i])
+             and beats[i - 1] != "ambush" and "breath" not in (beats[i - 1], beats[i + 1])]
+    if cands:
+        nxt = [i for i in cands if i + 1 < n and beats[i + 1] == "attack"]
+        beats[(nxt or cands)[-1]] = "ambush"
+    return beats
+
+
 def limit_breath(beats, texts):
     """The heavy-breath push-in is used once in a story, never as the first or the last scene, and only on a sentence about WAITING, WATCHING or
     HUNTING (the picture shows what the words say); a sentence that is already a story scene or an attack is never replaced."""
@@ -4362,7 +4381,7 @@ def assign_beats(sentences, modern=False, stype=None):
         if beats[i] == beats[i - 1] and beats[i] not in ("attack",) and i not in said_idx:
             beats[i] = "stalk" if beats[i] != "stalk" else "walk"
     beats = limit_vista(beats, lambda i: "stalk" if (i + 1 >= n or beats[i - 1] != "stalk") else "walk", [x["text"].lower() for x in sentences])
-    return limit_breath(beats, [x["text"].lower() for x in sentences])
+    return limit_ambush(limit_breath(beats, [x["text"].lower() for x in sentences]), [x["text"].lower() for x in sentences])
 
 
 FOLK_STYLE = ("a warm, soft-spoken person telling a story out loud, naturally and conversationally, the way you would tell "
@@ -4800,11 +4819,35 @@ def sound_sync_check(events, words, loud=0.6):
     return events
 
 
+HOOK_SOUND = "scream"
+
+
+def hook_sound_kind(creature, story):
+    """What the opening silhouette sounds like: a roar for beasts, a low drone for ghosts and spirits, and (quietly, far away) people screaming
+    when the story is about it hunting people."""
+    kind = str((creature or {}).get("kind", ""))
+    text = " ".join(str(story.get(k, "")) for k in ("title", "hook", "text", "script")).lower() if isinstance(story, dict) else ""
+    if any(w in text for w in ("screamed", "villagers", "victim", "disappeared", "killed", "devoured", "attacked", "hunted")):
+        return "people"
+    if kind in ("djinn", "hollow", "orb", "bloom", "tendril", "swarm"):
+        return "drone"
+    return "roar"
+
+
+def hook_sound_events(sounds, mode):
+    if mode == "drone":
+        return [{"file": sounds["eerie"], "at": 0.05, "vol": 1.0}, {"file": sounds["rumble"], "at": 0.1, "vol": 0.8}]
+    if mode == "people":
+        return [{"file": sounds["eerie"], "at": 0.05, "vol": 0.8}, {"file": sounds["victim"], "at": 0.3, "vol": 0.3, "max": 1.2},
+                {"file": sounds["distant"], "at": 0.7, "vol": 0.35}, {"file": sounds["growl"], "at": 0.9, "vol": 0.6}]
+    return [{"file": sounds["eerie"], "at": 0.05, "vol": 0.7}, {"file": sounds["roar"], "at": 0.1, "vol": 0.9, "max": 1.4}]
+
+
 def folk_sound_events(durs, beats, impacts, sounds, hits=None, quiet=None, origin=None):
     hits = hits or {}
     quiet = quiet if quiet is not None else []
-    ev = [{"file": sounds["eerie"], "at": 0.05, "vol": 0.9},
-          {"file": sounds["scream"], "at": 0.1, "vol": 0.6, "max": 1.2},
+    ev = hook_sound_events(sounds, HOOK_SOUND) + [
+          {"file": sounds["boom"], "at": 0.08, "vol": 0.8},
           {"file": sounds["boom"], "at": 0.08, "vol": 0.8},                    # the jump-scare hit lands with the torn picture
           {"file": sounds["heart"], "at": 0.7, "vol": 0.4}, {"file": sounds["heart"], "at": 1.2, "vol": 0.45}]
     at = 0.0
@@ -5058,6 +5101,12 @@ def folk_sound_events(durs, beats, impacts, sounds, hits=None, quiet=None, origi
             for q in (0.2, 0.7, 1.15, 1.55, 1.9, 2.2):
                 if q < d - 0.3:
                     ev.append({"file": sounds["heart"], "at": at + q, "vol": 0.35 + 0.1 * q})
+        elif beats[i] == "ambush":                  # rustling leaves, a slow heartbeat, a low growl as the head comes up
+            for q in (0.3, 0.9, 1.5):
+                if q < d - 0.3:
+                    ev.append({"file": sounds["heart"], "at": at + q, "vol": 0.4})
+            ev.append({"file": sounds["gust"], "at": at + 0.2, "vol": 0.3})
+            ev.append({"file": sounds["growl"], "at": at + d * 0.6, "vol": 0.5})
         elif beats[i] == "stalk":
             ev.append({"file": sounds["growl"], "at": at + 0.3, "vol": 0.4})
         elif beats[i] == "aftermath":
@@ -5387,6 +5436,8 @@ def build_folk_main(plan):
     creature = toon.folk_creature(animal, story.get("monster"))
     globals()["HOOK_EYE"] = tuple(creature.get("eye", (255, 170, 40)))[:3]      # the opening hook shows THIS creature's eyes
     globals()["HOOK_EYES"] = toon.eye_count_of(creature)                       # ... and this many of them
+    toon.HOOK_SIL["sp"] = creature if (creature.get("kind") and not os.environ.get("NIGHTREEL_SAFE")) else None             # ... and its black shape looms behind them
+    globals()["HOOK_SOUND"] = hook_sound_kind(creature, story)
     if durs is None:
         chars = [max(len(s["text"]), 1) for s in sentences]
         speech_len = total - lead - (tail if lead else 0.0)
@@ -5502,6 +5553,8 @@ def build_folk_main(plan):
             sh["beat"] = beat
         if beat == "breath" and (i == 0 or last or dur < 2.4 or not toon.breath_ok(cur)):     # too short, or the wrong creature: a plain scene instead
             beat = sh["beat"] = "stalk"
+        if beat == "ambush" and (i == 0 or last or dur < 2.4 or cur.get("kind") in ("swim", "float")):
+            beat = sh["beat"] = "stalk"
         _ai_done = False                                           # AI-painted scene with cinematic motion (falls back to the drawn scene on any problem)
         if (not sh["insert"] and beat not in RIVER_BEATS and beat not in ("attack", "jump", "aftermath")
                 and i != 0 and not last):
@@ -5568,6 +5621,8 @@ def build_folk_main(plan):
             toon.aftermath_scene(out, dur, w, cur, cwd=WORK, outro=min(1.6, dur * 0.6))
         elif beat == "omen" and not (i == 0 or last):
             hits[j] = toon.omen_scene(out, dur, w, cur, cwd=WORK).get("hits", [])
+        elif beat == "ambush":                                  # hiding: eyes between the bushes, then the head rises out of them
+            hits[j] = toon.ambush_scene(out, dur, w, cur, cwd=WORK).get("hits", [])
         elif beat == "breath":                                  # the slow push-in on a heavy creature that waits and breathes (never a flyer or a swimmer)
             hits[j] = toon.breath_scene(out, dur, w, cur, cwd=WORK).get("hits", [])
         elif beat in SCENE_FUNCS and not (i == 0 or last):

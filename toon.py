@@ -6339,6 +6339,102 @@ def breath_scene(out, dur, world, sp, cwd=None):
     return {"hits": []}
 
 
+def _ambush_brush(seed):
+    """Two dark layers of bushes and grass: a thick back mass with a gap in the middle, and sparse blades that cross in front of it."""
+    rnd = random.Random(seed)
+    back = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    front = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    bd, fd = ImageDraw.Draw(back), ImageDraw.Draw(front)
+    col = (5, 7, 6, 255)
+    for _ in range(46):                                          # the bush mass: dark clumps, higher at the sides, open in the middle
+        x = rnd.uniform(-40, W + 40)
+        gap = max(0.0, 1.0 - abs(x - W / 2) / 260)               # near the middle the mass stays low, leaving a window to look through
+        top = 1330 + 130 * gap + rnd.uniform(-60, 40) - 140 * (1 - gap) * (abs(x - W / 2) / (W / 2))
+        w_, h_ = rnd.uniform(70, 170), rnd.uniform(90, 200)
+        bd.ellipse((x - w_, top, x + w_, top + 2 * h_), fill=col)
+    bd.rectangle((0, 1500, W, H), fill=col)
+    for _ in range(170):                                         # leaves and blades along the top edge of the mass
+        x = rnd.uniform(0, W)
+        gap = max(0.0, 1.0 - abs(x - W / 2) / 240)
+        y = 1380 + 120 * gap + rnd.uniform(-30, 60)
+        L = rnd.uniform(60, 190)
+        a = rnd.uniform(-0.5, 0.5)
+        bd.polygon([(x - 8, y + 40), (x + math.sin(a) * L, y - math.cos(a) * L), (x + 9, y + 40)], fill=col)
+    for _ in range(46):                                          # tall grass in front, crossing the lower edge of the window
+        x = rnd.uniform(0, W)
+        L = rnd.uniform(230, 520)
+        a = rnd.uniform(-0.35, 0.35)
+        y = 1760 + rnd.uniform(-40, 140)
+        fd.polygon([(x - 9, y), (x + math.sin(a) * L, y - math.cos(a) * L), (x + 10, y)], fill=col)
+    return back.filter(ImageFilter.GaussianBlur(1.2)), front.filter(ImageFilter.GaussianBlur(1.6))
+
+
+def ambush_scene(out, dur, world, sp, cwd=None):
+    """HIDING: the creature is not on an open plain. Only its eyes show, glowing between dark bushes and grass; they blink, close in, then the
+    head and shoulders rise through the leaves."""
+    world.push, world.shake = 0.0, 0.0
+    cache = {}
+    eye = tuple(sp.get("eye", (255, 170, 40)))[:3]
+    lay_eyes = eye_layout(eye_count_of(sp))
+    facing = -1
+
+    def paint(im, d, t, u, cam):
+        _panorama(im, 1100, t, _pano_seed(world, 6), 1.1, 200, 420)
+        d = ImageDraw.Draw(im, "RGBA")
+        _land(im, 1250, "clash", t, 4, ridges=False)
+        im.paste(im.filter(ImageFilter.GaussianBlur(4)), (0, 0))
+        if "brush" not in cache:
+            cache["brush"] = _ambush_brush(31)
+        back, front = cache["brush"]
+        dim(im, 135)
+        im.paste(back, (0, 0), back)
+        rise = _smooth((u - 0.55) / 0.40)
+        look = _smooth(u / 0.5)
+        ea = _smooth(u / 0.12) * (1 - _smooth((u - 0.58) / 0.12))
+        d = ImageDraw.Draw(im, "RGBA")
+        cx, cy = W / 2 + 6 * math.sin(t * 1.3), 1240 - 30 * look
+        sc_ = 0.8 + 0.6 * look
+        blink = 1.0 if (t % 2.3) > 0.12 else 0.12
+        if lay_eyes and ea > 0.02:
+            for ox, oy, sz in lay_eyes:
+                x = cx + ox * 95 * sc_ * (1.0 if len(lay_eyes) <= 2 else 1.5)
+                y = cy + oy * 13 * sc_
+                r0 = 13 * sc_ * sz
+                for rr, al in ((r0 * 5.0, 26), (r0 * 3.0, 58), (r0 * 1.9, 120)):
+                    d.ellipse((x - rr, y - rr * blink, x + rr, y + rr * blink), fill=eye + (int(al * ea),))
+                d.ellipse((x - r0 * 1.15, y - r0 * 0.8 * blink, x + r0 * 1.15, y + r0 * 0.8 * blink), fill=tuple(min(255, c + 40) for c in eye) + (int(255 * ea),))
+                d.ellipse((x - r0 * 0.28, y - r0 * 0.8 * blink, x + r0 * 0.28, y + r0 * 0.8 * blink), fill=(8, 6, 10, int(255 * ea)))
+        elif not lay_eyes and ea > 0.02:                           # eyeless: a faint pale glow in the leaves
+            d.ellipse((cx - 150, cy - 40, cx + 150, cy + 40), fill=eye + (int(60 * ea),))
+        if rise > 0.01:
+            if "base" not in cache:
+                cache["base"] = _sprite(sp, 1.0, 0.7, facing=facing, moving=False, roar=0.3)
+                cache["head"] = _head_of(cache["base"][0], facing)
+            lay, anc, s_ = cache["base"]
+            hx, hy, nx, ny = cache["head"]
+            z = 1.15 + 0.2 * rise
+            fx, fy = anc
+            tx, ty = W / 2, 1480 - 330 * rise                        # the head climbs up out of the bushes
+            feet_x = tx - (hx - fx) * z
+            feet_y = ty + (fy - hy) * z
+            al = lay.getchannel("A").point(lambda v: int(v * min(1.0, rise * 3)))
+            lay = lay.copy()
+            lay.putalpha(al)
+            _BOXES.append(_put_sprite(im, lay, anc, feet_x, feet_y, zoom=z))
+        im.paste(front, (0, 0), front)
+        d = ImageDraw.Draw(im, "RGBA")
+        for i in range(5):                                         # mist between the leaves
+            fxp = (i * 300 + t * 35) % 1500 - 200
+            d.ellipse((fxp - 280, 1300 + 12 * math.sin(t + i), fxp + 280, 1400), fill=(150, 160, 175, 20))
+        _vignette(im, int(180 + 60 * _smooth(u)))
+        dim(im, 6)
+        if ea > 0.02 or rise > 0.01:
+            _BOXES.append((W / 2 - 300, 1000, W / 2 + 300, 1400))
+
+    write_video(out, dur, paint, world, cwd, cam_dir=0)
+    return {"hits": []}
+
+
 def clash_scene(out, dur, world, sp, cwd=None):
     """The old king faces the new apex. The newcomer is far bigger. One lunge, a flash, and the king goes down."""
     sky = _gradient((60, 20, 22), (190, 70, 34), 1300)
@@ -11431,6 +11527,8 @@ def hook_frame(t, eye=(255, 170, 40), seed=3, neyes=2):
         im = Image.blend(im, Image.new("RGB", im.size, (255, 236, 220)), 0.45 * f ** 1.5)
         return im
     a = _sm((t - 0.30) / 0.25) * (1 - _sm((t - 1.45) / 0.25))
+    im = _hook_silhouette(im, t, eye, a)
+    d = ImageDraw.Draw(im, "RGBA")
     s = 1.0 + 1.2 * _sm((t - 0.45) / 1.1)                             # the eyes push in
     cx, cy = W / 2, 900 - 40 * _sm((t - 0.45) / 1.1)
     spread = 190 * s
@@ -11456,6 +11554,41 @@ def hook_frame(t, eye=(255, 170, 40), seed=3, neyes=2):
         d.ellipse((x - rr0 * 1.15, y - rr0 * 0.8 * blink, x + rr0 * 1.15, y + rr0 * 0.8 * blink), fill=tuple(min(255, c + 40) for c in eye) + (int(255 * a),))
         d.ellipse((x - rr0 * 0.28, y - rr0 * 0.8 * blink, x + rr0 * 0.28, y + rr0 * 0.8 * blink), fill=(8, 6, 10, int(255 * a)))
     return im
+
+
+HOOK_SIL = {"sp": None}          # the story's creature: its black silhouette looms behind the eyes in the opening hook
+
+
+def _hook_silhouette(im, t, eye, a):
+    """A solid black shape of the creature, backlit by a faint rim of its own eye colour, growing slowly closer. Any failure just skips it."""
+    sp = HOOK_SIL.get("sp")
+    if not sp or a <= 0.02:
+        return im
+    try:
+        c = _MAUL_CACHE.get("hooksil")
+        if c is None or c[0] is not id(sp):
+            lay, anc, s = _sprite(sp, 1.0, 0.7, facing=-1, moving=False, roar=0.2)
+            hx, hy, nx, ny = _head_of(lay, -1)
+            c = _MAUL_CACHE["hooksil"] = (id(sp), lay, anc, hx, hy)
+        _, lay, anc, hx, hy = c
+        z = 0.6 + 0.25 * _sm((t - 0.3) / 1.2)
+        al = lay.getchannel("A")
+        rim = al.filter(ImageFilter.GaussianBlur(14)).point(lambda v: int(v * 0.55))
+        glow = Image.new("RGBA", lay.size, tuple(eye) + (0,))
+        glow.putalpha(rim)
+        black = Image.new("RGBA", lay.size, (2, 2, 4, 0))
+        black.putalpha(al.point(lambda v: 255 if v > 90 else 0))
+        both = Image.alpha_composite(glow, black)
+        both.putalpha(both.getchannel("A").point(lambda v: int(v * a)))
+        fx, fy = anc
+        feet_x = W / 2 - (hx - fx) * z
+        feet_y = 900 + (fy - hy) * z + 30
+        ov = im.convert("RGBA")
+        sl = both.resize((max(2, int(both.width * z)), max(2, int(both.height * z))), Image.BILINEAR)
+        ov.alpha_composite(sl, (int(feet_x - fx * z), int(feet_y - fy * z))) if (int(feet_x - fx * z) >= 0 and int(feet_y - fy * z) >= 0) else ov.paste(sl, (int(feet_x - fx * z), int(feet_y - fy * z)), sl)
+        return ov.convert("RGB")
+    except Exception:
+        return im
 
 
 _hook_frame_impl = hook_frame
