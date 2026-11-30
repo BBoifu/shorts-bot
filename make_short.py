@@ -5128,7 +5128,7 @@ MIN_SHOT = 4.4  # a scene shorter than this is not split
 
 
 ABILITY_LOG, WALK_LOG, ANATOMY_LOG = [], [], []
-ANGLE_CYCLE = ("wide", "low", "drift", "close", "high", "dutch")
+ANGLE_CYCLE = ("drift", "close", "low", "wide", "close", "high")      # the animal is the star: tighter shots come first, the wide one is only one in six
 CREATURE_BEATS = ("stalk", "walk", "chase", "omen", "village", "footprints", "aftermath")
 
 

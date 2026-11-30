@@ -2396,12 +2396,25 @@ def tod_grade(im):
     name = TOD["name"]
     if name not in TOD_SKY:
         return im
-    if name not in _TOD_LUT:
+    kb = 0
+    if name == "day":                                   # a place that is already bright (snow, sand) must not be brightened again, or it washes out to a white-green haze
+        try:
+            m = float(np.asarray(im.convert("L").resize((24, 24)), np.float32).mean())
+            kb = int(round(max(0.0, min(1.0, (m - 105.0) / 70.0)) * 4))
+        except Exception:
+            kb = 0
+    key_ = (name, kb)
+    if key_ not in _TOD_LUT:
         gam, tint, sat = {"day": (0.72, (1.04, 1.02, 0.96), 1.18), "dawn": (0.82, (1.10, 0.97, 0.90), 1.08),
                           "dusk": (0.86, (1.12, 0.94, 0.86), 1.10)}[name]
-        _TOD_LUT[name] = (sum(([min(255, int(255 * ((i / 255.0) ** gam) * tint[c])) for i in range(256)] for c in range(3)), []), sat)
-    lut, sat = _TOD_LUT[name]
+        if name == "day" and kb:
+            gam = 0.72 + 0.06 * kb                      # up to 0.96 for a very bright scene
+            tint = (1.0 + 0.04 * (4 - kb) / 4, 1.0 + 0.02 * (4 - kb) / 4, 1.0 - 0.04 * (4 - kb) / 4)
+        _TOD_LUT[key_] = (sum(([min(255, int(255 * ((i / 255.0) ** gam) * tint[c])) for i in range(256)] for c in range(3)), []), sat, 1.0 + 0.045 * kb)
+    lut, sat, con = _TOD_LUT[key_]
     out = im.convert("RGB").point(lut)
+    if con != 1.0:
+        out = ImageEnhance.Contrast(out).enhance(con)       # bright scenes get contrast back
     return ImageEnhance.Color(out).enhance(sat) if sat != 1.0 else out
 
 
