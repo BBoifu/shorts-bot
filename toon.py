@@ -5532,6 +5532,56 @@ def _fur_tile():
     return _SKIN_TILE["fur"]
 
 
+FORM = {"on": True}
+
+
+def _form_shade(layer, sp):
+    """Hybrids and invented monsters: gives the flat colours a body. Light from above-front (lighter back line, darker belly and underside),
+    a dark edge where each part turns away, a thin bright rim on top, fine skin grain and mottled patches. Only recolours pixels that are
+    already covered; shape, pose and outline are unchanged."""
+    if not FORM["on"] or not (sp.get("hybrid") or sp.get("kind") == "chimera"):
+        return layer
+    try:
+        import numpy as np
+        box = layer.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox()
+        if not box:
+            return layer
+        crop = layer.crop(box)
+        al = np.asarray(crop.getchannel("A"), np.float32) / 255.0
+        rgb = np.asarray(crop.convert("RGB"), np.float32)
+        h, w = al.shape
+        yy = np.linspace(0.0, 1.0, h, dtype=np.float32)[:, None]
+        light = 1.24 - 0.62 * yy                                     # lit from above
+        a_img = crop.getchannel("A")
+        inner = np.asarray(a_img.filter(ImageFilter.MinFilter(7)), np.float32) / 255.0
+        edge = np.clip(al - inner, 0, 1)                              # the outline band
+        down = np.asarray(a_img.transform(a_img.size, Image.AFFINE, (1, 0, 0, 0, 1, -5)), np.float32) / 255.0
+        rim = np.clip(al - down, 0, 1)                                 # pixels with empty space just above: the top edge
+        soft = np.asarray(a_img.filter(ImageFilter.GaussianBlur(9)), np.float32) / 255.0
+        core = np.clip((soft - 0.35) / 0.65, 0, 1)                    # near the middle of a part: fuller light; thin parts stay darker
+        rs = np.random.RandomState(7)
+        grain = rs.randn(h // 3 + 1, w // 3 + 1).astype(np.float32)
+        grain = np.asarray(Image.fromarray(np.clip(grain * 40 + 128, 0, 255).astype(np.uint8)).resize((w, h), Image.BILINEAR), np.float32)
+        grain = (grain - 128.0) / 128.0
+        blot = rs.rand(h // 40 + 2, w // 40 + 2).astype(np.float32)
+        blot = np.asarray(Image.fromarray((blot * 255).astype(np.uint8)).resize((w, h), Image.BICUBIC).filter(ImageFilter.GaussianBlur(10)), np.float32) / 255.0
+        k = light * (0.86 + 0.14 * core) * (1.0 + 0.07 * grain) * (0.92 + 0.16 * blot)
+        k = k * (1.0 - 0.5 * edge) * (1.0 + 0.38 * rim)
+        k = k * (0.62 + 0.38 * core)                                   # dread: parts go dark toward their middle, light clings to the edges
+        glowc = np.array(((sp.get("g") or {}).get("pal") or [0, (255, 90, 40)])[1], np.float32) if isinstance(sp.get("g"), dict) else np.array((255, 90, 40), np.float32)
+        if float(glowc.sum()) < 200:
+            glowc = np.array((255, 90, 40), np.float32)
+        rim_soft = np.asarray(Image.fromarray((np.clip(rim + 0.5 * edge, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(2.2)), np.float32) / 255.0
+        out = np.clip(rgb * k[..., None] + rim_soft[..., None] * glowc * 0.75 * (0.4 + 0.6 * (1 - yy))[..., None], 0, 255)
+        res = Image.fromarray(out.astype(np.uint8), "RGB").convert("RGBA")
+        res.putalpha(a_img)
+        layer = layer.copy()
+        layer.paste(res, (box[0], box[1]))
+        return layer
+    except Exception:
+        return layer
+
+
 def _fur_skin(layer, sp):
     """Fur for four-legged animals, without touching their shapes: fine hair strokes, a darker back and a paler belly and legs, a dark edge
     where the body turns from the light, a soft bright rim on top. Only recolours pixels the animal already covers."""
@@ -5629,6 +5679,7 @@ def _sprite(sp, scale, t, facing=1, moving=False, roar=0.2, wings=0.0, flying=Fa
             _BOXES.pop()
     layer = _dino_skin(layer, sp)
     layer = _fur_skin(layer, sp)
+    layer = _form_shade(layer, sp)
     if not (wings > 0 or flying or sp.get("flying")):
         layer = _secondary_motion(layer, (fx, fy), t, moving, roar, facing)
     return layer, (fx, fy), s
@@ -7290,6 +7341,115 @@ def _deep(x):
     return x
 
 
+SCARY = {"on": True}
+SCARY_EYES = ("owl", "round", "sleepy", "slit", "bigslit", "fierce", "beady", "bulge", "periscope", "bump", "slitbulge", "toplook", "turret")
+STANCE = {"on": True}
+
+
+def _stance(g, rnd):
+    """Not every monster walks on four legs: some stand upright on two (with grasping arms), some lean forward on two like a raptor, some
+    scuttle on six. The choice is made from the design's own seed, so it stays the same for one creature."""
+    try:
+        st, n, ln, th = g["legs"]
+        if not n or st in ("tentacle", "flipper") or g["hover"] > 40:
+            return
+        r = rnd.random()
+        pr, L_, H_, pt = g["torso"]
+        if r < 0.38 and n >= 4:                                  # two legs
+            upright = rnd.random() < 0.55
+            if st not in ("digi", "bigdigi", "bird", "pillar"):
+                st = "bigdigi"
+            g["legs"] = (st, 2, ln * 1.3, th * 1.15)
+            g["torso"] = (pr, L_ * 0.9, H_ * 1.12, 1.0 if upright else 0.5)
+            if not g.get("arms"):
+                g["arms"] = rnd.choice((("raptor", 150.0), ("ape", 270.0)))
+            if g["gait"] in ("bound", "hop", "crawl", "scuttle", "sprawl"):
+                g["gait"] = "trot"
+            g["stance"] = "upright" if upright else "lean"
+        elif r < 0.50 and n == 4 and st in ("digi", "bigdigi", "insect", "sprawl"):     # six legs
+            g["legs"] = (st, 6, ln * 0.95, th * 0.8)
+            g["torso"] = (pr, L_ * 1.12, H_ * 0.9, pt)
+            g["stance"] = "six"
+        else:
+            g["stance"] = "four"
+    except Exception:
+        pass
+
+
+MUTATE = {"on": True}
+GLOW_ACCENTS = ((70, 235, 255), (190, 90, 255), (150, 255, 90), (255, 120, 40), (255, 70, 150), (255, 220, 80))
+
+
+def _mutate(g, rnd, a, b, arms):
+    """Makes each hybrid its own creature: a THIRD animal lends it one or two odd features (a crest, a row of plates, spare horns, a different
+    set of eyes, another tail), it may glow in an unnatural colour and wear an unexpected pattern. Everything borrowed is an existing, tested
+    feature, so shapes stay sound; the fingerprint check then keeps every hybrid unlike the earlier ones."""
+    try:
+        others = sorted(k for k in SPECIES if k not in (a, b))
+        if not others:
+            return
+        M = SPECIES[rnd.choice(others)]
+        borrowed = []
+        if M["dorsal"] and rnd.random() < 0.7:
+            dors = list(dict.fromkeys(list(g["dorsal"]) + [rnd.choice(list(M["dorsal"]))]))
+            g["dorsal"] = tuple(dors)[:3]
+            borrowed.append("dorsal")
+        ex = list(g["head"]["extras"])
+        mex = [e for e in M["head"]["extras"] if e not in ex]
+        if mex and rnd.random() < 0.6:
+            ex += rnd.sample(mex, min(len(mex), rnd.choice((1, 2))))
+            g["head"]["extras"] = ex[:4]
+            borrowed.append("head")
+        if M["head"]["eyes"] in DISTINCT_EYES and rnd.random() < 0.4:
+            g["head"]["eyes"] = M["head"]["eyes"]
+            g["head"]["brow"] = M["head"]["brow"]
+            borrowed.append("eyes")
+        if M["tail"] not in ("stub", "none") and g["tail"] not in ("none",) and rnd.random() < 0.3:
+            g["tail"], g["tail_len"] = M["tail"], M.get("tail_len", 1.0) * rnd.uniform(0.95, 1.2)
+            borrowed.append("tail")
+        if rnd.random() < 0.55:                                   # an unnatural glow colour for the accent, and a pattern the parents did not have
+            main, acc, belly = g["pal"]
+            glow = rnd.choice(GLOW_ACCENTS)
+            g["pal"] = (main, glow, belly)
+            g["glow"] = True
+            g["pat"] = rnd.choice(["spots", "stripes", "bands", "mottled", "countershade"])
+            g["cracks"] = g.get("cracks") or rnd.random() < 0.5
+            borrowed.append("glow")
+        g["mutations"] = borrowed
+    except Exception:
+        pass
+    if STANCE["on"]:
+        _stance(g, rnd)
+    if SCARY["on"]:
+        try:                                                      # dark, cold colours and a mouth full of teeth: a hunter, not a pet
+            main, acc, belly = g["pal"]
+            main = tuple(int(c * 0.6) for c in main)
+            belly = tuple(min(255, int(c * 0.9)) for c in main)
+            g["pal"] = (main, acc, belly)
+            if g["head"]["teeth"] in ("none", "flat"):
+                g["head"]["teeth"] = "fangs"
+            # predator proportions: a lower, leaner body, a long narrow skull with a long jaw, longer legs, and always something sharp on the back
+            pr, L_, H_, pt = g["torso"]
+            if pr in ("barrel", "sleek", "tube", "teardrop", "pear"):    # neither skinny nor fat: a deep chest and a narrower waist, muscular
+                H_ = min(max(H_, 0.42 * L_), 0.56 * L_)
+            g["torso"] = (pr, L_, H_, pt)
+            sw, sh_ = g["head"]["skull"]
+            g["head"]["skull"] = (sw * 1.05, sh_ * 0.8)
+            sn = list(g["head"]["snout"])
+            if sn[0] not in ("tiny", "none", "trunk"):
+                sn[1] = sn[1] * 1.25
+                g["head"]["snout"] = tuple(sn)
+            if g["legs"][1] and g["legs"][0] not in ("tentacle", "flipper"):
+                st_, n_, ln_, th_ = g["legs"]
+                H2 = g["torso"][2]
+                g["legs"] = (st_, n_, min(max(ln_, 0.8 * H2), 1.5 * H2), min(max(th_, 0.17 * H2), 0.27 * H2))   # strong, thick legs, never sticks, never pillars
+            if not any(d in ("osteoderm", "ridge", "quills", "fin_big") for d in g["dorsal"]):
+                g["dorsal"] = tuple(list(g["dorsal"])[:2] + [rnd.choice(("osteoderm", "ridge", "quills"))])
+            g["glow"] = True
+        except Exception:
+            pass
+
+
 def _compose(a, b, rnd):
     A, B = SPECIES[a], SPECIES[b]
     if rnd.random() < 0.5:
@@ -7502,6 +7662,8 @@ def _compose(a, b, rnd):
         g["strike"] = "stab"
     if g["head"]["snout"][0] == "beak_needle":
         g["strike"] = "stab"
+    if MUTATE["on"]:
+        _mutate(g, rnd, a, b, arms)
     # one signature feature, drawn larger than life
     pool = []
     if g["wings"] and g["wingfly"]:
@@ -7955,6 +8117,8 @@ def _head(pen, hx, hy, rot, g, roar, t, st):
     eyes = hd["eyes"]
     if int(hd.get("eye_count", 2)) == 0:        # an eyeless creature: no eye of any style is drawn on its face
         eyes = "gone"
+    if SCARY["on"] and g.get("hybrid") and eyes in SCARY_EYES:
+        eyes = "menace"                          # no friendly round or owl eyes on a monster: narrow, slanted, glowing ones
     ex_, ey_ = rx * 0.34, -ry * 0.26
     ear_k, ear_s = hd["ears"]
     extras = hd["extras"]
@@ -8240,6 +8404,14 @@ def _head(pen, hx, hy, rot, g, roar, t, st):
 
     if eyes == "none":
         pass
+    elif eyes == "menace":
+        hot = tuple(min(255, int(c * 0.5 + 135)) for c in ec)
+        for k_, a_ in ((3.2, 0.10), (2.2, 0.22), (1.5, 0.4)):
+            E(ex_, ey_, er * k_, er * k_ * 0.7, mix((16, 10, 18), ec, a_), rim=False)
+        poly([(ex_ - er * 1.5, ey_ + er * 0.35), (ex_ - er * 0.1, ey_ - er * 0.75), (ex_ + er * 1.7, ey_ - er * 0.2), (ex_ + er * 0.1, ey_ + er * 0.5)], ec, rim=False)
+        E(ex_ + er * 0.15, ey_ - er * 0.1, er * 0.7, er * 0.2, hot, rim=False)
+        E(ex_ + er * 0.3, ey_ - er * 0.1, er * 0.13, er * 0.46, (8, 4, 6), rim=False)
+        brow = max(brow, 0.55)
     elif glow and eyes not in ("compound", "multi", "stalk"):
         glow_eye(ex_, ey_, er * 1.15)
     elif eyes in ("round", "sleepy"):
@@ -8277,7 +8449,7 @@ def _head(pen, hx, hy, rot, g, roar, t, st):
         E(rx * 0.1, -ry * 0.1, ry * 0.16, ry * 0.16, (8, 6, 6), rim=False)
         E(rx * 0.2, -ry * 0.18, ry * 0.07, ry * 0.07, (255, 255, 255), rim=False)
     elif eyes == "compound":
-        E(rx * 0.25, -ry * 0.05, rx * 0.75 + 4, ry * 0.8 + 4, mix(ec, (10, 40, 50), 0.35))
+        E(rx * 0.25, -ry * 0.05, rx * 0.75 + 4, ry * 0.8 + 4, mix(ec if sum(ec) > 330 else (255, 80, 40), (30, 0, 6), 0.45) if (SCARY['on'] and g.get('hybrid')) else mix(ec, (10, 40, 50), 0.35))
         for j in range(-2, 3):
             line([(rx * 0.25 + j * rx * 0.28, -ry * 0.7), (rx * 0.25 + j * rx * 0.28, ry * 0.6)], 1.8, dark(ec, 0.5))
         for j in range(-2, 3):
@@ -8292,8 +8464,15 @@ def _head(pen, hx, hy, rot, g, roar, t, st):
     elif eyes == "stalk":
         for off, c2 in ((0.0, hcol), (rx * 0.55, hcol)):
             line([(rx * 0.1 + off, -ry * 0.3), (rx * 0.1 + off, -ry * 1.1 - 4)], 8, dark(col, 0.7))
-            E(rx * 0.1 + off, -ry * 1.2 - 6, 11, 11, (14, 10, 12))
-            E(rx * 0.1 + off + 3, -ry * 1.2 - 9, 3, 3, (255, 255, 255), rim=False)
+            if SCARY["on"] and g.get("hybrid"):                      # glowing stalk eyes
+                ec = ec if sum(ec) > 330 else (255, 80, 40)      # glowing stalk eyes with a slit, not cartoon googly eyes
+                for k_, a_ in ((2.6, 0.16), (1.7, 0.4)):
+                    E(rx * 0.1 + off, -ry * 1.2 - 6, 11 * k_, 11 * k_, mix((16, 10, 18), ec, a_), rim=False)
+                E(rx * 0.1 + off, -ry * 1.2 - 6, 11, 11, ec, rim=False)
+                E(rx * 0.1 + off + 2, -ry * 1.2 - 6, 2.5, 9, (8, 4, 6), rim=False)
+            else:
+                E(rx * 0.1 + off, -ry * 1.2 - 6, 11, 11, (14, 10, 12))
+                E(rx * 0.1 + off + 3, -ry * 1.2 - 9, 3, 3, (255, 255, 255), rim=False)
     elif eyes == "slitbulge":
         E(rx * 0.3, -ry * 0.28, ry * 0.32, ry * 0.34, mix(hcol, belly, 0.2))
         plain_eye(rx * 0.3, -ry * 0.28, ry * 0.24, iris=ec, slit=False, white=False)
@@ -8586,6 +8765,45 @@ def _legs_draw(pen, g, hips, feet, side_far, col, dk, ph, t, moving):
     pass
 
 
+MUSCLE = {"on": True}
+
+
+def _muscles(pen, g, spine, tops, bots, n, L, Hh, col, dk, lt):
+    """Heavy shoulder and haunch muscle, a bulge at the base of the neck, ribs and belly plates: drawn on the body, so the creature looks built
+    rather than inflated."""
+    hi = light(col, 0.09)
+    def mid(i, k):                                              # a point between the top (k=1) and the belly (k=0) of the body at section i
+        return (bots[i][0] + (tops[i][0] - bots[i][0]) * k, bots[i][1] + (tops[i][1] - bots[i][1]) * k)
+    for u, rx, ry, k in ((0.80, 0.15, 0.36, 0.55), (0.22, 0.17, 0.40, 0.52), (0.92, 0.10, 0.26, 0.74)):
+        i = max(1, min(n - 1, int(u * n)))
+        x, y = mid(i, k)
+        pen.ell(x, y, L * rx, Hh * ry, hi, rim=False)
+        pen.line([(x - L * rx * 0.7, y + Hh * ry * 0.5), (x, y + Hh * ry * 0.9), (x + L * rx * 0.7, y + Hh * ry * 0.5)], 3, dk)      # the lower edge
+        pen.line([(x - L * rx * 0.3, y - Hh * ry * 0.4), (x + L * rx * 0.1, y + Hh * ry * 0.3)], 2.5, dk)                          # a fibre line
+    feathered = any(SPECIES.get(q, {}).get("skin") == "feathers" for q in g.get("parents", ()))
+    for i in range(2, n - 1):                                    # along the back: feathers (bird parent) or bone thorns (everything else)
+        x, y = tops[i]
+        k = 0.8 + 0.5 * math.sin(math.pi * i / n)
+        if feathered:
+            pen.poly([(x - 6, y + 4), (x + 6, y + 4), (x - 30 * k, y - 26 * k)], mix(col, g["pal"][1], 0.4), rim=False)
+            pen.poly([(x - 3, y + 6), (x + 5, y + 6), (x - 24 * k, y + 6 * k)], dk, rim=False)
+        elif i % 2 == 0:
+            pen.poly([(x - 8, y + 5), (x + 8, y + 5), (x - 6 * k, y - 34 * k)], (222, 214, 190), rim=False)
+    if not feathered:                                            # a large curved thorn on each shoulder
+        i = int(0.8 * n)
+        x, y = tops[i]
+        pen.poly([(x - 12, y + 8), (x + 12, y + 8), (x - 4, y - 62), ], (232, 224, 200), rim=False)
+    else:                                                        # a shoulder mantle of long feathers
+        i = int(0.8 * n)
+        x, y = tops[i]
+        for k_ in range(6):
+            pen.poly([(x - 10 + k_ * 7, y + 8), (x + 2 + k_ * 7, y + 8), (x - 40 + k_ * 5, y + 50 + k_ * 9)], mix(col, g["pal"][1], 0.3 + 0.08 * k_), rim=False)
+    for j in range(5):                                          # ribs and belly plates between the shoulder and the haunch
+        i = max(2, min(n - 2, int((0.36 + 0.07 * j) * n)))
+        a, b = mid(i, 0.12), mid(i, 0.62)
+        pen.line([a, ((a[0] + b[0]) / 2 + 5, (a[1] + b[1]) / 2), b], 2.5, dk)
+
+
 def draw_chimera(pen, sp, ph, st):
     g = sp["g"]
     t = st.get("t", ph / 6.0)
@@ -8601,6 +8819,10 @@ def draw_chimera(pen, sp, ph, st):
     GA = GAITS.get(gait, GAITS["trot"])
     prof, L, Hh, pitch0 = g["torso"]
     lstyle, nleg, ll, lw = g["legs"]
+    fleshy = bool(MUSCLE["on"] and g.get("hybrid"))
+    if fleshy:                                                    # real flesh on the limbs: thick thighs and arms, never sticks
+        lw = lw * (1.3 if lstyle in ("insect", "arach", "crab") else 1.5)
+    feathered = bool(g.get("hybrid") and any(SPECIES.get(q, {}).get("skin") == "feathers" for q in g.get("parents", ())))
     strike = g["strike"]
     sg = g["sigscale"]
     flying_pose = g["hover"] > 40
@@ -8781,6 +9003,18 @@ def draw_chimera(pen, sp, ph, st):
             _tube(pen, [knee, foot], w * 0.75, w * 0.5, c)
         if skin2 == "fur" and lstyle in ("digi", "pillar", "bigdigi"):
             pen.ell(hip[0], hip[1] + 4, w * 0.9, w * 0.7, c, rim=False)
+        if fleshy and lstyle in ("digi", "bigdigi", "frog", "pillar", "webbed", "bird"):
+            mx, my = (hip[0] + knee[0]) / 2, (hip[1] + knee[1]) / 2                 # the thigh muscle and the calf
+            pen.ell(mx, my, w * 0.8, w * 0.95, light(c, 0.08), rim=False)
+            cx_, cy_ = (knee[0] * 0.65 + foot[0] * 0.35), (knee[1] * 0.65 + foot[1] * 0.35)
+            pen.ell(cx_, cy_, w * 0.5, w * 0.62, light(c, 0.05), rim=False)
+        if fleshy:
+            if feathered:                                                          # a few long feathers trailing off the thigh
+                for k_ in range(4):
+                    fx0, fy0 = hip[0] - w * 0.3 + k_ * w * 0.25, hip[1] + w * 0.4 + k_ * w * 0.5
+                    pen.poly([(fx0, fy0), (fx0 + w * 0.5, fy0 + 2), (fx0 - w * 0.9, fy0 + w * (1.3 + 0.2 * k_))], mix(c, acc, 0.35), rim=False)
+            else:                                                                  # a bone thorn on the knee
+                pen.poly([(knee[0] - w * 0.18, knee[1] + w * 0.1), (knee[0] + w * 0.18, knee[1] + w * 0.1), (knee[0] - w * 1.0, knee[1] - w * 0.1)], (222, 214, 190), rim=False)
         _foot(pen, foot[0], foot[1], g["foot"], lw * 0.55, c, d_)
 
     # ---- arms (they can strike)
@@ -8871,6 +9105,11 @@ def draw_chimera(pen, sp, ph, st):
     if belly_pts:
         pen.poly(belly_pts + [bots[i] for i in range(n - 2, 1, -1)], mix(belly, col, 0.12), rim=False)
     _body_marks(pen, g, spine, tops, bots, col, dk, lt, seed, scale=max(0.7, Hh / 150))
+    if MUSCLE["on"] and g.get("hybrid") and prof in ("barrel", "sleek", "tube", "teardrop", "pear", "round") and nleg:
+        try:
+            _muscles(pen, g, spine, tops, bots, n, L, Hh, col, dk, lt)
+        except Exception:
+            pass
     if g.get("ribs") or g.get("cracks"):
         _horror_marks(pen, g, spine, tops, bots, seed)
     if g["skin"] == "fur":
@@ -16092,7 +16331,7 @@ def river_scene(out, dur, world=None, sp=None, phase="rivdrone", a=0.0, b=1.0, c
 # make_short.py re-runs a crashed build with NIGHTREEL_SAFE=1 (then 2): the newer visual features are switched off and the proven, older drawing is used,
 # so a bug in a new feature can cost some polish but never the day's video.
 if os.environ.get("NIGHTREEL_SAFE"):
-    for _d in (RIG, REAL, BIRD_REAL, BUG_REAL, TIMEWARP, HEAD_GUARD, WEIGHT, SKIN, FUR, HOOK_GLITCH):
+    for _d in (RIG, REAL, BIRD_REAL, BUG_REAL, TIMEWARP, HEAD_GUARD, WEIGHT, SKIN, FUR, HOOK_GLITCH, FORM, MUTATE, SCARY, MUSCLE, STANCE):
         _d["on"] = False
     if os.environ.get("NIGHTREEL_SAFE") == "2":
         for _d in (SECONDARY, CINEMA, LIGHT):
