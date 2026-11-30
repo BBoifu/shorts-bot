@@ -574,6 +574,23 @@ def longest_b64(obj):
 
 
 # ---------------------------------------------------------------- writing
+GRAB_METHODS = (          # what the narration says the creature does to its prey -> how the scene shows it
+    ("lash", r"\b(tongue|whips?|whipped|lash\w*|snar\w+|lasso\w*|harpoon\w*|tentacles?|tail (?:snaps?|whips?|wraps?|strikes?))\b"),
+    ("pin", r"\b(pins?|pinn?ed|pinning|tramples?|trampled|stomps?|stomped|slams?|slammed|crushes|crushed under)\b"),
+    ("bite", r"\b(bites?|bit|bitten|biting|fangs?|jaws?|snaps?|snapped|clamps?|clamped|chomps?|swallows?|swallowed|gulps?|gulped|devours?|devoured)\b"),
+    ("claw", r"\b(hook\w*|claws?|clawed|talons?|grabs?|grabbed|grasps?|grasped|seiz\w+|snatch\w*|latch\w*|pluck\w*|lifts?|lifted|catch\w*|caught|clutch\w*|spears?|speared|impales?|impaled|rakes?|raked|slash\w*)\b"),
+)
+
+
+def grab_method(text):
+    """How the creature takes its prey, from what the sentence says (None when the sentence is not about taking prey)."""
+    low = (text or "").lower()
+    for name, rx in GRAB_METHODS:
+        if re.search(rx, low):
+            return name
+    return None
+
+
 HYB_ACTIONS_WILD = ("walk", "walkback", "feed", "turn", "face", "hunt", "footprints")
 HYB_ACTIONS_ENC = ("footprints", "pov", "loom", "shoulder", "chase", "face", "walk", "hunt", "vista")
 HYB_FORMATS = (
@@ -1722,6 +1739,66 @@ def _wav_mono(path):
         return a, sr
     except Exception:
         return None, 44100
+
+
+_SPOKEN_CACHE = {}
+
+
+def _syllables(tok):
+    w = re.sub(r"[^a-z]", "", tok.lower())
+    if not w:
+        return 1
+    n = len(re.findall(r"[aeiouy]+", w))
+    if w.endswith("e") and not w.endswith(("le", "ee")) and n > 1:
+        n -= 1
+    return max(1, n)
+
+
+def spoken_words(path, start, end, text):
+    """Word timings for one sentence that follow the REAL voice: only the stretches where the voice is actually sounding count, so a pause at a
+    comma or full stop no longer shifts every later word (the old even split drifted behind or ahead of the narrator). Each word's share of
+    the sounding time is its syllable count (a comma adds a little breath). Times are relative to `start`; falls back to the even split."""
+    try:
+        import numpy as np
+        key = str(path)
+        if key not in _SPOKEN_CACHE:
+            a, sr = _wav_mono(path)
+            if a is None:
+                raise ValueError("unreadable")
+            hop = max(1, int(sr * 0.010))
+            m = len(a) // hop
+            fr = a[:m * hop].reshape(m, hop)
+            db = 20 * np.log10(np.sqrt((fr ** 2).mean(axis=1)) + 1e-6)
+            live = db[db > -70]
+            thr = float(np.percentile(live, 85)) - 24.0
+            _SPOKEN_CACHE.clear()
+            _SPOKEN_CACHE[key] = (db > thr).astype(np.float32)
+        act = _SPOKEN_CACHE[key]
+        i0, i1 = int(start / 0.010), min(len(act), int(end / 0.010) + 1)
+        seg = act[i0:i1]
+        if len(seg) < 10 or seg.sum() < 8:
+            raise ValueError("no speech")
+        # close the tiny dips inside words (a quiet consonant) so they do not count as pauses
+        k = np.ones(5, np.float32)
+        seg = (np.convolve(seg, k, mode="same") > 0).astype(np.float32)
+        cum = np.cumsum(seg)
+        cum = cum / cum[-1]
+        toks = text.split()
+        wts = [_syllables(t) + (0.35 if t.endswith((",", ";", ":")) else 0.0) for t in toks]
+        tot = float(sum(wts))
+        out, acc = [], 0.0
+        for tok, w in zip(toks, wts):
+            lo, hi = acc / tot, (acc + w) / tot
+            t0 = float(np.searchsorted(cum, lo + 1e-9)) * 0.010
+            t1 = float(np.searchsorted(cum, hi - 1e-9)) * 0.010
+            out.append([t0, max(t1, t0 + 0.06), tok])
+            acc += w
+        for q in range(len(out) - 1):                         # a word stays on screen until the next one starts (no flicker in the gaps)
+            out[q][1] = max(out[q][1], min(out[q + 1][0], out[q][1] + 0.35))
+        out[-1][1] = min(out[-1][1] + 0.1, end - start)
+        return [(a_, b_, w_) for a_, b_, w_ in out]
+    except Exception:
+        return even_words(text, end - start)
 
 
 def align_sentences(path, texts, pause_floor=0.09):
@@ -4181,6 +4258,22 @@ AMBUSH_RX = re.compile(r"\b(hid(?:e|es|ing|den)?|lurk\w*|crouch\w*|crept|creep\w
 AMBUSH_NOT_RX = re.compile(r"\b(bit|bites|killed|kills|lunged|lunges|charged|charges|ran|runs|screamed|screams|leapt|leaps|jumped|tore|dragged|ate|devoured|fled|flew|swam)\b")
 
 
+AERIAL_RX = re.compile(r"\b(forest|woods?|river|swamp|jungle|valley|mountains?|lake|fields?|hills?|marsh|moor|trees|path|road|village|coast|shore|island|wetland|wilderness|canopy)\b")
+
+
+def limit_aerial(beats, texts, stype=None):
+    """One drone shot in a story: an early scene set outdoors becomes a flight over the land (far view, descending, the trees standing up as it
+    nears the ground). Never the first scene, never an attack or a story scene, never in the river episode (which is a drone flight already)."""
+    if os.environ.get("NIGHTREEL_SAFE") or stype == "river" or any(str(b_).startswith("riv") for b_ in beats):
+        return beats
+    plain = ("walk", "valley", "woods", "omen", "stalk", "footprints", "hide", "home", "village", "stills")
+    for i in range(1, min(4, len(beats) - 2)):
+        if beats[i] in plain and AERIAL_RX.search(texts[i]):
+            beats[i] = "aerial"
+            break
+    return beats
+
+
 def limit_ambush(beats, texts):
     """Once in a story, a sentence about HIDING or WAITING is shown as an ambush: only glowing eyes between bushes, then the head rising out of
     them. Never the first or last scene, never replaces an attack, a story scene or the heavy-breath scene."""
@@ -4398,7 +4491,8 @@ def assign_beats(sentences, modern=False, stype=None):
         if beats[i] == beats[i - 1] and beats[i] not in ("attack",) and i not in said_idx:
             beats[i] = "stalk" if beats[i] != "stalk" else "walk"
     beats = limit_vista(beats, lambda i: "stalk" if (i + 1 >= n or beats[i - 1] != "stalk") else "walk", [x["text"].lower() for x in sentences])
-    return limit_ambush(limit_breath(beats, [x["text"].lower() for x in sentences]), [x["text"].lower() for x in sentences])
+    _tx = [x["text"].lower() for x in sentences]
+    return limit_aerial(limit_ambush(limit_breath(beats, _tx), _tx), _tx, stype)
 
 
 FOLK_STYLE = ("a warm, soft-spoken person telling a story out loud, naturally and conversationally, the way you would tell "
@@ -5200,7 +5294,7 @@ MIN_SHOT = 4.4  # a scene shorter than this is not split
 
 
 ABILITY_LOG, WALK_LOG, ANATOMY_LOG = [], [], []
-ANGLE_CYCLE = ("drift", "close", "low", "wide", "close", "high")      # the animal is the star: tighter shots come first, the wide one is only one in six
+ANGLE_CYCLE = ("drift", "wide", "low", "wide", "high", "drift")      # the animal is the star: tighter shots come first, the wide one is only one in six
 CREATURE_BEATS = ("stalk", "walk", "chase", "omen", "village", "footprints", "aftermath")
 
 
@@ -5427,7 +5521,7 @@ def build_folk_main(plan):
         if sp_:
             words = []
             for i, sn in enumerate(sentences):
-                words += [(sp_[i][0] + a_, sp_[i][0] + b_, w_) for a_, b_, w_ in even_words(sn["text"], sp_[i][1] - sp_[i][0])]
+                words += [(sp_[i][0] + a_, sp_[i][0] + b_, w_) for a_, b_, w_ in spoken_words(WORK / audio_name, sp_[i][0], sp_[i][1], sn["text"])]
             st_ = [0.0] + [sp_[i][0] for i in range(1, len(sentences))]
             durs = [st_[i + 1] - st_[i] for i in range(len(sentences) - 1)] + [audio_seconds(WORK / audio_name) - st_[-1]]
             log(f"The {len(sentences)} sentence breaks were found in the voice itself: captions and pictures follow the real speech.")
@@ -5460,6 +5554,9 @@ def build_folk_main(plan):
     globals()["HOOK_EYE"] = tuple(creature.get("eye", (255, 170, 40)))[:3]      # the opening hook shows THIS creature's eyes
     globals()["HOOK_EYES"] = toon.eye_count_of(creature)                       # ... and this many of them
     toon.HOOK_SIL["sp"] = creature if (creature.get("kind") and not os.environ.get("NIGHTREEL_SAFE")) else None             # ... and its black shape looms behind them
+    toon.HOOK_SIL["mon"] = bool(story.get("story_type") == "river" and not os.environ.get("NIGHTREEL_SAFE"))
+    if toon.HOOK_SIL["mon"]:
+        toon.HOOK_SIL["sp"] = None                   # the black shape is the thing under the water, not the Spinosaurus
     globals()["HOOK_SOUND"] = hook_sound_kind(creature, story)
     if durs is None:
         chars = [max(len(s["text"]), 1) for s in sentences]
@@ -5576,6 +5673,8 @@ def build_folk_main(plan):
             sh["beat"] = beat
         if beat == "breath" and (i == 0 or last or dur < 2.4 or not toon.breath_ok(cur)):     # too short, or the wrong creature: a plain scene instead
             beat = sh["beat"] = "stalk"
+        if beat == "aerial" and (i == 0 or last or dur < 2.8):
+            beat = sh["beat"] = "walk"
         if beat == "ambush" and (i == 0 or last or dur < 2.4 or cur.get("kind") in ("swim", "float")):
             beat = sh["beat"] = "stalk"
         _ai_done = False                                           # AI-painted scene with cinematic motion (falls back to the drawn scene on any problem)
@@ -5644,6 +5743,9 @@ def build_folk_main(plan):
             toon.aftermath_scene(out, dur, w, cur, cwd=WORK, outro=min(1.6, dur * 0.6))
         elif beat == "omen" and not (i == 0 or last):
             hits[j] = toon.omen_scene(out, dur, w, cur, cwd=WORK).get("hits", [])
+        elif beat == "aerial":                                  # a drone flight over the land, in the mood of the story
+            hits[j] = toon.aerial_scene(out, dur, w, cur, cwd=WORK, seed=(j % 5) + 1,
+                                        grade=("dusk" if story.get("format") == "prehistoric" else "night")).get("hits", [])
         elif beat == "ambush":                                  # hiding: eyes between the bushes, then the head rises out of them
             hits[j] = toon.ambush_scene(out, dur, w, cur, cwd=WORK).get("hits", [])
         elif beat == "breath":                                  # the slow push-in on a heavy creature that waits and breathes (never a flyer or a swimmer)
@@ -5719,7 +5821,7 @@ def build_folk_main(plan):
 # A real run produced 78.6 s of speech for a 59 s Short: the end of the story was cut off. Now the spoken length is MEASURED after the voice
 # is made. A little too long: the voice is sped up (at most x1.2). Too long for that: the story is shortened (Gemini rewrites the same
 # sentences shorter, plan.json is updated) and the whole build runs again.
-MAX_SPEEDUP = 1.2
+MAX_SPEEDUP = 1.06          # the voice is never sped up by more than this (1.2 sounded rushed): a story that cannot fit is written again, shorter
 SHORT_LIMIT_S = 58.0
 HYBRID_TAIL_S = 1.4          # silence after the last word in the hybrid series
 
@@ -6047,7 +6149,7 @@ def build_main():
         if sp_:
             words = []
             for i_, sn in enumerate(sentences):
-                words += [(sp_[i_][0] + a_, sp_[i_][0] + b_, w_) for a_, b_, w_ in even_words(sn["text"], sp_[i_][1] - sp_[i_][0])]
+                words += [(sp_[i_][0] + a_, sp_[i_][0] + b_, w_) for a_, b_, w_ in spoken_words(WORK / audio_name, sp_[i_][0], sp_[i_][1], sn["text"])]
             st_ = [0.0] + [sp_[i_][0] for i_ in range(1, len(sentences))]
             sent_durs = [st_[i_ + 1] - st_[i_] for i_ in range(len(sentences) - 1)] + [audio_seconds(WORK / audio_name) - st_[-1]]
             log(f"The {len(sentences)} sentence breaks were found in the voice itself.")
@@ -6171,6 +6273,13 @@ def build_main():
             toon.hosts_scene(out, sc["dur"], w, sh, cwd=WORK)
             sc["steps"] = []
             sc["hosts"] = True
+        elif sc["dur"] >= 3.2 and i != hunt_at and not os.environ.get("NIGHTREEL_SAFE") and grab_method(sentences[sc["si"]].get("text", "")) \
+                and re.search(r"\b(prey|it|its|the)\b", sentences[sc["si"]].get("text", "").lower()):
+            _gm = grab_method(sentences[sc["si"]].get("text", ""))                      # the sentence says HOW it takes prey: show exactly that
+            hunt_info_ = toon.grab_scene(out, sc["dur"], w, sh, story.get("prey", ""), _gm, cwd=WORK)
+            sc["steps"] = []
+            sc["grab"] = _gm
+            log(f"Scene {i}: shows the creature taking its prey by '{_gm}' because the sentence says so.")
         elif i == hunt_at:
             globals()["HOOK_EYE"] = tuple(sh.get("eye", (255, 170, 40)))[:3]
             globals()["HOOK_EYES"] = toon.eye_count_of(sh)
@@ -6178,7 +6287,11 @@ def build_main():
             if os.environ.get("HYBRID_GORE", "0") == "1":
                 hunt_info = toon.pounce_scene(out, sc["dur"], w, sh, story.get("prey", ""), cwd=WORK)
             else:       # this series stays non-graphic: a multi-shot chase with the whole prey in view
-                hunt_info = toon.chase_scene(out, sc["dur"], w, sh, story.get("prey", ""), cwd=WORK)
+                _gm = grab_method(sentences[sc["si"]].get("text", "")) if not os.environ.get("NIGHTREEL_SAFE") else None
+                if _gm and sc["dur"] >= 3.4:
+                    hunt_info = toon.grab_scene(out, sc["dur"], w, sh, story.get("prey", ""), _gm, cwd=WORK)       # claws, jaws, a lash or a foot, as told
+                else:
+                    hunt_info = toon.chase_scene(out, sc["dur"], w, sh, story.get("prey", ""), cwd=WORK)
             sc["hunt"] = True
             sc["steps"] = hunt_info.get("steps", [])
         elif sc["dur"] >= 2.8 and re.search(toon.VEHICLE_RX, sentences[sc["si"]].get("text", "").lower()) \

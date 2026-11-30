@@ -11806,6 +11806,38 @@ HOOK_SIL = {"sp": None}          # the story's creature: its black silhouette lo
 
 def _hook_silhouette(im, t, eye, a):
     """A solid black shape of the creature, backlit by a faint rim of its own eye colour, growing slowly closer. Any failure just skips it."""
+    if HOOK_SIL.get("mon") and a > 0.02:                      # the river episode: the creature under the water, as a black shape with its arms raised
+        try:
+            q = 0.3
+            c = _MAUL_CACHE.get("hookmon")
+            if c is None:
+                vis = {f"armv{k}": 1.0 for k in range(6)}
+                vis.update({f"bend{k}": 150 for k in range(6)})
+                vis.update(head=1, horns=1, eyes=0, mouth=0, torso=1)
+                tips = {}
+                for k in range(6):
+                    sx0, sy0 = MON_SOCKETS[k]
+                    tips[k] = (sx0 + (-1 if sx0 < 0 else 1) * 170, sy0 - 520)
+                lay = draw_monster_layer(q, vis, 1.0, int(3100 * q), tips)
+                c = _MAUL_CACHE["hookmon"] = (lay,)
+            lay = c[0]
+            z = 1.7 + 0.4 * _sm((t - 0.3) / 1.2)
+            al = lay.getchannel("A")
+            rim = al.filter(ImageFilter.GaussianBlur(12)).point(lambda v: int(v * 0.5))
+            glow = Image.new("RGBA", lay.size, tuple(eye) + (0,))
+            glow.putalpha(rim)
+            black = Image.new("RGBA", lay.size, (2, 2, 4, 0))
+            black.putalpha(al.point(lambda v: 255 if v > 60 else 0))
+            both = Image.alpha_composite(glow, black)
+            both.putalpha(both.getchannel("A").point(lambda v: int(v * a)))
+            sl = both.resize((int(both.width * z), int(both.height * z)), Image.BILINEAR)
+            cx_, cy_ = W / 2, 900 - MON_HEAD_Y * q * z
+            ov = im.convert("RGBA")
+            ov.alpha_composite(sl.crop((max(0, int(-(cx_ - sl.width / 2))), max(0, int(-(cy_ - sl.height / 2))), sl.width, sl.height)),
+                               (max(0, int(cx_ - sl.width / 2)), max(0, int(cy_ - sl.height / 2))))
+            return ov.convert("RGB")
+        except Exception:
+            return im
     sp = HOOK_SIL.get("sp")
     if not sp or a <= 0.02:
         return im
@@ -12077,6 +12109,107 @@ def chase_scene(out, dur, world, sp, prey_text="", cwd=None):
     steps = [c[2] + 0.3 * i for i in range(int((c[3] - c[2]) / 0.3))]
     write_video(out, dur, paint, world, cwd, cam_dir=1, cam_fn=lambda t: (t - c[2]) * 520 if c[2] < t < c[3] else (0.0 if t <= c[2] else (c[3] - c[2]) * 520))
     return {"zoom_at": c[1], "lunge_at": leap_t, "land_at": c[4] + 0.8 * (c[5] - c[4]), "steps": steps, "impact_at": c[4] + 0.8 * (c[5] - c[4])}
+
+
+def grab_scene(out, dur, world, sp, prey_text="", method="claw", cwd=None):
+    """The creature does what the narration says to its prey, in full view (never close on one animal): it stalks, strikes and then HOLDS the prey
+    the way the sentence says - hooked on its claws, clamped in its jaws, snared by a lash of tongue or tail, or pinned under a foot - while
+    the prey is lifted or pulled, with dust, and nothing graphic."""
+    prey, pscale = prey_spec(prey_text)
+    zc, front, back_, s0 = _fit_scale(sp, 560)
+    world.push, world.shake = 0.0, 0.0
+    GY = GROUND + 20
+    c = [dur * f for f in (0.0, 0.30, 0.50, 0.82, 1.0)]
+    fr = front * zc
+    px0 = 820
+    hx_hit = px0 - fr - 14                                       # where the creature stands when its reach touches the prey
+    hx_hit = max(hx_hit, 300.0)
+
+    def prey_at(d, x, t, hop=0.0, dip=0.0, headup=0.0, run=False):
+        draw_creature(d, prey, x, GY - hop, t * STEP * (1.6 if run else 0.2), 1, pscale, {"t": t, "moving": run, "dip": dip, "headup": headup})
+
+    def hook(d, x, y, k):                                        # a curved claw: pale crescent
+        col = (232, 226, 204, int(235 * min(1, k * 4)))
+        for j in range(3):
+            ox = x - 44 + j * 44
+            d.polygon([(ox - 10, y - 46), (ox + 12, y - 40), (ox + 26 * k, y + 14), (ox + 4, y + 52 * k), (ox - 3, y + 8)], fill=col)
+
+    def paint(im, d, t, u, cam):
+        if t < c[1]:                                             # 1 wide: the prey grazes, the creature stalks closer
+            k = (t - c[0]) / (c[1] - c[0])
+            prey_at(d, px0, t, dip=0.5 + 0.4 * math.sin(t * 2.2))
+            draw_creature(d, sp, 230 + (hx_hit - 230) * 0.42 * k, GY, t * STEP * 0.3, 1, zc, {"t": t, "moving": True, "headup": 0.2})
+        elif t < c[2]:                                           # 2 the prey freezes, the creature crouches and springs
+            k = (t - c[1]) / (c[2] - c[1])
+            hx = 230 + (hx_hit - 230) * (0.42 + 0.58 * _smooth(k))
+            prey_at(d, px0, t, headup=1.0, hop=10 * abs(math.sin(t * 14)) * k)
+            draw_creature(d, sp, hx, GY, t * STEP * 0.6, 1, zc, {"t": t, "moving": True, "crouch": 0.5 * (1 - k), "anticipate": 1.0 - k, "lunge": math.sin(math.pi * k) * 0.9})
+            if k > 0.3:
+                _dust(d, hx - 120 * zc, GY - 4, (k - 0.3) / 0.7, seed=5, size=0.9)
+        elif t < c[3]:                                           # 3 the strike: the prey is caught the way the sentence says
+            k = (t - c[2]) / (c[3] - c[2])
+            e = _smooth(min(1.0, k * 1.6))
+            lift = {"claw": 110, "bite": 80, "lash": 40, "pin": 0}.get(method, 90) * e
+            px = px0 - (46 if method == "lash" else 30) * e
+            hx = hx_hit + (18 * math.sin(k * 9) * (1 - k) if method != "pin" else 0)
+            prey_at(d, px, t, hop=lift, dip=0.4 + 0.6 * e, headup=0.2)
+            if method == "claw":
+                hook(d, px, GY - 150 - lift, e)
+            elif method == "bite":
+                sh_ = (1 - e) * 46
+                for j in range(5):
+                    fx = px - 70 + j * 35
+                    d.polygon([(fx - 11, GY - 215 - lift - sh_), (fx + 11, GY - 215 - lift - sh_), (fx, GY - 160 - lift - sh_ * 0.2)], fill=(240, 236, 222, 235))
+                    d.polygon([(fx - 11, GY - 70 - lift + sh_), (fx + 11, GY - 70 - lift + sh_), (fx, GY - 125 - lift + sh_ * 0.2)], fill=(240, 236, 222, 235))
+            elif method == "lash":
+                x0_, y0_ = hx + fr - 10, GY - 190
+                x1_, y1_ = px, GY - 120 - lift
+                prev = None
+                for i in range(21):
+                    q = i / 20 * min(1.0, e * 1.3)
+                    bx = x0_ + (x1_ - x0_) * q
+                    by = y0_ + (y1_ - y0_) * q - 90 * math.sin(math.pi * q) * (1 - e * 0.6)
+                    if prev:
+                        d.line([prev, (bx, by)], fill=(206, 94, 108, 240), width=int(14 - 6 * q))
+                    prev = (bx, by)
+                d.ellipse((px - 18, GY - 140 - lift, px + 18, GY - 104 - lift), fill=(206, 94, 108, 255))
+            else:                                                 # pin: a heavy foot comes down on it
+                d.polygon([(px - 50, GY - 260 + 180 * e), (px + 50, GY - 260 + 180 * e), (px + 36, GY - 160 + 120 * e), (px - 36, GY - 160 + 120 * e)], fill=(60, 50, 44, 235))
+                for j in range(4):
+                    d.polygon([(px - 54 + j * 36, GY - 140 + 100 * e), (px - 40 + j * 36, GY - 140 + 100 * e), (px - 47 + j * 36, GY - 96 + 70 * e)], fill=(232, 226, 204, 235))
+            draw_creature(d, sp, hx, GY, t * STEP * 0.5, 1, zc, {"t": t, "moving": False, "lunge": 0.7 * (1 - e) + 0.25, "headup": 0.1})
+            for i in range(12):
+                a_ = i * 0.9
+                rr = (60 + 110 * e) * (0.7 + 0.3 * math.sin(i * 2.1))
+                d.ellipse((px + 110 * math.cos(a_) * e - rr, GY - 40 - 50 * e * abs(math.sin(a_)) - rr * 0.6,
+                           px + 110 * math.cos(a_) * e + rr, GY - 40 - 50 * e * abs(math.sin(a_)) + rr * 0.6), fill=(156, 138, 112, int(160 * (1 - 0.5 * e))))
+        else:                                                    # 4 it holds the catch, the dust settling
+            k = (t - c[3]) / (c[4] - c[3])
+            lift = {"claw": 110, "bite": 80, "lash": 40, "pin": 0}.get(method, 90)
+            px = px0 - (46 if method == "lash" else 30)
+            prey_at(d, px, t, hop=lift + 4 * math.sin(t * 5), dip=1.0)
+            if method == "claw":
+                hook(d, px, GY - 150 - lift, 1.0)
+            elif method == "bite":
+                for j in range(5):
+                    fx = px - 70 + j * 35
+                    d.polygon([(fx - 11, GY - 215 - lift), (fx + 11, GY - 215 - lift), (fx, GY - 160 - lift)], fill=(240, 236, 222, 235))
+                    d.polygon([(fx - 11, GY - 70 - lift), (fx + 11, GY - 70 - lift), (fx, GY - 125 - lift)], fill=(240, 236, 222, 235))
+            elif method == "lash":
+                for i in range(1, 21):
+                    q0, q1 = (i - 1) / 20, i / 20
+                    f = lambda q: (hx_hit + fr - 10 + (px - hx_hit - fr + 10) * q, GY - 190 + (GY - 120 - lift - (GY - 190)) * q - 54 * math.sin(math.pi * q))
+                    d.line([f(q0), f(q1)], fill=(206, 94, 108, 240), width=int(14 - 6 * q1))
+            else:
+                d.polygon([(px - 50, GY - 80), (px + 50, GY - 80), (px + 36, GY - 40), (px - 36, GY - 40)], fill=(60, 50, 44, 235))
+            draw_creature(d, sp, hx_hit, GY, t * STEP * 0.2, 1, zc, {"t": t, "moving": False, "roar": min(1, k * 3) * (1 if k < 0.9 else 0.3), "headup": 0.5})
+            for i in range(8):
+                rr = 130 * (0.7 + 0.3 * math.sin(i * 2.7))
+                d.ellipse((px + 70 * math.cos(i * 1.3) - rr, GY - 50 - rr * 0.4, px + 70 * math.cos(i * 1.3) + rr, GY - 50 + rr * 0.5), fill=(156, 138, 112, int(120 * (1 - k))))
+
+    write_video(out, dur, paint, world, cwd, cam_dir=0)
+    imp = c[2] + 0.35 * (c[3] - c[2])
+    return {"zoom_at": c[1], "lunge_at": c[2], "land_at": imp, "steps": [], "impact_at": imp, "hits": [imp]}
 
 
 # ================================================================ universal skeleton / anatomy view (any creature, any body plan)
@@ -15387,7 +15520,7 @@ def _wcen(y, seed=1):
 
 
 def _whalf(y, seed=1):
-    return 215 + 45 * math.sin(y / 700.0 + seed * 1.7) + 25 * math.sin(y / 260.0 + seed)
+    return 215 + 45 * math.sin(y / 700.0 + seed * 1.7) + 25 * math.sin(y / 260.0 + seed) + 390 * math.exp(-((y - 3460.0) / 640.0) ** 2)     # the river widens into a deep pool where the monster lives
 
 
 def _noise_L(w, h, rnd, sc, sx=1.0, sy=1.0):
@@ -16004,6 +16137,7 @@ def _mon_silhouette(q, size_px, t, extent=1.0):
 # ======================= THE RIVER SEQUENCE: one continuous flight, played in phases =======================
 RIVER_D0 = 40.0                                   # nominal length of the whole flight in seconds (speeds are defined on this clock)
 RIVER_PHASES = {"rivdrone": (0.0, 0.30), "rivspino": (0.30, 0.46), "rivshadow": (0.46, 0.58), "rivattack": (0.58, 0.72), "rivafter": (0.72, 0.82), "rivemerge": (0.82, 1.0)}
+SPINO_ENTER = (0.205, 0.30)                      # when the Spinosaurus steps from the bank into the water
 RIVER_V = 110.0                                   # the Spinosaurus' swimming speed (map px per second)
 RIVER_YATT = 3460.0                               # where on the river the attack happens
 RIVER_SPINO_LEN = 620.0
@@ -16041,8 +16175,8 @@ def river_cam(tau, seed=1):
     h, pitch = 1000.0, 90.0
     if tau >= a0:
         k = _RS((tau - a0) / (e1 - a0))
-        h = 1000 + 700 * _RS((tau - a0) / (a1 - a0)) + 1000 * _RS((tau - e0) / (e1 - e0))
-        pitch = 90 - 6 * _RS((tau - a0) / (a1 - a0)) - 14 * _RS((tau - e0) / (e1 - e0))
+        h = 1000 + 700 * _RS((tau - a0) / (a1 - a0)) - 250 * _RS((tau - e0) / (e1 - e0))
+        pitch = 90 - 6 * _RS((tau - a0) / (a1 - a0)) - 42 * _RS((tau - e0) / (e1 - e0))      # ends low and tilted: a shot from just above the water
     ty = _spy(t) + 80.0
     if tau >= e0:
         ty = RIVER_YATT - 120.0 * _RS((tau - e0) / (e1 - e0)) + 80.0 * (1 - _RS((tau - e0) / (e1 - e0)))
@@ -16116,6 +16250,51 @@ ARM_SPEED = (0.030, 0.045, 0.036, 0.028, 0.050, 0.034)             # and how lon
 ARM_GRIP = ((-150, -1), (-120, 1), (30, -1), (60, 1), (200, -1), (230, 1))   # where it grabs the Spinosaurus: (distance along the body, side)
 
 
+def _standing_trees(fr, info, seed, size):
+    """When the camera is low (pitch under about 66) the flat canopy gets upright trees on top: a straight trunk and a rounded crown standing on
+    the ground along both banks. They fade in as the camera comes down, so the forest 'stands up' once we are close enough."""
+    pitch = info["pitch"]
+    w = max(0.0, min(1.0, (68.0 - pitch) / 16.0))
+    if w <= 0.02:
+        return
+    rnd = random.Random(seed * 13 + 5)
+    cy = info["cy"]
+    items = []
+    y = cy - 4300
+    while y < cy + 400:
+        yy = y + rnd.uniform(0, 90)
+        for side in (-1, 1):
+            for lane in range(2):
+                X = _wcen(yy, seed) + side * (_whalf(yy, seed) + 110 + lane * 220 + rnd.uniform(0, 160))
+                items.append((yy, X, rnd.uniform(0.75, 1.3), rnd.random()))
+        y += 90
+    items.sort()                                                   # far (small y) first, near last
+    d = ImageDraw.Draw(fr, "RGBA")
+    for (Y, X, hs, r_) in items:
+        if abs(Y - 3460.0) < 1000.0 and info.get("pitch", 90) < 60 and Y > info["cy"] - 2600:     # the pool and its banks stay clear, so the water reads as water
+            continue
+        pr = project(info, X, Y, size=size)
+        if not pr:
+            continue
+        px, py, sc = pr
+        if sc < 0.05 or px < -200 or px > size[0] + 200 or py < 0 or py > size[1] + 300:
+            continue
+        th = 300.0 * hs * sc * (size[0] / 1080.0)
+        tw = max(2.0, th * 0.07)
+        haze = max(0.0, min(0.55, 1.0 - sc * 1.6))
+        a = int(255 * w)
+        trunk = (int(52 + 40 * haze), int(36 + 50 * haze), int(26 + 60 * haze), a)
+        d.polygon([(px - tw, py), (px + tw, py), (px + tw * 0.55, py - th * 0.62), (px - tw * 0.55, py - th * 0.62)], fill=trunk)
+        g0 = (int(22 + 70 * haze), int(60 + 70 * haze), int(30 + 80 * haze))
+        for k in range(6):                                          # the crown: overlapping rounded masses, darker underneath, lighter on top
+            ox = (k - 2.5) * th * 0.085 + (r_ - 0.5) * th * 0.05
+            oy = -th * (0.66 + 0.1 * (k % 3))
+            rr = th * (0.2 - 0.012 * abs(k - 2.5))
+            sh = 0.78 + 0.1 * (k % 3)
+            d.ellipse((px + ox - rr, py + oy - rr * 0.9, px + ox + rr, py + oy + rr * 0.9), fill=(int(g0[0] * sh), int(g0[1] * sh + 14), int(g0[2] * sh), a))
+        d.ellipse((px - th * 0.12, py - th * 1.0, px + th * 0.12, py - th * 0.84), fill=(int(g0[0] * 1.5), int(g0[1] * 1.4 + 20), int(g0[2] * 1.4), int(a * 0.8)))
+
+
 def river_frame(tau, seed=1, size=(1080, 1920), tq=None):
     """One frame of the whole sequence at progress tau (0..1): drone, Spinosaurus, shadow, arms, splashes, cloud, and the monster rising."""
     D = RIVER_D0
@@ -16125,6 +16304,7 @@ def river_frame(tau, seed=1, size=(1080, 1920), tq=None):
     info.update(h=cam[0], pitch=cam[1], cy=cam[2], cx=cam[3])
     fr = bg.convert("RGBA")
     W_, H_ = size
+    _standing_trees(fr, info, seed, size)
     ta0, ta1 = RIVER_PHASES["rivattack"]
     ts0, ts1 = RIVER_PHASES["rivshadow"]
     e0, e1 = RIVER_PHASES["rivemerge"]
@@ -16132,7 +16312,9 @@ def river_frame(tau, seed=1, size=(1080, 1920), tq=None):
     tan = _tangent(sy, seed)
     turn = 26.0 * _RS((tau - ts0) / (ts1 - ts0)) * math.cos(t * 0.8) if tau < ta0 else 0.0
     sx = _wcen(sy, seed) + 18 * math.sin(t * 0.7) + 40 * _RS((tau - ts0) / (ts1 - ts0)) * math.sin(0.9)
-    heading = math.degrees(math.atan2(1.0, tan)) + turn                         # snout -> tail direction (the snout points up the river)
+    ent = 1.0 - _RS((tau - SPINO_ENTER[0]) / (SPINO_ENTER[1] - SPINO_ENTER[0]))            # 1 = standing on the bank, 0 = in the river
+    sx = sx - ent * (_whalf(sy, seed) + 260.0)
+    heading = math.degrees(math.atan2(1.0, tan)) + 50.0 * ent + turn                         # snout -> tail direction (the snout points up the river)
     th_m = math.degrees(math.atan2(-tan, 1.0))                                   # the monster's turn (clockwise from "up")
     # monster position: it comes up from below (behind the camera) while the shadow phase runs, then sits under the Spinosaurus
     app = _RS((tau - ts0) / (ts1 - ts0))
@@ -16149,6 +16331,7 @@ def river_frame(tau, seed=1, size=(1080, 1920), tq=None):
     cloud = 0.0
     if tau >= ta0 + 0.04:
         cloud = _RS((tau - ta0 - 0.04) / 0.10) * (1.0 - 0.7 * _RS((tau - 0.74) / 0.26))
+    cloud = 0.0                                                   # (the soft brown cloud was the blurry smear in the middle: gone)
     if cloud > 0.01:
         for i in range(5):
             a_ = i * 1.26 + t * 0.05
@@ -16163,7 +16346,7 @@ def river_frame(tau, seed=1, size=(1080, 1920), tq=None):
         q = min(0.5, info and project(info, mx, my, size=size)[2] * 0.6)
         S_ = int(3100 * q)
         sil = _mon_silhouette(q, S_, t)
-        sil = sil.filter(ImageFilter.GaussianBlur(max(4.0, 22 * q)))
+        sil = sil.filter(ImageFilter.GaussianBlur(max(1.5, 5 * q)))
         _paste_layer(fr, sil, mx, my, info, q, th_m, alpha=ua * 0.9)
     # -- bubbles
     rb = random.Random(31)
@@ -16177,7 +16360,7 @@ def river_frame(tau, seed=1, size=(1080, 1920), tq=None):
                 r = max(1.5, (5 + (i % 4) * 2) * sc)
                 ImageDraw.Draw(fr, "RGBA").ellipse((px - r, py - r, px + r, py + r), outline=(220, 244, 242, 170), width=1)
     # -- the Spinosaurus
-    if pitch_ok and tau >= 0.2:
+    if pitch_ok and tau >= SPINO_ENTER[0] - 0.01:
         pr = project(info, sx + (mx - sx) * sink * 0.8, sy + (my - sy) * sink * 0.8, size=size)
         if pr:
             px, py, sc = pr
@@ -16185,11 +16368,11 @@ def river_frame(tau, seed=1, size=(1080, 1920), tq=None):
             if S_ > 40:
                 lay = Image.new("RGBA", (S_, S_), (0, 0, 0, 0))
                 ln = RIVER_SPINO_LEN * sc * (1 - 0.35 * sink)
-                draw_spino_top(lay, S_ / 2, S_ / 2, ln, t, heading=heading, wave=1.0 + 0.8 * _RS((tau - ts0) / 0.12) + 1.4 * (att > 0 and sink < 1) * min(1.0, max(0.0, att)))
+                draw_spino_top(lay, S_ / 2, S_ / 2, ln, t, heading=heading, wave=(1.0 - 0.6 * ent) + 0.8 * _RS((tau - ts0) / 0.12) + 1.4 * (att > 0 and sink < 1) * min(1.0, max(0.0, att)))
                 sq = max(0.35, math.sin(math.radians(info["pitch"])))
                 if sq < 0.995:
                     lay = lay.resize((S_, max(2, int(S_ * sq))), Image.BILINEAR)
-                al = 1.0 - sink ** 1.5
+                al = (1.0 - sink ** 1.5) * _RS((tau - SPINO_ENTER[0] + 0.01) / 0.025)
                 if sink > 0.01:
                     ar = np.asarray(lay, np.float32).copy()
                     ar[..., :3] *= (1 - 0.55 * sink)
@@ -16200,6 +16383,12 @@ def river_frame(tau, seed=1, size=(1080, 1920), tq=None):
                     lay.putalpha(lay.getchannel("A").point(lambda v, a=al: int(v * a)))
                     x0, y0 = int(px - lay.size[0] / 2), int(py - lay.size[1] / 2)
                     fr.alpha_composite(lay, (max(0, x0), max(0, y0)), (max(0, -x0), max(0, -y0), lay.size[0], lay.size[1]))
+    # -- the Spinosaurus wades in from the bank: ripples where it crosses the waterline
+    if SPINO_ENTER[0] <= tau <= SPINO_ENTER[1] + 0.05 and pitch_ok:
+        for j in range(3):
+            age = ((t * 0.5 + j / 3.0) % 1.0)
+            ex_ = _wcen(sy, seed) - (_whalf(sy, seed) + 10) + 20 * j
+            _ring(fr, ex_, sy + 40 * j - 40, info, 40 + 190 * age, (1 - age) * 0.8 * _RS(1 - abs(ent - 0.4) * 2.2), width=4)
     # -- the monster above the surface
     vis = {}
     tips = {}
@@ -16230,7 +16419,7 @@ def river_frame(tau, seed=1, size=(1080, 1920), tq=None):
             vis[f"armv{k}"] = min(1.0, p * 1.4)
             sx0, sy0 = MON_SOCKETS[k]
             side = -1 if sx0 < 0 else 1
-            tips[k] = (sx0 + side * (330 + 200 * p) + 40 * math.sin(t * 1.3 + k), sy0 - 120 - 260 * p + 60 * math.sin(t * 0.9 + k * 2))
+            tips[k] = (sx0 + side * (90 + 110 * p) + 30 * math.sin(t * 1.3 + k), sy0 - 220 - 380 * p + 60 * math.sin(t * 0.9 + k * 2))     # lifted up out of the water, not spread over the bank
             vis[f"bend{k}"] = 120 + 40 * p
     if tau >= e0:
         vis["head"] = _RS((ev - 0.12) / 0.30); vis["horns"] = _RS((ev - 0.32) / 0.22); vis["eyes"] = _RS((ev - 0.40) / 0.20)
@@ -16241,7 +16430,15 @@ def river_frame(tau, seed=1, size=(1080, 1920), tq=None):
             q = min(0.5, pr[2] * 0.6)
             S_ = int(3100 * q)
             lay = draw_monster_layer(q, vis, t, S_, tips)
-            _paste_layer(fr, lay, mx, my, info, q, th_m)
+            if tau >= e0:                                                              # its rear half is still under the water: fades into it
+                ar_ = np.asarray(lay.getchannel("A"), np.float32)
+                hh_ = ar_.shape[0]
+                grad = np.ones((hh_, 1), np.float32)
+                y0_ = int(hh_ * 0.52)
+                grad[y0_:, 0] = np.linspace(1.0, 0.18, hh_ - y0_)
+                lay = lay.copy()
+                lay.putalpha(Image.fromarray(np.clip(ar_ * grad, 0, 255).astype(np.uint8)))
+            _paste_layer(fr, lay, mx, my, info, q / (1.0 + 0.25 * ev), th_m)                    # it grows hugely as it surfaces
             if tau >= e0:                                                          # water running off and rings round what has surfaced
                 for (hy_, rad_, a0) in ((MON_HEAD_Y, 330, vis.get("head", 0)), (0, 420, vis.get("torso", 0))):
                     if a0 > 0.02:
@@ -16282,7 +16479,30 @@ def ImageChops_multiply(a, b):
     return _IC.multiply(a, b)
 
 
-def river_scene(out, dur, world=None, sp=None, phase="rivdrone", a=0.0, b=1.0, cwd=None, seed=1):
+AERIAL_TINTS = {"night": (0.50, 0.58, 0.78), "dusk": (0.85, 0.62, 0.60), "dawn": (0.85, 0.80, 0.86), "storm": (0.55, 0.62, 0.68), "day": (1.0, 1.0, 1.0)}
+
+
+def _aerial_grade(im, kind, u=0.0):
+    """Moods the drone flight for the series it is used in: a cold night, a red dusk, a grey storm; darker edges and a low mist."""
+    t = AERIAL_TINTS.get(kind, AERIAL_TINTS["night"])
+    a = np.asarray(im.convert("RGB"), np.float32)
+    h, w = a.shape[:2]
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    vig = 1.0 - 0.55 * np.clip(((xx / w - 0.5) ** 2 * 1.5 + (yy / h - 0.5) ** 2) * 2.4, 0, 1)
+    a = a * np.array(t, np.float32) * (0.72 if kind in ("night", "storm") else 0.9) * vig[..., None]
+    mist = np.clip((yy / h - 0.55) * 1.4, 0, 1)[..., None] * 26.0
+    a = a + mist * np.array(t, np.float32)
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+
+
+def aerial_scene(out, dur, world=None, sp=None, cwd=None, seed=1, grade="night"):
+    """A drone shot for ANY series: the same flight that opens the river episode (far view, forward, down towards the trees, the forest standing
+    up as it nears the ground) without the creature, in the mood of the story."""
+    river_scene(out, dur, world, sp, phase="rivdrone", a=0.02, b=0.66, cwd=cwd, seed=seed, grade=grade)
+    return {"hits": []}
+
+
+def river_scene(out, dur, world=None, sp=None, phase="rivdrone", a=0.0, b=1.0, cwd=None, seed=1, grade=None):
     """PREHISTORIC river episode. Draws the part [a, b] (0..1) of the given phase of the one continuous flight (drone descent, Spinosaurus, shadow,
     attack, aftermath, monster emerging), so that consecutive sentences of the story show consecutive pieces of the same flight and the river never changes."""
     import time as _time
@@ -16312,6 +16532,8 @@ def river_scene(out, dur, world=None, sp=None, phase="rivdrone", a=0.0, b=1.0, c
                 im = river_frame(min(1.0, max(0.0, tau)), seed)
                 if im.size != (OW, OH):
                     im = im.resize((OW, OH), Image.LANCZOS)
+                if grade:
+                    im = _aerial_grade(im, grade, u)
                 prev = im
             if _SINK[0] is not None:
                 _SINK[0].append(im.copy())
