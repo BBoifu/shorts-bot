@@ -82,6 +82,7 @@
  "frog+octopus@a mountain peak above the clouds",
  "folk:bat:The Silver Duplicate|crawler|mirror|bone|A flat in Leeds, 6:40 PM|",
  "crocodile+shark@Antarctica",
+ "folk:crocodile:The Void Strider|theropod|meteor|charcoal|Late Cretaceous, 66 million years ago|",
  "scenes|hybrid|38|turn,pov,loom,shoulder,face,feed,walk,face,turn,hunt,walkback,footprints",
  "scenes|folklore|34|valley,valley,valley,erupt,erupt,birth,birth,clash,reign",
  "scenes|hybrid|39|pov,loom,shoulder,face,feed,turn,face,walk,hunt,turn,walkback,footprints,feed,turn",
@@ -94,5 +95,7 @@
  "scenes|folklore|38|walk,hosts,omen,hosts,attack,aftermath,stalk",
  "scenes|hybrid|43|feed,turn,loom,shoulder,face,pov,footprints,vista,loom,shoulder,chase,face,walk",
  "scenes|folklore|39|mirror,hallway,hosts,door,mirror,jump",
- "scenes|hybrid|44|turn,pov,loom,shoulder,face,feed,face,walk,turn,feed,hunt,walkback"
+ "scenes|hybrid|44|turn,pov,loom,shoulder,face,feed,face,walk,turn,feed,hunt,walkback",
+ "scenes|folklore|40|valley,valley,valley,erupt,erupt,birth,birth,clash,reign",
+ "track|40|{\"main_dinosaur\":\"Tyrannosaurus rex\",\"secondary_dinosaur\":\"Sauropod\",\"monster\":\"The Void Strider\",\"environment\":\"valley\",\"location\":\"impact crater\",\"conflict\":\"meteor shower brings new predator\",\"monster_intro\":\"rising from smoking crater\",\"reveal\":\"towering charcoal armor\",\"ending\":\"lingering question\",\"camera\":\"wide tracking shot\"}"
 ]

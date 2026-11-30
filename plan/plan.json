@@ -1,284 +1,103 @@
 {
- "series": "hybrid",
- "key": "crocodile+shark@Antarctica",
- "a": "crocodile",
- "b": "shark",
- "place": [
-  "Antarctica",
-  "a frozen white ice plain under a stormy sky",
-  "arctic wind blizzard",
-  "flat cold blue overcast light",
-  "cool"
- ],
+ "series": "folklore",
+ "key": "folk:crocodile:The Void Strider|theropod|meteor|charcoal|Late Cretaceous, 66 million years ago|",
+ "episode": 40,
  "story": {
-  "title": "What If a Crocodile Was Mixed With a Shark?",
-  "creature_name": "Sharkodile",
-  "prey": "Weddell seal",
-  "signature_move": "It uses its shark torpedo body for momentum and its powerful crocodile jaws to snap shut on the seal.",
-  "hybrid_look": "Its streamlined torpedo body has a shark-shaped head with unblinking crocodile eyes, short sprawling legs, fin wings, a crescent tail fin, and a back covered in osteoderms and a large fin over smooth sandpaper hide mixed with scutes.",
+  "legend_name": "The Void Strider",
+  "region": "Late Cretaceous, 66 million years ago",
+  "title": "What Fell From the Pale Dawn?",
+  "narrator": {
+   "gender": "male",
+   "persona": "a calm, warm storyteller, like a nature documentary narrator who is quietly afraid"
+  },
+  "monster": {
+   "palette": "charcoal",
+   "eyes": "violet",
+   "size": "huge",
+   "body": "theropod",
+   "horn": null,
+   "cracks": false
+  },
   "sentences": [
    {
-    "text": "This impossible beast speaks in the lost voices of the missing.",
-    "image": "a blinding white expanse of glistening glacier ice under a piercingly bright midday sun",
-    "action": "face",
+    "text": "What fell from the pale dawn sky to wake the ancient tyrant?",
+    "delivery": "hushed",
     "speaker": "narrator",
-    "frame": false
+    "voice": ""
    },
    {
-    "text": "Meet the Sharkodile, an imaginary hybrid inheriting shark senses and crocodile armor.",
-    "image": "vast sheets of blue glacial ice stretching endlessly toward a clear turquoise horizon",
-    "action": "walk",
+    "text": "Herds of long necked giants grazed quietly beneath a strange extra star.",
+    "delivery": "calm",
     "speaker": "narrator",
-    "frame": false
+    "voice": ""
    },
    {
-    "text": "The shark's speed races the crocodile's raw power in frozen waters.",
-    "image": "bright sunlight reflecting fiercely off towering walls of ancient blue ice cliffs",
-    "action": "turn",
+    "text": "The bright point suddenly split into a thousand burning fragments.",
+    "delivery": "trembling",
     "speaker": "narrator",
-    "frame": false
+    "voice": ""
    },
    {
-    "text": "A chorus of human whispers echoes from its mouth across the open snow.",
-    "image": "deep azure meltwater pools sparkling brilliantly beneath an unclouded polar sky",
-    "action": "feed",
-    "speaker": "narrator",
-    "frame": false
+    "text": "Wait, did the star shatter?",
+    "delivery": "urgent",
+    "speaker": "host",
+    "voice": "host"
    },
    {
-    "text": "It crawls low on short legs, then explodes forward to hunt its prey.",
-    "image": "sharp ridges of wind-sculpted snow casting short shadows in the high noon sun",
-    "action": "hunt",
+    "text": "Fire rained across the green valley and every living beast fled in terror.",
+    "delivery": "urgent",
     "speaker": "narrator",
-    "frame": false
+    "voice": ""
    },
    {
-    "text": "Freezing air slows its heavy scutes, yet this beautiful monster still speaks in the lost voices of the missing.",
-    "image": "bright daylight illuminating a vast frozen shoreline of cracked white sea ice",
-    "action": "walkback",
+    "text": "From the smoking crater rose a body of segmented charcoal armor with violet eyes.",
+    "delivery": "low",
     "speaker": "narrator",
-    "frame": false
+    "voice": ""
+   },
+   {
+    "text": "It climbed out slowly, towering far above the greatest carnivorous king.",
+    "delivery": "dread",
+    "speaker": "narrator",
+    "voice": ""
+   },
+   {
+    "text": "The old ruler charged once, and a sudden heavy silence swallowed his roar.",
+    "delivery": "sorrow",
+    "speaker": "narrator",
+    "voice": ""
+   },
+   {
+    "text": "Could you survive what fell from the pale dawn sky?",
+    "delivery": "calm",
+    "speaker": "narrator",
+    "voice": ""
    }
   ],
-  "format": "Which parent wins?"
- },
- "episode": 44,
- "design": {
-  "hybrid": true,
-  "parents": [
-   "crocodile",
-   "shark"
+  "host_lines": [
+   {
+    "after": 3,
+    "text": "Wait, did the star shatter?"
+   }
   ],
-  "dominant": "crocodile",
-  "secondary": "shark",
-  "dom_weight": 0.62,
-  "torso": [
-   "teardrop",
-   408.54491370431083,
-   114.564847588782,
-   0.0
-  ],
-  "arch": 0.0,
-  "legs": [
-   "sprawl",
-   4,
-   62.75307805236142,
-   38.53258912596731
-  ],
-  "foot": "webbed",
-  "gait": "sprawl",
-  "legs_from": "crocodile",
-  "arms": null,
-  "head": {
-   "skull": [
-    48.32582916174684,
-    40.59369649586735
-   ],
-   "snout": [
-    "cone",
-    125,
-    40,
-    12,
-    0.0
-   ],
-   "teeth": "rows",
-   "ears": [
-    "none",
-    0
-   ],
-   "eyes": "bump",
-   "brow": 0.25,
-   "extras": [
-    "gills"
-   ],
-   "eyecol": [
-    220,
-    190,
-    60
-   ]
+  "tracker": {
+   "main_dinosaur": "Tyrannosaurus rex",
+   "secondary_dinosaur": "Sauropod",
+   "monster": "The Void Strider",
+   "environment": "valley",
+   "location": "impact crater",
+   "conflict": "meteor shower brings new predator",
+   "monster_intro": "rising from smoking crater",
+   "reveal": "towering charcoal armor",
+   "ending": "lingering question",
+   "camera": "wide tracking shot"
   },
-  "neck": [
-   0.0,
-   0.0
-  ],
-  "neck_bow": 0.12,
-  "tail": "lunate",
-  "tail_len": 0.937756252388648,
-  "wings": [
-   "fin",
-   132.11265249623904
-  ],
-  "wingfly": false,
-  "shell": null,
-  "dorsal": [
-   "osteoderm",
-   "fin_big"
-  ],
-  "skin": "smooth",
-  "skin2": "scutes",
-  "pal": [
-   [
-    96,
-    124,
-    92
-   ],
-   [
-    64,
-    84,
-    80
-   ],
-   [
-    195,
-    206,
-    202
-   ]
-  ],
-  "pat": "countershade",
-  "hover": 0,
-  "temper": "cold",
-  "glow": true,
-  "ribs": false,
-  "cracks": true,
-  "strike": "snap",
-  "sig": [
-   "snout",
-   "a cone snout"
-  ],
-  "sigscale": {
-   "snout": 1.3
-  },
-  "donors": {
-   "body": "shark",
-   "legs": "crocodile",
-   "head": "shark",
-   "face": "crocodile",
-   "mouth": "shark",
-   "tail": "shark",
-   "wings": "shark",
-   "skin": "shark",
-   "palette": [
-    "crocodile",
-    "shark"
-   ]
-  },
-  "flies": false,
-  "words": {},
-  "name": "crocodile-shark",
-  "fingerprint": {
-   "prof": "teardrop",
-   "pitch": 0,
-   "L": 3,
-   "H": 1,
-   "legs": "sprawl",
-   "nlegs": 4,
-   "legh": 1,
-   "neck": 0,
-   "snout": "cone",
-   "snoutl": 2,
-   "teeth": "rows",
-   "ears": "none",
-   "eyes": "bump",
-   "tail": "lunate",
-   "wings": "fin",
-   "shell": "none",
-   "dorsal": "fin_big+osteoderm",
-   "skin": "smooth",
-   "skin2": "scutes",
-   "pat": "countershade",
-   "hue": 3,
-   "light": 1,
-   "gait": "sprawl",
-   "hover": false,
-   "arms": "none",
-   "extras": "gills"
-  },
-  "fp_distance": 99.0,
-  "attempt": 0
- },
- "profile": {
-  "hybrid_name": "crocodile-shark",
-  "parent_a": "crocodile",
-  "parent_b": "shark",
-  "dominant_parent": "crocodile",
-  "dominant": [
-   "shark body structure"
-  ],
-  "secondary": [
-   "crocodile eyes and face details",
-   "shark tail",
-   "shark wings"
-  ],
-  "proportions": "teardrop torso, 408x114, horizontal posture, neck 0, legs sprawl x4",
-  "head": "a shark-shaped head and the crocodile's eyes",
-  "limbs": "sprawl x4",
-  "texture": "smooth body, scutes limbs and tail",
-  "colour": {
-   "main": [
-    96,
-    124,
-    92
-   ],
-   "accent": [
-    64,
-    84,
-    80
-   ],
-   "belly": [
-    195,
-    206,
-    202
-   ],
-   "pattern": "countershade"
-  },
-  "silhouette": "teardrop-wings-lunate-osteoderm+fin_big",
-  "locomotion": "crawls low, then explodes forward",
-  "gait": "sprawl",
-  "hovers": false,
-  "signature_ability": "snap",
-  "temperament": "cold",
-  "signature_feature": "a cone snout",
-  "summary": [
-   "a streamlined torpedo body (from the shark)",
-   "a shark-shaped head and the crocodile's eyes",
-   "short, sprawling legs (from the crocodile)",
-   "fin wings (from the shark)",
-   "a crescent tail fin (from the shark)",
-   "a back with osteoderm and fin big",
-   "smooth sandpaper hide mixed with scutes texture"
-  ]
- },
- "clips": [
-  {
-   "title": "Clip 1 - the reveal (plays when the hybrid first appears)",
-   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. A massive imaginary hybrid creature steps out and walks toward the camera in Antarctica: a frozen white ice plain under a stormy sky. Its streamlined torpedo body has a shark-shaped head with unblinking crocodile eyes, short sprawling legs, fin wings, a crescent tail fin, and a back covered in osteoderms and a large fin over smooth sandpaper hide mixed with scutes. It is menacing and dominant."
-  },
-  {
-   "title": "Clip 2 - the signature move on its prey (plays in the middle of the story)",
-   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. In a frozen white ice plain under a stormy sky, the same hybrid creature goes after Weddell seal. It uses its shark torpedo body for momentum and its powerful crocodile jaws to snap shut on the seal.. Fast, powerful movement, camera follows the action. Its streamlined torpedo body has a shark-shaped head with unblinking crocodile eyes, short sprawling legs, fin wings, a crescent tail fin, and a back covered in osteoderms and a large fin over smooth sandpaper hide mixed with scutes."
-  },
-  {
-   "title": "Clip 3 - the close-up (plays at the end)",
-   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. Extreme close-up of the same hybrid creature's face, glowing eyes, snarling and breathing heavily, wind and dust moving around it. Its streamlined torpedo body has a shark-shaped head with unblinking crocodile eyes, short sprawling legs, fin wings, a crescent tail fin, and a back covered in osteoderms and a large fin over smooth sandpaper hide mixed with scutes."
-  }
- ]
+  "animal": "crocodile",
+  "story_type": "meteor",
+  "format": "prehistoric",
+  "origin": "",
+  "time": "2:48",
+  "hero": "traveller",
+  "people": "alone"
+ }
 }
