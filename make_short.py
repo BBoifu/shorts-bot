@@ -183,7 +183,7 @@ def log(msg):
 # The build job has a time limit (the timeout-minutes of the workflow; it was cancelled at 40 minutes). Everything counts: the job's own
 # set-up, the voice, drawing the scenes, the final film pass (the biggest single step after the scenes), the quality check and the upload.
 # The scenes are drawn as sharp as the clock allows (toon.py chooses per scene); the steps after them are planned for.
-RUN_T0 = time.time()
+RUN_T0 = float(os.environ.get("NIGHTREEL_T0") or time.time())     # a safe-mode retry keeps the ORIGINAL start, so the clock stays honest
 RUN_LIMIT_MIN = float(os.environ.get("RUN_LIMIT_MIN", "40"))       # set this to the workflow's timeout-minutes
 RUN_SETUP_MIN = float(os.environ.get("RUN_SETUP_MIN", "5"))        # the job's own set-up (checkout, installs) before this program starts
 RUN_MARGIN_MIN = float(os.environ.get("RUN_MARGIN_MIN", "3"))      # kept free for surprises
@@ -4846,6 +4846,9 @@ def hook_sound_events(sounds, mode):
 def folk_sound_events(durs, beats, impacts, sounds, hits=None, quiet=None, origin=None):
     hits = hits or {}
     quiet = quiet if quiet is not None else []
+    _pad = (0.3, 0.58, 0.82)                       # a scene may report fewer impact times than its sound plan uses: fill the rest in
+    hits = {k: (list(v) + [durs[k] * f for f in _pad][len(v):] if isinstance(v, (list, tuple)) and 0 < len(v) < 3 and k < len(durs) else v)
+            for k, v in hits.items()}
     ev = hook_sound_events(sounds, HOOK_SOUND) + [
           {"file": sounds["boom"], "at": 0.08, "vol": 0.8},
           {"file": sounds["boom"], "at": 0.08, "vol": 0.8},                    # the jump-scare hit lands with the torn picture
@@ -4963,13 +4966,13 @@ def folk_sound_events(durs, beats, impacts, sounds, hits=None, quiet=None, origi
         elif beats[i] == "establish":
             ev.append({"file": sounds["gust"], "at": at + 0.1, "vol": 0.55})
         elif beats[i] in ("ocean", "lake"):
-            h = hits.get(i, [d * 0.28, d * 0.56, d * 0.82])
+            h = (hits.get(i) or [d * 0.28, d * 0.56, d * 0.82])
             ev.append({"file": sounds["rumble"], "at": at + h[0] - 0.3, "vol": 0.8})
             ev.append({"file": sounds["splash"], "at": at + h[1], "vol": 0.7})
             ev.append({"file": sounds["roar"], "at": at + h[1] + 0.15, "vol": 0.8})
             ev.append({"file": sounds["growl"], "at": at + h[2], "vol": 0.55})
         elif beats[i] == "lava":
-            h = hits.get(i, [d * 0.25, d * 0.55, d * 0.8])
+            h = (hits.get(i) or [d * 0.25, d * 0.55, d * 0.8])
             ev.append({"file": sounds["rumble"], "at": at + h[0] - 0.3, "vol": 0.9})
             ev.append({"file": sounds["roar"], "at": at + h[1], "vol": 0.9})
             ev.append({"file": sounds["boom"], "at": at + h[2], "vol": 0.6})
@@ -4981,7 +4984,7 @@ def folk_sound_events(durs, beats, impacts, sounds, hits=None, quiet=None, origi
                 ev.append({"file": sounds["boom"], "at": at + h, "vol": 0.7})
             ev.append({"file": sounds["growl"], "at": at + d * 0.62, "vol": 0.6})
         elif beats[i] == "tsunami":
-            h = hits.get(i, [d * 0.2, d * 0.45, d * 0.88])
+            h = (hits.get(i) or [d * 0.2, d * 0.45, d * 0.88])
             ev.append({"file": sounds["rumble"], "at": at + h[0] - 0.3, "vol": 0.9})
             ev.append({"file": sounds["roar"], "at": at + h[1], "vol": 0.9})
             quiet.append((at + h[2] - 0.9, at + h[2] - 0.05))
@@ -5016,7 +5019,7 @@ def folk_sound_events(durs, beats, impacts, sounds, hits=None, quiet=None, origi
             ev.append({"file": sounds["creak"], "at": at + d * 0.62, "vol": 0.8})
             ev.append({"file": sounds["growl"], "at": at + d * 0.85, "vol": 0.5})
         elif beats[i] in ("emerge", "abyss"):
-            h = hits.get(i, [d * 0.25, d * 0.6])
+            h = (hits.get(i) or [d * 0.25, d * 0.6])
             ev.append({"file": sounds["rumble"], "at": at + 0.05, "vol": 0.9})
             ev.append({"file": sounds["boom"], "at": at + h[0], "vol": 0.5})
         elif beats[i] == "swirl":
@@ -5040,29 +5043,29 @@ def folk_sound_events(durs, beats, impacts, sounds, hits=None, quiet=None, origi
                 ev += fe
                 quiet.append(qw)
         elif beats[i] == "ridge":
-            h = hits.get(i, [d * 0.3, d * 0.65])
+            h = (hits.get(i) or [d * 0.3, d * 0.65])
             ev.append({"file": sounds["rumble"], "at": at + 0.05, "vol": 0.9})
             ev.append({"file": sounds["boom"], "at": at + h[0], "vol": 0.6})
             ev.append({"file": sounds["roar"], "at": at + h[1], "vol": 0.9})
         elif beats[i] == "giant":
-            h = hits.get(i, [d * 0.25, d * 0.6])
+            h = (hits.get(i) or [d * 0.25, d * 0.6])
             ev.append({"file": sounds["rumble"], "at": at + max(0, h[0] - 0.3), "vol": 0.9})
             ev.append({"file": sounds["roar"], "at": at + h[1], "vol": 1.0})
             ev.append({"file": sounds["boom"], "at": at + h[1], "vol": 0.7})
         elif beats[i] == "valley":
-            h = hits.get(i, [d * 0.5])
+            h = (hits.get(i) or [d * 0.5])
             ev.append({"file": sounds["distant"], "at": at + 0.3, "vol": 0.5})
             ev.append({"file": sounds["rumble"], "at": at + h[0] - 0.2, "vol": 0.45})
             ev.append({"file": sounds["roar"], "at": at + h[0], "vol": 0.75})
         elif beats[i] == "erupt":
-            h = hits.get(i, [d * 0.22, d * 0.5, d * 0.78])
+            h = (hits.get(i) or [d * 0.22, d * 0.5, d * 0.78])
             ev.append({"file": sounds["rumble"], "at": at + 0.05, "vol": 1.0})
             for hh in h[:3]:
                 ev.append({"file": sounds["boom"], "at": at + hh, "vol": 0.85})
             ev.append({"file": sounds["gust"], "at": at + d * 0.35, "vol": 0.6})
             ev.append({"file": sounds["roar"], "at": at + h[1] + 0.2, "vol": 0.7})
         elif beats[i] == "birth":
-            h = hits.get(i, [d * 0.3, d * 0.58, d * 0.82])
+            h = (hits.get(i) or [d * 0.3, d * 0.58, d * 0.82])
             ev.append({"file": sounds["rumble"], "at": at + max(0.0, h[0] - 0.4), "vol": 0.9})
             ev.append({"file": sounds["growl"], "at": at + h[1], "vol": 0.8})
             ev.append({"file": sounds["roar"], "at": at + h[2], "vol": 1.0})
@@ -5084,7 +5087,7 @@ def folk_sound_events(durs, beats, impacts, sounds, hits=None, quiet=None, origi
                 ev.append({"file": sounds["flap"], "at": at + d * q, "vol": 0.9})
             ev.append({"file": sounds["roar"], "at": at + d * 0.55, "vol": 0.9})
         elif beats[i] == "reign":
-            h = hits.get(i, [d * 0.3, d * 0.62])
+            h = (hits.get(i) or [d * 0.3, d * 0.62])
             ev.append({"file": sounds["rumble"], "at": at + 0.1, "vol": 0.8})
             ev.append({"file": sounds["roar"], "at": at + h[0], "vol": 1.0})
             ev.append({"file": sounds["boom"], "at": at + h[0], "vol": 0.7})
@@ -5644,7 +5647,15 @@ def build_folk_main(plan):
     sounds = prepare_sounds(animal, animal, ambient_query)
     quiet = []
     clock("all scenes are drawn")
-    events = folk_sound_events(durs, beats, impacts, sounds, hits, quiet, origin)
+    try:
+        try:
+            events = folk_sound_events(durs, beats, impacts, sounds, hits, quiet, origin)
+        except Exception as e_:                      # never lose the day's video over a sound-timing detail: use the default timings
+            log(f"Sound plan problem ({type(e_).__name__}: {e_}); using default sound timings.")
+            events = folk_sound_events(durs, beats, impacts, sounds, {}, [], origin)
+    except Exception as e_:                                    # a sound-plan slip must never cost the whole video: use only the opening sounds
+        log(f"Sound plan problem ({type(e_).__name__}: {e_}); using the opening sounds only")
+        events = hook_sound_events(sounds, HOOK_SOUND)
     events = sound_sync_check(events, words)
     try:
         splan = score_plan(story, beats, durs, impacts)
@@ -6280,7 +6291,11 @@ def run_build_with_retry():
         _tb.print_exc()
         nxt = level + 1
         print(f"[safe mode] the build crashed ({type(e_).__name__}: {str(e_)[:160]}). Trying again in safe mode {nxt}.", flush=True)
-        env = dict(os.environ, NIGHTREEL_SAFE=str(nxt), AI_SCENES="0", NIGHTREEL_RETRY="1")
+        left = RUN_LIMIT_MIN - RUN_SETUP_MIN - run_min()
+        if left < 9.0:
+            print(f"[safe mode] only {left:.1f} min are left, too little to build again.", flush=True)
+            raise
+        env = dict(os.environ, NIGHTREEL_SAFE=str(nxt), AI_SCENES="0", NIGHTREEL_RETRY="1", NIGHTREEL_T0=str(RUN_T0))
         sys.exit(_sp.call([sys.executable, os.path.abspath(__file__), "build"], env=env))
 
 
