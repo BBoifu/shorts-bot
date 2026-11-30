@@ -1,291 +1,80 @@
 {
- "series": "hybrid",
- "key": "bat+penguin@the Sahara desert",
- "a": "bat",
- "b": "penguin",
- "place": [
-  "the Sahara desert",
-  "endless sand dunes under a blazing sun",
-  "desert wind",
-  "harsh golden afternoon sunlight with long shadows",
-  "warm"
- ],
+ "series": "folklore",
+ "key": "folk:wolf:The Backward Man|hollow|nextdoor|ash|A house in Ohio, 7:05 PM|",
+ "episode": 42,
  "story": {
-  "title": "What If a Bat and a Penguin Lived in the Desert?",
-  "creature_name": "Pinguino-Vesper",
-  "prey": "Saharan horned viper",
-  "signature_move": "It hovers silently on bat wings before dropping its bowling-pin body to pin the snake into the hot sand.",
-  "hybrid_look": "An upright bowling-pin body with a penguin-shaped head and bat eyes, sporting short webbed feet, wide bat wings, a thin tail, osteoderms on its back, and dense waterproof feathers mixed with fur.",
+  "legend_name": "The Backward Man",
+  "region": "A house in Ohio, 7:05 PM",
+  "time": "7:05",
+  "animal": "wolf",
+  "title": "Why Does the Neighbour Never Turn on the Lights?",
+  "narrator": {
+   "gender": "male",
+   "persona": "a tired meter reader"
+  },
+  "hero": "traveller",
+  "people": "alone",
+  "monster": {
+   "body": "hollow",
+   "palette": "ash",
+   "eyes": "red",
+   "size": "medium",
+   "horn": null,
+   "spine": "none",
+   "eye_count": 2
+  },
   "sentences": [
    {
-    "text": "It begs at your tent flap until you let it in.",
-    "image": "a pitch-black desert night beneath a cold, starless sky",
-    "action": "walk",
+    "text": "Seven-five on the dot every single night.",
+    "beat": "neighbour",
+    "delivery": "hushed",
     "speaker": "narrator",
+    "voice": "man",
     "frame": false
    },
    {
-    "text": "This is the imaginary bat-penguin hybrid, stealing bat wings and penguin waddles.",
-    "image": "vast stretches of wind-sculpted sand dunes glowing under moonlight",
-    "action": "walkback",
+    "text": "The house next door stayed dark, yet a pale ash-grey figure with glowing red eyes stood motionless against the frosted glass.",
+    "beat": "window",
+    "delivery": "calm",
     "speaker": "narrator",
+    "voice": "man",
     "frame": false
    },
    {
-    "text": "By dawn, it hovers off the ground, beating its wings over freezing morning rocks.",
-    "image": "jagged sandstone cliffs casting long shadows in the pale dawn",
-    "action": "turn",
+    "text": "I walked across the lawn to check, but it drifted like smoke and swayed underwater toward the porch.",
+    "beat": "door",
+    "delivery": "dread",
     "speaker": "narrator",
+    "voice": "man",
     "frame": false
    },
    {
-    "text": "Under the blistering midday sun, its dense waterproof feathers trap a cooling microclimate.",
-    "image": "shimmering heat waves rising from cracked, white clay flats",
-    "action": "face",
-    "speaker": "narrator",
+    "text": "Wait, did you run away from it?",
+    "beat": "door",
+    "delivery": "urgent",
+    "speaker": "host",
+    "voice": "host",
     "frame": false
    },
    {
-    "text": "At dusk, it drops its bowling-pin body to pin the snake into the hot sand.",
-    "image": "deep orange twilight bleeding across barren, rocky valleys",
-    "action": "hunt",
+    "text": "I ran forward instead of backward, forgetting the rule.",
+    "beat": "bedroom",
+    "delivery": "trembling",
     "speaker": "narrator",
+    "voice": "man",
     "frame": false
    },
    {
-    "text": "When deep night returns, it stands outside and asks politely, in a kind voice, again and again.",
-    "image": "black emptiness with swirling dust devils under a crescent moon",
-    "action": "feed",
+    "text": "Would you have remembered to step backward at seven-five?",
+    "beat": "jump",
+    "delivery": "low",
     "speaker": "narrator",
-    "frame": false
-   },
-   {
-    "text": "It cannot break a simple padlock, so it just begs at your tent flap until you let it in.",
-    "image": "towering dunes fading into total darkness at the edge of camp",
-    "action": "footprints",
-    "speaker": "narrator",
+    "voice": "man",
     "frame": false
    }
   ],
-  "format": "A day in its life"
- },
- "episode": 46,
- "design": {
-  "hybrid": true,
-  "parents": [
-   "bat",
-   "penguin"
-  ],
-  "dominant": "penguin",
-  "secondary": "bat",
-  "dom_weight": 0.62,
-  "torso": [
-   "teardrop",
-   196.1933755838085,
-   109.86829032693277,
-   1.13
-  ],
-  "arch": 0.0,
-  "legs": [
-   "webbed",
-   2,
-   87.89463226154622,
-   23.340163637267178
-  ],
-  "foot": "webbed",
-  "gait": "waddle",
-  "legs_from": "penguin",
-  "arms": null,
-  "head": {
-   "skull": [
-    36.979244808131604,
-    26.60940367145978
-   ],
-   "snout": [
-    "beak_short",
-    72.5,
-    16,
-    8,
-    0.0
-   ],
-   "teeth": "fangs",
-   "ears": [
-    "big",
-    112.50299346389244
-   ],
-   "eyes": "round",
-   "brow": 0.1,
-   "extras": [
-    "noseleaf"
-   ],
-   "eyecol": [
-    235,
-    190,
-    60
-   ]
-  },
-  "neck": [
-   7.776441036320102,
-   0.5
-  ],
-  "neck_bow": 0.12,
-  "tail": "whip",
-  "tail_len": 0.9196351622135996,
-  "wings": [
-   "bat",
-   284.4803945965223
-  ],
-  "wingfly": true,
-  "shell": null,
-  "dorsal": [
-   "osteoderm"
-  ],
-  "skin": "feathers",
-  "skin2": "fur",
-  "pal": [
-   [
-    27,
-    28,
-    41
-   ],
-   [
-    193,
-    152,
-    93
-   ],
-   [
-    24,
-    25,
-    36
-   ]
-  ],
-  "pat": "countershade",
-  "hover": 103.26225813428309,
-  "temper": "comical",
-  "glow": true,
-  "ribs": false,
-  "cracks": false,
-  "strike": "snap",
-  "mutations": [],
-  "sig": [
-   "osteoderm",
-   "a prominent osteoderm"
-  ],
-  "sigscale": {
-   "osteoderm": 1.3
-  },
-  "donors": {
-   "body": "penguin",
-   "legs": "penguin",
-   "head": "penguin",
-   "face": "bat",
-   "mouth": "penguin",
-   "tail": "bat",
-   "wings": "bat",
-   "skin": "penguin",
-   "palette": [
-    "penguin",
-    "bat"
-   ]
-  },
-  "flies": false,
-  "words": {},
-  "name": "bat-penguin",
-  "fingerprint": {
-   "prof": "teardrop",
-   "pitch": 3,
-   "L": 0,
-   "H": 1,
-   "legs": "webbed",
-   "nlegs": 2,
-   "legh": 1,
-   "neck": 0,
-   "snout": "beak_short",
-   "snoutl": 1,
-   "teeth": "fangs",
-   "ears": "big",
-   "eyes": "round",
-   "tail": "whip",
-   "wings": "bat",
-   "shell": "none",
-   "dorsal": "osteoderm",
-   "skin": "feathers",
-   "skin2": "fur",
-   "pat": "countershade",
-   "hue": 7,
-   "light": 0,
-   "gait": "waddle",
-   "hover": true,
-   "arms": "none",
-   "extras": "noseleaf"
-  },
-  "fp_distance": 99.0,
-  "attempt": 0
- },
- "profile": {
-  "hybrid_name": "bat-penguin",
-  "parent_a": "bat",
-  "parent_b": "penguin",
-  "dominant_parent": "penguin",
-  "dominant": [
-   "penguin body structure"
-  ],
-  "secondary": [
-   "bat eyes and face details",
-   "bat tail",
-   "bat wings"
-  ],
-  "proportions": "teardrop torso, 196x109, upright posture, neck 7, legs webbed x2",
-  "head": "a penguin-shaped head and the bat's eyes",
-  "limbs": "webbed x2",
-  "texture": "feathers body, fur limbs and tail",
-  "colour": {
-   "main": [
-    27,
-    28,
-    41
-   ],
-   "accent": [
-    193,
-    152,
-    93
-   ],
-   "belly": [
-    24,
-    25,
-    36
-   ],
-   "pattern": "countershade"
-  },
-  "silhouette": "teardrop-wings-whip-osteoderm",
-  "locomotion": "waddles upright, side to side, hovers off the ground, beats its wings",
-  "gait": "waddle",
-  "hovers": true,
-  "signature_ability": "snap",
-  "temperament": "comical",
-  "signature_feature": "a prominent osteoderm",
-  "summary": [
-   "an upright, bowling-pin body (from the penguin)",
-   "a penguin-shaped head and the bat's eyes",
-   "short webbed feet (from the penguin)",
-   "bat wings (from the bat)",
-   "a thin tail (from the bat)",
-   "a back with osteoderm",
-   "dense waterproof feathers mixed with fur texture"
-  ]
- },
- "clips": [
-  {
-   "title": "Clip 1 - the reveal (plays when the hybrid first appears)",
-   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. A massive imaginary hybrid creature steps out and walks toward the camera in the Sahara desert: endless sand dunes under a blazing sun. An upright bowling-pin body with a penguin-shaped head and bat eyes, sporting short webbed feet, wide bat wings, a thin tail, osteoderms on its back, and dense waterproof feathers mixed with fur. It is menacing and dominant."
-  },
-  {
-   "title": "Clip 2 - the signature move on its prey (plays in the middle of the story)",
-   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. In endless sand dunes under a blazing sun, the same hybrid creature goes after Saharan horned viper. It hovers silently on bat wings before dropping its bowling-pin body to pin the snake into the hot sand.. Fast, powerful movement, camera follows the action. An upright bowling-pin body with a penguin-shaped head and bat eyes, sporting short webbed feet, wide bat wings, a thin tail, osteoderms on its back, and dense waterproof feathers mixed with fur."
-  },
-  {
-   "title": "Clip 3 - the close-up (plays at the end)",
-   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. Extreme close-up of the same hybrid creature's face, glowing eyes, snarling and breathing heavily, wind and dust moving around it. An upright bowling-pin body with a penguin-shaped head and bat eyes, sporting short webbed feet, wide bat wings, a thin tail, osteoderms on its back, and dense waterproof feathers mixed with fur."
-  }
- ]
+  "story_type": "nextdoor",
+  "format": "modern",
+  "origin": ""
+ }
 }
