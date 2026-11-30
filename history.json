@@ -85,6 +85,7 @@
  "folk:crocodile:The Void Strider|theropod|meteor|charcoal|Late Cretaceous, 66 million years ago|",
  "crab+seal@a land of active volcanoes",
  "folk:crocodile:The River Weaver|serpent|river|green|Cretaceous Wetland, 100 million years ago|",
+ "bat+penguin@the Sahara desert",
  "scenes|hybrid|38|turn,pov,loom,shoulder,face,feed,walk,face,turn,hunt,walkback,footprints",
  "scenes|folklore|34|valley,valley,valley,erupt,erupt,birth,birth,clash,reign",
  "scenes|hybrid|39|pov,loom,shoulder,face,feed,turn,face,walk,hunt,turn,walkback,footprints,feed,turn",
@@ -101,6 +102,7 @@
  "scenes|folklore|40|valley,valley,valley,erupt,erupt,birth,birth,clash,reign",
  "scenes|hybrid|45|pov,loom,shoulder,face,feed,turn,footprints,vista,walk,face,hunt,pov,loom,walk",
  "scenes|folklore|41|rivdrone,rivdrone,rivdrone,rivspino,rivshadow,rivattack,rivafter,rivemerge,rivemerge",
+ "scenes|hybrid|46|loom,shoulder,face,feed,turn,pov,walk,walkback,turn,face,hunt,feed,footprints",
  "track|40|{\"main_dinosaur\":\"Tyrannosaurus rex\",\"secondary_dinosaur\":\"Sauropod\",\"monster\":\"The Void Strider\",\"environment\":\"valley\",\"location\":\"impact crater\",\"conflict\":\"meteor shower brings new predator\",\"monster_intro\":\"rising from smoking crater\",\"reveal\":\"towering charcoal armor\",\"ending\":\"lingering question\",\"camera\":\"wide tracking shot\"}",
  "track|41|{\"main_dinosaur\":\"Spinosaurus\",\"secondary_dinosaur\":\"none\",\"monster\":\"The River Weaver\",\"environment\":\"wetland\",\"location\":\"prehistoric river\",\"conflict\":\"ambushed from the depths\",\"monster_intro\":\"massive shadow shifts beneath\",\"reveal\":\"horned head breaks surface\",\"ending\":\"question for viewers\",\"camera\":\"wide drone tracking\"}"
 ]
