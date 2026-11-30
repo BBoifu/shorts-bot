@@ -7409,7 +7409,13 @@ def _mutate(g, rnd, a, b, arms):
             borrowed.append("tail")
         if rnd.random() < 0.55:                                   # an unnatural glow colour for the accent, and a pattern the parents did not have
             main, acc, belly = g["pal"]
-            glow = rnd.choice(GLOW_ACCENTS)
+            pa = [tuple(SPECIES[q]["pal"][1]) for q in g.get("parents", ()) if q in SPECIES]
+            if pa and rnd.random() < 0.8:                          # the glow is the colour of one parent's own markings, brightened: it belongs to the animal
+                c0 = rnd.choice(pa)
+                mx_ = max(c0) or 1
+                glow = tuple(int(min(255, c * 255.0 / mx_ * 0.95 + 20)) for c in c0)
+            else:
+                glow = rnd.choice(GLOW_ACCENTS)
             g["pal"] = (main, glow, belly)
             g["glow"] = True
             g["pat"] = rnd.choice(["spots", "stripes", "bands", "mottled", "countershade"])

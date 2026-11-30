@@ -1262,6 +1262,19 @@ def make_scream(call_a, call_b, dest):
     run(["ffmpeg", "-y"] + ins + ["-filter_complex", fc, "-map", "[out]", dest], cwd=WORK)
 
 
+def make_far(src, dst):
+    """A faraway version of a call: the high end rolled off, a long echo, much quieter. Falls back to the plain call if ffmpeg objects."""
+    try:
+        import subprocess as _sp2
+        r = _sp2.run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-af",
+                      "lowpass=f=1600,highpass=f=120,aecho=0.8:0.7:180|420:0.45|0.25,volume=0.7", "-t", "6", dst], cwd=WORK, capture_output=True)
+        if r.returncode == 0 and (WORK / dst).exists():
+            return dst
+    except Exception:
+        pass
+    return src
+
+
 def prepare_sounds(a, b, ambient_query):
     """Returns a dict of sound file names inside WORK."""
     s = {}
@@ -1277,6 +1290,8 @@ def prepare_sounds(a, b, ambient_query):
         synth("growl", "call_b.wav")
     s["call_a"] = ca or "call_a.wav"
     s["call_b"] = cb or "call_b.wav"
+    for tag in ("a", "b"):                                   # each animal's call again, far away: dull, echoing, quiet
+        s["far_" + tag] = make_far(s["call_" + tag], f"far_{tag}.wav")
     make_scream(ca, cb, "scream.wav")
     s["scream"] = "scream.wav"
     amb = freesound_fetch([ambient_query], "ambient", 8, 90)
@@ -2939,6 +2954,8 @@ def sound_events(scenes, sounds, hunt=None, steps_file=None):
         {"file": sounds["call_b"], "at": t["b"] + 0.15, "vol": 0.8, "max": 3.0},
         {"file": sounds["whoosh"], "at": t["mix"] - 0.1, "vol": 0.45},
         {"file": sounds["riser"], "at": max(t["reveal"] - 1.3, 0), "vol": 0.55},
+        {"file": sounds.get("far_a", sounds["call_a"]), "at": t["mix"] + 0.9, "vol": 0.35, "max": 4.0},      # a distant call from each parent animal
+        {"file": sounds.get("far_b", sounds["call_b"]), "at": t["mix"] + 2.4, "vol": 0.35, "max": 4.0},
         {"file": sounds["boom"], "at": t["reveal"], "vol": 0.9},
         {"file": sounds["scream"], "at": t["reveal"] + 0.05, "vol": 0.95, "max": 2.6},
     ]
@@ -5169,6 +5186,9 @@ def folk_sound_events(durs, beats, impacts, sounds, hits=None, quiet=None, origi
         at += d
     ev.append({"file": sounds["eerie"], "at": max(at - 1.6, 0), "vol": 0.8})
     ev.append({"file": sounds["scream"], "at": max(at - 1.5, 0), "vol": 0.8, "max": 1.6})
+    if at > 12:                                              # the creature's call again, far away, twice in the story
+        ev.append({"file": sounds.get("far_a", sounds.get("call_a", sounds["growl"])), "at": at * 0.3, "vol": 0.32, "max": 4.0})
+        ev.append({"file": sounds.get("far_b", sounds.get("call_b", sounds["growl"])), "at": at * 0.64, "vol": 0.32, "max": 4.0})
     return ev
 
 
@@ -6154,6 +6174,7 @@ def build_main():
         elif i == hunt_at:
             globals()["HOOK_EYE"] = tuple(sh.get("eye", (255, 170, 40)))[:3]
             globals()["HOOK_EYES"] = toon.eye_count_of(sh)
+            toon.HOOK_SIL["sp"] = sh if not os.environ.get("NIGHTREEL_SAFE") else None     # the opening shows the hybrid as a black shape first
             if os.environ.get("HYBRID_GORE", "0") == "1":
                 hunt_info = toon.pounce_scene(out, sc["dur"], w, sh, story.get("prey", ""), cwd=WORK)
             else:       # this series stays non-graphic: a multi-shot chase with the whole prey in view
