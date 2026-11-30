@@ -1,103 +1,295 @@
 {
- "series": "folklore",
- "key": "folk:crocodile:The Void Strider|theropod|meteor|charcoal|Late Cretaceous, 66 million years ago|",
- "episode": 40,
+ "series": "hybrid",
+ "key": "crab+seal@a land of active volcanoes",
+ "a": "crab",
+ "b": "seal",
+ "place": [
+  "a land of active volcanoes",
+  "black rock and glowing red lava rivers",
+  "volcano rumble",
+  "glowing orange light from lava and smoke",
+  "red"
+ ],
  "story": {
-  "legend_name": "The Void Strider",
-  "region": "Late Cretaceous, 66 million years ago",
-  "title": "What Fell From the Pale Dawn?",
-  "narrator": {
-   "gender": "male",
-   "persona": "a calm, warm storyteller, like a nature documentary narrator who is quietly afraid"
-  },
-  "monster": {
-   "palette": "charcoal",
-   "eyes": "violet",
-   "size": "huge",
-   "body": "theropod",
-   "horn": null,
-   "cracks": false
-  },
+  "title": "What If a Crab and a Seal Lived in Volcanoes?",
+  "creature_name": "Magma-Pincher",
+  "prey": "basalt iguana",
+  "signature_move": "It pins a basalt iguana with its huge claws, then uses its seal-shaped head to mimic the prey's cry.",
+  "hybrid_look": "A wide, flat armoured shell with a hard red carapace mixed with smooth texture, a seal-shaped head with the crab's eyes, eight bent walking legs, two huge pincers, and no tail, moving by scuttling sideways with its claws high.",
   "sentences": [
    {
-    "text": "What fell from the pale dawn sky to wake the ancient tyrant?",
-    "delivery": "hushed",
+    "text": "It wears the voices of the hikers it claims.",
+    "image": "bright daylight glares off glowing rivers of molten lava winding through jagged black volcanic rock",
+    "action": "footprints",
     "speaker": "narrator",
-    "voice": ""
+    "frame": false
    },
    {
-    "text": "Herds of long necked giants grazed quietly beneath a strange extra star.",
-    "delivery": "calm",
+    "text": "The magma-pincher is an imaginary hybrid inheriting a crab shell and a seal head.",
+    "image": "smokey ash plumes rise into a bright blue sky above towering active volcanic craters",
+    "action": "vista",
     "speaker": "narrator",
-    "voice": ""
+    "frame": false
    },
    {
-    "text": "The bright point suddenly split into a thousand burning fragments.",
-    "delivery": "trembling",
+    "text": "Fresh tracks of eight bent legs lead straight toward the smoking crater rim.",
+    "image": "sunlight bakes the barren slopes of hardened black basalt under a clear afternoon sky",
+    "action": "walk",
     "speaker": "narrator",
-    "voice": ""
+    "frame": false
    },
    {
-    "text": "Wait, did the star shatter?",
-    "delivery": "urgent",
-    "speaker": "host",
-    "voice": "host"
+    "text": "I watched it scuttle sideways across the hot stone with its claws held high.",
+    "image": "harsh midday sun beats down on wide fields of grey volcanic ash and scattered rocks",
+    "action": "face",
+    "frame": true,
+    "speaker": "narrator"
    },
    {
-    "text": "Fire rained across the green valley and every living beast fled in terror.",
-    "delivery": "urgent",
+    "text": "It pins a basalt iguana with its huge claws, then uses its seal-shaped head to mimic the prey's cry.",
+    "image": "vibrant daylight illuminates steep ridges of dark volcanic rock near a steaming thermal vent",
+    "action": "hunt",
     "speaker": "narrator",
-    "voice": ""
+    "frame": false
    },
    {
-    "text": "From the smoking crater rose a body of segmented charcoal armor with violet eyes.",
-    "delivery": "low",
+    "text": "The beast drops its stolen voice when startled by the bright flash of a falling pebble.",
+    "image": "sunlit mineral springs bubble violently beside towering walls of jagged volcanic stone",
+    "action": "pov",
     "speaker": "narrator",
-    "voice": ""
+    "frame": false
    },
    {
-    "text": "It climbed out slowly, towering far above the greatest carnivorous king.",
-    "delivery": "dread",
+    "text": "It panics in direct sunlight and buries its wide red shell in volcanic ash.",
+    "image": "bright daylight reflects off shimmering heat waves rising from vast beds of black pumice",
+    "action": "loom",
     "speaker": "narrator",
-    "voice": ""
+    "frame": false
    },
    {
-    "text": "The old ruler charged once, and a sudden heavy silence swallowed his roar.",
-    "delivery": "sorrow",
+    "text": "Salt water paralyzes it completely, which is why it wears the voices of the hikers it claims. What should I combine next? Tell me in the comments.",
+    "image": "bright sunlight warms the jagged rim of an active volcano overlooking a distant rocky valley",
+    "action": "walk",
     "speaker": "narrator",
-    "voice": ""
-   },
-   {
-    "text": "Could you survive what fell from the pale dawn sky?",
-    "delivery": "calm",
-    "speaker": "narrator",
-    "voice": ""
+    "frame": false
    }
   ],
-  "host_lines": [
-   {
-    "after": 3,
-    "text": "Wait, did the star shatter?"
-   }
+  "format": "Cryptid encounter"
+ },
+ "episode": 45,
+ "design": {
+  "hybrid": true,
+  "parents": [
+   "crab",
+   "seal"
   ],
-  "tracker": {
-   "main_dinosaur": "Tyrannosaurus rex",
-   "secondary_dinosaur": "Sauropod",
-   "monster": "The Void Strider",
-   "environment": "valley",
-   "location": "impact crater",
-   "conflict": "meteor shower brings new predator",
-   "monster_intro": "rising from smoking crater",
-   "reveal": "towering charcoal armor",
-   "ending": "lingering question",
-   "camera": "wide tracking shot"
+  "dominant": "crab",
+  "secondary": "seal",
+  "dom_weight": 0.75,
+  "torso": [
+   "flatdome",
+   317.59867123397026,
+   126.4828618204965,
+   0.020000000000000004
+  ],
+  "arch": 0.0,
+  "legs": [
+   "crab",
+   8,
+   131.74075433413648,
+   12.75228694551053
+  ],
+  "foot": "tipclaw",
+  "gait": "scuttle",
+  "legs_from": "crab",
+  "arms": [
+   "pincers",
+   197.7089288070446
+  ],
+  "head": {
+   "skull": [
+    51.62031995672215,
+    47.49069436018438
+   ],
+   "snout": [
+    "snout",
+    32,
+    34,
+    28,
+    0.0
+   ],
+   "teeth": "none",
+   "ears": [
+    "none",
+    0
+   ],
+   "eyes": "stalk",
+   "brow": 0.0,
+   "extras": [
+    "whiskers"
+   ],
+   "eyecol": [
+    20,
+    14,
+    14
+   ]
   },
-  "animal": "crocodile",
-  "story_type": "meteor",
-  "format": "prehistoric",
-  "origin": "",
-  "time": "2:48",
-  "hero": "traveller",
-  "people": "alone"
- }
+  "neck": [
+   20.76448341892833,
+   0.13
+  ],
+  "neck_bow": 0.12,
+  "tail": "none",
+  "tail_len": 1.1176292316274483,
+  "wings": null,
+  "wingfly": false,
+  "shell": "carapace",
+  "dorsal": [],
+  "skin": "chitin",
+  "skin2": "smooth",
+  "pal": [
+   [
+    199,
+    101,
+    85
+   ],
+   [
+    92,
+    100,
+    110
+   ],
+   [
+    192,
+    174,
+    177
+   ]
+  ],
+  "pat": "mottled",
+  "hover": 0,
+  "temper": "comical",
+  "glow": false,
+  "ribs": false,
+  "cracks": false,
+  "strike": "claw",
+  "sig": [
+   "shell",
+   "a heavy carapace shell"
+  ],
+  "sigscale": {
+   "shell": 1.3
+  },
+  "donors": {
+   "body": "crab",
+   "legs": "crab",
+   "arms": "crab",
+   "head": "seal",
+   "face": "crab",
+   "mouth": "seal",
+   "tail": "crab",
+   "shell": "crab",
+   "skin": "crab",
+   "palette": [
+    "crab",
+    "seal"
+   ]
+  },
+  "flies": false,
+  "words": {},
+  "name": "crab-seal",
+  "fingerprint": {
+   "prof": "flatdome",
+   "pitch": 0,
+   "L": 2,
+   "H": 2,
+   "legs": "crab",
+   "nlegs": 8,
+   "legh": 2,
+   "neck": 0,
+   "snout": "snout",
+   "snoutl": 0,
+   "teeth": "none",
+   "ears": "none",
+   "eyes": "stalk",
+   "tail": "none",
+   "wings": "none",
+   "shell": "carapace",
+   "dorsal": "none",
+   "skin": "chitin",
+   "skin2": "smooth",
+   "pat": "mottled",
+   "hue": 0,
+   "light": 1,
+   "gait": "scuttle",
+   "hover": false,
+   "arms": "pincers",
+   "extras": "whiskers"
+  },
+  "fp_distance": 99.0,
+  "attempt": 0
+ },
+ "profile": {
+  "hybrid_name": "crab-seal",
+  "parent_a": "crab",
+  "parent_b": "seal",
+  "dominant_parent": "crab",
+  "dominant": [
+   "crab body structure"
+  ],
+  "secondary": [
+   "crab eyes and face details",
+   "crab tail"
+  ],
+  "proportions": "flatdome torso, 317x126, horizontal posture, neck 20, legs crab x8",
+  "head": "a seal-shaped head and the crab's eyes",
+  "limbs": "crab x8, pincers arms",
+  "texture": "chitin body, smooth limbs and tail",
+  "colour": {
+   "main": [
+    199,
+    101,
+    85
+   ],
+   "accent": [
+    92,
+    100,
+    110
+   ],
+   "belly": [
+    192,
+    174,
+    177
+   ],
+   "pattern": "mottled"
+  },
+  "silhouette": "flatdome-none-shell",
+  "locomotion": "scuttles sideways, claws high",
+  "gait": "scuttle",
+  "hovers": false,
+  "signature_ability": "claw",
+  "temperament": "comical",
+  "signature_feature": "a heavy carapace shell",
+  "summary": [
+   "a wide, flat armoured shell (from the crab)",
+   "a seal-shaped head and the crab's eyes",
+   "eight bent walking legs and two huge claws (from the crab)",
+   "two huge pincers",
+   "a carapace shell",
+   "no tail (from the crab)",
+   "a hard red carapace mixed with smooth texture"
+  ]
+ },
+ "clips": [
+  {
+   "title": "Clip 1 - the reveal (plays when the hybrid first appears)",
+   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. A massive imaginary hybrid creature steps out and walks toward the camera in a land of active volcanoes: black rock and glowing red lava rivers. A wide, flat armoured shell with a hard red carapace mixed with smooth texture, a seal-shaped head with the crab's eyes, eight bent walking legs, two huge pincers, and no tail, moving by scuttling sideways with its claws high. It is menacing and dominant."
+  },
+  {
+   "title": "Clip 2 - the signature move on its prey (plays in the middle of the story)",
+   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. In black rock and glowing red lava rivers, the same hybrid creature goes after basalt iguana. It pins a basalt iguana with its huge claws, then uses its seal-shaped head to mimic the prey's cry.. Fast, powerful movement, camera follows the action. A wide, flat armoured shell with a hard red carapace mixed with smooth texture, a seal-shaped head with the crab's eyes, eight bent walking legs, two huge pincers, and no tail, moving by scuttling sideways with its claws high."
+  },
+  {
+   "title": "Clip 3 - the close-up (plays at the end)",
+   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. Extreme close-up of the same hybrid creature's face, glowing eyes, snarling and breathing heavily, wind and dust moving around it. A wide, flat armoured shell with a hard red carapace mixed with smooth texture, a seal-shaped head with the crab's eyes, eight bent walking legs, two huge pincers, and no tail, moving by scuttling sideways with its claws high."
+  }
+ ]
 }
