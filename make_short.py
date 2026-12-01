@@ -3817,7 +3817,8 @@ Rules for "sentences" (8 to 10 items, 66 to 80 words in total (the voice reads a
   The first sentence must be "walk"; the last should be "stalk" or "aftermath".
 - Every sentence also gets a "setting", the place where that sentence happens: "pathway" (an eerie road), "forest" (a dark
   forest), "graveyard", "river" (a misty river bank), "village" (houses and a street), "field" (a moonlit field),
-  "hills" (a stormy hillside). Follow the story's journey, for example pathway, then forest, then village, and use at
+  "hills" (a stormy hillside), "snow" (a frozen forest), "desert" (moonlit dunes), "swamp" (a haunted bog), "mountain" (a mountain pass),
+  "cave" (a cave mouth). Choose the one the legend's own land would really have. Follow the story's journey, for example pathway, then forest, then village, and use at
   least 3 different settings. Put "home" and "village" scenes in "village".
 - Spoken lines: in 1 to 3 sentences someone SPEAKS inside the story. For those sentences set "speaker" to "person" (another
   human: a friend, an officer, a child), "creature" (the monster talking in its own voice) or "mimic" (the creature COPYING
@@ -4317,13 +4318,19 @@ SCENE_WORDS = (("dig", ("dig ", "digging", "dug ", "unearth", "shovel", "burying
                ("pov", ("looked back", "turned around", "turned to look", "glanced behind")))
 
 
-SETTING_WORDS = (("forest", ("forest", "wood", "trees", "jungle")),
+SETTING_WORDS = (("snow", ("snow", "frozen", "ice", "winter", "blizzard", "frost")),
+                 ("desert", ("desert", "dune", "oasis", "caravan", "sandstorm")),
+                 ("swamp", ("swamp", "bog", "marsh", "mire", "quicksand")),
+                 ("cave", ("cave", "cavern", "tunnel", "mine ", "underground")),
+                 ("mountain", ("mountain pass", "peak", "summit", "snowy mountain", "himalaya", "alps")),
+                 ("forest", ("forest", "wood", "trees", "jungle")),
                  ("graveyard", ("grave", "cemetery", "tomb", "buried")),
                  ("river", ("river", "lake", "water", "ford", "stream", "mist", "ferry", "reed", "marsh", "swamp", "bog", "pond", "shore", "boat", "canal", "creek", "moat", "lagoon", "ripple", "wade")),
                  ("village", ("village", "home", "house", "hut", "street", "door", "window")),
                  ("field", ("field", "farm", "paddy", "crop", "meadow")),
                  ("hills", ("hill", "mountain", "storm", "ridge", "cliff", "thunder")))
-SETTING_CYCLE = ("pathway", "forest", "village", "graveyard", "field", "river", "hills")
+SETTING_CYCLE = ("pathway", "forest", "village", "graveyard", "field", "river", "hills", "snow", "desert", "swamp", "mountain", "cave")
+BASE_CYCLE = SETTING_CYCLE[:7]          # filler places when a story has to travel: the unusual ones only when the story itself asks for them
 
 
 def assign_settings(sentences, beats):
@@ -4334,7 +4341,7 @@ def assign_settings(sentences, beats):
             st = None
             low = s["text"].lower()
             for name, words in SETTING_WORDS:
-                if any(w in low for w in words):
+                if any(re.search(r"\b" + re.escape(w), low) for w in words):
                     st = name
                     break
             if st is None:
@@ -4352,12 +4359,12 @@ def assign_settings(sentences, beats):
     for i in range(1, len(out)):
         run = run + 1 if out[i] == out[i - 1] else 1
         if run > 2 and beats[i] not in ("home", "village", "mob"):
-            out[i] = next(c for c in rotated(SETTING_CYCLE) if c != out[i - 1])
+            out[i] = next(c for c in rotated(BASE_CYCLE) if c != out[i - 1])
             run = 1
     if len(set(out)) < 3:
         for i in range(2, len(out) - 1, 2):
             if beats[i] not in ("home", "village", "mob"):
-                out[i] = next(c for c in rotated(SETTING_CYCLE) if c not in out)
+                out[i] = next(c for c in rotated(BASE_CYCLE) if c not in out)
                 break
     return out
 

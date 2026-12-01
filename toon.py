@@ -2177,9 +2177,15 @@ PLACES["a moonlit field"] = dict(sky=("#0a1030", "#2a3a68"), far="#16224a", near
 PLACES["a stormy hillside"] = dict(sky=("#0b0e1a", "#444e6c"), far="#2a3350", near="#141a2e", ground="#06080f",
                                    sil="peaks", sun=None, part="rain", fog=0.2, storm=True, stars=False)
 PLACES["a village at night"]["houses"] = True
+PLACES["a frozen forest at night"] = dict(sky=("#0c1a30", "#3c5a7c"), far="#4a6682", near="#2a4058", ground="#c8d8e6", sil="pines", sun="#e8f0ff", part="snow", fog=0.3, stars=True)
+PLACES["a moonlit desert"] = dict(sky=("#0a0f2a", "#4a3a5c"), far="#5a3c4c", near="#352230", ground="#4a3226", sil="dunes", sun="#f4ecd0", part="dust", fog=0.15, stars=True)
+PLACES["a haunted swamp"] = dict(sky=("#0c1610", "#2c4430"), far="#1e3224", near="#101e14", ground="#14200f", sil="reeds", sun="#d8e8b0", part="fireflies", fog=0.55, stars=False, water=True)
+PLACES["a mountain pass at night"] = dict(sky=("#080c1c", "#3a4668"), far="#2c3654", near="#161c30", ground="#0a0c14", sil="peaks", sun="#e8eaf4", part="snow", fog=0.35, stars=True)
+PLACES["a cave mouth at dusk"] = dict(sky=("#0a0810", "#3a2a38"), far="#1c1620", near="#0e0a14", ground="#07050a", sil="rocks", sun=None, part="dust", fog=0.3, stars=False)
 SETTINGS = {"pathway": "an eerie pathway", "forest": "a dark forest", "graveyard": "a graveyard at night",
             "river": "a misty river bank", "village": "a village at night", "field": "a moonlit field",
-            "hills": "a stormy hillside"}
+            "hills": "a stormy hillside", "snow": "a frozen forest at night", "desert": "a moonlit desert", "swamp": "a haunted swamp",
+            "mountain": "a mountain pass at night", "cave": "a cave mouth at dusk"}
 DEFAULT_PLACE = dict(sky=("#1a2a44", "#0a0f1c"), far="#1f3050", near="#101a30", ground="#0a1020", sil="dunes", sun="#e8e8f0", part="dust")
 
 
