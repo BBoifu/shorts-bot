@@ -4318,6 +4318,8 @@ TIGHT_ANGLES = ("close", "low")
 def hybrid_angle(i, sc, hunt_at, prev):
     """The camera angle for scene i of a hybrid story. The cycle gives variety, but two tight shots in a row (or a tight shot that lasts more than
     5 seconds) sit on nearly the same picture, and viewers leave: after a tight shot, or for a long scene, the angle opens out instead."""
+    if sc["kind"] == "hold" and not sc.get("host"):       # the final held shot must not be one more identical wide: it drifts (or looks down) so a short story still has 2+ angles
+        return "drift" if prev != "drift" else "high"
     if sc.get("host") or i == hunt_at or sc["kind"] == "hold":
         return "wide"
     a = ANGLE_CYCLE[i % len(ANGLE_CYCLE)]
