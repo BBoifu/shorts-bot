@@ -3267,8 +3267,14 @@ STORY_TYPES = {
     "blizzard": ("Lost in snow or fog, a stranger offers warmth and shelter. Their tracks do not match their feet.",
                  "hills, footprints, hide, stalk, attack"),
 }
-HOOK_RULE = ("The FIRST sentence is the most shocking moment of the story, said straight away: no scene-setting, no weather, no 'It was a dark night', "
+HOOK_RULE = ("The FIRST sentence is the most shocking moment of the story, said straight away (it may name the place or the legend): no weather, no 'It was a dark night', "
              "no 'Long ago'. A viewer decides in two seconds, so it must make them need the next sentence.")
+ARC_RULES = ("STORY SHAPE (this is what makes it worth watching, never a list of scary fragments): "
+             "(1) HOOK: sentence 1 is shocking AND names the place or the legend in the same breath. "
+             "(2) CONTEXT: sentences 2 and 3 say WHO is in danger (the hero, by role) and WHERE and WHEN, and the one rule or warning of this legend, in plain words, so a stranger understands it. "
+             "(3) ESCALATION: three events, each worse than the last, each in a DIFFERENT place or situation (never the same walk twice): for example the warning ignored, a sign it is near, it reaches them. "
+             "(4) TWIST: one surprise that changes how we see the legend (the helper was the monster, the rule was a trap, it was never hunting the hero). "
+             "(5) END: one closing line that echoes the opening and leaves a chill. Every sentence must move the story forward and say something new; no filler, no vague one-word lines like 'It copied me.' without saying what or why.")
 LOOP_RULE = ("The LAST sentence must echo the key words of the FIRST sentence, so that when the video repeats, the end flows straight back into "
              "the start (for example start 'Never answer the knocking.' and end 'So never answer the knocking.').")
 HOOKS = ("Open with a rule: \"Never <do something> after midnight in <place>.\"",
@@ -3678,8 +3684,9 @@ Return ONLY valid JSON, no markdown, in exactly this shape:
   "sentences": [{{"text": "one spoken sentence", "beat": "one scene word from the list below", "setting": "one place word from the list below", "delivery": "one voice mood from the list below", "speaker": "narrator, person, creature, mimic or host", "voice": "only for person and mimic lines: man, woman, boy, girl, old_man or old_woman"}}]
 }}
 
-Rules for "sentences" (6 to 8 items, 48 to 62 words in total (the voice reads about 1.6 words per second, so this makes a tight Short of about 35 seconds, and NEVER go over 70 words), plain spoken English, no emojis):
+Rules for "sentences" (8 to 10 items, 66 to 80 words in total (the voice reads about 1.6 words per second, so this makes a full Short of about 45 seconds, and NEVER go over 84 words), plain spoken English, no emojis):
 - Sentence 1: a gripping hook. {var["hook"]} {HOOK_RULE}
+- {ARC_RULES}
 - {LOOP_RULE}
 - {time_line()}
 - Retell the legend as "the old tales say". Never present it as true or as something that really happens.
@@ -3863,8 +3870,9 @@ Return ONLY valid JSON, no markdown, in exactly this shape:
   "sentences": [{{"text": "one spoken sentence", "beat": "one scene word from the list below", "delivery": "one voice mood from the list below", "speaker": "narrator, person, creature, mimic or host", "voice": "only for person and mimic lines: man, woman, boy, girl, old_man or old_woman"}}]
 }}
 
-Rules for "sentences" (6 to 8 items, 48 to 62 words in total (the voice reads about 1.6 words per second, so this makes a tight Short of about 35 seconds, and NEVER go over 70 words), plain spoken English, first person "I", no emojis):
+Rules for "sentences" (8 to 10 items, 66 to 80 words in total (the voice reads about 1.6 words per second, so this makes a full Short of about 45 seconds, and NEVER go over 84 words), plain spoken English, first person "I", no emojis):
 - Sentence 1: a gripping hook. {var["hook"]} {HOOK_RULE}
+- {ARC_RULES}
 - {LOOP_RULE}
 - {time_line()}
 - Horror is welcome: dread, noises, something wrong. Show harm only through implication (a police detail, a stain, a silence).
@@ -5926,7 +5934,7 @@ def shorten_story_texts(sentences, speech, room):
         w_cur = sum(len(x.split()) for x in cur)
         prompt = f"""Shorten this narration for a YouTube Short. There are {len(cur)} sentences, {w_cur} words now.
 Rewrite EVERY sentence shorter so the whole thing is at most {int(target_w * 0.85)} words (count them!). Keep the same order and the same number of
-sentences ({len(cur)}). Keep the shocking first sentence short and punchy, keep the twist, and keep the facts the pictures depend on (names, places,
+sentences ({len(cur)}). Keep the shocking first sentence short and punchy, KEEP the sentences that say who, where and why (the context) and the twist, and drop the least important details first, and keep the facts the pictures depend on (names, places,
 what the creature does). Spoken lines and reactions stay very short. No sentence may become longer. Plain spoken English, no emojis.
 The final sentence must still end with its question or call to action, using the same closing words as now: "{last[-60:]}".
 Return JSON only: {{"sentences": ["...", "..."]}} with exactly {len(cur)} strings.
