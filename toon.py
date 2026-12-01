@@ -12378,6 +12378,593 @@ def rival_scene(out, dur, world, sp, rival, cwd=None):
     return {"hits": hits, "impact_at": hits[0]}
 
 
+# ================================================================ prehistoric ORIGIN stories: earthquake + cave, sacred temple, blighted tree (each with its own backdrop)
+PRE_ENV_PLACE = {"jungle": "a rainforest after a flood", "desert": "the Sahara desert", "swamp": "a swamp full of toxic mud", "waterfall": "a rainforest after a flood"}
+
+
+def _pre_eye(sp):
+    e = tuple(sp.get("eye", (255, 170, 40)))[:3]
+    return e if sum(e) > 330 else (255, 120, 50)
+
+
+def _rocks(d, t, k0, k1, mx, seed=3, n=14):
+    """Rocks and gravel shaken loose and falling between k0 and k1 (fractions of the shot)."""
+    rnd = random.Random(seed)
+    for i in range(n):
+        s0 = rnd.uniform(k0, k1 - 0.05)
+        a = (t - s0 * 1.0) 
+        if a < 0 or a > 1.3:
+            continue
+        x = mx + rnd.uniform(-330, 330)
+        y = 560 + 1000 * (a / 1.3) ** 2 + rnd.uniform(0, 80)
+        r = rnd.uniform(10, 34)
+        d.polygon([(x - r, y), (x - r * 0.3, y - r), (x + r, y - r * 0.4), (x + r * 0.6, y + r)], fill=(72, 62, 56, 255))
+
+
+def habitat_scene(out, dur, world, sp, cwd=None):
+    """The ancient world in the story's own habitat (dense jungle, desert, gorge or swamp): herds graze and flying reptiles circle while the old king passes."""
+    rex, sau = rex_spec(), sauro_spec((60, 70, 54))
+    var = getattr(world, "variant", 0)
+    world.push, world.shake = 0.08, 0.0
+    hits = [dur * 0.5]
+
+    def paint(im, d, t, u, cam):
+        for i in range(5):
+            _ptero(d, ((t * (46 + 12 * i) + i * 280) % (W + 400)) - 200, 300 + 70 * (i % 3) + 24 * math.sin(t + i), 0.5 + 0.1 * (i % 3), t, (30, 40, 34), ph=i)
+        for hi_, (x0, sc) in enumerate(((0.12, 0.62), (0.45, 0.5), (0.76, 0.58))):
+            x = ((x0 + t * (0.010 + 0.004 * hi_)) % 1.2) * 1200 - 60
+            draw_creature(d, sau, x, GROUND - 6 + 9 * hi_, t * STEP * (0.15 + 0.035 * hi_) + hi_ * 1.9, 1, sc * 0.6, {"t": t, "moving": True})
+        x = (-260 + 1000 * u ** 0.9) if var == 0 else (1300 - 1050 * u ** 0.9)
+        roar = 0.2 + 0.8 * _smooth((u - 0.4) / 0.1) * (1 - _smooth((u - 0.62) / 0.12))
+        draw_creature(d, rex, x, GROUND + 90, t * STEP * 0.3, 1 if var == 0 else -1, 1.0, {"t": t, "moving": True, "roar": roar})
+        for i in range(7):
+            _fern(d, 40 + i * 170 + 30 * math.sin(i * 7), GROUND + 190 + 18 * (i % 3), 1.2, (14, 26, 18), t, 40 + i)
+        dim(im, 8)
+    write_video(out, dur, paint, world, cwd, cam_dir=0)
+    return {"hits": hits}
+
+
+def quake_scene(out, dur, world, sp, cwd=None):
+    """A violent EARTHQUAKE: the ground heaves, cracks run across it glowing faintly from below, trees lean and fall, flying reptiles burst up from the canopy,
+    herds stampede, dust and shaken-loose rocks rain down."""
+    sau = sauro_spec((60, 70, 54))
+    world.push, world.shake = 0.06, 10.0
+    hits = [dur * 0.1, dur * 0.45, dur * 0.8]
+    rnd = random.Random(8)
+    trees = [(rnd.uniform(60, 1020), rnd.uniform(0.7, 1.3), rnd.choice((-1, 1))) for _ in range(9)]
+
+    def paint(im, d, t, u, cam):
+        for i in range(9):
+            _ptero(d, 100 + i * 110 + 200 * u * (1 if i % 2 else -1), 900 - 800 * _smooth(min(1.0, u * 1.2)) + 30 * math.sin(t * 6 + i), 0.5, t * 3, (28, 36, 30), ph=i)
+        for i in range(3):
+            x = ((0.05 + 0.3 * i + t * 0.22) % 1.3) * 1100 - 100
+            draw_creature(d, sau, x, GROUND + 4 + 10 * i, t * STEP * 1.4, 1, 0.42, {"t": t, "moving": True, "dip": 0.3})
+        for ti_, (tx, ts, tdir) in enumerate(trees[:5]):                       # big old trees sway harder and harder, leaves shaken loose
+            _big_tree(d, tx, GROUND + 170, 0.55 + 0.3 * ts, t, ti_ + 2, 1.0 + 2.5 * u, tdir * 0.18 * max(0.0, (u - 0.3) / 0.7) ** 2, veins=False)
+        for (tx, ts, tdir) in []:
+            ang = tdir * (0.05 * math.sin(t * 9 + tx) + 0.9 * max(0.0, (u - 0.55) / 0.45) ** 2 * (1 if tx > 540 else 0.3))
+            base = (tx, GROUND + 160)
+            top = (tx + math.sin(ang) * 760 * ts, GROUND + 160 - math.cos(ang) * 760 * ts)
+            d.line([base, top], fill=(34, 24, 20, 255), width=int(30 * ts))
+            for k in range(6):
+                a2 = k / 6 * math.pi * 2
+                d.ellipse((top[0] + math.cos(a2) * 70 - 90, top[1] + math.sin(a2) * 40 - 60, top[0] + math.cos(a2) * 70 + 90, top[1] + math.sin(a2) * 40 + 60), fill=(22, 62, 36, 255))
+        g = _smooth(u / 0.6)
+        for c_ in range(4):                                                    # cracks run across the ground, glowing from below
+            pts, x, y = [], 540 + (c_ - 1.5) * 260, GROUND + 260 + c_ * 40
+            rr = random.Random(c_)
+            for s_ in range(9):
+                pts.append((x, y)); x += rr.uniform(-80, 80); y += 70 * g + 20
+            pts = pts[:max(2, int(9 * g))]
+            d.line(pts, fill=(8, 4, 4, 255), width=int(8 + 14 * g)); d.line(pts, fill=(255, 120, 40, int(120 * g)), width=3)
+        for j in range(8):
+            _dust(d, 120 + j * 120, GROUND + 190, (u * 2 + j * 0.13) % 1.0, seed=j, size=1.3)
+        _rocks(d, t, 0.2, dur * 0.9, 540, 5, 12)
+        dim(im, 20)
+    write_video(out, dur, paint, world, cwd, cam_dir=0)
+    return {"hits": hits}
+
+
+def _blob(cx, cy, rx, ry, rnd, n=30, rough=0.10, flat_y=None):
+    """A rounded, uneven rock outline (no sharp corners): points on an ellipse pushed in and out, then smoothed."""
+    r = [1 + rnd.uniform(-rough, rough) for _ in range(n)]
+    for _ in range(3):
+        r = [(r[i - 1] + 2 * r[i] + r[(i + 1) % n]) / 4 for i in range(n)]
+    pts = []
+    for i in range(n):
+        a = i / n * math.pi * 2
+        x, y = cx + math.cos(a) * rx * r[i], cy + math.sin(a) * ry * r[i]
+        pts.append((x, min(y, flat_y) if flat_y is not None else y))
+    return pts
+
+
+def _big_tree(d, x, gy, s, t, seed, wind=1.0, lean=0.0, veins=True):
+    """A big old tree: a bulky trunk flaring into roots, thick winding boughs, huge dense crowns of detailed leaves, hanging vines, leaves drifting down in the wind."""
+    rnd = random.Random(seed)
+    sw = math.sin(t * 0.9 + seed) * 5 * wind
+    def lx(h):
+        return lean * (h / 800.0) ** 2 * 400 + sw * (h / 800.0)
+    hgt = 820 * s
+    bark, dark = (74, 54, 40, 255), (40, 28, 22, 255)
+    steps = [(0.0, 150), (0.08, 112), (0.3, 92), (0.6, 74), (1.0, 52)]
+    left, right = [], []
+    for k, w in steps:
+        h = k * hgt
+        left.append((x - w * s + lx(h), gy - h)); right.append((x + w * s + lx(h), gy - h))
+    d.polygon(left + right[::-1], fill=bark)
+    for sd in (-1, 1):                                                         # roots flare out over the ground
+        for j in range(3):
+            d.polygon([(x + sd * 100 * s, gy - 60 * s), (x + sd * (210 + 60 * j) * s, gy + 8 * j), (x + sd * 120 * s, gy)], fill=bark)
+    for i in range(14):                                                        # bark furrows
+        h0 = rnd.uniform(0.02, 0.9) * hgt
+        xx = x + rnd.uniform(-60, 60) * s * (1 - h0 / hgt * 0.5)
+        d.line((xx + lx(h0), gy - h0, xx + lx(h0 + 120 * s) + rnd.uniform(-8, 8), gy - h0 - 150 * s), fill=dark, width=max(2, int(5 * s)))
+    for i in range(5):                                                         # moss on the trunk
+        h0 = rnd.uniform(0.05, 0.5) * hgt
+        d.ellipse((x - 70 * s + lx(h0), gy - h0 - 30 * s, x - 10 * s + lx(h0), gy - h0 + 20 * s), fill=(44, 96, 52, 220))
+    crowns = []
+    for i, (hk, side) in enumerate(((0.55, -1), (0.68, 1), (0.8, -1), (0.9, 1), (0.45, 1), (0.97, 0))):
+        h0 = hk * hgt
+        bx, by = x + lx(h0), gy - h0
+        ln = rnd.uniform(240, 360) * s
+        pts = [(bx, by), (bx + side * ln * 0.45, by - 70 * s + 8 * math.sin(t * 1.3 + i)), (bx + side * ln * 0.9 + sw * 2, by - 40 * s - 90 * s * (side == 0))]
+        if side == 0:
+            pts = [(bx, by), (bx + 10 * s, by - 90 * s), (bx + sw * 3, by - 170 * s)]
+        w0 = 40 * s
+        for q in range(2):
+            d.line(pts[q:q + 2], fill=bark, width=int(w0 * (1 - 0.4 * q)))
+        crowns.append((pts[-1][0], pts[-1][1], (190 + 40 * ((i * 3) % 3)) * s))
+        for j in range(4):                                                     # hanging vines
+            vx = pts[1][0] + (j - 1.5) * 40 * s
+            ln_ = rnd.uniform(160, 340) * s
+            d.line((vx, pts[1][1] + 10, vx + 8 * math.sin(t * 1.4 + j + i), pts[1][1] + ln_), fill=(36, 70, 40, 255), width=max(2, int(5 * s)))
+            for q in range(5):
+                d.ellipse((vx - 5 + 4 * math.sin(t * 1.4 + j + i), pts[1][1] + ln_ * q / 5 - 4, vx + 7, pts[1][1] + ln_ * q / 5 + 6), fill=(54, 110, 58, 255))
+            if veins:
+                d.line((vx + 14, pts[1][1] + 10, vx + 20 + 6 * math.sin(t * 1.1 + j), pts[1][1] + ln_ * 0.8), fill=(26, 20, 22, 255), width=max(2, int(3 * s)))
+    greens = ((20, 62, 34), (30, 84, 44), (44, 108, 54), (66, 132, 66), (96, 156, 78))
+    for ci, (cx, cy, r) in enumerate(crowns):                                  # dense crowns: layers of clusters, then individual leaves
+        for k in range(16):
+            a = rnd.uniform(0, 6.283); rr = rnd.uniform(0.0, 0.8) * r
+            ex, ey, er = cx + math.cos(a) * rr, cy + math.sin(a) * rr * 0.55, r * rnd.uniform(0.35, 0.6)
+            d.ellipse((ex - er, ey - er * 0.7, ex + er, ey + er * 0.7), fill=greens[k % 3] + (255,))
+        for k in range(55):
+            a = rnd.uniform(0, 6.283); rr = rnd.uniform(0.2, 1.0) * r
+            lx_, ly_ = cx + math.cos(a) * rr, cy + math.sin(a) * rr * 0.6 + 4 * math.sin(t * 2 + k)
+            ang = rnd.uniform(0, 6.283) + 0.3 * math.sin(t * 1.5 + k) * wind
+            L = rnd.uniform(26, 40) * s
+            c, sn = math.cos(ang), math.sin(ang)
+            col = greens[2 + k % 3] + (255,)
+            d.polygon([(lx_ + c * L, ly_ + sn * L), (lx_ - sn * L * 0.35, ly_ + c * L * 0.35), (lx_ - c * L * 0.2, ly_ - sn * L * 0.2), (lx_ + sn * L * 0.35, ly_ - c * L * 0.35)], fill=col)
+            d.line((lx_, ly_, lx_ + c * L, ly_ + sn * L), fill=(20, 60, 30, 200), width=1)
+    for i in range(16):                                                        # leaves let go and drift down on the wind
+        cx, cy, r = crowns[i % len(crowns)]
+        ph = (t * 0.22 + i * 0.131) % 1.0
+        lx_ = cx + rnd.uniform(-r, r) + 340 * wind * ph + 30 * math.sin(ph * 12 + i)
+        ly_ = cy + (gy - cy) * ph
+        a = ph * 9 + i
+        L = 16 * s + 6
+        d.polygon([(lx_ + math.cos(a) * L, ly_ + math.sin(a) * L), (lx_ - math.sin(a) * L * 0.4, ly_ + math.cos(a) * L * 0.4), (lx_ - math.cos(a) * L, ly_ - math.sin(a) * L), (lx_ + math.sin(a) * L * 0.4, ly_ - math.cos(a) * L * 0.4)],
+                  fill=(120 + (i % 3) * 30, 150, 60, int(255 * (1 - 0.5 * ph))))
+
+
+def _glyph(d, kind, x, y, r, col):
+    """One carved symbol: a spiral, an eye, a triple wave, a star, concentric rings, a crescent, a horned sign."""
+    if kind == 0:
+        pts = [(x + math.cos(a * 0.6) * r * a / 14, y + math.sin(a * 0.6) * r * a / 14) for a in range(1, 15)]
+        d.line(pts, fill=col, width=4)
+    elif kind == 1:
+        d.ellipse((x - r, y - r * 0.55, x + r, y + r * 0.55), outline=col, width=4); d.ellipse((x - r * 0.3, y - r * 0.3, x + r * 0.3, y + r * 0.3), fill=col)
+    elif kind == 2:
+        for k in range(3):
+            d.line([(x - r + j * r / 2, y - r * 0.4 + k * r * 0.4 + (r * 0.2 if j % 2 else 0)) for j in range(5)], fill=col, width=3)
+    elif kind == 3:
+        for a in range(5):
+            ang = a * 1.2566 - 1.5708
+            d.line((x, y, x + math.cos(ang) * r, y + math.sin(ang) * r), fill=col, width=4)
+        d.ellipse((x - r * 0.25, y - r * 0.25, x + r * 0.25, y + r * 0.25), outline=col, width=3)
+    elif kind == 4:
+        for rr in (r, r * 0.65, r * 0.3):
+            d.ellipse((x - rr, y - rr, x + rr, y + rr), outline=col, width=3)
+    elif kind == 5:
+        d.arc((x - r, y - r, x + r, y + r), 40, 320, fill=col, width=5); d.arc((x - r * 0.6, y - r * 0.8, x + r * 1.1, y + r * 0.8), 60, 300, fill=col, width=3)
+    else:
+        d.line([(x - r, y - r), (x - r * 0.4, y), (x, y - r * 0.5), (x + r * 0.4, y), (x + r, y - r)], fill=col, width=4); d.line((x, y - r * 0.5, x, y + r), fill=col, width=4)
+
+
+def _origin_site(d, kind, mx, gy, t, env, glow, shake):
+    """The place the beast sleeps in: a mossy, cracked, rounded cave mound; an ENORMOUS sacred temple covered in glowing symbols, with obelisks, braziers and stairs;
+    or a huge old blighted tree. Returns (left edge of the opening, top of the opening)."""
+    rnd = random.Random(11)
+    if kind == "temple":
+        mx = 540
+        stone, edge = (104, 98, 88, 255), (50, 46, 40, 255)
+        tiers = ((560, 190), (470, 190), (380, 180), (290, 160))
+        ys, acc = [], 0
+        for wd, h in tiers:
+            acc += h; ys.append(gy - acc)
+        d.polygon([(mx - 160, gy - 330), (mx + 160, gy - 330), (mx + 330, gy), (mx - 330, gy)], fill=(84, 78, 70, 255))          # a grand staircase
+        for j in range(9):
+            yy = gy - j * 36
+            d.line((mx - 330 + j * 18, yy, mx + 330 - j * 18, yy), fill=edge, width=3)
+        for sd in (-1, 1):                                                                              # obelisks, floating stone rings and braziers outside
+            ox = mx + sd * 480
+            d.polygon([(ox - 46, gy), (ox - 30, gy - 960), (ox, gy - 1040), (ox + 30, gy - 960), (ox + 46, gy)], fill=(92, 86, 78, 255), outline=edge)
+            for k in range(7):
+                _glyph(d, (k + (sd > 0)) % 7, ox, gy - 140 - k * 120, 16, (120, 232, 240, int(230 * glow * (0.6 + 0.4 * math.sin(t * 3 + k)))))
+            for rr in (70, 48):
+                d.ellipse((ox - rr, gy - 1100 + 10 * math.sin(t * 1.5 + sd) - rr * 0.3, ox + rr, gy - 1100 + 10 * math.sin(t * 1.5 + sd) + rr * 0.3), outline=(190, 240, 255, int(200 * glow)), width=4)
+            bx = mx + sd * 360
+            d.polygon([(bx - 34, gy), (bx - 20, gy - 120), (bx + 20, gy - 120), (bx + 34, gy)], fill=(70, 64, 58, 255))
+            for k in range(6):
+                fl = 30 + 26 * math.sin(t * 9 + k + sd * 3)
+                d.polygon([(bx - 20 + k * 8, gy - 120), (bx - 8 + k * 8 + 6 * math.sin(t * 7 + k), gy - 120 - fl - 40), (bx + 4 + k * 8, gy - 120)], fill=(255, 170 + 10 * k, 60, 220))
+        for i, ((wd, h), y0) in enumerate(zip(tiers, ys)):                                               # the four great tiers
+            d.rectangle((mx - wd, y0, mx + wd, y0 + h), fill=stone, outline=edge)
+            d.rectangle((mx - wd, y0, mx + wd, y0 + 14), fill=(130, 124, 112, 255))
+            for j in range(-int(wd // 90), int(wd // 90) + 1):                                           # a carved symbol every few paces, glowing
+                col = (120, 232, 240, int(230 * glow * (0.6 + 0.4 * math.sin(t * 3 + j + i)))) if (i + j) % 3 else (255, 210, 110, int(220 * glow * (0.6 + 0.4 * math.sin(t * 2.4 + j))))
+                if abs(j * 90) < 150 and i == 0:
+                    continue
+                _glyph(d, (i * 3 + j) % 7, mx + j * 90, y0 + h * 0.55, 24, col)
+            for j in range(-int(wd // 60), int(wd // 60) + 1):
+                d.line((mx + j * 60, y0 + 14, mx + j * 60, y0 + h * 0.18), fill=edge, width=3)
+        top = ys[-1]
+        d.polygon([(mx - 290, top), (mx, top - 150), (mx + 290, top)], fill=stone, outline=edge)                       # a crown with a great carved eye
+        d.ellipse((mx - 60, top - 118, mx + 60, top - 30), outline=(255, 210, 110, int(240 * glow)), width=6)
+        d.ellipse((mx - 20, top - 90, mx + 20, top - 56), fill=(255, 210, 110, int(240 * glow)))
+        d.polygon([(mx - 70, top - 100), (mx + 70, top - 100), (mx + 330 * 0.9, 0), (mx - 330 * 0.9, 0)], fill=(190, 240, 255, int(70 * glow)))
+        for i in range(30):
+            sx = mx + math.sin(i * 7.3 + t) * (40 + 260 * ((i * 37) % 100) / 100); sy = (t * 160 + i * 71) % max(top, 1)
+            d.ellipse((sx - 3, sy - 3, sx + 3, sy + 3), fill=(230, 250, 255, int(220 * glow)))
+        left, doortop = mx - 150, gy - 400
+        d.rectangle((left, doortop, mx + 150, gy - 330), fill=(3, 3, 6, 255))
+        d.polygon([(left, doortop), (mx - 100, doortop - 60), (mx + 100, doortop - 60), (mx + 150, doortop)], fill=(60, 56, 50, 255))
+        d.rectangle((left, doortop + 40, mx + 150, gy - 40), fill=(3, 3, 6, 255))
+        return left, doortop
+    if kind == "tree":
+        mx = 540
+        trunk, dk = (150, 142, 122, 255), (84, 76, 62, 255)
+        d.polygon([(mx - 190, gy), (mx - 120, gy - 160), (mx - 80, gy - 560), (mx - 50, gy - 820), (mx + 50, gy - 820), (mx + 90, gy - 560), (mx + 130, gy - 160), (mx + 210, gy)], fill=trunk)
+        for sd in (-1, 1):                                                                              # roots like knuckles
+            for j in range(3):
+                d.polygon([(mx + sd * 150, gy - 90), (mx + sd * (300 + 90 * j), gy + 10 + 8 * j), (mx + sd * 160, gy + 6)], fill=trunk)
+        for i in range(18):
+            h0 = rnd.uniform(0.02, 0.9) * 820
+            d.line((mx + rnd.uniform(-100, 100) * (1 - h0 / 1000), gy - h0, mx + rnd.uniform(-100, 100) * (1 - h0 / 1000), gy - h0 - 140), fill=dk, width=5)
+        for sd, ln, hh, w0 in ((-1, 420, 700, 44), (1, 470, 760, 44), (-1, 300, 540, 34), (1, 340, 600, 34), (-1, 220, 820, 28), (1, 240, 800, 28)):        # bare, twisted, grasping boughs
+            pts = [(mx, gy - hh), (mx + sd * ln * 0.35, gy - hh - 110), (mx + sd * ln * 0.7, gy - hh - 70 + 12 * math.sin(t + sd)), (mx + sd * ln, gy - hh - 190)]
+            for q in range(3):
+                d.line(pts[q:q + 2], fill=trunk, width=int(w0 * (1 - 0.3 * q)))
+            d.line([pts[2], (pts[2][0] + sd * 70, pts[2][1] + 90)], fill=trunk, width=12)
+            for j in range(3):                                                                           # creepy hanging veins and tendrils
+                vx = pts[1][0] + j * 36 * sd
+                d.line([(vx, pts[1][1]), (vx + 10 * math.sin(t * 1.2 + j), pts[1][1] + 150), (vx - 8 * math.sin(t * 1.1 + j), pts[1][1] + 320 + 60 * j)], fill=(20, 12, 20, 255), width=5)
+        for i in range(34):                                                                              # black veins creeping out of the roots across the ground
+            ang = rnd.uniform(-0.3, math.pi + 0.3); L = (200 + 620 * glow) * rnd.uniform(0.4, 1.0)
+            pts = [(mx + math.cos(ang) * L * s_ + 12 * math.sin(s_ * 9 + i), gy + 20 + 60 * math.sin(ang) * s_ * 0.5) for s_ in (0.0, 0.3, 0.6, 1.0)]
+            d.line(pts, fill=(14, 8, 14, 255), width=7)
+        for i in range(10):                                                                              # veins crawling up the trunk
+            d.line([(mx - 80 + i * 18, gy - 40), (mx - 70 + i * 16 + 8 * math.sin(i), gy - 300 - i * 30), (mx - 40 + i * 12, gy - 560 - 10 * i)], fill=(14, 8, 14, 255), width=4)
+        for i in range(46):
+            sx = mx + math.sin(i * 3.1 + t * 0.7) * 420; sy = gy - ((t * 70 + i * 53) % 1000)
+            d.ellipse((sx - 5, sy - 5, sx + 5, sy + 5), fill=(190, 230, 90, int(170 * glow)))
+        for i in range(10):
+            ph = (t * 0.2 + i * 0.1) % 1.0
+            d.polygon([(mx - 300 + i * 60 + 200 * ph, gy - 700 + 650 * ph), (mx - 290 + i * 60 + 200 * ph, gy - 690 + 650 * ph), (mx - 296 + i * 60 + 200 * ph, gy - 676 + 650 * ph)], fill=(150, 130, 70, 220))
+        d.polygon([(mx - 52, gy - 80), (mx + 52, gy - 80), (mx + 30, gy - 360), (mx - 30, gy - 360)], fill=(8, 4, 8, int(255 * min(1, glow * 1.3))))
+        return mx - 52, gy - 360
+    # --- a cave in a mossy, cracked, rounded mound of rock
+    mound = _blob(mx - 10, gy - 330, 600, 520, random.Random(4), 34, 0.07, flat_y=gy)
+    d.polygon(mound, fill=(64, 66, 58, 255))
+    d.polygon(_blob(mx - 70, gy - 420, 520, 400, random.Random(5), 34, 0.07, flat_y=gy), fill=(84, 86, 76, 255))        # lit, rounder upper mass
+    d.polygon(_blob(mx - 120, gy - 500, 400, 290, random.Random(6), 30, 0.08), fill=(104, 106, 92, 120))
+    for j in range(10):                                                                                  # layered strata, curved not straight
+        yy = gy - 80 - j * 62
+        d.arc((mx - 560 + j * 14, yy - 70, mx + 540 - j * 14, yy + 70), 190, 350, fill=(48, 48, 42, 200), width=4)
+    for c in range(14):                                                                                  # cracks, branching
+        x0, y0 = mx + rnd.uniform(-480, 480), gy - rnd.uniform(60, 760)
+        pts = [(x0, y0)]
+        for q in range(5):
+            pts.append((pts[-1][0] + rnd.uniform(-30, 30), pts[-1][1] + rnd.uniform(20, 60)))
+        d.line(pts, fill=(24, 22, 20, 255), width=int(rnd.uniform(3, 7)))
+        if c % 3 == 0:
+            d.line([pts[2], (pts[2][0] + rnd.uniform(40, 90), pts[2][1] + rnd.uniform(10, 50))], fill=(24, 22, 20, 255), width=3)
+        for (px, py) in pts[::2]:
+            d.ellipse((px - 14, py - 8, px + 14, py + 8), fill=(40, 98, 50, 170))                     # moss gathers in the cracks
+    for k in range(30):                                                                                  # moss over the top and shoulders
+        a = rnd.uniform(3.3, 6.1); rr = rnd.uniform(0.7, 1.0)
+        px, py = mx - 10 + math.cos(a) * 560 * rr, gy - 330 + math.sin(a) * 480 * rr
+        d.ellipse((px - 50, py - 24, px + 50, py + 24), fill=(34 + k % 3 * 8, 92 + k % 4 * 6, 46, 235))
+    left, top = mx - 160, gy - 330
+    d.polygon(_blob(mx, gy - 160, 230, 260, random.Random(7), 24, 0.06, flat_y=gy + 10), fill=(34, 34, 30, 255))   # worn lip round the opening
+    d.polygon(_blob(mx, gy - 150, 190, 230, random.Random(8), 24, 0.05, flat_y=gy + 10), fill=(3, 3, 5, 255))     # the dark opening, rounded
+    for j in range(9):                                                                                   # roots and vines over the mouth
+        vx = mx - 150 + j * 36
+        d.line((vx, gy - 370, vx + 6 * math.sin(t * 1.2 + j), gy - 270 + (j % 3) * 40), fill=(32, 76, 40, 255), width=5)
+    for k in range(7):                                                                                   # round boulders at the foot
+        bx = mx - 520 + k * 170 + rnd.uniform(-30, 30)
+        d.polygon(_blob(bx, gy - 10, rnd.uniform(50, 90), rnd.uniform(34, 56), rnd, 18, 0.1, flat_y=gy + 6), fill=(70, 72, 64, 255))
+        d.ellipse((bx - 40, gy - 50, bx + 20, gy - 26), fill=(40, 98, 50, 220))
+    return mx - 190, gy - 380
+
+
+def _origin_scene(out, dur, world, sp, kind, emerge, cwd=None):
+    env = getattr(world, "env", "jungle")
+    zc = _fit_scale(sp, 560 if kind == "temple" else 900)[0]          # the temple is enormous next to it
+    eye = _pre_eye(sp)
+    mx, GY = 700.0, GROUND + 20
+    world.push, world.shake = 0.0, 5.0 if emerge else 3.0
+    k0_ = 0.45 if emerge else 2.0
+    hits = [dur * 0.1, dur * (k0_ - 0.02) if emerge else dur * 0.5, dur * (k0_ + 0.01) if emerge else dur * 0.9]       # the roar lands the moment it comes out
+
+    def paint(im, d, t, u, cam):
+        glow = _smooth(min(1.0, u / 0.35)) if kind != "cave" else 1.0
+        if env == "waterfall" and kind in ("temple", "cave"):                           # a waterfall tumbles down the cliff beside it
+            for j in range(9):
+                x = 110 + j * 14
+                d.rectangle((x, 380, x + 9, GY - 40), fill=(210, 232, 240, 110))
+                d.ellipse((x - 20, GY - 70 + 20 * math.sin(t * 5 + j), x + 30, GY - 30), fill=(230, 244, 250, 120))
+        if kind != "temple":
+            _big_tree(d, 70, GY + 30, 0.9, t, 3, 1.0, 0.04)                                  # big old trees frame the shot
+            _big_tree(d, 1030, GY + 30, 1.0, t, 5, 1.0, -0.04)
+        left, top = _origin_site(d, kind, mx, GY, t, env, glow, 0)
+        _rocks(d, t, 0.05, 0.4 * dur, mx, 7, 14)
+        if kind != "tree":
+            for i in range(6):
+                _dust(d, mx - 120 + i * 50, GY - 6, (u * 3 + i * 0.1) % 1.0, seed=i, size=1.0)
+        k0 = k0_
+        if u > 0.16 and (u < k0 or not emerge):                                          # eyes open in the dark and blink
+            bl = 0.0 if (t * 1.7) % 1.0 > 0.08 else 1.0
+            for ex in (-34, 34):
+                d.ellipse((mx + ex - 14, top + 150 - 10 * (1 - bl), mx + ex + 14, top + 150 + 10 * (1 - bl)), fill=eye + (240,))
+                d.ellipse((mx + ex - 30, top + 134, mx + ex + 30, top + 166), fill=eye + (60,))
+            for i in range(8):                                                           # breath drifting out of the dark
+                d.ellipse((mx - 60 - i * 26 - (t * 40) % 50, top + 230 + i * 6, mx - 30 - i * 26 - (t * 40) % 50, top + 270 + i * 8), fill=(220, 220, 230, int(60 - 6 * i)))
+        if emerge and u >= k0:
+            k = (u - k0) / (1 - k0)
+            x = (mx + 90) - (mx + 90 - 320) * _smooth(k)
+            lay = Image.new("RGBA", im.size, (0, 0, 0, 0))
+            ld = ImageDraw.Draw(lay, "RGBA")
+            draw_creature(ld, sp, x, GY, t * STEP * 0.35, -1, zc, {"t": t, "moving": k < 0.9, "crouch": 0.25 * (1 - k), "roar": 0.9 * _smooth((k - 0.8) / 0.2)})
+            ar = np.asarray(lay.getchannel("A"), np.float32).copy()
+            if kind in ("cave", "temple"):                                               # inside the opening it is only a dark shape; walls hide the rest
+                msk = np.ones(ar.shape, np.float32)
+                msk[:, int(left):] = 0.0
+                msk[int(top):, int(left):int(mx + 150)] = 0.5
+                ar = ar * msk
+                tint = Image.new("RGBA", im.size, (6, 4, 8, 0)); tint.putalpha(Image.fromarray((ar * np.where(np.arange(ar.shape[1])[None, :] >= left, 0.6, 0.0)).astype(np.uint8)))
+                lay.putalpha(Image.fromarray(ar.astype(np.uint8)))
+                im.paste(lay, (0, 0), lay); im.paste(tint, (0, 0), tint)
+            else:                                                                        # from the tree: it unfolds out of the trunk, veins crawling over its hide
+                lay.putalpha(Image.fromarray((ar * min(1.0, k * 3)).astype(np.uint8)))
+                im.paste(lay, (0, 0), lay)
+            _dust(d, x + 80, GY - 6, (k * 2) % 1.0, seed=2, size=1.4)
+        if emerge and u >= k0 and kind == "temple":                                           # a sudden blaze of light bursts out of the doorway
+            a_ = max(0.0, 1 - (u - k0) / 0.22)
+            for rr, al in ((900, 60), (600, 90), (320, 140)):
+                d.ellipse((mx - rr, GY - 300 - rr, mx + rr, GY - 300 + rr), fill=(255, 240, 200, int(al * a_)))
+            for q in range(16):
+                ang = q * 0.3927
+                d.polygon([(mx, GY - 300), (mx + math.cos(ang - 0.05) * 1400, GY - 300 + math.sin(ang - 0.05) * 1400), (mx + math.cos(ang + 0.05) * 1400, GY - 300 + math.sin(ang + 0.05) * 1400)], fill=(255, 244, 210, int(90 * a_)))
+        dim(im, 14)
+    write_video(out, dur, paint, world, cwd, cam_dir=0)
+    return {"hits": hits}
+
+
+
+def _front_beast(d, cx, gy, s, sp, t, roar=0.0, lum=1.0, rim=(255, 236, 200)):
+    """The beast seen HEAD-ON, walking straight at the camera: a hulking body, thick forelegs with claws, shoulder spines, brow ridges, horns,
+    glowing eyes and a mouth that opens for the roar. Its colours come from the creature's own palette; lum darkens it inside a doorway."""
+    pal = sp["g"].get("pal") or ((90, 100, 70), (110, 90, 60), (60, 70, 50))
+    base = tuple(int(c * lum) for c in pal[0]); acc = tuple(int(c * lum) for c in pal[1 % len(pal)]); shd = tuple(int(c * 0.55 * lum) for c in pal[0])
+    hi = tuple(min(255, int(c * 1.35 * lum) + 8) for c in pal[0])
+    eye = _pre_eye(sp)
+    sway = math.sin(t * 3.0) * 6 * s
+    P = lambda x, y: (cx + x * s + sway * (-y / 500.0), gy + y * s)
+    def poly(pts, fill):
+        d.polygon([P(*p) for p in pts], fill=fill + (255,))
+    def ell(x0, y0, x1, y1, fill, a=255):
+        p0, p1 = P(x0, y0), P(x1, y1)
+        d.ellipse((p0[0], p0[1], p1[0], p1[1]), fill=fill + (a,))
+    step = math.sin(t * 3.0)
+    for sd in (-1, 1):                                                          # hind legs and feet (thick columns), alternating steps
+        lift = 14 * max(0.0, step * sd)
+        poly([(sd * 60, -200), (sd * 150, -200), (sd * 160, -20 - lift), (sd * 60, -20 - lift)], shd)
+        ell(sd * 40 - 80 + (0 if sd > 0 else 0), -50 - lift, sd * 40 + 100, 8 - lift, shd)
+        for k in (-1, 0, 1):
+            poly([(sd * 100 + k * 40 - 12, -22 - lift), (sd * 100 + k * 40 + 12, -22 - lift), (sd * 100 + k * 44, 26 - lift)], (232, 226, 206))
+    ell(-215, -420, 215, -60, shd)                                              # the great body: dark mass, lit shoulder, belly
+    ell(-190, -410, 150, -150, base)
+    ell(-140, -380, 40, -250, hi, 140)
+    ell(-90, -230, 90, -90, acc, 230)
+    for i in range(-5, 6):                                                      # scales / hide texture
+        for j in range(5):
+            x, y = i * 34, -330 + j * 46 + (17 if i % 2 else 0)
+            if abs(x) < 190 - j * 12:
+                ell(x - 11, y - 8, x + 11, y + 8, shd, 150)
+    for sd in (-1, 1):                                                          # forelegs / arms hanging at the sides, with heavy claws
+        ay = 6 * math.sin(t * 3.0 + (1 if sd > 0 else 0) * 3.14)
+        poly([(sd * 150, -340), (sd * 235, -300), (sd * 262, -70 + ay), (sd * 190, -50 + ay), (sd * 150, -250)], base)
+        poly([(sd * 190, -300), (sd * 235, -300), (sd * 262, -70 + ay), (sd * 230, -60 + ay)], shd)
+        for k in range(3):
+            poly([(sd * (196 + k * 24) - 10, -56 + ay), (sd * (196 + k * 24) + 10, -56 + ay), (sd * (200 + k * 26), 14 + ay)], (236, 230, 208))
+    for i in range(-3, 4):                                                      # spines over the shoulders
+        poly([(i * 52 - 16, -400 + abs(i) * 14), (i * 52 + 16, -400 + abs(i) * 14), (i * 56, -470 + abs(i) * 18)], (226, 220, 196))
+    hy = -420
+    for sd in (-1, 1):                                                          # horns sweeping up from the brow
+        poly([(sd * 70, hy - 60), (sd * 110, hy - 70), (sd * 175, hy - 190), (sd * 135, hy - 200), (sd * 96, hy - 120)], (214, 206, 178))
+    ell(-135, hy - 105, 135, hy + 90, shd)                                      # head: dark base, lit top-left, wide snout below
+    ell(-120, hy - 98, 90, hy + 20, base)
+    ell(-100, hy - 90, 20, hy - 30, hi, 150)
+    ell(-86, hy + 6, 86, hy + 98, base)
+    ell(-60, hy + 10, 60, hy + 82, acc, 200)
+    for sd in (-1, 1):                                                          # brows and eyes
+        poly([(sd * 18, hy - 36), (sd * 110, hy - 52), (sd * 120, hy - 20), (sd * 22, hy - 8)], shd)
+        ell(sd * 62 - 20, hy - 34, sd * 62 + 20, hy - 6, eye, 255)
+        ell(sd * 62 - 36, hy - 48, sd * 62 + 36, hy + 8, eye, 55)
+        ell(sd * 62 - 4, hy - 34, sd * 62 + 4, hy - 8, (10, 6, 6))
+        ell(sd * 30 - 6, hy + 28, sd * 30 + 6, hy + 40, (10, 6, 6))
+    mo = 0.12 + 0.88 * roar                                                      # the mouth: a heavy line, opening into a roar
+    my = hy + 66
+    ell(-72, my - 6 - 44 * mo, 72, my + 6 + 54 * mo, (70, 10, 14) if mo > 0.3 else shd)
+    if mo > 0.3:
+        ell(-52, my - 34 * mo, 52, my + 40 * mo, (18, 3, 6))
+        for k in range(-4, 5):
+            poly([(k * 15 - 7, my - 40 * mo), (k * 15 + 7, my - 40 * mo), (k * 15, my - 40 * mo + 24)], (240, 236, 220))
+            poly([(k * 15 - 7, my + 46 * mo), (k * 15 + 7, my + 46 * mo), (k * 15, my + 46 * mo - 22)], (240, 236, 220))
+    else:
+        d.line([P(-70, my), P(0, my + 8), P(70, my)], fill=(10, 6, 6, 255), width=max(2, int(6 * s)))
+    pr = P(0, 0)
+    for sd in (-1, 1):                                                           # rim light from the doorway behind it
+        a0, a1 = P(sd * 213, -350), P(sd * 150, -150)
+        d.line([a0, a1], fill=rim + (150,), width=max(2, int(7 * s)))
+
+
+def _front_scene(out, dur, world, sp, kind, mode, cwd=None):
+    """CINEMATIC EMERGENCE: the camera is low on the ground facing the door/mouth/trunk. First the dark opening and a pair of eyes; then the beast walks
+    straight at the camera, growing as it comes (the door is behind it, lit), the ground shakes under every step, and it stops over the lens and roars."""
+    env = getattr(world, "env", "jungle")
+    mx, GY = 540.0, GROUND + 20
+    world.push, world.shake = 0.0, 4.0
+    t_eye, t_go, t_roar = 0.18, 0.34, 0.80
+    hits = [dur * 0.1, dur * (t_go - 0.02), dur * (t_roar - 0.02)] if mode == "come" else [dur * 0.1, dur * 0.3, dur * 0.35]
+    eye = _pre_eye(sp)
+
+    def paint(im, d, t, u, cam):
+        glow = _smooth(min(1.0, u / 0.3)) if kind != "cave" else 1.0
+        if kind != "temple":
+            _big_tree(d, 70, GY + 30, 0.9, t, 3, 1.0, 0.04)
+            _big_tree(d, 1030, GY + 30, 1.0, t, 5, 1.0, -0.04)
+        left, top = _origin_site(d, kind, mx, GY, t, env, glow, 0)
+        d = ImageDraw.Draw(im, "RGBA")
+        if mode == "come":
+            if t_eye < u < t_go + 0.05:                                          # two eyes in the dark
+                for ex in (-34, 34):
+                    d.ellipse((mx + ex - 14, GY - 190 - 9, mx + ex + 14, GY - 190 + 9), fill=eye + (240,))
+                    d.ellipse((mx + ex - 30, GY - 190 - 22, mx + ex + 30, GY - 190 + 22), fill=eye + (60,))
+            k = _smooth(max(0.0, (u - t_go) / (t_roar - t_go)))
+            s = 0.22 + 1.75 * k ** 1.15
+            gy = (GY - 20) + (H - 120 - (GY - 20)) * k ** 1.3
+            roar = _smooth((u - t_roar) / 0.1)
+            lum = 0.28 + 0.72 * _smooth(k * 1.6)
+            push = 1.0
+        else:                                                                    # it stands over the lens and roars; the camera creeps in
+            s = 1.95 + 0.08 * u
+            gy = H - 110
+            roar = 0.6 + 0.4 * math.sin(u * 14) ** 2
+            lum = 1.0
+        if mode == "roar" or u > t_go:
+            if kind != "tree":                                                   # the doorway/mouth behind it glows
+                d.ellipse((mx - 360, GY - 560, mx + 360, GY + 120), fill=(255, 220, 160, int(70 * (1 - 0.4 * (u > t_roar)))))
+            _front_beast(d, mx + (14 * math.sin(t * 2.4) if mode == "roar" else 0), gy, s, sp, t, roar, lum)
+            if mode == "come" and u > t_go + 0.2 and u < t_roar:
+                _dust(d, mx - 220, min(gy, H - 80), (u * 4) % 1.0, seed=3, size=1.2)
+                _dust(d, mx + 220, min(gy, H - 80), (u * 4 + 0.5) % 1.0, seed=4, size=1.2)
+        if kind == "temple" and mode == "come" and u >= t_go:                    # the blaze of light when the doors give way
+            a_ = max(0.0, 1 - (u - t_go) / 0.2)
+            d.ellipse((mx - 1000, GY - 300 - 1000, mx + 1000, GY - 300 + 1000), fill=(255, 244, 210, int(110 * a_)))
+            for q in range(16):
+                ang = q * 0.3927
+                d.polygon([(mx, GY - 300), (mx + math.cos(ang - 0.05) * 1500, GY - 300 + math.sin(ang - 0.05) * 1500), (mx + math.cos(ang + 0.05) * 1500, GY - 300 + math.sin(ang + 0.05) * 1500)], fill=(255, 244, 210, int(90 * a_)))
+        if roar > 0.3:                                                           # the roar: a shock ring and a flash of red at the edges
+            rr = 300 + 900 * ((u * 5) % 1.0)
+            d.ellipse((mx - rr, H * 0.55 - rr * 0.6, mx + rr, H * 0.55 + rr * 0.6), outline=(255, 230, 200, int(120 * (1 - (u * 5) % 1.0))), width=6)
+        dim(im, 14)
+    write_video(out, dur, paint, world, cwd, cam_dir=0, )
+    return {"hits": hits}
+
+
+def sleeper_scene(out, dur, world, sp, cwd=None):
+    """INSIDE the temple (or the cave): the sleeping beast lies curled in the dark. A quake shakes dust and stones from the ceiling, the symbols flare red, its eyes
+    open, and it rises, hungry for blood, with a low roar."""
+    kind = getattr(world, "kind", "cave")
+    zc = _fit_scale(sp, 1000)[0]
+    eye = (255, 60, 40)
+    world.push, world.shake = 0.0, 6.0
+    GY = GROUND + 60
+    hits = [dur * 0.25, dur * 0.55, dur * 0.72]
+    rnd = random.Random(21)
+
+    def paint(im, d, t, u, cam):
+        im.paste(Image.new("RGB", im.size, (6, 5, 9)))
+        d = ImageDraw.Draw(im, "RGBA")
+        wake = _smooth((u - 0.45) / 0.35)
+        for j in range(-3, 4):                                                       # the chamber: great pillars (temple) or rough rock walls (cave)
+            x = 540 + j * 230
+            if kind == "temple":
+                d.rectangle((x - 46, 160, x + 46, GY), fill=(46, 42, 40, 255))
+                for k in range(6):
+                    _glyph(d, (j + k) % 7, x, 320 + k * 190, 20, (255, int(70 + 140 * (1 - wake)), 60, int(150 + 100 * math.sin(t * 6 + k + j) * wake)) if wake > 0.1 else (120, 232, 240, 120))
+            else:
+                d.polygon(_blob(x, 520, 110, 520 + 40 * (j % 2), random.Random(j + 9), 20, 0.12), fill=(40, 42, 36, 255))
+                d.ellipse((x - 70, 260 + 30 * (j % 3), x + 40, 330 + 30 * (j % 3)), fill=(34, 86, 44, 220))
+                for k in range(3):
+                    d.polygon([(x - 30 + k * 30, 120), (x - 10 + k * 30, 120), (x + 5 + k * 30, 120 + 160 + 40 * k)], fill=(52, 54, 46, 255))
+        d.rectangle((0, GY, W, H), fill=(18, 16, 18, 255))
+        gl = 120 + 100 * wake
+        for rr, al in ((760, 22), (520, 34), (300, 50)):
+            d.ellipse((540 - rr, GY - 260 - rr * 0.6, 540 + rr, GY - 260 + rr * 0.6), fill=(255, 60, 40, int(al * wake + 6)))
+        lay = Image.new("RGBA", im.size, (0, 0, 0, 0))
+        ld = ImageDraw.Draw(lay, "RGBA")
+        breath = 1.0 + 0.012 * math.sin(t * 2.2) * (1 - wake)
+        draw_creature(ld, sp, 600, GY, t * STEP * 0.1, -1, zc * breath, {"t": t, "moving": False, "crouch": 0.85 * (1 - wake) + 0.1, "headup": 0.7 * wake, "roar": 0.9 * _smooth((u - 0.7) / 0.25)})
+        shade = Image.new("RGBA", im.size, (0, 0, 8, int(190 * (1 - wake))))
+        im.paste(lay, (0, 0), lay)
+        sh_ = Image.new("RGBA", im.size, (0, 0, 8, 0)); sh_.putalpha(Image.fromarray((np.asarray(lay.getchannel("A"), np.float32) * (190 * (1 - wake) / 255)).astype(np.uint8)))
+        im.paste(sh_, (0, 0), sh_)
+        d = ImageDraw.Draw(im, "RGBA")
+        if wake > 0.25:                                                              # two red eyes open at the head
+            ex = 600 - _fit_scale(sp, 1000)[1] * zc * 0.85
+            for dx_ in (-26, 26):
+                d.ellipse((ex + dx_ - 18, GY - 300 * (1 - 0.3 * wake) - 14, ex + dx_ + 18, GY - 300 * (1 - 0.3 * wake) + 14), fill=eye + (int(255 * min(1, (wake - 0.25) * 3)),))
+        _rocks(d, t, 0.0, dur * 0.8, 540, 9, 18)
+        for i in range(30):
+            ph = (t * 0.35 + i * 0.07) % 1.0
+            d.ellipse((60 + i * 34, 120 + ph * 1500, 66 + i * 34, 128 + ph * 1500), fill=(150, 140, 120, int(150 * (1 - ph))))
+    write_video(out, dur, paint, world, cwd, cam_dir=0)
+    return {"hits": hits}
+
+
+def crack_scene(out, dur, world, sp, cwd=None):
+    """The place splits and the sleeper's eyes open in the dark (it has not come out yet)."""
+    if getattr(world, "kind", "cave") in ("cave", "temple"):
+        return sleeper_scene(out, dur, world, sp, cwd)                      # inside: the sleeper wakes, thirsty for blood
+    return _origin_scene(out, dur, world, sp, getattr(world, "kind", "cave"), False, cwd)
+
+
+def _origin_variant(out, dur, world, sp, kind, cwd):
+    """The same site is not shown the same way twice: first it wakes (eyes in the dark), then the beast walks straight at the camera out of it, then it stands over the lens and roars."""
+    v = getattr(world, "variant", 0)
+    if kind != "cave" and v == 0:
+        return _origin_scene(out, dur, world, sp, kind, False, cwd)
+    if v <= (0 if kind == "cave" else 1):
+        return _front_scene(out, dur, world, sp, kind, "come", cwd)
+    return _front_scene(out, dur, world, sp, kind, "roar", cwd)
+
+
+def cave_scene(out, dur, world, sp, cwd=None):
+    return _origin_variant(out, dur, world, sp, "cave", cwd)
+
+
+def temple_scene(out, dur, world, sp, cwd=None):
+    return _origin_variant(out, dur, world, sp, "temple", cwd)
+
+
+def blight_scene(out, dur, world, sp, cwd=None):
+    return _origin_variant(out, dur, world, sp, "tree", cwd)
+
+
+def duel_scene(out, dur, world, sp, cwd=None):
+    """The old king meets the newcomer: stand-off, a clash, blood, the king driven back."""
+    return rival_scene(out, dur, world, sp, rex_spec(), cwd)
+
+
+def newking_scene(out, dur, world, sp, cwd=None):
+    """The new ruler: a held shot of it roaring over the land."""
+    return walk_scene(out, dur, world, sp, -1, (1.0, 1.15), cwd=cwd, outro=(sp, min(1.5, dur * 0.6)))
+
+
 def grab_scene(out, dur, world, sp, prey_text="", method="claw", cwd=None):
     """The creature does what the narration says to its prey, in full view (never close on one animal): it stalks, strikes and then HOLDS the prey
     the way the sentence says - hooked on its claws, clamped in its jaws, snared by a lash of tongue or tail, or pinned under a foot - while

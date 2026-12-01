@@ -3518,7 +3518,7 @@ PRE_TYPES = {
     "volcano": ("For millions of years the tyrant lizard (T-rex) has been the undisputed apex predator of its valley. A volcano that had "
                 "slept for ages erupts, and in the molten crater a NEW apex predator is born from fire and ash: bigger, hungrier, with "
                 "glowing cracks of lava across its body. It challenges the old king and ends his reign.",
-                ["valley", "valley", "erupt", "erupt", "birth", "vista", "clash", "reign"],
+                ["valley", "valley", "erupt", "erupt", "birth", "birth", "clash", "reign"],
                 ["Hook: open in the age of the dinosaurs and say, in one vivid line, that one animal, the T-rex, ruled this valley and nothing dared hunt it.",
                  "Show the valley: herds, long-necked giants and flying reptiles, all of them keeping away from the king. Name the king's roar.",
                  "A volcano that had slept for ages begins to shake. The ground cracks, the animals fall silent.",
@@ -3564,6 +3564,51 @@ PRE_TYPES["river"] = ("A wide, winding prehistoric river seen from a drone. A Sp
                        "The river has a new ruler. Give this creature a name and end with a question for viewers that fits this story."])
 PRE_BODIES = {"volcano": ("theropod",), "meteor": ("theropod",), "dragon": ("dragon",), "river": ("serpent",)}
 PRE_CRACKS = {"volcano": True, "meteor": False, "dragon": True, "river": False}
+PRE_ENV_WORDS = {"jungle": "a dense, dripping prehistoric jungle", "desert": "a vast prehistoric desert of red dunes and rock", "swamp": "a dark prehistoric swamp of black water and drowned trees",
+                 "waterfall": "a deep jungle gorge with a great waterfall"}
+PRE_TYPES["quake"] = ("A violent EARTHQUAKE tears through {ENV} in the age of the dinosaurs. Deep inside a cave in the cliff, a beast from an age BEFORE the dinosaurs, "
+                      "older than anything living, has been hibernating for a hundred million years. The shaking wakes it. It crawls out of the cave, hungry, and the old king, the T-rex, "
+                      "goes to face it. (Only a cave and the earthquake: no volcano, no lava, no meteor.)",
+                      ["habitat", "habitat", "quake", "crack", "cave", "cave", "duel", "newking"],
+                      ["Hook: open in the age of the dinosaurs with one vivid line about something that has been asleep under this land for longer than the dinosaurs have existed.",
+                       "Show {ENV} alive with herds and flying reptiles, ruled by the T-rex, who has never met anything it feared. Give one odd detail the animals ignore (a silence, a smell, a pulse in the ground).",
+                       "A violent earthquake. The ground heaves, trees fall, flying reptiles burst out of the canopy and the herds stampede.",
+                       "In a cliff the rock splits and a cave mouth opens that nobody has ever seen. Two eyes open in the dark.",
+                       "It crawls out of the cave into the light: describe this beast from before the dinosaurs, one strange feature at a time, and one thing about how it moves.",
+                       "It breathes the world in for the first time in a hundred million years. Show how the animals, and the king, react.",
+                       "The old king roars and goes to face it. One strike. Imply, do not describe, what happens to the king.",
+                       "The land has a new ruler. Name it and end with a question for viewers that fits this story."])
+PRE_TYPES["temple"] = ("In {ENV}, far from any herd, stands a SACRED CELESTIAL TEMPLE older than the dinosaurs, built by something that watched the stars. "
+                       "When the stars line up above it, a beam of light opens its doors, and what was sealed inside walks out: a guardian-beast that was never meant to leave. "
+                       "The old king, the T-rex, goes to face it. (Only the temple: no volcano, no lava, no cave.)",
+                       ["habitat", "habitat", "temple", "crack", "temple", "temple", "duel", "newking"],
+                       ["Hook: open in the age of the dinosaurs with one vivid line about a temple the dinosaurs never dared walk near.",
+                        "Show {ENV} and the animals that avoid one place in it, with the T-rex marking its territory far from the temple.",
+                        "The stars above the land begin to line up and a thin beam of light falls onto the temple. Its carved runes begin to glow.",
+                        "The great doors crack open and something moves inside the dark. Two eyes.",
+                        "It steps out into the light of the beam: describe the guardian-beast, one strange feature at a time, with stars still falling on its hide.",
+                        "It has been sealed for ages and it is hungry. Show how the animals, and the king, react.",
+                        "The old king roars and goes to face it. One strike. Imply, do not describe, what happens to the king.",
+                        "The land has a new ruler. Name it and end with a question for viewers that fits this story."])
+PRE_TYPES["blight"] = ("In {ENV} one old, malnourished tree grows in soil that was drained of everything. A strange HYBRID VIRUS, a mix of tree rot and animal sickness, "
+                       "grows inside it and spreads black veins through the ground. The infected animals change, and finally the tree itself splits open and gives birth to a new, "
+                       "infected predator. The old king, the T-rex, goes to face it. (Only the sick tree and the virus: no volcano, no lava, no cave.)",
+                       ["habitat", "blight", "crack", "blight", "blight", "blight", "duel", "newking"],
+                       ["Hook: open in the age of the dinosaurs with one vivid line about a single dying tree that the animals will not eat from.",
+                        "Show {ENV} and the one starved, pale tree at its heart, its roots drinking something that is not water.",
+                        "Black veins creep out of the roots across the ground. The animals that touch them begin to twitch.",
+                        "A mix of tree rot and animal sickness has formed a hybrid virus. Describe what it does to one infected herd.",
+                        "The tree trunk splits open and something wet and wrong begins to unfold from inside it.",
+                        "It steps out of the tree: describe the new infected predator, part wood, part flesh, with spores falling off it.",
+                        "The old king roars and goes to face it. One strike. Imply, do not describe, what happens to the king.",
+                        "The land has a new ruler. Name it and end with a question for viewers that fits this story."])
+PRE_BODIES.update({"quake": ("theropod",), "temple": ("dragon",), "blight": ("beast",)})
+PRE_CRACKS.update({"quake": False, "temple": False, "blight": False})
+PRE_ENVS = {"quake": ("jungle",), "temple": ("jungle", "desert", "waterfall"), "blight": ("swamp", "jungle")}
+PRE_BEAT_KIND = {"cave": "cave", "temple": "temple", "blight": "tree"}
+PRE_NEW_BEATS = ("habitat", "quake", "crack", "cave", "temple", "blight", "duel", "newking")
+PRE_LAST = {"quake": "newking", "temple": "newking", "blight": "newking"}
+SND_ALIAS = {"habitat": "valley", "quake": "erupt", "crack": "birth", "cave": "birth", "temple": "birth", "blight": "birth", "duel": "clash", "newking": "reign"}
 RIVER_BEATS = ("rivdrone", "rivspino", "rivshadow", "rivattack", "rivafter", "rivemerge")
 RIVER_SOUND_BEAT = {"rivdrone": "valley", "rivspino": "valley", "rivshadow": "omen", "rivattack": "attack", "rivafter": "aftermath", "rivemerge": "birth"}
 # Creature designs that are never picked again (the owner did not like them). The drawing code stays, but nothing chooses them.
@@ -4023,6 +4068,11 @@ def ask_prehistoric(var):
     used = var["legends"]
     plot, stages, steps = PRE_TYPES[var["type"]]
     import toon
+    pre_env = random.choice(PRE_ENVS.get(var["type"], ("",))) if var["type"] in PRE_ENVS else ""
+    if pre_env:                                    # this episode's own habitat: the backdrop of every scene and the words of the story agree
+        plot = plot.replace("{ENV}", PRE_ENV_WORDS[pre_env])
+        steps = [x.replace("{ENV}", PRE_ENV_WORDS[pre_env]) for x in steps]
+        log(f"Habitat for this story: {pre_env}")
     toon.WORLD_ENV["name"] = "river"
     if var["type"] == "river" and random.random() < 0.5:     # the same flight over a dark, misty swamp instead of a clear forest river
         toon.WORLD_ENV["name"] = "wetland"
@@ -4110,6 +4160,7 @@ Rules for "sentences" (48 to 62 words in total, the voice reads about 1.6 words 
             m["cracks"] = PRE_CRACKS[var["type"]]
             data["monster"] = m
             data["animal"] = "crocodile"
+            data["pre_env"] = pre_env
             data["story_type"] = var["type"]
             data["tracker"] = clean_tracker(data.get("tracker"), data)
             data["format"] = "prehistoric"
@@ -4442,7 +4493,7 @@ def assign_pre_beats(n, stype):
     stages = PRE_TYPES[stype][1]
     beats = [stages[min(len(stages) - 1, int(i * len(stages) / n))] for i in range(n)]
     if stype != "river":
-        beats[-1] = "reign"
+        beats[-1] = PRE_LAST.get(stype, "reign")
     return beats
 
 
@@ -5009,6 +5060,7 @@ def hook_sound_events(sounds, mode):
 
 
 def folk_sound_events(durs, beats, impacts, sounds, hits=None, quiet=None, origin=None):
+    beats = [SND_ALIAS.get(b, b) for b in beats]
     hits = hits or {}
     quiet = quiet if quiet is not None else []
     _pad = (0.3, 0.58, 0.82)                       # a scene may report fewer impact times than its sound plan uses: fill the rest in
@@ -5698,6 +5750,13 @@ def build_folk_main(plan):
             wx["aurora"] = aurora_color(" ".join(x.get("text", "") for x in sentences))
         w = toon.World(toon.SETTINGS[settings[i]], 3 + j * 5, wx)
         w.mode = story.get("story_type")
+        if beat in PRE_NEW_BEATS and fmt == "prehistoric" and story.get("pre_env"):
+            w = toon.World(toon.PRE_ENV_PLACE.get(story["pre_env"], "a rainforest after a flood"), 3 + j * 5, wx)
+            w.mode = story.get("story_type")
+            w.env = story["pre_env"]
+            w.kind = {"quake": "cave", "temple": "temple", "blight": "tree"}.get(story.get("story_type"), "cave")
+            w.variant = sum(1 for x in shots[:j] if x["beat"] == beat)
+            w.angle = {"temple": "low", "cave": "low", "blight": "low", "quake": "drift", "crack": "high", "duel": "wide", "newking": "low", "habitat": "drift"}.get(beat, "wide")
         if sh.get("repeat"):
             w.pull = 0.22
         w.push = PUSH.get(beats[i], 0.0) if not sh["insert"] else 0.0
