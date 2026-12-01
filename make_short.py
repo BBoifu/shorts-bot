@@ -574,6 +574,40 @@ def longest_b64(obj):
 
 
 # ---------------------------------------------------------------- writing
+RIVAL_RX = r"\b(rivals?|challenger|competitor|intruder|invader|foe|enemy|another (?:predator|beast|creature|hybrid)|a (?:bigger|larger|giant) (?:predator|beast|creature))\b"
+DUSK_RX = r"\b(twilight|dusk|sunset|suns? set|setting sun|evening|dimm\w+|fading light|gloaming)\b"
+NIGHT_RX = r"\b(night|midnight|moonlight|moon|darkness|dark|nightfall|starlit)\b"
+DAWN_RX = r"\b(dawn|sunrise|daybreak|first light)\b"
+
+
+def grade_scene(path, dur, text):
+    """Time of day follows the narration: twilight / sunset darkens the picture and cools the sky as the shot goes on, night is deep blue, dawn is pale gold.
+    Only a colour pass over the finished clip (a few seconds), so nothing in the drawing code has to change."""
+    low = (text or "").lower()
+    if re.search(DUSK_RX, low):
+        vf = f"eq=brightness='-0.03-0.17*min(t/{max(dur, 1.0):.2f},1)':saturation=0.9:eval=frame,colorbalance=rs=0.05:gs=-0.05:bs=0.16:rm=0.03:bm=0.12:bh=0.05,vignette=PI/5"
+        kind = "twilight"
+    elif re.search(NIGHT_RX, low):
+        vf = "eq=brightness=-0.20:saturation=0.8:contrast=1.05,colorbalance=rs=-0.08:gs=-0.04:bs=0.22:bm=0.14,vignette=PI/5"
+        kind = "night"
+    elif re.search(DAWN_RX, low):
+        vf = f"eq=brightness='-0.12+0.10*min(t/{max(dur, 1.0):.2f},1)':eval=frame,colorbalance=rs=0.10:gs=0.03:bs=-0.06"
+        kind = "dawn"
+    else:
+        return None
+    tmp = str(path) + ".grade.mp4"
+    try:
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(path), "-vf", vf, "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-an", tmp], check=True, timeout=240)
+        os.replace(tmp, str(path))
+        return kind
+    except Exception as e_:
+        log(f"Time-of-day colour pass skipped ({e_}).")
+        return None
+
+
+RIVAL_ANIMALS = ("lion", "crocodile", "bear", "wolf", "gorilla", "scorpion", "rhino", "eagle")
+
+
 GRAB_METHODS = (          # what the narration says the creature does to its prey -> how the scene shows it
     ("lash", r"\b(tongue|whips?|whipped|lash\w*|snar\w+|lasso\w*|harpoon\w*|tentacles?|tail (?:snaps?|whips?|wraps?|strikes?))\b"),
     ("pin", r"\b(pins?|pinn?ed|pinning|tramples?|trampled|stomps?|stomped|slams?|slammed|crushes|crushed under)\b"),
@@ -6286,12 +6320,20 @@ def build_main():
         if sc["kind"] == "hold":
             toon.walk_scene(out, sc["dur"], w, sh, 1, (1.0, 1.15), cwd=WORK, outro=(sh, min(1.5, sc["dur"] * 0.6)))
         elif sentences[sc["si"]].get("action") == "hunt" and i != hunt_at:     # a second kill sentence: the close-up of claws and jaws
-            if os.environ.get("HYBRID_GORE", "0") == "1":
+            if os.environ.get("HYBRID_GORE", "1") == "1":
                 toon.maul_scene(out, sc["dur"], w, sh, story.get("prey", ""), cwd=WORK)
                 sc["maul"] = True
             else:
                 toon.chase_scene(out, sc["dur"], w, sh, story.get("prey", ""), cwd=WORK)
             sc["steps"] = []
+        elif sc["dur"] >= 2.6 and not sc.get("host") and i != hunt_at and not os.environ.get("NIGHTREEL_SAFE") \
+                and re.search(RIVAL_RX, (sentences[sc["si"]].get("text", "") + " " + sentences[sc["si"]].get("image", "")).lower()):
+            _pool = [x for x in RIVAL_ANIMALS if x not in (a, b)]
+            _rv = _pool[len(a + b) % len(_pool)]                                            # a different, bigger beast, the same each time for this story
+            toon.rival_scene(out, sc["dur"], w, sh, toon.hybrid_spec_from(toon.design_hybrid(_rv, _pool[(len(a + b) + 3) % len(_pool)])), cwd=WORK)
+            sc["steps"] = []
+            sc["rival"] = True
+            log(f"Scene {i}: a rival ({_rv}-based) faces the hero because the sentence names one.")
         elif sc.get("host"):                      # the two hosts by the fire, recalling what happened to them
             toon.HOST_SPEAKER = 1 if sentences[sc["si"]].get("speaker") == "host" else 0
             toon.hosts_scene(out, sc["dur"], w, sh, cwd=WORK)
@@ -6308,7 +6350,7 @@ def build_main():
             globals()["HOOK_EYE"] = tuple(sh.get("eye", (255, 170, 40)))[:3]
             globals()["HOOK_EYES"] = toon.eye_count_of(sh)
             toon.HOOK_SIL["sp"] = sh if not os.environ.get("NIGHTREEL_SAFE") else None     # the opening shows the hybrid as a black shape first
-            if os.environ.get("HYBRID_GORE", "0") == "1":
+            if os.environ.get("HYBRID_GORE", "1") == "1":
                 hunt_info = toon.pounce_scene(out, sc["dur"], w, sh, story.get("prey", ""), cwd=WORK)
             else:       # this series stays non-graphic: a multi-shot chase with the whole prey in view
                 _gm = grab_method(sentences[sc["si"]].get("text", "")) if not os.environ.get("NIGHTREEL_SAFE") else None
@@ -6376,6 +6418,10 @@ def build_main():
         scene_tracks[i] = list(toon.LAST_TRACK)
         sc["clip"] = f"toon_s{i}.mp4"
         sc["plate"] = None
+        if sc["kind"] != "open" and not os.environ.get("NIGHTREEL_SAFE") and sc.get("si") is not None and sc["si"] < len(sentences):
+            _tod = grade_scene(WORK / f"toon_s{i}.mp4", sc["dur"], sentences[sc["si"]].get("text", ""))
+            if _tod:
+                log(f"Scene {i}: {_tod} look, because the narration says so.")
     ct, at0 = [], 0.0                       # subtitles step out of the creature's way in this series too
     for i, sc in enumerate(scenes):
         ct += [(at0 + tt, bb) for tt, bb in scene_tracks.get(i, [])]

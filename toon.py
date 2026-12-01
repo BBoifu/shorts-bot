@@ -12343,6 +12343,41 @@ def chase_scene(out, dur, world, sp, prey_text="", cwd=None):
     return {"zoom_at": c[1], "lunge_at": leap_t, "land_at": c[4] + 0.8 * (c[5] - c[4]), "steps": steps, "impact_at": c[4] + 0.8 * (c[5] - c[4])}
 
 
+def rival_scene(out, dur, world, sp, rival, cwd=None):
+    """A RIVAL appears: a second, bigger beast. They size each other up, circle, roar, then clash: a lunge, a spray of blood, the rival driven back."""
+    zc = _fit_scale(sp, 430)[0]
+    zr = min(_fit_scale(rival, 520)[0] * 1.12, zc * 1.5)
+    world.push, world.shake = 0.0, 0.0
+    GY = GROUND + 20
+    c = [dur * f for f in (0.0, 0.34, 0.58, 0.72, 1.0)]
+    hits = [dur * 0.58, dur * 0.66]
+
+    def paint(im, d, t, u, cam):
+        if t < c[1]:                                             # 1 the rival walks in from the far side, ours turns to face it
+            k = (t - c[0]) / (c[1] - c[0])
+            xr = 1250 - 330 * _smooth(k)
+            draw_creature(d, rival, xr, GY, t * STEP * 0.5, -1, zr, {"t": t, "moving": True, "headup": 0.3})
+            draw_creature(d, sp, 250, GY, t * STEP * 0.2, 1, zc, {"t": t, "moving": False, "headup": 0.35, "roar": 0.2})
+        elif t < c[2]:                                           # 2 a stand-off: both roar, the dust lifts
+            k = (t - c[1]) / (c[2] - c[1])
+            draw_creature(d, rival, 920 - 60 * k, GY, t * STEP * 0.3, -1, zr, {"t": t, "moving": True, "crouch": 0.3 * k, "roar": min(1, k * 2)})
+            draw_creature(d, sp, 250 + 120 * k, GY, t * STEP * 0.3, 1, zc, {"t": t, "moving": True, "crouch": 0.3 * k, "roar": min(1, k * 2)})
+            _dust(d, 540, GY - 4, k, seed=3, size=1.0)
+        elif t < c[3]:                                           # 3 the clash: they crash together, blood sprays
+            k = (t - c[2]) / (c[3] - c[2])
+            draw_creature(d, rival, 860 + 30 * k, GY, t * STEP * 0.5, -1, zr, {"t": t, "moving": False, "lunge": 0.6 * (1 - k)})
+            draw_creature(d, sp, 380 + 70 * math.sin(math.pi * min(1, k * 1.2)) , GY, t * STEP * 0.5, 1, zc, {"t": t, "moving": False, "lunge": 1.0 * (1 - 0.6 * k)})
+            blood_burst(d, 640, GY - 210, k, seed=4, power=0.9)
+            d.ellipse((600 - 120 * (1 - k), GY - 250 - 120 * (1 - k), 680 + 120 * (1 - k), GY - 170 + 120 * (1 - k)), fill=(255, 255, 255, int(160 * (1 - k))))
+        else:                                                    # 4 the rival is driven back; ours holds its ground and roars
+            k = (t - c[3]) / (c[4] - c[3])
+            draw_creature(d, rival, 890 + 380 * _smooth(k), GY, t * STEP * 0.8, 1, zr, {"t": t, "moving": True, "dip": 0.5})
+            draw_creature(d, sp, 420, GY, t * STEP * 0.2, 1, zc, {"t": t, "moving": False, "roar": 0.9 * (1 - 0.5 * k), "headup": 0.5})
+            blood_pool(d, 700, GY, k, wide=180)
+    write_video(out, dur, paint, world, cwd, cam_dir=0)
+    return {"hits": hits, "impact_at": hits[0]}
+
+
 def grab_scene(out, dur, world, sp, prey_text="", method="claw", cwd=None):
     """The creature does what the narration says to its prey, in full view (never close on one animal): it stalks, strikes and then HOLDS the prey
     the way the sentence says - hooked on its claws, clamped in its jaws, snared by a lash of tongue or tail, or pinned under a foot - while
@@ -12435,6 +12470,9 @@ def grab_scene(out, dur, world, sp, prey_text="", method="claw", cwd=None):
             else:
                 d.polygon([(px - 50, GY - 80), (px + 50, GY - 80), (px + 36, GY - 40), (px - 36, GY - 40)], fill=(60, 50, 44, 235))
             draw_creature(d, sp, hx_hit, GY, t * STEP * 0.2, 1, zc, {"t": t, "moving": False, "roar": min(1, k * 3) * (1 if k < 0.9 else 0.3), "headup": 0.5})
+            if method != "pin":
+                blood_burst(d, px, GY - 150 - lift, min(1.0, 0.25 + k * 0.75), seed=9, power=0.8)
+            blood_pool(d, px, GY, min(1.0, k * 1.5), wide=150)
             for i in range(8):
                 rr = 130 * (0.7 + 0.3 * math.sin(i * 2.7))
                 d.ellipse((px + 70 * math.cos(i * 1.3) - rr, GY - 50 - rr * 0.4, px + 70 * math.cos(i * 1.3) + rr, GY - 50 + rr * 0.5), fill=(156, 138, 112, int(120 * (1 - k))))
