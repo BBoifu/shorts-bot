@@ -1066,8 +1066,10 @@ def _trim_voice_edges(path, text=""):
         words = len(str(text).split())
         if words:
             log(f"Voice clip: {words} words, {after:.1f}s ({after / words:.2f} s per word)" + (f", {before - after:.1f}s of silence trimmed" if before - after > 0.15 else ""))
+            return after / words
     except Exception as e:
         log(f"Voice clip trim skipped: {e}")
+    return None
 
 
 def gemini_tts(text, dest_wav, style=None, voice=None):
@@ -1121,15 +1123,22 @@ def gemini_tts(text, dest_wav, style=None, voice=None):
                 continue
             _save_audio(item["data"], item["mime"], dest_wav)
             log(f"Voice: Gemini {model} ({voice or GEMINI_VOICE})")
-            _trim_voice_edges(dest_wav, text)
+            pace_ = _trim_voice_edges(dest_wav, text)
+            if pace_ and len(str(text).split()) >= 12 and pace_ > VOICE_MAX_S_PER_WORD:        # slow, stretched or full of pauses: a voice a viewer would not sit through
+                log(f"Voice rejected: {pace_:.2f} s per word is too slow (limit {VOICE_MAX_S_PER_WORD:.2f}); trying the next voice.")
+                continue
             return True
         except Exception as e:
             log(f"Gemini voice {model} [{style_kind}] failed: {e}")
     return False
 
 
-async def edge_voice(text, mp3_path):
-    comm = edge_tts.Communicate(text, EDGE_VOICE, rate="+0%", boundary="WordBoundary")
+VOICE_MAX_S_PER_WORD = 0.95            # a healthy voice reads a word in 0.35 to 0.65 s
+EDGE_BACKUPS = ("en-US-GuyNeural", "en-GB-RyanNeural", "en-US-ChristopherNeural", "en-AU-WilliamNeural")
+
+
+async def edge_voice(text, mp3_path, voice=None):
+    comm = edge_tts.Communicate(text, voice or EDGE_VOICE, rate="+0%", boundary="WordBoundary")
     words = []
     with open(mp3_path, "wb") as f:
         async for chunk in comm.stream():
@@ -1190,6 +1199,24 @@ def freesound_fetch(queries, dest_base, min_d, max_d):
                 return dest
             break  # got a valid answer with no usable results, try the next query
     return None
+
+
+def edge_voice_safe(text, mp3_path):
+    """The basic free voice, tried with its main voice and then with other voices (twice each), so one voice being down never stops a video."""
+    last = None
+    for v_ in (EDGE_VOICE,) + EDGE_BACKUPS:
+        for n_ in range(2):
+            try:
+                words = asyncio.run(edge_voice(text, mp3_path, v_))
+                if words:
+                    if v_ != EDGE_VOICE:
+                        log(f"Basic voice: {v_} (the main one was not available).")
+                    return words
+            except Exception as e_:
+                last = e_
+                log(f"Basic voice {v_} try {n_ + 1} failed: {e_}")
+                time.sleep(2)
+    raise RuntimeError(f"No voice worked: {last}")
 
 
 def synth(kind, dest):
@@ -3156,7 +3183,7 @@ def main():
         voice_fallback_check()
         log("Falling back to the basic free voice.")
         audio_name = "voice.mp3"
-        words = asyncio.run(edge_voice(narration, str(WORK / "voice.mp3")))
+        words = edge_voice_safe(narration, str(WORK / "voice.mp3"))
     total = audio_seconds(WORK / audio_name)
     if not words:
         words = even_words(narration, total)
@@ -5630,7 +5657,7 @@ def build_folk_main(plan):
             voice_fallback_check()
             log("Falling back to the basic free voice.")
             audio_name = "voice.mp3"
-            words = asyncio.run(edge_voice(narration, str(WORK / "voice.mp3")))
+            words = edge_voice_safe(narration, str(WORK / "voice.mp3"))
     if VOICE_MODE == "acted":
         audio_name = humanize_voice(audio_name)
     elif audio_name == "voice.wav" and not mixed_ok:  # the single narrator voice gets the same cold, deeper treatment
@@ -6277,7 +6304,7 @@ def build_main():
         voice_fallback_check()
         log("Falling back to the basic free voice.")
         audio_name = "voice.mp3"
-        words = asyncio.run(edge_voice(narration, str(WORK / "voice.mp3")))
+        words = edge_voice_safe(narration, str(WORK / "voice.mp3"))
     if sent_durs is None and not words:                          # one narrator read it all: find the real sentence breaks in the audio
         sp_ = align_sentences(WORK / audio_name, [sn["text"] for sn in sentences])
         if sp_:

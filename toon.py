@@ -12773,6 +12773,20 @@ def _front_beast(d, cx, gy, s, sp, t, roar=0.0, lum=1.0, rim=(255, 236, 200)):
     base = tuple(int(c * k) for c in pal[0]); shd = tuple(int(c * 0.34 * lum) for c in pal[0]); acc = tuple(int(c * 0.6 * lum) for c in pal[1 % len(pal)])
     hi = tuple(min(255, int(c * 1.05 * lum) + 6) for c in pal[0])
     eye = _pre_eye(sp)
+    g_ = sp["g"] if isinstance(sp.get("g"), dict) else {}
+    h_ = g_.get("head") or {}
+    sk = h_.get("skull") or (60, 42)
+    wf = max(0.86, min(1.22, (sk[0] / max(sk[1], 1.0)) / 1.4))                      # a broad or a narrow skull
+    snout_ = h_.get("snout") or ("snout", 60)
+    beak = str(snout_[0]).startswith("beak")
+    snl = max(0.8, min(1.5, snout_[1] / 70.0))                                       # a long or a short muzzle
+    ears_ = h_.get("ears")
+    ear_k = ears_[0] if ears_ else None
+    eyes_k = h_.get("eyes") or "slit"
+    extras = h_.get("extras") or []
+    dorsal = (g_.get("dorsal") or ("",))[0]
+    wings_ = g_.get("wings")
+    horns = ("horns" in extras) or ("antlers" in extras) or not ear_k or (sum(ord(c) for c in str(g_.get("sig", sp.get("name", "")))) % 3 == 0)
     form = _beast_form(sp)
     quad = form == "quad"
     sway = math.sin(t * 3.0) * 5 * s
@@ -12792,6 +12806,16 @@ def _front_beast(d, cx, gy, s, sp, t, roar=0.0, lum=1.0, rim=(255, 236, 200)):
         poly([(sd * 70, -230), (sd * 170, -210), (sd * 190, -60 - lift), (sd * 110, -30 - lift), (sd * 60, -140)], shd)
         for q in (-1, 0, 1):
             poly([(sd * 150 + q * 42 - 11, -34 - lift), (sd * 150 + q * 42 + 11, -34 - lift), (sd * 150 + q * 48, 34 - lift)], (214, 208, 186))
+    if wings_:
+        for sd in (-1, 1):
+            fl = 6 * math.sin(t * 2.0 + (sd > 0))
+            if wings_[0] == "bat":                                               # leathery, ribbed membranes
+                poly([(sd * 130, sh_y + 20), (sd * 250, sh_y - 300 + fl), (sd * 330, sh_y - 120), (sd * 420, sh_y - 150 + fl), (sd * 390, sh_y + 40), (sd * 290, sh_y + 70), (sd * 200, sh_y + 110)], shd, 235)
+                for k in (250, 330, 420):
+                    d.line([P(sd * 130, sh_y + 20), P(sd * k, sh_y - 150 + fl)], fill=base + (255,), width=max(2, int(5 * s)))
+            else:                                                                # feathered: a fan of long dark flight feathers
+                for k in range(8):
+                    poly([(sd * 120, sh_y + 20), (sd * (170 + k * 40), sh_y - 330 + k * 34 + fl), (sd * (200 + k * 40), sh_y - 300 + k * 34 + fl), (sd * 170, sh_y + 60)], base if k % 2 else shd, 240)
     poly([(-150, sh_y + 30), (150, sh_y + 30), (110, -130), (60, -90), (-60, -90), (-110, -130)], shd)               # torso: wide shoulders tapering to a narrow waist
     poly([(-140, sh_y + 40), (130, sh_y + 40), (90, -150), (-90, -150)], base)
     poly([(-130, sh_y + 44), (-30, sh_y + 44), (-40, -190), (-80, -170)], hi, 110)                                  # lit side
@@ -12802,8 +12826,18 @@ def _front_beast(d, cx, gy, s, sp, t, roar=0.0, lum=1.0, rim=(255, 236, 200)):
     for sd in (-1, 1):                                                          # shoulders: heavy, spiked
         ell(sd * 150 - 62, sh_y - 8, sd * 150 + 62, sh_y + 96, base)
         ell(sd * 150 - 50, sh_y - 4, sd * 150 + 20, sh_y + 50, hi, 110)
-        for q in range(3):
-            poly([(sd * (110 + q * 30) - 12, sh_y + q * 4), (sd * (110 + q * 30) + 12, sh_y + q * 4), (sd * (120 + q * 36), sh_y - 74 + q * 8)], (200, 194, 172))
+        if dorsal == "quills":                                                   # long swept quills
+            for q in range(7):
+                poly([(sd * (70 + q * 16) - 7, sh_y + q * 6), (sd * (70 + q * 16) + 7, sh_y + q * 6), (sd * (110 + q * 34), sh_y - 150 - (q % 3) * 26)], (214, 208, 184))
+        elif dorsal == "osteoderm":                                              # armour plates
+            for q in range(4):
+                ell(sd * (70 + q * 34) - 24, sh_y - 14 + q * 12, sd * (70 + q * 34) + 24, sh_y + 30 + q * 12, acc)
+                ell(sd * (70 + q * 34) - 14, sh_y - 8 + q * 12, sd * (70 + q * 34) + 6, sh_y + 8 + q * 12, hi, 120)
+        elif dorsal == "ridge":                                                  # a low, hard crest
+            poly([(sd * 60, sh_y + 10), (sd * 150, sh_y + 4), (sd * 150, sh_y - 40), (sd * 100, sh_y - 56), (sd * 60, sh_y - 30)], acc)
+        else:
+            for q in range(3):
+                poly([(sd * (110 + q * 30) - 12, sh_y + q * 4), (sd * (110 + q * 30) + 12, sh_y + q * 4), (sd * (120 + q * 36), sh_y - 74 + q * 8)], (200, 194, 172))
     for sd in (-1, 1):                                                          # arms: corded, elbows out, long hooked claws
         ay = 10 * math.sin(t * 3.0 + (1 if sd > 0 else 0) * 3.14)
         poly([(sd * 190, sh_y + 60), (sd * 250, sh_y + 110), (sd * 290, -90 + ay), (sd * 236, -60 + ay), (sd * 196, sh_y + 130)], base)
@@ -12814,41 +12848,98 @@ def _front_beast(d, cx, gy, s, sp, t, roar=0.0, lum=1.0, rim=(255, 236, 200)):
     poly([(-70, sh_y + 20), (70, sh_y + 20), (46, hy + 120), (-46, hy + 120)], shd)                                 # corded neck
     for q in range(-2, 3):
         d.line([P(q * 20, sh_y + 10), P(q * 14, hy + 130)], fill=base + (230,), width=max(2, int(8 * s)))
-    for sd in (-1, 1):                                                          # horns: long, swept back, ridged
+    if "mane" in extras:                                                         # a mane of coarse, dark spikes round the head
+        for q in range(14):
+            ang = 3.14159 + q * (3.14159 / 13)
+            x0, y0 = math.cos(ang) * 90, hy + math.sin(ang) * 110
+            poly([(x0 - 22, y0 + 20), (x0 + 22, y0 + 20), (math.cos(ang) * 190, hy + math.sin(ang) * 220)], shd if q % 2 else base)
+        for q in range(8):
+            poly([(-120 + q * 30, hy + 40), (-100 + q * 30, hy + 40), (-110 + q * 30, hy + 150 + 20 * (q % 2))], shd)
+    for sd in (-1, 1):                                                          # ears
+        if ear_k == "point":
+            poly([(sd * 60, hy - 80), (sd * 96, hy - 96), (sd * 120, hy - 200), (sd * 70, hy - 130)], base)
+        elif ear_k == "big":
+            poly([(sd * 50, hy - 70), (sd * 110, hy - 90), (sd * 170, hy - 290), (sd * 90, hy - 190)], base)
+            poly([(sd * 64, hy - 90), (sd * 104, hy - 100), (sd * 146, hy - 250), (sd * 94, hy - 180)], (120, 50, 60))
+        elif ear_k == "round":
+            ell(sd * 110 - 34, hy - 112, sd * 110 + 34, hy - 50, base)
+            ell(sd * 110 - 18, hy - 98, sd * 110 + 18, hy - 66, shd)
+    for sd in ((-1, 1) if horns else ()):                                       # horns: long, swept back, ridged
         poly([(sd * 56, hy - 70), (sd * 96, hy - 82), (sd * 160, hy - 150), (sd * 214, hy - 300), (sd * 160, hy - 210), (sd * 110, hy - 150)], (206, 198, 172))
         poly([(sd * 56, hy - 70), (sd * 70, hy - 76), (sd * 170, hy - 240), (sd * 214, hy - 300)], (240, 234, 210), 150)
     for q in range(-3, 4):                                                      # spines along the crown
         poly([(q * 22 - 9, hy - 96 + abs(q) * 8), (q * 22 + 9, hy - 96 + abs(q) * 8), (q * 24, hy - 150 + abs(q) * 12)], (190, 184, 160))
-    poly([(-96, hy - 70), (-60, hy - 106), (60, hy - 106), (96, hy - 70), (86, hy + 40), (50, hy + 110), (-50, hy + 110), (-86, hy + 40)], shd)   # the long skull
-    poly([(-80, hy - 66), (-50, hy - 94), (40, hy - 94), (60, hy - 40), (14, hy + 80), (-40, hy + 90), (-72, hy + 30)], base)
-    poly([(-80, hy - 66), (-50, hy - 94), (0, hy - 90), (-10, hy - 20), (-60, hy + 20)], hi, 140)
-    for sd in (-1, 1):                                                          # a hard brow slanting down to the centre over deep-set slit eyes
-        poly([(sd * 90, hy - 52), (sd * 20, hy - 20), (sd * 14, hy + 4), (sd * 90, hy - 22)], shd)
-        pe = P(sd * 52, hy - 8)
-        ew = 22 * s
-        d.polygon([(pe[0] - ew, pe[1] + 4 * s), (pe[0] + ew * 0.3 * (-sd), pe[1] - 6 * s), (pe[0] + ew, pe[1] - 2 * s), (pe[0], pe[1] + 9 * s)], fill=eye + (255,))
-        d.ellipse((pe[0] - ew * 1.9, pe[1] - ew, pe[0] + ew * 1.9, pe[1] + ew), fill=eye + (50,))
-        d.ellipse((pe[0] - 3 * s, pe[1] - 5 * s, pe[0] + 3 * s, pe[1] + 6 * s), fill=(8, 4, 4, 255))
-    for sd in (-1, 1):
-        ell(sd * 26 - 5, hy + 52, sd * 26 + 5, hy + 66, (8, 4, 4))                                                   # nostrils
+    def polyh(pts, fill, a=255):
+        poly([(x * wf, y) for x, y in pts], fill, a)
+    polyh([(-96, hy - 70), (-60, hy - 106), (60, hy - 106), (96, hy - 70), (86, hy + 40), (50, hy + 110), (-50, hy + 110), (-86, hy + 40)], shd)   # the long skull
+    polyh([(-80, hy - 66), (-50, hy - 94), (40, hy - 94), (60, hy - 40), (14, hy + 80), (-40, hy + 90), (-72, hy + 30)], base)
+    polyh([(-80, hy - 66), (-50, hy - 94), (0, hy - 90), (-10, hy - 20), (-60, hy + 20)], hi, 140)
+    for sd in (-1, 1):                                                          # eyes: narrow, slanted down to the centre, burning, under a hard scowling brow
+        if eyes_k == "bump":                                                      # eyes raised on bony bumps
+            ell(sd * 58 * wf - 36, hy - 44, sd * 58 * wf + 36, hy + 12, base)
+        xi, xo = sd * 24 * wf, sd * 88 * wf
+        eye_pts = [(xi, hy + 6), (sd * 52 * wf, hy - 10), (xo, hy - 26), (sd * 56 * wf, hy + 4)]
+        pc = P(sd * 56 * wf, hy - 8)
+        d.ellipse((pc[0] - 52 * s, pc[1] - 26 * s, pc[0] + 52 * s, pc[1] + 26 * s), fill=eye + (34,))               # the glow round it
+        if eyes_k == "beady":
+            d.ellipse((pc[0] - 11 * s, pc[1] - 11 * s, pc[0] + 11 * s, pc[1] + 11 * s), fill=eye + (255,))
+            d.ellipse((pc[0] - 4 * s, pc[1] - 6 * s, pc[0] + 4 * s, pc[1] + 6 * s), fill=(8, 4, 4, 255))
+        else:
+            poly(eye_pts, eye)
+            ec = tuple(min(255, c + 90) for c in eye)
+            poly([(xi + sd * 14 * wf, hy + 2), (sd * 52 * wf, hy - 8), (sd * 70 * wf, hy - 14), (sd * 54 * wf, hy + 1)], ec, 255)       # hot core
+            d.line([P(sd * 54 * wf, hy - 12), P(sd * 54 * wf, hy + 3)], fill=(8, 4, 4, 255), width=max(2, int(4 * s)))              # a thin vertical pupil
+        poly([(sd * 100 * wf, hy - 54), (sd * 12 * wf, hy - 2), (sd * 12 * wf, hy + 16), (sd * 96 * wf, hy - 20), (sd * 112 * wf, hy - 36)], shd)      # the brow cuts across the top of the eye
+        d.line([P(sd * 100 * wf, hy - 54), P(sd * 12 * wf, hy - 2)], fill=hi + (170,), width=max(2, int(3 * s)))
+        d.line([P(sd * 30 * wf, hy + 12), P(sd * 76 * wf, hy + 6)], fill=shd + (230,), width=max(2, int(4 * s)))                   # heavy lower lid
+    if eyes_k == "multi":                                                        # extra eyes: four in all
+        for sd in (-1, 1):
+            pe = P(sd * 36 * wf, hy - 64)
+            d.ellipse((pe[0] - 14 * s, pe[1] - 8 * s, pe[0] + 14 * s, pe[1] + 8 * s), fill=eye + (60,))
+            d.ellipse((pe[0] - 7 * s, pe[1] - 4 * s, pe[0] + 7 * s, pe[1] + 5 * s), fill=eye + (255,))
+    if "noseleaf" in extras:                                                     # a fleshy leaf above the nose
+        poly([(-34, hy + 40), (0, hy - 6), (34, hy + 40), (0, hy + 62)], (150, 60, 78))
+    if not beak:                                                                 # a real muzzle: raised bridge, wet nose pad, flared nostrils, snarl wrinkles
+        polyh([(-20, hy - 16), (20, hy - 16), (50, hy + 60), (-50, hy + 60)], hi, 120)
+        polyh([(-8, hy - 12), (8, hy - 12), (16, hy + 56), (-16, hy + 56)], base)
+        for sd in (-1, 1):
+            for q in range(3):
+                d.line([P(sd * (14 + q * 6) * wf, hy + 4 + q * 12), P(sd * (50 + q * 10) * wf, hy + 24 + q * 14)], fill=shd + (230,), width=max(2, int(4 * s)))      # wrinkles
+        ell(-44 * wf, hy + 44, 44 * wf, hy + 92, shd)
+        ell(-34 * wf, hy + 46, 34 * wf, hy + 84, acc)
+        ell(-22 * wf, hy + 50, -2 * wf, hy + 60, (210, 220, 220), 150)
+        for sd in (-1, 1):
+            polyh([(sd * 8, hy + 68), (sd * 38, hy + 56), (sd * 36, hy + 78), (sd * 14, hy + 82)], (6, 2, 4))
+            d.line([P(sd * 40 * wf, hy + 56), P(sd * 50 * wf, hy + 84)], fill=shd + (230,), width=max(2, int(4 * s)))
     mo = 0.08 + 0.92 * roar                                                      # the jaw: a hinged lower jaw drops open; a cruel line when closed
-    jy = hy + 98
-    drop = 120 * mo
-    poly([(-52, jy - 18), (52, jy - 18), (58, jy + 6), (-58, jy + 6)], base)                                       # the upper jaw
-    if mo > 0.25:
-        poly([(-52, jy + 4), (52, jy + 4), (74, jy + drop * 0.7), (46, jy + drop), (-46, jy + drop), (-74, jy + drop * 0.7)], (60, 6, 10))
-        poly([(-30, jy + 10), (30, jy + 10), (40, jy + drop * 0.8), (-40, jy + drop * 0.8)], (14, 2, 4))
-        rr_ = random.Random(3)
-        for q in range(-4, 5):                                                  # uneven fangs, long ones at the corners
-            L = 30 + 26 * (abs(q) % 2) + (16 if abs(q) in (3, 4) else 0)
-            poly([(q * 12 - 6, jy + 6), (q * 12 + 6, jy + 6), (q * 12 + rr_.uniform(-3, 3), jy + 6 + L)], (240, 236, 218))
-            poly([(q * 12 - 6, jy + drop), (q * 12 + 6, jy + drop), (q * 12, jy + drop - L * 0.8)], (230, 224, 204))
-        for q in (-1, 1):                                                       # drool
-            d.line([P(q * 24, jy + 20), P(q * 26, jy + 20 + drop * 0.7 + 14 * math.sin(t * 5 + q))], fill=(210, 230, 230, 150), width=max(2, int(3 * s)))
+    mo = 0.08 + 0.92 * roar
+    if beak:                                                                     # a hooked raptor's beak, the lower mandible dropping for the roar
+        bc, bh = (196, 150, 56), (240, 210, 120)
+        drop = 100 * mo
+        poly([(-30, hy + 70 + drop), (30, hy + 70 + drop), (24, hy + 150 + drop), (0, hy + 168 + drop), (-24, hy + 150 + drop)], (150, 108, 40))
+        if mo > 0.3:
+            poly([(-26, hy + 74), (26, hy + 74), (22, hy + 70 + drop), (-22, hy + 70 + drop)], (60, 6, 10))
+        poly([(-52, hy + 30), (52, hy + 30), (40, hy + 120), (18, hy + 200), (-2, hy + 232), (-16, hy + 190), (-40, hy + 120)], bc)
+        poly([(-30, hy + 36), (6, hy + 36), (4, hy + 130), (-8, hy + 190)], bh, 160)
+        poly([(-8, hy + 200), (8, hy + 200), (0, hy + 246)], (232, 226, 206))
     else:
-        poly([(-60, jy + 6), (0, jy + 18), (60, jy + 6), (46, jy + 30), (0, jy + 42), (-46, jy + 30)], shd)
-        for q in (-3, -1, 1, 3):
-            poly([(q * 14 - 5, jy + 12), (q * 14 + 5, jy + 12), (q * 14, jy + 36 + (10 if abs(q) == 3 else 0))], (232, 228, 210))
+        jy = hy + 98 + int(30 * (snl - 1))
+        drop = 120 * mo * (0.8 + 0.3 * snl)
+        poly([(-52, jy - 18), (52, jy - 18), (58, jy + 6), (-58, jy + 6)], base)                                       # the upper jaw
+        if mo > 0.25:
+            poly([(-52, jy + 4), (52, jy + 4), (74, jy + drop * 0.7), (46, jy + drop), (-46, jy + drop), (-74, jy + drop * 0.7)], (60, 6, 10))
+            poly([(-30, jy + 10), (30, jy + 10), (40, jy + drop * 0.8), (-40, jy + drop * 0.8)], (14, 2, 4))
+            rr_ = random.Random(3)
+            for q in range(-4, 5):                                                  # uneven fangs, long ones at the corners
+                L = 30 + 26 * (abs(q) % 2) + (16 if abs(q) in (3, 4) else 0)
+                poly([(q * 12 - 6, jy + 6), (q * 12 + 6, jy + 6), (q * 12 + rr_.uniform(-3, 3), jy + 6 + L)], (240, 236, 218))
+                poly([(q * 12 - 6, jy + drop), (q * 12 + 6, jy + drop), (q * 12, jy + drop - L * 0.8)], (230, 224, 204))
+            for q in (-1, 1):                                                       # drool
+                d.line([P(q * 24, jy + 20), P(q * 26, jy + 20 + drop * 0.7 + 14 * math.sin(t * 5 + q))], fill=(210, 230, 230, 150), width=max(2, int(3 * s)))
+        else:
+            poly([(-60, jy + 6), (0, jy + 18), (60, jy + 6), (46, jy + 30), (0, jy + 42), (-46, jy + 30)], shd)
+            for q in (-3, -1, 1, 3):
+                poly([(q * 14 - 5, jy + 12), (q * 14 + 5, jy + 12), (q * 14, jy + 36 + (10 if abs(q) == 3 else 0))], (232, 228, 210))
     for sd in (-1, 1):                                                           # rim light from behind
         d.line([P(sd * 150, sh_y + 20), P(sd * 90, -140)], fill=rim + (140,), width=max(2, int(6 * s)))
         d.line([P(sd * 84, hy - 56), P(sd * 70, hy + 40)], fill=rim + (110,), width=max(2, int(4 * s)))
