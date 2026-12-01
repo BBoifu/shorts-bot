@@ -1,102 +1,302 @@
 {
- "series": "folklore",
- "key": "folk:wolf:Kara B\u00f6cek|swarm|neighbour|crimson|Anatolia, Turkey|redsky",
- "episode": 43,
+ "series": "hybrid",
+ "key": "cheetah+owl@a planet with two suns",
+ "a": "cheetah",
+ "b": "owl",
+ "place": [
+  "a planet with two suns",
+  "an alien plain under two glowing suns",
+  "sci-fi ambience drone",
+  "warm light from two suns",
+  "warm"
+ ],
  "story": {
-  "legend_name": "Kara B\u00f6cek",
-  "region": "Anatolia, Turkey",
-  "animal": "wolf",
-  "title": "Kara B\u00f6cek: The Insect Swarm",
-  "narrator": {
-   "gender": "male",
-   "persona": "old villager"
-  },
-  "hero": "farmer",
-  "people": "alone",
-  "monster": {
-   "body": "swarm",
-   "palette": "crimson",
-   "eyes": "gold",
-   "size": "medium",
-   "horn": "twin",
-   "spine": "none",
-   "eye_count": 2
-  },
+  "title": "What If a Cheetah Had Owl Wings?",
+  "creature_name": "Cheetowl",
+  "prey": "Sun-runner hare",
+  "signature_move": "It plunges from the glowing dusk air and pins a hare with its long sprinter legs.",
+  "hybrid_look": "It has a whip-thin golden cheetah body covered in spotted fur mixed with feathers, owl eyes, bird wings, quills on its back, and a short fan of tail feathers, bounding and hovering over the red dunes.",
   "sentences": [
    {
-    "text": "Have you ever felt someone walking behind you when the night is silent?",
-    "beat": "walk",
-    "setting": "pathway",
-    "delivery": "hushed",
+    "text": "The winged cheetah strikes only when the twin suns set.",
+    "image": "vast glowing orange sand dunes under twin dying suns casting long dark purple shadows",
+    "action": "hunt",
     "speaker": "narrator",
-    "frame": false,
-    "voice": ""
-   },
-   {
-    "text": "The old tales say a human-shaped cloud of thousands of insects stalks the lonely roads after dusk.",
-    "beat": "omen",
-    "setting": "hills",
-    "delivery": "low",
-    "speaker": "narrator",
-    "frame": false,
-    "voice": ""
-   },
-   {
-    "text": "I was there that night, breathing in the scent of burnt hair.",
-    "beat": "stalk",
-    "setting": "pathway",
-    "delivery": "trembling",
-    "speaker": "narrator",
-    "frame": true,
-    "voice": ""
-   },
-   {
-    "text": "Wait, WHAT?!",
-    "beat": "stalk",
-    "setting": "pathway",
-    "delivery": "urgent",
-    "speaker": "host",
-    "voice": "host",
     "frame": false
    },
    {
-    "text": "It mimicked my own voice from the rustling darkness ahead.",
-    "beat": "chase",
-    "setting": "forest",
-    "delivery": "whisper",
+    "text": "This is the cheetowl, a strange beast blending cheetah legs with silent owl wings.",
+    "image": "cracked desert flats reflecting fading purple and amber light from the dual horizon",
+    "action": "walk",
     "speaker": "narrator",
-    "frame": false,
-    "voice": ""
+    "frame": false
    },
    {
-    "text": "I turned and saw the hollow face with glowing gold eyes lunging forward.",
-    "beat": "attack",
-    "setting": "forest",
-    "delivery": "shout",
+    "text": "It swoops down to snatch a desert hare using silent flight.",
+    "image": "arid rocky canyon floor bathed in deep twilight shadows and dusty orange air",
+    "action": "feed",
     "speaker": "narrator",
-    "frame": false,
-    "voice": ""
+    "frame": false
    },
    {
-    "text": "Only a scattered swarm remained upon the empty path.",
-    "beat": "aftermath",
-    "setting": "pathway",
-    "delivery": "sorrow",
+    "text": "A rival rock-stalker roars, claiming this crimson ridge.",
+    "image": "jagged volcanic peaks glowing faintly against a darkening violet sky",
+    "action": "face",
     "speaker": "narrator",
-    "frame": false,
-    "voice": ""
+    "frame": false
    },
    {
-    "text": "Have you ever felt it walking behind you?",
-    "beat": "stalk",
-    "setting": "pathway",
-    "delivery": "hushed",
+    "text": "I watched the beast hold its ground as the twilight deepened.",
+    "image": "wide canyon plateau swept by cold evening wind and dust plumes",
+    "action": "turn",
+    "frame": true,
+    "speaker": "narrator"
+   },
+   {
+    "text": "Its sudden dash blindsided the giant rival.",
+    "image": "steep rust-red cliffs fading into thick indigo night shadows",
+    "action": "walkback",
     "speaker": "narrator",
-    "frame": false,
-    "voice": ""
+    "frame": false
+   },
+   {
+    "speaker": "host",
+    "text": "It won that fight?!",
+    "image": "a dramatic view of a planet with two suns",
+    "action": "",
+    "frame": false
+   },
+   {
+    "text": "It vanishes at the stroke of the hour, but leaves us waiting. What should I combine next? Tell me in the comments.",
+    "image": "empty silent desert landscape under cold purple stars with twin moons rising",
+    "action": "footprints",
+    "speaker": "narrator",
+    "frame": false
    }
   ],
-  "story_type": "neighbour",
-  "origin": "redsky"
- }
+  "format": "Rival showdown"
+ },
+ "episode": 48,
+ "design": {
+  "hybrid": true,
+  "parents": [
+   "cheetah",
+   "owl"
+  ],
+  "dominant": "cheetah",
+  "secondary": "owl",
+  "dom_weight": 0.88,
+  "torso": [
+   "sleek",
+   346.31707248958804,
+   145.45317044562697,
+   0.2
+  ],
+  "arch": 0.5,
+  "legs": [
+   "digi",
+   4,
+   218.02789511675374,
+   24.727038975756585
+  ],
+  "foot": "paw",
+  "gait": "bound",
+  "legs_from": "cheetah",
+  "arms": null,
+  "head": {
+   "skull": [
+    53.903665084946304,
+    37.647004186311705
+   ],
+   "snout": [
+    "snout",
+    50.0,
+    34,
+    28,
+    0.0
+   ],
+   "teeth": "fangs",
+   "ears": [
+    "tufts",
+    42.78068657535421
+   ],
+   "eyes": "slit",
+   "brow": 0.2,
+   "extras": [
+    "tearmarks",
+    "facial_disc"
+   ],
+   "eyecol": [
+    240,
+    170,
+    30
+   ]
+  },
+  "neck": [
+   63.591720762751955,
+   0.3
+  ],
+  "neck_bow": 0.12,
+  "tail": "fan_short",
+  "tail_len": 1.0258749455792548,
+  "wings": [
+   "bird",
+   379.51151070167447
+  ],
+  "wingfly": true,
+  "shell": null,
+  "dorsal": [
+   "quills"
+  ],
+  "skin": "fur",
+  "skin2": "feathers",
+  "pal": [
+   [
+    121,
+    90,
+    42
+   ],
+   [
+    190,
+    90,
+    255
+   ],
+   [
+    108,
+    81,
+    37
+   ]
+  ],
+  "pat": "spots",
+  "hover": 101.09376528951904,
+  "temper": "alert",
+  "glow": true,
+  "ribs": false,
+  "cracks": true,
+  "strike": "dive",
+  "mutations": [
+   "eyes",
+   "glow"
+  ],
+  "sig": [
+   "facial_disc",
+   "a striking facial disc"
+  ],
+  "sigscale": {
+   "facial_disc": 1.3
+  },
+  "donors": {
+   "body": "cheetah",
+   "legs": "cheetah",
+   "head": "cheetah",
+   "face": "owl",
+   "mouth": "cheetah",
+   "tail": "owl",
+   "wings": "owl",
+   "skin": "cheetah",
+   "palette": [
+    "cheetah",
+    "owl"
+   ]
+  },
+  "flies": false,
+  "words": {},
+  "name": "cheetah-owl",
+  "fingerprint": {
+   "prof": "sleek",
+   "pitch": 0,
+   "L": 2,
+   "H": 2,
+   "legs": "digi",
+   "nlegs": 4,
+   "legh": 3,
+   "neck": 1,
+   "snout": "snout",
+   "snoutl": 1,
+   "teeth": "fangs",
+   "ears": "tufts",
+   "eyes": "slit",
+   "tail": "fan_short",
+   "wings": "bird",
+   "shell": "none",
+   "dorsal": "quills",
+   "skin": "fur",
+   "skin2": "feathers",
+   "pat": "spots",
+   "hue": 1,
+   "light": 1,
+   "gait": "bound",
+   "hover": true,
+   "arms": "none",
+   "extras": "facial_disc+tearmarks"
+  },
+  "fp_distance": 99.0,
+  "attempt": 0
+ },
+ "profile": {
+  "hybrid_name": "cheetah-owl",
+  "parent_a": "cheetah",
+  "parent_b": "owl",
+  "dominant_parent": "cheetah",
+  "dominant": [
+   "cheetah body structure"
+  ],
+  "secondary": [
+   "owl eyes and face details",
+   "owl tail",
+   "owl wings"
+  ],
+  "proportions": "sleek torso, 346x145, horizontal posture, neck 63, legs digi x4",
+  "head": "a cheetah-shaped head and the owl's eyes",
+  "limbs": "digi x4",
+  "texture": "fur body, feathers limbs and tail",
+  "colour": {
+   "main": [
+    121,
+    90,
+    42
+   ],
+   "accent": [
+    190,
+    90,
+    255
+   ],
+   "belly": [
+    108,
+    81,
+    37
+   ],
+   "pattern": "spots"
+  },
+  "silhouette": "sleek-wings-fan_short-quills",
+  "locomotion": "bounds in great loping leaps, hovers off the ground, beats its wings",
+  "gait": "bound",
+  "hovers": true,
+  "signature_ability": "dive",
+  "temperament": "alert",
+  "signature_feature": "a striking facial disc",
+  "summary": [
+   "a whip-thin sprinter's body (from the cheetah)",
+   "a cheetah-shaped head and the owl's eyes",
+   "very long sprinting legs (from the cheetah)",
+   "bird wings (from the owl)",
+   "a short fan of tail feathers (from the owl)",
+   "a back with quills",
+   "spotted golden fur mixed with feathers texture"
+  ]
+ },
+ "clips": [
+  {
+   "title": "Clip 1 - the reveal (plays when the hybrid first appears)",
+   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. A massive imaginary hybrid creature steps out and walks toward the camera in a planet with two suns: an alien plain under two glowing suns. It has a whip-thin golden cheetah body covered in spotted fur mixed with feathers, owl eyes, bird wings, quills on its back, and a short fan of tail feathers, bounding and hovering over the red dunes. It is menacing and dominant."
+  },
+  {
+   "title": "Clip 2 - the signature move on its prey (plays in the middle of the story)",
+   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. In an alien plain under two glowing suns, the same hybrid creature goes after Sun-runner hare. It plunges from the glowing dusk air and pins a hare with its long sprinter legs.. Fast, powerful movement, camera follows the action. It has a whip-thin golden cheetah body covered in spotted fur mixed with feathers, owl eyes, bird wings, quills on its back, and a short fan of tail feathers, bounding and hovering over the red dunes."
+  },
+  {
+   "title": "Clip 3 - the close-up (plays at the end)",
+   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. Extreme close-up of the same hybrid creature's face, glowing eyes, snarling and breathing heavily, wind and dust moving around it. It has a whip-thin golden cheetah body covered in spotted fur mixed with feathers, owl eyes, bird wings, quills on its back, and a short fan of tail feathers, bounding and hovering over the red dunes."
+  }
+ ]
 }
