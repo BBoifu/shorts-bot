@@ -4088,6 +4088,16 @@ ATTACK_WORDS = ("attack", "lunge", "pounc", "tore", "torn", "bit ", "bite", "blo
                 "scream", "slash", "mauled", "ripped", "snatched", "never seen again", "claws")
 
 
+def pick_chase_style(text):
+    """How a run-for-your-life scene ends: a holy place or a holy object when the sentence names one, otherwise it varies from story to story."""
+    low = (text or "").lower()
+    for st, rx in (("church", r"\b(church|chapel|cathedral|priest|altar)\b"), ("temple", r"\b(temple|shrine|mandir|pagoda|monastery)\b"),
+                   ("mosque", r"\b(mosque|masjid|minaret|imam)\b"), ("statue", r"\b(cross|crucifix|statue|idol|amulet|icon|rosary|prayer|prayed|pray)\b")):
+        if re.search(rx, low):
+            return st
+    return None
+
+
 SCENE_NAME = {"chase": "person_chase"}   # folk stories: a person runs and the monster gives chase (the plain chase_scene is the hybrid animal hunt)
 SCENE_FUNCS = ("dig", "fly", "bedroom", "stairs", "basement", "hallway", "cctv", "jump", "hook", "footprints", "home", "village", "window", "door", "transform", "chase", "hide", "mob",
                "omen", "pov", "mpov", "curtain", "shoulder", "loom", "emerge", "swirl", "abyss", "dawn", "hosts", "vista",
@@ -5719,6 +5729,8 @@ def build_folk_main(plan):
                 tail_ = (locals().get("tail", 0.45) if lead else 0.45)
                 JUMP_FRAC[j] = min(0.88, max(0.45, (dur - tail_ + 0.35) / dur))
                 toon.JUMP_CUT[0] = JUMP_FRAC[j]
+            if beat == "chase":
+                toon.CHASE_STYLE["next"] = pick_chase_style(sentences[i].get("text", ""))
             hits[j] = getattr(toon, SCENE_NAME.get(beat, beat) + "_scene")(out, dur, w, cur, cwd=WORK).get("hits", [])
             toon.JUMP_CUT[0] = None
         elif beat == "attack":
@@ -5751,6 +5763,8 @@ def build_folk_main(plan):
         elif beat == "breath":                                  # the slow push-in on a heavy creature that waits and breathes (never a flyer or a swimmer)
             hits[j] = toon.breath_scene(out, dur, w, cur, cwd=WORK).get("hits", [])
         elif beat in SCENE_FUNCS and not (i == 0 or last):
+            if beat == "chase":
+                toon.CHASE_STYLE["next"] = pick_chase_style(sentences[i].get("text", ""))
             hits[j] = getattr(toon, SCENE_NAME.get(beat, beat) + "_scene")(out, dur, w, cur, cwd=WORK).get("hits", [])
         else:
             outro = (cur, min(1.6, dur * 0.6)) if last else None

@@ -4185,46 +4185,293 @@ def window_scene(out, dur, world, sp, cwd=None):
     return info
 
 
+def _plank(d, cx, cy, ln, wd, ang, col=(70, 46, 30, 255)):
+    c, s_ = math.cos(ang), math.sin(ang)
+    pts = [(cx + c * ln / 2 - s_ * wd / 2, cy + s_ * ln / 2 + c * wd / 2), (cx + c * ln / 2 + s_ * wd / 2, cy + s_ * ln / 2 - c * wd / 2),
+           (cx - c * ln / 2 + s_ * wd / 2, cy - s_ * ln / 2 - c * wd / 2), (cx - c * ln / 2 - s_ * wd / 2, cy - s_ * ln / 2 + c * wd / 2)]
+    d.polygon(pts, fill=col)
+    d.line([pts[0], pts[1]], fill=(150, 112, 80, 255), width=3)
+    d.line([pts[1], pts[2]], fill=(28, 18, 12, 255), width=2)
+
+
 def door_scene(out, dur, world, sp, cwd=None):
-    """A locked wooden door with warm light underneath. Something large paces outside, then slams into it.
-    Claw marks appear and the planks crack, with a red glow leaking through."""
-    knocks = [dur * k for k in (0.25, 0.5, 0.68, 0.85)]
+    """THE BREAK-IN. The house from the front. Something stands at the door and KNOCKS (the door flexes, rings spread, dust falls, the window light
+    flickers). It waits. It whispers that it knows someone is in there. Then the door bursts in: planks fly, the frame splinters, and the creature
+    comes in slowly, bending low (or going down on all fours when it is too big) and scraping the frame, snapping the planks under it."""
+    S = 3.0
+    HX, GY = 620.0, GROUND + 10
+    w_, h_ = 130 * S, 150 * S
+    dx0, dx1, dtop = HX + w_ * 0.15, HX + w_ * 0.62, GY - h_ * 0.72
+    zc = _fit_scale(sp, 520)[0] if sp else 0.8
+    knocks = [dur * k for k in (0.10, 0.18, 0.25)]
+    tb = dur * 0.50                                              # the moment the door bursts
+    rnd = random.Random(5)
+    planks = []
+    for i in range(6):
+        px = dx0 + (i + 0.5) * (dx1 - dx0) / 6
+        planks.append(dict(x=px, y=(dtop + GY) / 2, vx=-rnd.uniform(60, 420), vy=-rnd.uniform(240, 520), vr=rnd.uniform(-5, 5), a=0.0, ln=GY - dtop, wd=(dx1 - dx0) / 6 - 3,
+                           rest=rnd.uniform(-1.45, -1.1) if i % 2 else rnd.uniform(1.1, 1.45), gx=dx0 - 80 - i * 70 + rnd.uniform(-20, 20)))
+    splint = [(rnd.uniform(dx0, dx1), rnd.uniform(dtop, GY - 40), rnd.uniform(-520, -60), rnd.uniform(-480, -80)) for _ in range(26)]
+    big = zc * 1.0 * (1.4 * (sp.get("scale", 1.0) if sp else 1.0)) > 0.62
+    cxo = 330.0                                                   # where it stands outside the door
+    cxi = dx0 + 150                                               # how far in it goes by the end of the shot
+
+    def creature_x(u):
+        if u < 0.62:
+            return cxo + 12 * math.sin(u * 20)
+        return cxo + (cxi - cxo) * _smooth((u - 0.62) / 0.38)
 
     def paint(im, d, t, u, cam):
-        im.paste(Image.new("RGB", im.size, (12, 8, 7)))
         shake = 0.0
         for kt in knocks:
-            if 0 < t - kt < 0.3:
-                shake = 22 * (1 - (t - kt) / 0.3) * math.sin((t - kt) * 70)
-        ox = int(shake)
+            if 0 < t - kt < 0.35:
+                shake += 9 * (1 - (t - kt) / 0.35) * math.sin((t - kt) * 60)
+        broke = t >= tb
+        bt = t - tb
+        # --- the house, drawn by hand so the door and frame can break
+        lit = 0.55 + 0.25 * math.sin(t * 9) * (1 if any(0 < t - k < 0.6 for k in knocks) else 0.2)
+        draw_house(d, HX, GY, S, lit=lit, door=0.0, t=t)
+        d.rectangle((dx0 - 16, dtop - 16, dx0, GY), fill=(58, 40, 28))          # the frame: two posts and a lintel
+        d.rectangle((dx1, dtop - 16, dx1 + 16, GY), fill=(58, 40, 28))
+        if not broke:
+            d.rectangle((dx0 - 16, dtop - 18, dx1 + 16, dtop), fill=(58, 40, 28))
+            ox = int(shake)
+            d.rectangle((dx0 + ox, dtop, dx1 + ox, GY), fill=(66, 44, 30))
+            for i in range(1, 6):
+                xx = dx0 + i * (dx1 - dx0) / 6
+                d.line((xx + ox, dtop, xx + ox, GY), fill=(32, 20, 14), width=3)
+            for yy in (dtop + 50, GY - 60):
+                d.rectangle((dx0 + ox, yy, dx1 + ox, yy + 14), fill=(28, 28, 34))
+            d.ellipse((dx1 - 30 + ox, (dtop + GY) / 2, dx1 - 14 + ox, (dtop + GY) / 2 + 16), fill=(150, 150, 160))
+            g = 0.6 + 0.4 * math.sin(t * 11)
+            d.rectangle((dx0, GY - 8, dx1, GY), fill=(255, int(150 * g + 40), 70, 255))                      # light under the door
+            for kt in knocks:                                                                                # a knock: rings spread over the wood, dust falls
+                a = t - kt
+                if 0 < a < 0.7:
+                    for j in range(3):
+                        r = 30 + 160 * (a + j * 0.1)
+                        d.ellipse((dx0 + 40 - r, (dtop + GY) / 2 - r, dx0 + 40 + r, (dtop + GY) / 2 + r), outline=(220, 200, 170, int(150 * (1 - a / 0.7))), width=3)
+                    for j in range(10):
+                        d.ellipse((dx0 + 20 + j * 16, dtop + 10 + a * 160 + (j % 3) * 20, dx0 + 26 + j * 16, dtop + 16 + a * 160 + (j % 3) * 20), fill=(190, 170, 140, int(200 * (1 - a / 0.7))))
+        else:                                                                                           # the broken door: dark hole, warm room inside, jagged edges
+            fl = 0.7 + 0.3 * math.sin(t * 8)
+            d.rectangle((dx0, dtop, dx1, GY), fill=(int(120 * fl), int(70 * fl), 40))
+            d.rectangle((dx0 + 12, GY - 130, dx1 - 12, GY), fill=(34, 20, 16))                          # a table
+            d.rectangle((dx0 + 8, GY - 150, dx1 - 8, GY - 130), fill=(48, 30, 22))
+            d.ellipse((dx1 - 70, GY - 250, dx1 - 30, GY - 210), fill=(14, 10, 12))                      # someone cowering inside
+            d.polygon([(dx1 - 80, GY - 210), (dx1 - 20, GY - 210), (dx1 - 10, GY - 130), (dx1 - 90, GY - 130)], fill=(14, 10, 12))
+            d.polygon([(dx0 - 16, dtop - 18), (dx1 + 16, dtop - 18), (dx1 + 16, dtop), (dx0 + 90, dtop + 24), (dx0 + 50, dtop)], fill=(58, 40, 28))          # cracked lintel
+            for (jx, jy, jw) in ((dx0, dtop + 60, 40), (dx0, dtop + 180, 30), (dx1 - 36, dtop + 120, 36)):                                           # jagged hinge splinters
+                d.polygon([(jx, jy), (jx + jw, jy + 12), (jx, jy + 34)], fill=(96, 66, 44))
+            if 0.45 * 0 + bt < 1.0:
+                a = max(0.0, 1 - bt / 1.0)
+                d.rectangle((dx0 - 60, dtop - 30, dx1 + 60, GY), fill=(255, 210, 140, int(120 * a)))
+            for pl in planks:                                                                           # the planks fly out, bounce and lie on the ground
+                tt = min(bt, 1.1)
+                x = pl["x"] + pl["vx"] * tt
+                y0 = pl["y"] + pl["vy"] * tt + 900 * tt * tt
+                gx_ = pl["gx"]
+                if bt > 0.0:
+                    ang = pl["a"] + pl["vr"] * tt
+                    if y0 >= GY - 20:
+                        x, y0, ang = gx_, GY - 10, pl["rest"]
+                    # a plank lying in the creature's path snaps when it steps there
+                    cx_ = creature_x(u)
+                    snapped = u > 0.62 and cx_ > gx_ - 40 and abs(gx_ - cx_) < 400
+                    if snapped:
+                        _plank(d, x - 22, y0, pl["ln"] * 0.46, pl["wd"], ang + 0.35)
+                        _plank(d, x + 30, y0 + 4, pl["ln"] * 0.4, pl["wd"], ang - 0.3)
+                    else:
+                        _plank(d, x, y0, pl["ln"], pl["wd"], ang)
+            for (sx, sy, vx, vy) in splint:
+                tt = min(bt, 0.9)
+                if bt > 0:
+                    d.line((sx + vx * tt, sy + vy * tt + 600 * tt * tt, sx + vx * tt + 16, sy + vy * tt + 600 * tt * tt + 6), fill=(150, 112, 80, int(255 * max(0, 1 - tt / 0.9))), width=3)
+        # --- the creature (outside the wall; whatever has gone through the doorway is seen only through the opening, dark against the light)
+        lay = Image.new("RGBA", im.size, (0, 0, 0, 0))
+        ld = ImageDraw.Draw(lay, "RGBA")
+        cx_ = creature_x(u)
+        walking = u > 0.62
+        crouch = 0.0 if u < 0.55 else min(0.9 if big else 0.55, (u - 0.55) / 0.2)
+        opts = {"t": t, "moving": walking, "crouch": crouch, "headup": 0.0 if walking else 0.25,
+                "roar": 0.0 if not (0.34 < u < 0.5) else 0.7}
+        if u < 0.33 or (0.5 <= u):
+            pass
+        try:
+            if sp:
+                if any(0 < t - kt < 0.3 for kt in knocks):                    # the knock: it leans in with a raised claw
+                    opts["lunge"] = 0.5
+                draw_creature(ld, sp, cx_, GROUND + 20, t * STEP * 0.35, 1, zc, opts)
+            else:
+                draw_human(ld, cx_, GROUND + 20, t * STEP * 0.3, 1, 1.5, cast=False)
+        except Exception:
+            draw_human(ld, cx_, GROUND + 20, 0.0, 1, 1.5, cast=False)
+        if walking:                                                            # inside the wall: only the door opening shows it
+            ar = lay.getchannel("A")
+            msk = Image.new("L", im.size, 255)
+            md = ImageDraw.Draw(msk)
+            md.rectangle((dx0 + 2, 0, im.size[0], im.size[1]), fill=0)
+            md.rectangle((dx0 + 2, dtop + 20, dx1, GY), fill=255)
+            lay.putalpha(Image.fromarray((np.asarray(ar, np.float32) * np.asarray(msk, np.float32) / 255).astype(np.uint8)))
+            tint = Image.new("RGBA", im.size, (10, 6, 8, 0))
+            ia = np.asarray(lay.getchannel("A"), np.float32).copy()
+            ia[:, :int(dx0 + 2)] *= 0.0
+            tint.putalpha(Image.fromarray((ia * 0.55).astype(np.uint8)))
+            im.paste(lay, (0, 0), lay)
+            im.paste(tint, (0, 0), tint)
+        else:
+            im.paste(lay, (0, 0), lay)
         d = ImageDraw.Draw(im, "RGBA")
-        d.rectangle((190 + ox, 360, 890 + ox, 1520), fill=(44, 28, 20))
-        for x in range(190, 890, 70):
-            d.line((x + ox, 360, x + ox, 1520), fill=(24, 15, 11), width=5)
-        for y in (520, 1300):
-            d.rectangle((190 + ox, y, 890 + ox, y + 46), fill=(26, 26, 32))
-        d.ellipse((780 + ox, 900, 840 + ox, 960), fill=(120, 120, 130))
-        d.rectangle((170, 1520, 910, 1550), fill=(6, 4, 4))
-        glow = 0.7 + 0.3 * math.sin(t * 13)
-        d.rectangle((190, 1508, 890, 1520), fill=(255, int(170 * glow + 30), 80))
-        d.polygon([(190, 1520), (890, 1520), (1000, 1700), (80, 1700)], fill=(255, 170, 70, 40))
-        pace = 540 + 230 * math.sin(t * 2.2)
-        for fx in (pace - 60, pace + 60):  # shadows of feet in the gap of light
-            d.polygon([(fx - 24, 1508), (fx + 24, 1508), (fx + 18, 1520), (fx - 18, 1520)], fill=(4, 2, 2))
-        n = sum(1 for kt in knocks if t >= kt)
-        for j in range(n):  # claw marks
-            x = 300 + j * 140
-            for k in range(3):
-                d.line((x + k * 22 + ox, 640 + j * 60, x + k * 22 + 30 + ox, 940 + j * 40), fill=(10, 6, 5), width=7)
-        if t >= knocks[-1] - 0.05:
-            a = min(1, (t - knocks[-1]) / 0.3)
-            d.line((540 + ox, 700, 520 + ox, 1100), fill=(255, 40, 30, int(220 * a)), width=8)
-            d.line((520 + ox, 1100, 580 + ox, 1400), fill=(255, 40, 30, int(220 * a)), width=8)
-            d.polygon([(500 + ox, 700), (580 + ox, 700), (600 + ox, 1400), (480 + ox, 1400)], fill=(255, 30, 24, int(60 * a)))
+        if walking:                                                            # the frame scrapes: dust and a chunk of the lintel comes down as its back passes
+            k = (u - 0.62) / 0.38
+            if 0.3 < k < 1.0:
+                for j in range(9):
+                    d.ellipse((dx0 - 20 + j * 20, dtop - 10 + (k - 0.3) * 260 + (j % 3) * 14, dx0 - 8 + j * 20, dtop + 2 + (k - 0.3) * 260 + (j % 3) * 14), fill=(190, 170, 140, int(190 * (1 - k))))
+                cy_ = dtop + (k - 0.3) * 640
+                if cy_ < GY - 24:
+                    _plank(d, dx0 + 30, cy_, 120, 26, 0.7 + 4 * k)
+        # --- what it says through the door
+        if 0.38 * dur <= t < 0.56 * dur:
+            a = min(1.0, (t - 0.38 * dur) / 0.35) * (0.7 + 0.3 * math.sin(t * 17))
+            fnt = _font(54)
+            for k_, line in enumerate(("I know you're", "in there...")):
+                tw = d.textlength(line, font=fnt)
+                d.text((540 - tw / 2 + 2, 380 + k_ * 70 + 2), line, font=fnt, fill=(0, 0, 0, int(200 * a)))
+                d.text((540 - tw / 2, 380 + k_ * 70), line, font=fnt, fill=(210, 30, 28, int(255 * a)))
         if shake:
             dim(im, 40)
-    write_video(out, dur, paint, world, cwd, cam_dir=0)
-    return {"hits": knocks}
+        if broke and bt < 0.25:
+            return Image.blend(im, Image.new("RGB", im.size, (255, 230, 190)), 0.35 * (1 - bt / 0.25))
+        return red_wash(im, 0.10 + 0.05 * math.sin(t * 6)) if u > 0.5 else None
+    write_video(out, dur, paint, world, cwd, cam_dir=0.08)
+    return {"hits": knocks + [tb]}
+
+
+CHASE_STYLE = {"next": None, "n": 0}
+SANCTUARIES = ("church", "temple", "mosque", "statue")
+
+
+def _holy_building(d, kind, x, gy, t, glow):
+    """A place of refuge, drawn in code: church (steeple and cross), temple (stepped tower with a flag), mosque (dome, crescent and minaret)."""
+    dark, edge = (10, 12, 22), (70, 90, 130)
+    if kind == "church":
+        d.polygon([(x - 200, gy), (x - 200, gy - 300), (x + 200, gy - 300), (x + 200, gy)], fill=dark, outline=edge)
+        d.polygon([(x - 230, gy - 296), (x, gy - 470), (x + 230, gy - 296)], fill=dark, outline=edge)
+        d.polygon([(x - 56, gy - 300), (x - 56, gy - 640), (x, gy - 740), (x + 56, gy - 640), (x + 56, gy - 300)], fill=dark, outline=edge)
+        d.rectangle((x - 5, gy - 840, x + 5, gy - 740), fill=(210, 200, 170)); d.rectangle((x - 34, gy - 810, x + 34, gy - 798), fill=(210, 200, 170))
+        arch = (x - 60, gy - 220, x + 60, gy)
+    elif kind == "temple":
+        for i in range(6):
+            wd = 230 - i * 30
+            d.rectangle((x - wd, gy - 70 - i * 70, x + wd, gy - i * 70), fill=dark, outline=edge)
+        d.polygon([(x - 60, gy - 490), (x, gy - 640), (x + 60, gy - 490)], fill=dark, outline=edge)
+        d.line((x, gy - 640, x, gy - 720), fill=(210, 190, 120), width=5)
+        d.polygon([(x, gy - 720), (x + 70, gy - 696 + 8 * math.sin(t * 5)), (x, gy - 672)], fill=(230, 120, 40))
+        arch = (x - 50, gy - 200, x + 50, gy)
+    else:
+        d.rectangle((x - 200, gy - 250, x + 200, gy), fill=dark, outline=edge)
+        d.pieslice((x - 150, gy - 470, x + 150, gy - 170), 180, 360, fill=dark, outline=edge)
+        d.line((x, gy - 470, x, gy - 540), fill=(210, 200, 170), width=4)
+        d.arc((x - 22, gy - 580, x + 22, gy - 536), 40, 320, fill=(220, 210, 170), width=6)
+        d.rectangle((x + 230, gy - 560, x + 270, gy), fill=dark, outline=edge)
+        d.polygon([(x + 224, gy - 560), (x + 250, gy - 640), (x + 276, gy - 560)], fill=dark, outline=edge)
+        arch = (x - 60, gy - 210, x + 60, gy)
+    gl = (255, 196, 110)
+    d.rectangle(arch, fill=gl + (int(40 + 200 * glow),))
+    for r in (260, 170, 100):
+        d.ellipse((x - r, gy - 120 - r * 0.6, x + r, gy - 120 + r * 0.6), fill=gl + (int(26 * glow),))
+    return arch
+
+
+def _statue(d, x, y, t, glow, s=1.0):
+    """A small gilded figure (a saint or a god) held up: halo rays pulse out of it."""
+    gold = (240, 200, 90, 255)
+    for i in range(14):
+        a = i * 0.449 + t * 0.4
+        L = (150 + 60 * math.sin(t * 6 + i)) * glow * s
+        d.line((x, y - 22 * s, x + math.cos(a) * L, y - 22 * s + math.sin(a) * L), fill=(255, 232, 150, int(120 * glow)), width=4)
+    for r in (110, 70, 40):
+        d.ellipse((x - r * s, y - 22 * s - r * s, x + r * s, y - 22 * s + r * s), fill=(255, 230, 150, int(40 * glow)))
+    d.ellipse((x - 11 * s, y - 52 * s, x + 11 * s, y - 30 * s), fill=gold)
+    d.polygon([(x - 16 * s, y - 28 * s), (x + 16 * s, y - 28 * s), (x + 22 * s, y + 22 * s), (x - 22 * s, y + 22 * s)], fill=gold)
+    d.rectangle((x - 5 * s, y - 40 * s, x + 5 * s, y - 36 * s), fill=(255, 250, 220, 255))
+
+
+def person_chase_scene(out, dur, world, sp, cwd=None):
+    """The person runs for their life. It does NOT always end the same way (the camera and ending change from story to story):
+    'catch': the monster overtakes them, seizes their head, a red flash and a black cut; 'church' / 'temple' / 'mosque': they reach a holy
+    place, the doorway blazes and the monster stops at the threshold, recoils and backs away; 'statue': they turn and hold up a god's statue (or a cross)
+    and the monster is held at arm's length by its light."""
+    style = CHASE_STYLE["next"]
+    if style is None:
+        order = ("catch", "church", "catch", "temple", "statue", "mosque")
+        style = order[CHASE_STYLE["n"] % len(order)]
+        CHASE_STYLE["n"] += 1
+    CHASE_STYLE["next"] = None
+    hits = []
+
+    def paint(im, d, t, u, cam):
+        ph = t * STEP * 1.05
+        jx, jy = 8 * math.sin(t * 61), 6 * math.cos(t * 53)
+        if style == "catch":
+            gap = 700 - 560 * min(1.0, u / 0.62) if u < 0.62 else 140
+            hx = 760 + 0 * u
+            if u < 0.62:
+                draw_creature(d, sp, hx - gap + jx, GROUND + 20 + jy, ph + 1.0, 1, 1.0, {"t": t, "moving": True, "roar": 0.7})
+                draw_companion(d, hx + 170 + jx + 500 * u, GROUND + 20 + jy, ph * 1.1, 1, 1.0)
+                draw_human(d, hx + jx, GROUND + 20 + jy, ph, 1, 1.0, cast=False)
+                return red_wash(im, 0.10 + 0.08 * math.sin(t * 11) ** 2)
+            k = (u - 0.62) / 0.38
+            if k < 0.22:                                              # it pounces: the creature rears over the person
+                draw_creature(d, sp, hx - 140 + 60 * k, GROUND + 20, ph, 1, 1.0, {"t": t, "moving": False, "lunge": min(1, k * 5), "roar": 0.8})
+                draw_human(d, hx, GROUND + 20, 0.0, 1, 1.0, cast=False)
+                return red_wash(im, 0.18)
+            if k < 0.34:                                              # white flash, then a red slash across black
+                return Image.blend(Image.new("RGB", im.size, (0, 0, 0)), Image.new("RGB", im.size, (255, 255, 255)), 1 - (k - 0.22) / 0.12)
+            im.paste(Image.new("RGB", im.size, (4, 0, 0)))
+            d = ImageDraw.Draw(im, "RGBA")
+            a = min(1.0, (k - 0.34) / 0.1)
+            d.line((140, 1300 - 120 * a, 940, 640 + 80 * a), fill=(190, 10, 16, int(255 * a)), width=26)
+            d.line((140, 1300 - 120 * a, 940, 640 + 80 * a), fill=(255, 70, 60, int(160 * a)), width=8)
+            if k > 0.5:                                                # the creature stands over the spot, the lantern rolling on the ground
+                draw_creature(d, sp, 540, GROUND + 20, 0.0, 1, 1.0, {"t": t, "moving": False, "roar": 0.4, "headup": 0.6})
+                lx = 700 + 120 * (1 - math.exp(-(k - 0.5) * 8))
+                d.ellipse((lx - 14, GROUND - 6, lx + 14, GROUND + 22), fill=(255, 190, 90, 230))
+            return im
+        if style == "statue":
+            px = 700
+            cx = 120 + 330 * _smooth(min(1.0, u / 0.35)) - 40 * max(0, (u - 0.6) / 0.4)
+            held = _smooth(min(1.0, max(0.0, (u - 0.3) / 0.15)))
+            glow = held * (0.7 + 0.3 * math.sin(t * 9))
+            draw_creature(d, sp, cx + jx * 0.3, GROUND + 20, ph if u < 0.35 else 0.0, 1, 0.95, {"t": t, "moving": u < 0.35, "roar": 0.4 * held, "headup": 0.3 * held, "recoil": held})
+            draw_human(d, px, GROUND + 20, 0.0, -1, 1.0, cast=False)
+            _statue(d, px - 120, GROUND - 270, t, glow)
+            if held > 0.2:
+                hits.append(dur * 0.3)
+            return im if u < 0.3 else red_wash(im, 0.04)
+        # church / temple / mosque
+        bx = 780
+        run = _smooth(min(1.0, u / 0.52))
+        gl = _smooth(min(1.0, max(0.0, (u - 0.5) / 0.12)))
+        arch = _holy_building(d, style, bx, GROUND + 10, t, gl)
+        stop = bx - 380
+        if u < 0.52:
+            cx = -100 + (stop + 60 + 200) * _smooth(min(1.0, u / 0.52)) * 0.95
+            cx = min(cx, stop)
+            hx = 80 + (bx - 60) * run
+            draw_human(d, hx, GROUND + 20, ph, 1, 0.95, cast=False)
+        else:
+            cx = stop - 120 * _smooth(min(1.0, (u - 0.6) / 0.4)) if u > 0.6 else stop
+            if u < 0.6:
+                draw_human(d, bx - 20, GROUND + 20, 0.0, 1, 0.95, cast=False)
+        draw_creature(d, sp, cx, GROUND + 20, ph + 1.0, 1, 0.95, {"t": t, "moving": u < 0.52, "roar": 0.8 if 0.52 < u < 0.7 else 0.2, "headup": 0.4 if u > 0.52 else 0.0, "recoil": gl})
+        if gl > 0.1:
+            for j in range(3):                                          # the threshold: a line of light the monster cannot cross
+                a = gl * (0.6 + 0.4 * math.sin(t * 8 + j))
+                d.line((stop + 190 + j * 6, GROUND - 330, stop + 190 + j * 6, GROUND + 30), fill=(255, 226, 150, int(150 * a)), width=5)
+        return im if u < 0.5 else red_wash(im, 0.05 * (1 - gl))
+    write_video(out, dur, paint, world, cwd, cam_dir=1.2 if style == "catch" else 0.3)
+    return {"hits": hits}
 
 
 def transform_scene(out, dur, world, sp, cwd=None):
@@ -4248,21 +4495,6 @@ def transform_scene(out, dur, world, sp, cwd=None):
         return out_im
     write_video(out, dur, paint, world, cwd, cam_dir=0.05)
     return info
-
-
-def person_chase_scene(out, dur, world, sp, cwd=None):
-    """The person runs for their life and the monster gallops after them, the camera shaking.
-    (Named person_chase_scene because the hybrid animal hunt further down is called chase_scene.)"""
-    def paint(im, d, t, u, cam):
-        ph = t * STEP * 1.05
-        jx, jy = 8 * math.sin(t * 61), 6 * math.cos(t * 53)
-        gap = 700 - 270 * u                  # starts close enough that the creature's face is on screen from the first frame
-        draw_creature(d, sp, 760 - gap + jx, GROUND + 20 + jy, ph + 1.0, 1, 1.0, {"t": t, "moving": True, "roar": 0.7})
-        draw_companion(d, 760 + 170 + jx + 500 * u, GROUND + 20 + jy, ph * 1.1, 1, 1.0)
-        draw_human(d, 760 + jx, GROUND + 20 + jy, ph, 1, 1.0, cast=False)
-        return red_wash(im, 0.10 + 0.08 * math.sin(t * 11) ** 2)
-    write_video(out, dur, paint, world, cwd, cam_dir=2.4)
-    return {"hits": []}
 
 
 def hide_scene(out, dur, world, sp, cwd=None):
@@ -15520,7 +15752,7 @@ def _wcen(y, seed=1):
 
 
 def _whalf(y, seed=1):
-    return 215 + 45 * math.sin(y / 700.0 + seed * 1.7) + 25 * math.sin(y / 260.0 + seed) + 390 * math.exp(-((y - 3460.0) / 640.0) ** 2)     # the river widens into a deep pool where the monster lives
+    return 300 + 55 * math.sin(y / 700.0 + seed * 1.7) + 30 * math.sin(y / 260.0 + seed) + 470 * math.exp(-((y - 3460.0) / 640.0) ** 2)     # the river widens into a deep pool where the monster lives
 
 
 def _noise_L(w, h, rnd, sc, sx=1.0, sy=1.0):
@@ -16033,6 +16265,19 @@ def draw_monster_layer(q, vis, t, size_px, tips=None):
                 continue
             d.arc((cx - half * q, cy + (y - 24) * q, cx + half * q, cy + (y + 24) * q), 200, 340, fill=(88, 120, 134, int(a * 0.9)), width=max(2, int(7 * q)))
             d.arc((cx - half * q, cy + (y - 14) * q, cx + half * q, cy + (y + 34) * q), 200, 340, fill=(10, 20, 28, int(a * 0.8)), width=max(2, int(5 * q)))
+        for i in range(13, -10, -1):                                  # VOLUME: overlapping armour plates, rear to front, lit top-left, creased below
+            y = i * 70 + 10
+            half = 300 * math.sqrt(max(0.0, 1 - ((y + 40) / 800) ** 2)) * (1 + 0.1 * math.sin(y / 90 + 1)) + (60 * max(0, 1 - abs(y + 300) / 260))
+            half *= 1 + 0.0001 * (-y)
+            if half < 30:
+                continue
+            x0, x1, y0, y1 = cx - half * 0.96 * q, cx + half * 0.96 * q, cy + (y - 46) * q, cy + (y + 50) * q
+            d.ellipse((x0, y0 + 10 * q, x1, y1 + 12 * q), fill=(6, 12, 18, int(a * 0.85)))
+            d.ellipse((x0, y0, x1, y1), fill=(30, 48, 62, a))
+            d.ellipse((x0 + 14 * q, y0 + 4 * q, x1 - 40 * q, y0 + 62 * q), fill=(58, 88, 104, int(a * 0.8)))
+            d.ellipse((x0 + 40 * q, y0 + 8 * q, x0 + 130 * q, y0 + 30 * q), fill=(170, 210, 220, int(a * 0.8)))
+            d.arc((x0, y0, x1, y1), 20, 160, fill=(4, 8, 12, int(a * 0.9)), width=max(2, int(6 * q)))
+            d.arc((x0 + 6 * q, y0 + 2 * q, x1 - 6 * q, y1 - 2 * q), 200, 340, fill=(120, 160, 174, int(a * 0.8)), width=max(1, int(3 * q)))
         glow = Image.new("RGBA", (W_, W_), (0, 0, 0, 0))
         gd = ImageDraw.Draw(glow, "RGBA")
         for k in range(26):                                           # cold glowing veins
@@ -16061,13 +16306,14 @@ def draw_monster_layer(q, vis, t, size_px, tips=None):
         for i in range(-8, 14, 2):                                    # a row of bony spikes down the back
             y = i * 70 + 20
             if -640 < y < 900:
-                d.polygon([(cx - 16 * q, cy + y * q), (cx + 16 * q, cy + y * q), (cx, cy + (y - 62) * q)], fill=(150, 150, 130, int(a * 0.9)))
+                d.polygon([(cx - 22 * q, cy + y * q), (cx + 22 * q, cy + y * q), (cx, cy + (y - 96) * q)], fill=(170, 168, 146, int(a * 0.95)))
+                d.polygon([(cx - 22 * q, cy + y * q), (cx, cy + y * q), (cx, cy + (y - 96) * q)], fill=(226, 222, 196, int(a * 0.8)))
         for i in range(-8, 12):                                       # spiked plates along both flanks break up the round outline
             y = i * 82
             half = 300 * math.sqrt(max(0.0, 1 - ((y + 40) / 800) ** 2)) * (1 + 0.1 * math.sin(y / 90 + 1)) + (60 * max(0, 1 - abs(y + 300) / 260))
             if half > 90:
                 for sd in (-1, 1):
-                    d.polygon([(cx + sd * (half - 8) * q, cy + (y - 20) * q), (cx + sd * (half + 52) * q, cy + (y + 30) * q), (cx + sd * (half - 8) * q, cy + (y + 34) * q)], fill=(60, 84, 98, a))
+                    d.polygon([(cx + sd * (half - 8) * q, cy + (y - 20) * q), (cx + sd * (half + 96) * q, cy + (y + 44) * q), (cx + sd * (half - 8) * q, cy + (y + 34) * q)], fill=(60, 84, 98, a))
     for k in range(6):                                                # arms
         av = vis.get(f"armv{k}", 0.0)
         if av > 0.02:
@@ -16438,6 +16684,11 @@ def river_frame(tau, seed=1, size=(1080, 1920), tq=None):
                 grad[y0_:, 0] = np.linspace(1.0, 0.18, hh_ - y0_)
                 lay = lay.copy()
                 lay.putalpha(Image.fromarray(np.clip(ar_ * grad, 0, 255).astype(np.uint8)))
+            if tau >= e0 and ev > 0.2:                                                 # its shadow on the water and the trees round it
+                shd = Image.new("RGBA", lay.size, (0, 4, 8, 255))
+                shd.putalpha(lay.getchannel("A").point(lambda v: int(v * 0.5)))
+                shd = shd.filter(ImageFilter.GaussianBlur(max(2.0, 14 * q)))
+                _paste_layer(fr, shd, mx + 120, my + 150, info, q / (1.0 + 0.25 * ev), th_m)
             _paste_layer(fr, lay, mx, my, info, q / (1.0 + 0.25 * ev), th_m)                    # it grows hugely as it surfaces
             if tau >= e0:                                                          # water running off and rings round what has surfaced
                 for (hy_, rad_, a0) in ((MON_HEAD_Y, 330, vis.get("head", 0)), (0, 420, vis.get("torso", 0))):
@@ -16472,7 +16723,148 @@ def river_frame(tau, seed=1, size=(1080, 1920), tq=None):
             for j in range(4):
                 a = ((t - (ta0 + 0.6 * (ta1 - ta0)) * D) * 0.5 + j * 0.25) % 1.0
                 _ring(fr, mx, my, info, 100 + 520 * a, (1 - a) * sink * 0.9, width=5)
+    if tau >= e0 and ev > 0.45:                                                  # last part: the camera drops to the ground in FRONT of it, looking up at its size
+        f_ = _RS((ev - 0.45) / 0.14)
+        ff = front_frame(_RS((ev - 0.45) / 0.55), t, seed).resize(size, Image.BILINEAR)
+        fr = Image.blend(fr.convert("RGB"), ff.convert("RGB"), f_).convert("RGBA")
     return fr.convert("RGB")
+
+
+def _front_bg(W, H, rnd, hz):
+    yy = np.linspace(0, 1, H, dtype=np.float32)[:, None]
+    k1 = np.clip(yy / (hz / H), 0, 1)[..., None]
+    sky = np.array([26, 50, 68], np.float32) * (1 - k1) + np.array([150, 178, 172], np.float32) * k1
+    k2 = np.clip((yy - hz / H) / (1 - hz / H), 0, 1)[..., None]
+    water = np.array([44, 92, 98], np.float32) * (1 - k2) + np.array([8, 26, 34], np.float32) * k2
+    arr = np.where(yy[..., None] < hz / H, sky, water)
+    arr = np.broadcast_to(arr, (H, W, 3)).copy()
+    im = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8))
+    d = ImageDraw.Draw(im, "RGBA")
+    for lay_, col, hh in ((0, (86, 112, 116, 255), 150), (1, (66, 92, 98, 255), 110)):          # far mountains
+        pts = [(0, hz)]
+        for x in range(0, W + 60, 60):
+            pts.append((x, hz - hh * (0.45 + 0.55 * abs(math.sin(x / 210.0 + lay_ * 2 + rnd.random() * 0.2)))))
+        pts.append((W, hz))
+        d.polygon(pts, fill=col)
+    for i in range(70):                                              # the far tree line
+        x = rnd.uniform(-20, W + 20); r = rnd.uniform(26, 48)
+        d.ellipse((x - r, hz - r * 1.1, x + r, hz + r * 0.5), fill=(26 + rnd.randint(0, 16), 60 + rnd.randint(0, 24), 42, 255))
+    return im, d
+
+
+def front_frame(ev, t, seed=1):
+    """Ground-level view from the water in FRONT of the monster, looking up at it as it rises: a towering head with horns, the toothed mouth, four
+    eyes, a wide plated chest and six clawed arms raised, trees standing on both banks, mist on the horizon."""
+    W, H = 1080, 1920
+    rnd = random.Random(7)
+    hz = 1020
+    im, d = _front_bg(W, H, rnd, hz)
+    for i in range(34):                                              # water: long horizontal ripples
+        y = hz + 30 + (i / 34.0) ** 1.6 * (H - hz)
+        w = 80 + (y - hz) * 0.9
+        x = rnd.uniform(0, W)
+        d.line((x - w, y, x + w, y), fill=(180, 220, 220, int(40 + 50 * (y - hz) / (H - hz))), width=max(1, int(2 + (y - hz) / 160)))
+    for sd in (-1, 1):                                               # standing trees on both banks, big because we are low
+        for j in range(5):
+            bx = (-20 + j * 60) if sd < 0 else (W + 20 - j * 60)
+            by = hz + 60 + j * 14
+            hgt = 520 - j * 60 + rnd.uniform(-30, 30)
+            d.rectangle((bx - 16, by - hgt * 0.6, bx + 16, by), fill=(50, 36, 28, 255))
+            for k in range(4):
+                r = (150 - j * 12) * (1 - k * 0.14)
+                cyk = by - hgt * 0.6 - k * 90
+                d.ellipse((bx - r, cyk - r * 0.8, bx + r, cyk + r * 0.8), fill=(26 + k * 8, 78 + k * 12 - j * 4, 44 + k * 4, 255))
+                d.ellipse((bx - r * 0.7, cyk - r * 0.8, bx + r * 0.2, cyk + r * 0.1), fill=(76, 150, 84, 120))
+    r_ = _RS(ev)
+    dy = (1 - r_) * 760
+    sway = 6 * math.sin(t * 1.3)
+    M = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    m = ImageDraw.Draw(M, "RGBA")
+
+    def lit(box, base, hi, spec=True):                               # one rounded form: dark base, lit top-left, wet highlight
+        x0, y0, x1, y1 = box
+        m.ellipse(box, fill=base)
+        m.ellipse((x0 + (x1 - x0) * 0.08, y0 + (y1 - y0) * 0.04, x1 - (x1 - x0) * 0.3, y0 + (y1 - y0) * 0.6), fill=hi)
+        if spec:
+            m.ellipse((x0 + (x1 - x0) * 0.16, y0 + (y1 - y0) * 0.1, x0 + (x1 - x0) * 0.34, y0 + (y1 - y0) * 0.2), fill=(190, 226, 232, 190))
+    cx = 540 + sway
+
+    def arm(sx, sy, tx, ty, bend, w0):
+        pts = []
+        for i in range(21):
+            f = i / 20
+            px = (1 - f) ** 2 * sx + 2 * (1 - f) * f * (sx + bend) + f * f * tx
+            py = (1 - f) ** 2 * sy + 2 * (1 - f) * f * ((sy + ty) / 2 + 60) + f * f * ty
+            pts.append((px, py + dy * (1 - 0.3 * f)))
+        _draw_arm(m, pts, 1.0, 255, w0=w0)
+    for (sy_, ty_, tx_, bd, w0) in ((1010, 360, 470, 120, 118), (1140, 640, 590, 190, 110), (1270, 930, 560, 130, 102)):
+        for sd in (-1, 1):
+            arm(cx + sd * 330, sy_, cx + sd * tx_, ty_, sd * bd, w0)
+    for i in range(7, -1, -1):                                       # the wide plated chest and body, rising out of the water
+        y = 1560 - i * 78 + dy
+        hw = 520 - i * 36
+        lit((cx - hw, y - 90, cx + hw, y + 90), (22, 38, 50, 255), (50, 80, 96, 230))
+        m.arc((cx - hw, y - 90, cx + hw, y + 90), 20, 160, fill=(4, 8, 12, 255), width=7)
+    for sd in (-1, 1):                                               # spines past the outline on both shoulders
+        for j in range(6):
+            x = cx + sd * (500 - j * 34); y = 1500 - j * 90 + dy
+            m.polygon([(x, y - 18), (x + sd * 90, y + 6), (x, y + 30)], fill=(188, 182, 158, 255))
+            m.polygon([(x, y - 18), (x + sd * 90, y + 6), (x, y + 2)], fill=(232, 226, 200, 220))
+    hy = 760 + dy
+    for sd in (-1, 1):                                               # horns
+        pts = [(cx + sd * (200 + 150 * math.sin(f * 1.5)), hy - 60 - f * 330) for f in [i / 10 for i in range(11)]]
+        for i in range(10):
+            w = int(54 * (1 - i / 10) + 6)
+            m.line((pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]), fill=(196, 190, 166, 255), width=w)
+            m.line((pts[i][0] - 7, pts[i][1], pts[i + 1][0] - 7, pts[i + 1][1]), fill=(240, 234, 210, 200), width=max(2, w // 3))
+    lit((cx - 330, hy - 300, cx + 330, hy + 290), (20, 34, 46, 255), (52, 82, 98, 235))
+    lit((cx - 250, hy - 240, cx + 250, hy + 220), (30, 50, 64, 255), (66, 98, 112, 200), spec=False)
+    for sd in (-1, 1):                                               # heavy brow ridges
+        m.line([(cx + sd * 40, hy - 96), (cx + sd * 150, hy - 120), (cx + sd * 260, hy - 40)], fill=(170, 166, 142, 255), width=34)
+        m.line([(cx + sd * 40, hy - 108), (cx + sd * 150, hy - 132), (cx + sd * 260, hy - 52)], fill=(236, 230, 206, 200), width=10)
+    mo = 0.5 + 0.5 * _RS((ev - 0.35) / 0.4)
+    mr = 70 + 80 * mo
+    my_ = hy + 70
+    m.ellipse((cx - mr, my_ - mr * 1.2, cx + mr, my_ + mr * 1.2), fill=(86, 16, 24, 255))
+    m.ellipse((cx - mr * 0.7, my_ - mr * 0.88, cx + mr * 0.7, my_ + mr * 0.88), fill=(10, 3, 6, 255))
+    for k in range(20):
+        ang = k * 6.2832 / 20
+        ca, sa = math.cos(ang), math.sin(ang)
+        r0, r1 = mr, mr * 0.46
+        m.polygon([(cx + ca * r0 - sa * 10, my_ + (sa * r0 + ca * 10) * 1.2), (cx + ca * r0 + sa * 10, my_ + (sa * r0 - ca * 10) * 1.2), (cx + ca * r1, my_ + sa * r1 * 1.2)], fill=(228, 226, 204, 255))
+    E = _RS((ev - 0.15) / 0.3)
+    for (ex, ey) in ((-120, -110), (120, -110), (-215, -30), (215, -30)):
+        m.ellipse((cx + ex - 34, hy + ey - 30, cx + ex + 34, hy + ey + 30), fill=(6, 18, 22, 255))
+        m.ellipse((cx + ex - 52, hy + ey - 46, cx + ex + 52, hy + ey + 46), fill=(90, 230, 240, int(60 * E)))
+        m.ellipse((cx + ex - 22, hy + ey - 19, cx + ex + 22, hy + ey + 19), fill=(170, 255, 250, int(255 * E)))
+        m.ellipse((cx + ex - 6, hy + ey - 16, cx + ex + 6, hy + ey + 16), fill=(4, 20, 24, int(255 * E)))
+    a = np.asarray(M.getchannel("A"), np.float32)                    # the lower body sinks into the water
+    wl = 1500
+    ramp = np.clip((wl + 80 - np.arange(H, dtype=np.float32)) / 120.0, 0, 1)[:, None]
+    M.putalpha(Image.fromarray((a * ramp).astype(np.uint8)))
+    M = M.filter(ImageFilter.GaussianBlur(0.8))
+    sh = Image.new("RGBA", (W, H), (0, 4, 8, 0)); sh.putalpha(M.getchannel("A").point(lambda v: int(v * 0.4)))
+    im = im.convert("RGBA"); im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(24)), (0, 30))
+    im.alpha_composite(M)
+    d = ImageDraw.Draw(im, "RGBA")
+    for j in range(4):                                               # rings and foam where it meets the water
+        age = (t * 0.4 + j / 4.0) % 1.0
+        rw = 560 + 420 * age
+        d.ellipse((cx - rw, wl + 40 - rw * 0.14, cx + rw, wl + 40 + rw * 0.14), outline=(220, 244, 242, int(200 * (1 - age))), width=4)
+    rr = random.Random(11)
+    for i in range(46):                                              # water running off its body
+        x = cx + rr.uniform(-520, 520); y0 = hy + rr.uniform(-100, 600); ln = rr.uniform(60, 190)
+        yy = y0 + ((t * 160 + i * 53) % 260)
+        if yy + ln < wl:
+            d.line((x, yy, x, yy + ln), fill=(214, 238, 240, 90), width=2)
+    mist = Image.new("RGBA", (W, H), (0, 0, 0, 0)); md = ImageDraw.Draw(mist, "RGBA")
+    for y in range(hz - 160, hz + 120, 4):
+        md.line((0, y, W, y), fill=(200, 224, 220, int(60 * (1 - abs(y - hz) / 160.0))), width=4)
+    im.alpha_composite(mist.filter(ImageFilter.GaussianBlur(10)))
+    a2 = np.asarray(im.convert("RGB"), np.float32)                   # darker edges
+    yy_, xx_ = np.mgrid[0:H, 0:W].astype(np.float32)
+    vg = 1.0 - 0.5 * np.clip(((xx_ / W - 0.5) ** 2 * 1.6 + (yy_ / H - 0.5) ** 2) * 2.4, 0, 1)
+    return Image.fromarray(np.clip(a2 * vg[..., None] * 0.92, 0, 255).astype(np.uint8))
 
 
 def ImageChops_multiply(a, b):
