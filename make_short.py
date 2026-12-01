@@ -3608,7 +3608,7 @@ PRE_ENVS = {"quake": ("jungle",), "temple": ("jungle", "desert", "waterfall"), "
 PRE_BEAT_KIND = {"cave": "cave", "temple": "temple", "blight": "tree"}
 PRE_NEW_BEATS = ("habitat", "quake", "crack", "cave", "temple", "blight", "duel", "newking")
 PRE_LAST = {"quake": "newking", "temple": "newking", "blight": "newking"}
-SND_ALIAS = {"habitat": "valley", "quake": "erupt", "crack": "birth", "cave": "birth", "temple": "birth", "blight": "birth", "duel": "clash", "newking": "reign"}
+SND_ALIAS = {"entrance": "birth", "habitat": "valley", "quake": "erupt", "crack": "birth", "cave": "birth", "temple": "birth", "blight": "birth", "duel": "clash", "newking": "reign"}
 RIVER_BEATS = ("rivdrone", "rivspino", "rivshadow", "rivattack", "rivafter", "rivemerge")
 RIVER_SOUND_BEAT = {"rivdrone": "valley", "rivspino": "valley", "rivshadow": "omen", "rivattack": "attack", "rivafter": "aftermath", "rivemerge": "birth"}
 # Creature designs that are never picked again (the owner did not like them). The drawing code stays, but nothing chooses them.
@@ -4192,7 +4192,7 @@ def pick_chase_style(text):
 
 
 SCENE_NAME = {"chase": "person_chase"}   # folk stories: a person runs and the monster gives chase (the plain chase_scene is the hybrid animal hunt)
-SCENE_FUNCS = ("dig", "fly", "bedroom", "stairs", "basement", "hallway", "cctv", "jump", "hook", "footprints", "home", "village", "window", "door", "transform", "chase", "hide", "mob",
+SCENE_FUNCS = ("entrance", "dig", "fly", "bedroom", "stairs", "basement", "hallway", "cctv", "jump", "hook", "footprints", "home", "village", "window", "door", "transform", "chase", "hide", "mob",
                "omen", "pov", "mpov", "curtain", "shoulder", "loom", "emerge", "swirl", "abyss", "dawn", "hosts", "vista",
                "walktoward", "walkaway", "walkclimb")
 CAMERA_SCENES = ("pov", "mpov", "curtain", "shoulder", "loom")
@@ -4373,6 +4373,23 @@ def limit_aerial(beats, texts, stype=None):
     for i in range(1, min(4, len(beats) - 2)):
         if beats[i] in plain and AERIAL_RX.search(texts[i]):
             beats[i] = "aerial"
+            break
+    return beats
+
+
+ENTRANCE_RX = re.compile(r"\b(emerg\w+|appears?|appeared|steps? out|stepped out|arriv\w+|approach\w+|rises?|rose|enters?|entered|crawls? out|comes? out|came out|walks? (?:in|out|toward)|strides?|stalks? (?:in|toward)|shows? itself|revealed?)\b", re.I)
+
+
+def limit_entrance(beats, texts, stype=None):
+    """Once per story, the sentence where the beast first shows itself is a cinematic ENTRANCE: eyes in the fog, then it walks straight at the camera and roars.
+    Never the first or last scene, never an attack/story scene, never next to the ambush or the drone shot."""
+    if os.environ.get("NIGHTREEL_SAFE") or stype == "river" or any(str(b_).startswith("riv") for b_ in beats):
+        return beats
+    n = len(beats)
+    plain = ("walk", "stalk", "footprints", "omen", "woods", "village", "home", "stills", "hide")
+    for i in range(1, n - 1):
+        if beats[i] in plain and ENTRANCE_RX.search(texts[i]) and "ambush" not in (beats[i - 1], beats[i + 1]) and "aerial" not in (beats[i - 1], beats[i + 1]):
+            beats[i] = "entrance"
             break
     return beats
 
@@ -4597,7 +4614,7 @@ def assign_beats(sentences, modern=False, stype=None):
             beats[i] = "stalk" if beats[i] != "stalk" else "walk"
     beats = limit_vista(beats, lambda i: "stalk" if (i + 1 >= n or beats[i - 1] != "stalk") else "walk", [x["text"].lower() for x in sentences])
     _tx = [x["text"].lower() for x in sentences]
-    return limit_aerial(limit_ambush(limit_breath(beats, _tx), _tx), _tx, stype)
+    return limit_entrance(limit_aerial(limit_ambush(limit_breath(beats, _tx), _tx), _tx, stype), _tx, stype)
 
 
 FOLK_STYLE = ("a warm, soft-spoken person telling a story out loud, naturally and conversationally, the way you would tell "
@@ -6385,6 +6402,12 @@ def build_main():
             else:
                 toon.chase_scene(out, sc["dur"], w, sh, story.get("prey", ""), cwd=WORK)
             sc["steps"] = []
+        elif sc["dur"] >= 2.8 and not sc.get("host") and i != hunt_at and not os.environ.get("NIGHTREEL_SAFE") and not any(x.get("entrance") for x in scenes[:i]) \
+                and 0 < i < len(scenes) - 1 and ENTRANCE_RX.search(sentences[sc["si"]].get("text", "")) and not re.search(RIVAL_RX, sentences[sc["si"]].get("text", "").lower()):
+            toon.entrance_scene(out, sc["dur"], w, sh, cwd=WORK)                       # it shows itself head-on: eyes in the fog, then it walks at the camera and roars
+            sc["steps"] = []
+            sc["entrance"] = True
+            log(f"Scene {i}: a cinematic entrance, because the sentence says it appears.")
         elif sc["dur"] >= 2.6 and not sc.get("host") and i != hunt_at and not os.environ.get("NIGHTREEL_SAFE") \
                 and re.search(RIVAL_RX, (sentences[sc["si"]].get("text", "") + " " + sentences[sc["si"]].get("image", "")).lower()):
             _pool = [x for x in RIVAL_ANIMALS if x not in (a, b)]
