@@ -10068,7 +10068,10 @@ def _world_frame_cinema(self, cam, t):
         A = _cin_assets(self)      # (also swaps in the hazed hills before the first frame is drawn)
     im = _world_frame0(self, cam, t)
     if CINEMA.get("dof") and CINEMA["on"] and not getattr(self, "no_cinema", False):
-        im = im.filter(ImageFilter.GaussianBlur(CINEMA["dof"]))    # soft background, sharp creature
+        if _is_hr(im):                                              # big frame: blur a half-size copy (same look, much faster)
+            im = _hr_reg(_raw(_fblur, im, CINEMA["dof"] * RSF[0], 2.0))
+        else:
+            im = im.filter(ImageFilter.GaussianBlur(CINEMA["dof"]))    # soft background, sharp creature
     if CINEMA["on"] and not getattr(self, "no_cinema", False):
         if A.get("glow") is not None and self.st.get("sun") not in (None, "eclipse", "two", "planet", "hole"):
             im = im.convert("RGBA")
@@ -10160,6 +10163,15 @@ def _shift(a, dx, dy):
     return out
 
 
+def _fblur(im, r, lo=6):
+    """Gaussian blur; a wide soft blur is done on a half-size copy and scaled back, which looks the same and is about 4x cheaper."""
+    if r < lo or min(im.size) < 24:
+        return im.filter(ImageFilter.GaussianBlur(r))
+    w, h = im.size
+    sm = im.resize((max(w // 2, 1), max(h // 2, 1)), Image.BILINEAR).filter(ImageFilter.GaussianBlur(r / 2.0))
+    return sm.resize((w, h), Image.BILINEAR)
+
+
 def _lit_draw_creature(img_draw, sp, cx, gy, phase, facing=1, scale=None, st=None, focus=None):
     st = st or {}
     if not LIGHT["on"] or st.get("nolight") or st.get("noemerge") or not hasattr(img_draw, "_image"):
@@ -10214,7 +10226,7 @@ def _lit_draw_creature(img_draw, sp, cx, gy, phase, facing=1, scale=None, st=Non
         _raw(wide.paste, sil, (extra, 0))
         a_ = (reach / sh_h) * (1 if dx0 > 0 else -1)            # row j of the shadow moves sideways by a_ * j
         wide = _raw(wide.transform, _psize(wide), Image.AFFINE, (1, a_, 0, 0, 1, 0), Image.BILINEAR)
-        wide = _raw(wide.filter, ImageFilter.GaussianBlur(max(4, 6 * s) * R))
+        wide = _raw(_fblur, wide, max(4, 6 * s) * R)
         wide = _raw(wide.point, lambda v: int(v * (0.42 if sp["kind"] in ("bird", "float", "swim", "wraith") else 0.80)))
         if R != 1.0:
             _hr_reg(wide)
@@ -10226,7 +10238,7 @@ def _lit_draw_creature(img_draw, sp, cx, gy, phase, facing=1, scale=None, st=Non
         pad_ = int(90 * s)
         gl = Image.new("L", (int(520 * s) + 2 * pad_, int(130 * s) + 2 * pad_), 0)     # padded so the blur is never cut off
         ImageDraw.Draw(gl).ellipse((pad_, pad_, gl.width - pad_, gl.height - pad_), fill=58)
-        gl = gl.filter(ImageFilter.GaussianBlur(28 * s))
+        gl = _fblur(gl, 28 * s)
         base.paste(tuple(int(c) for c in ec[:3]), (int(cx + facing * 120 * s - gl.width / 2), int(gy - 40 * s - pad_)), gl)
     # --- shade the far side, rim the lit side ---
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
@@ -10249,7 +10261,7 @@ def _lit_draw_creature(img_draw, sp, cx, gy, phase, facing=1, scale=None, st=Non
     r = np.asarray(r, dtype=np.float32)[..., None] / 255.0
     C = 255 - (255 - C) * (1 - np.clip(r * 1.6, 0, 1) * (lc / 255.0))
     # a faint wide glow so the lit side reads as lit, not just outlined
-    wide = _raw(Image.fromarray((np.clip(lit_edge, 0, 1) * 255).astype(np.uint8), "L").filter, ImageFilter.GaussianBlur(7 * max(s, 0.6) * R))
+    wide = _raw(_fblur, Image.fromarray((np.clip(lit_edge, 0, 1) * 255).astype(np.uint8), "L"), 7 * max(s, 0.6) * R)
     wide = np.asarray(wide, dtype=np.float32)[..., None] / 255.0
     C = np.clip(C + wide * solid[..., None] * lc * 0.30, 0, 255)
     v = float(st.get("veil", sp.get("veil", 0.0)) or 0.0)

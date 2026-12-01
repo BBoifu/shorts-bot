@@ -3631,7 +3631,7 @@ PRE_TYPES["blight"] = ("In {ENV} one old, malnourished tree grows in soil that w
                         "The land has a new ruler. Name it and end with a question for viewers that fits this story."])
 PRE_BODIES.update({"quake": ("theropod",), "temple": ("dragon",), "blight": ("beast",)})
 PRE_CRACKS.update({"quake": False, "temple": False, "blight": False})
-PRE_ENVS = {"quake": ("jungle",), "temple": ("jungle", "desert", "waterfall"), "blight": ("swamp", "jungle")}
+PRE_ENVS = {"quake": ("jungle",), "temple": ("jungle", "desert", "waterfall"), "blight": ("swamp", "jungle"), "volcano": ("", "desert", "jungle", "swamp"), "meteor": ("", "desert", "jungle", "swamp", "waterfall"), "dragon": ("", "desert", "jungle", "waterfall")}
 PRE_BEAT_KIND = {"cave": "cave", "temple": "temple", "blight": "tree"}
 PRE_NEW_BEATS = ("habitat", "quake", "crack", "cave", "temple", "blight", "duel", "newking")
 PRE_LAST = {"quake": "newking", "temple": "newking", "blight": "newking"}
@@ -4096,6 +4096,8 @@ def ask_prehistoric(var):
     plot, stages, steps = PRE_TYPES[var["type"]]
     import toon
     pre_env = random.choice(PRE_ENVS.get(var["type"], ("",))) if var["type"] in PRE_ENVS else ""
+    if pre_env and "{ENV}" not in plot:            # the older stories get their setting added: the opening shows it, the rest stays the same
+        plot = plot + " The story takes place in {ENV}."
     if pre_env:                                    # this episode's own habitat: the backdrop of every scene and the words of the story agree
         plot = plot.replace("{ENV}", PRE_ENV_WORDS[pre_env])
         steps = [x.replace("{ENV}", PRE_ENV_WORDS[pre_env]) for x in steps]
@@ -4532,9 +4534,11 @@ def assign_modern_beats(sentences, stype=None):
     return limit_vista(beats, lambda i: fill[i % len(fill)] if fill[i % len(fill)] != final else "hallway", [x["text"].lower() for x in sentences])
 
 
-def assign_pre_beats(n, stype):
+def assign_pre_beats(n, stype, env=""):
     """Prehistoric stories follow a fixed order of scenes, spread evenly over however many sentences came back."""
     stages = PRE_TYPES[stype][1]
+    if env and stype in ("volcano", "meteor", "dragon"):      # the opening shows this story's own habitat instead of the same valley every time
+        stages = ["habitat" if x == "valley" else x for x in stages]
     beats = [stages[min(len(stages) - 1, int(i * len(stages) / n))] for i in range(n)]
     if stype != "river":
         beats[-1] = PRE_LAST.get(stype, "reign")
@@ -4575,9 +4579,9 @@ def frame_line(s):
     return s.get("speaker", "narrator") == "narrator" and (bool(s.get("frame")) or bool(FRAME_RE.match(s["text"].strip().lower())))
 
 
-def assign_beats(sentences, modern=False, stype=None):
+def assign_beats(sentences, modern=False, stype=None, env=""):
     if stype in PRE_TYPES:
-        return assign_pre_beats(len(sentences), stype)
+        return assign_pre_beats(len(sentences), stype, env)
     if modern:
         return assign_modern_beats(sentences, stype)
     n = len(sentences)
@@ -5619,7 +5623,7 @@ def build_folk_main(plan):
     fmt = story.get("format")
     modern = fmt in ("modern", "prehistoric")
     toon.EMERGE["seen"] = False  # the first time the monster shows up it fades in slowly, eyes first
-    beats = assign_beats(sentences, modern, story.get("story_type"))
+    beats = assign_beats(sentences, modern, story.get("story_type"), story.get("pre_env", ""))
     log(("Modern indoor story. " if fmt == "modern" else "Prehistoric story. " if fmt == "prehistoric" else "") + "Beats: " + ", ".join(beats))
     n = len(sentences)
     words, durs = None, None
@@ -6148,7 +6152,7 @@ def plan_scene_entry(plan, series, episode):
         st = plan["story"]
         if series == "folklore":
             fmt = st.get("format")
-            beats = assign_beats(st["sentences"], fmt in ("modern", "prehistoric"), st.get("story_type"))
+            beats = assign_beats(st["sentences"], fmt in ("modern", "prehistoric"), st.get("story_type"), st.get("pre_env", ""))
         else:
             beats = list(hybrid_kinds()) + [x.get("action") for x in st["sentences"] if x.get("action")]
         return scene_entry(series, episode, beats)
