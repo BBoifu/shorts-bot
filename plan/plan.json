@@ -1,300 +1,102 @@
 {
- "series": "hybrid",
- "key": "ant+gorilla@a planet with two suns",
- "a": "ant",
- "b": "gorilla",
- "place": [
-  "a planet with two suns",
-  "an alien plain under two glowing suns",
-  "sci-fi ambience drone",
-  "warm light from two suns",
-  "warm"
- ],
+ "series": "folklore",
+ "key": "folk:wolf:Kara B\u00f6cek|swarm|neighbour|crimson|Anatolia, Turkey|redsky",
+ "episode": 43,
  "story": {
-  "title": "What If an Ant Met a Gorilla?",
-  "creature_name": "Goliath Ant-Ape",
-  "prey": "silicon beetle",
-  "signature_move": "It hoists the heavy silicon beetle with its massive gorilla arms while its segmented mandibles snap shut.",
-  "hybrid_look": "Its three-part segmented body bears a gorilla-shaped head with ant eyes, long knuckle-walking arms brushing the ground, a swollen ant rear, quills along the back, and glossy red-brown armour mixed with fur.",
+  "legend_name": "Kara B\u00f6cek",
+  "region": "Anatolia, Turkey",
+  "animal": "wolf",
+  "title": "Kara B\u00f6cek: The Insect Swarm",
+  "narrator": {
+   "gender": "male",
+   "persona": "old villager"
+  },
+  "hero": "farmer",
+  "people": "alone",
+  "monster": {
+   "body": "swarm",
+   "palette": "crimson",
+   "eyes": "gold",
+   "size": "medium",
+   "horn": "twin",
+   "spine": "none",
+   "eye_count": 2
+  },
   "sentences": [
    {
-    "text": "It whispers your final words right back before crushing your bones.",
-    "image": "a pale gold and rose dawn sky casting cold mist over twin horizons",
-    "action": "face",
+    "text": "Have you ever felt someone walking behind you when the night is silent?",
+    "beat": "walk",
+    "setting": "pathway",
+    "delivery": "hushed",
     "speaker": "narrator",
-    "frame": false
+    "frame": false,
+    "voice": ""
    },
    {
-    "text": "Meet the gorilla ant, an imaginary hybrid inheriting a segmented body and a swollen rear from the ant, plus a powerful gorilla head.",
-    "image": "rocky twin-sun valleys slowly warming in the early morning light",
-    "action": "walk",
+    "text": "The old tales say a human-shaped cloud of thousands of insects stalks the lonely roads after dusk.",
+    "beat": "omen",
+    "setting": "hills",
+    "delivery": "low",
     "speaker": "narrator",
-    "frame": false
+    "frame": false,
+    "voice": ""
    },
    {
-    "text": "As dual suns bake the cracked earth, it seeks shade beneath glowing salt pillars.",
-    "image": "towering salt pillars casting sharp shadows across a barren desert flat",
-    "action": "walkback",
+    "text": "I was there that night, breathing in the scent of burnt hair.",
+    "beat": "stalk",
+    "setting": "pathway",
+    "delivery": "trembling",
     "speaker": "narrator",
-    "frame": false
-   },
-   {
-    "text": "We should have turned back.",
-    "image": "cracked desert clay shimmering under the glare of twin morning stars",
-    "action": "turn",
     "frame": true,
-    "speaker": "narrator"
-   },
-   {
-    "text": "It spots a silicon beetle.",
-    "image": "sparse shrubs struggling to survive in a dry basin of red dust",
-    "action": "hunt",
-    "speaker": "narrator",
-    "frame": false
-   },
-   {
-    "text": "It hoists the heavy silicon beetle with its massive gorilla arms while its segmented mandibles snap shut.",
-    "image": "sun-bleached boulders surrounding a deep rocky trench filled with mist",
-    "action": "feed",
-    "speaker": "narrator",
-    "frame": false
+    "voice": ""
    },
    {
     "text": "Wait, WHAT?!",
+    "beat": "stalk",
+    "setting": "pathway",
+    "delivery": "urgent",
     "speaker": "host",
-    "image": "a dramatic view of a planet with two suns",
-    "action": "",
+    "voice": "host",
     "frame": false
    },
    {
-    "text": "It freezes completely when cold dew touches its quills, then repeats every sound until dawn breaks. What should I combine next? Tell me in the comments.",
-    "image": "mist-shrouded canyon edges catching the very first rays of dual sunlight",
-    "action": "footprints",
+    "text": "It mimicked my own voice from the rustling darkness ahead.",
+    "beat": "chase",
+    "setting": "forest",
+    "delivery": "whisper",
     "speaker": "narrator",
-    "frame": false
+    "frame": false,
+    "voice": ""
+   },
+   {
+    "text": "I turned and saw the hollow face with glowing gold eyes lunging forward.",
+    "beat": "attack",
+    "setting": "forest",
+    "delivery": "shout",
+    "speaker": "narrator",
+    "frame": false,
+    "voice": ""
+   },
+   {
+    "text": "Only a scattered swarm remained upon the empty path.",
+    "beat": "aftermath",
+    "setting": "pathway",
+    "delivery": "sorrow",
+    "speaker": "narrator",
+    "frame": false,
+    "voice": ""
+   },
+   {
+    "text": "Have you ever felt it walking behind you?",
+    "beat": "stalk",
+    "setting": "pathway",
+    "delivery": "hushed",
+    "speaker": "narrator",
+    "frame": false,
+    "voice": ""
    }
   ],
-  "format": "Survival documentary"
- },
- "episode": 47,
- "design": {
-  "hybrid": true,
-  "parents": [
-   "ant",
-   "gorilla"
-  ],
-  "dominant": "ant",
-  "secondary": "gorilla",
-  "dom_weight": 0.88,
-  "torso": [
-   "pear",
-   223.92021125360324,
-   125.39531830201783,
-   0.12
-  ],
-  "arch": 0.0,
-  "legs": [
-   "pillar",
-   2,
-   111.00460615822786,
-   33.85673594154481
-  ],
-  "foot": "bigpaw",
-  "gait": "knuckle",
-  "legs_from": "gorilla",
-  "arms": [
-   "ape",
-   336.53541491894487
-  ],
-  "head": {
-   "skull": [
-    58.24593055883618,
-    41.51476463794161
-   ],
-   "snout": [
-    "snout",
-    50.0,
-    42,
-    36,
-    0.0
-   ],
-   "teeth": "fangs",
-   "ears": [
-    "round",
-    18
-   ],
-   "eyes": "beady",
-   "brow": 0.3,
-   "extras": [
-    "mandibles",
-    "antennae",
-    "crown"
-   ],
-   "eyecol": [
-    20,
-    16,
-    16
-   ]
-  },
-  "neck": [
-   16.400289641955844,
-   0.065
-  ],
-  "neck_bow": 0.12,
-  "tail": "none",
-  "tail_len": 1.0655281408374815,
-  "wings": null,
-  "wingfly": false,
-  "shell": null,
-  "dorsal": [
-   "quills"
-  ],
-  "skin": "chitin",
-  "skin2": "fur",
-  "pal": [
-   [
-    52,
-    32,
-    27
-   ],
-   [
-    28,
-    28,
-    34
-   ],
-   [
-    46,
-    28,
-    24
-   ]
-  ],
-  "pat": "plain",
-  "hover": 0,
-  "temper": "driven",
-  "glow": true,
-  "ribs": false,
-  "cracks": false,
-  "strike": "snap",
-  "mutations": [],
-  "stance": "four",
-  "sig": [
-   "quills",
-   "a prominent quills"
-  ],
-  "sigscale": {
-   "quills": 1.3
-  },
-  "donors": {
-   "body": "ant",
-   "legs": "gorilla",
-   "arms": "gorilla",
-   "head": "gorilla",
-   "face": "ant",
-   "mouth": "gorilla",
-   "tail": "ant",
-   "skin": "ant",
-   "palette": [
-    "ant",
-    "gorilla"
-   ]
-  },
-  "flies": false,
-  "words": {},
-  "name": "ant-gorilla",
-  "fingerprint": {
-   "prof": "pear",
-   "pitch": 0,
-   "L": 1,
-   "H": 2,
-   "legs": "pillar",
-   "nlegs": 2,
-   "legh": 2,
-   "neck": 0,
-   "snout": "snout",
-   "snoutl": 1,
-   "teeth": "fangs",
-   "ears": "round",
-   "eyes": "beady",
-   "tail": "none",
-   "wings": "none",
-   "shell": "none",
-   "dorsal": "quills",
-   "skin": "chitin",
-   "skin2": "fur",
-   "pat": "plain",
-   "hue": 0,
-   "light": 0,
-   "gait": "knuckle",
-   "hover": false,
-   "arms": "ape",
-   "extras": "antennae+crown+mandibles"
-  },
-  "fp_distance": 99.0,
-  "attempt": 0
- },
- "profile": {
-  "hybrid_name": "ant-gorilla",
-  "parent_a": "ant",
-  "parent_b": "gorilla",
-  "dominant_parent": "ant",
-  "dominant": [
-   "ant body structure"
-  ],
-  "secondary": [
-   "ant eyes and face details",
-   "ant tail"
-  ],
-  "proportions": "pear torso, 223x125, horizontal posture, neck 16, legs pillar x2",
-  "head": "a gorilla-shaped head and the ant's eyes",
-  "limbs": "pillar x2, ape arms",
-  "texture": "chitin body, fur limbs and tail",
-  "colour": {
-   "main": [
-    52,
-    32,
-    27
-   ],
-   "accent": [
-    28,
-    28,
-    34
-   ],
-   "belly": [
-    46,
-    28,
-    24
-   ],
-   "pattern": "plain"
-  },
-  "silhouette": "pear-none-quills",
-  "locomotion": "knuckle-walks, swinging its great arms",
-  "gait": "knuckle",
-  "hovers": false,
-  "signature_ability": "snap",
-  "temperament": "driven",
-  "signature_feature": "a prominent quills",
-  "summary": [
-   "a three-part segmented body (from the ant)",
-   "a gorilla-shaped head and the ant's eyes",
-   "arms so long they brush the ground (from the gorilla)",
-   "long knuckle-walking arms",
-   "a swollen rear segment (from the ant)",
-   "a back with quills",
-   "glossy red-brown armour mixed with fur texture"
-  ]
- },
- "clips": [
-  {
-   "title": "Clip 1 - the reveal (plays when the hybrid first appears)",
-   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. A massive imaginary hybrid creature steps out and walks toward the camera in a planet with two suns: an alien plain under two glowing suns. Its three-part segmented body bears a gorilla-shaped head with ant eyes, long knuckle-walking arms brushing the ground, a swollen ant rear, quills along the back, and glossy red-brown armour mixed with fur. It is menacing and dominant."
-  },
-  {
-   "title": "Clip 2 - the signature move on its prey (plays in the middle of the story)",
-   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. In an alien plain under two glowing suns, the same hybrid creature goes after silicon beetle. It hoists the heavy silicon beetle with its massive gorilla arms while its segmented mandibles snap shut.. Fast, powerful movement, camera follows the action. Its three-part segmented body bears a gorilla-shaped head with ant eyes, long knuckle-walking arms brushing the ground, a swollen ant rear, quills along the back, and glossy red-brown armour mixed with fur."
-  },
-  {
-   "title": "Clip 3 - the close-up (plays at the end)",
-   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. Extreme close-up of the same hybrid creature's face, glowing eyes, snarling and breathing heavily, wind and dust moving around it. Its three-part segmented body bears a gorilla-shaped head with ant eyes, long knuckle-walking arms brushing the ground, a swollen ant rear, quills along the back, and glossy red-brown armour mixed with fur."
-  }
- ]
+  "story_type": "neighbour",
+  "origin": "redsky"
+ }
 }
