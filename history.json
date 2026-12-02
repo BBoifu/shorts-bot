@@ -91,6 +91,7 @@
  "folk:wolf:Kara B\u00f6cek|swarm|neighbour|crimson|Anatolia, Turkey|redsky",
  "cheetah+owl@a planet with two suns",
  "folk:crocodile:The Cinder Chorus|theropod|volcano|rust|Late Cretaceous, volcanic basin|",
+ "camel+penguin@a swamp full of toxic mud",
  "scenes|hybrid|38|turn,pov,loom,shoulder,face,feed,walk,face,turn,hunt,walkback,footprints",
  "scenes|folklore|34|valley,valley,valley,erupt,erupt,birth,birth,clash,reign",
  "scenes|hybrid|39|pov,loom,shoulder,face,feed,turn,face,walk,hunt,turn,walkback,footprints,feed,turn",
@@ -113,6 +114,7 @@
  "scenes|folklore|43|walk,ambush,stalk,hosts,chase,hosts,aftermath,stalk",
  "scenes|hybrid|48|face,feed,turn,pov,loom,shoulder,hunt,walk,feed,face,turn,walkback,footprints",
  "scenes|folklore|44|valley,valley,valley,erupt,erupt,birth,birth,vista,clash,reign",
+ "scenes|hybrid|49|feed,turn,pov,loom,shoulder,face,walk,turn,face,hunt,footprints,feed",
  "track|40|{\"main_dinosaur\":\"Tyrannosaurus rex\",\"secondary_dinosaur\":\"Sauropod\",\"monster\":\"The Void Strider\",\"environment\":\"valley\",\"location\":\"impact crater\",\"conflict\":\"meteor shower brings new predator\",\"monster_intro\":\"rising from smoking crater\",\"reveal\":\"towering charcoal armor\",\"ending\":\"lingering question\",\"camera\":\"wide tracking shot\"}",
  "track|41|{\"main_dinosaur\":\"Spinosaurus\",\"secondary_dinosaur\":\"none\",\"monster\":\"The River Weaver\",\"environment\":\"wetland\",\"location\":\"prehistoric river\",\"conflict\":\"ambushed from the depths\",\"monster_intro\":\"massive shadow shifts beneath\",\"reveal\":\"horned head breaks surface\",\"ending\":\"question for viewers\",\"camera\":\"wide drone tracking\"}",
  "track|44|{\"main_dinosaur\":\"Tyrannosaurus rex\",\"secondary_dinosaur\":\"Sauropod\",\"monster\":\"The Cinder Chorus\",\"environment\":\"volcanic\",\"location\":\"volcanic basin\",\"conflict\":\"volcano births new apex\",\"monster_intro\":\"rising from molten crater\",\"reveal\":\"blooming motion silences king\",\"ending\":\"question for viewers\",\"camera\":\"wide cinematic pan\"}"
