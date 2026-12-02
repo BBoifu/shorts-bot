@@ -4204,6 +4204,8 @@ def door_scene(out, dur, world, sp, cwd=None):
     """THE BREAK-IN. The house from the front. Something stands at the door and KNOCKS (the door flexes, rings spread, dust falls, the window light
     flickers). It waits. It whispers that it knows someone is in there. Then the door bursts in: planks fly, the frame splinters, and the creature
     comes in slowly, bending low (or going down on all fours when it is too big) and scraping the frame, snapping the planks under it."""
+    if getattr(world, "head_on", False):
+        return doorfront_scene(out, dur, world, sp, cwd=cwd)
     S = 3.0
     HX, GY = 620.0, GROUND + 10
     w_, h_ = 130 * S, 150 * S
@@ -17756,6 +17758,104 @@ def river_scene(out, dur, world=None, sp=None, phase="rivdrone", a=0.0, b=1.0, c
 # ---------------------------------------------------------------- safe mode
 # make_short.py re-runs a crashed build with NIGHTREEL_SAFE=1 (then 2): the newer visual features are switched off and the proven, older drawing is used,
 # so a bug in a new feature can cost some polish but never the day's video.
+def doorfront_scene(out, dur, world, sp, cwd=None):
+    """THE BREAK-IN, HEAD-ON. The camera is low on the porch looking at the front door. Something knocks (the door flexes, dust shakes loose, the window light
+    flickers), waits, then the door bursts TOWARD the lens in a spray of planks. In the dark doorway two eyes open, and the creature walks straight at the camera,
+    scraping the splintered frame, growing with every step until it stands over the lens and roars."""
+    mx, GY = 540.0, GROUND + 60
+    world.push, world.shake = 0.0, 3.0
+    eye = _pre_eye(sp)
+    knocks = [dur * k for k in (0.08, 0.15, 0.22)]
+    tb, t_go, t_roar = 0.36, 0.46, 0.84
+    hits = knocks + [dur * tb, dur * (t_roar - 0.02)]
+    rnd = random.Random(9)
+    DW, DH = 330.0, 660.0
+    dl, dr, dtop = mx - DW / 2, mx + DW / 2, GY - DH
+    planks = [dict(x=dl + (i + 0.5) * DW / 6, vx=rnd.uniform(-420, 420), vy=rnd.uniform(-300, 60), vz=rnd.uniform(2.0, 4.2), vr=rnd.uniform(-6, 6)) for i in range(6)]
+    chips = [(rnd.uniform(dl, dr), rnd.uniform(dtop, GY - 30), rnd.uniform(-600, 600), rnd.uniform(-500, -60)) for _ in range(34)]
+
+    def paint(im, d, t, u, cam):
+        d.rectangle((0, 0, W, H), fill=(14, 12, 18, 255))
+        for y in range(0, int(GY), 38):                                           # the house wall: weathered siding
+            d.line((0, y, W, y), fill=(30, 26, 30, 255), width=3)
+            d.line((0, y + 4, W, y + 4), fill=(8, 6, 10, 150), width=2)
+        flick = 0.55 + 0.45 * math.sin(t * 9) * math.sin(t * 3.7)
+        for wx_ in (130, 950):                                                    # two dim windows either side, the light flickering
+            d.rectangle((wx_ - 90, dtop + 90, wx_ + 90, dtop + 360), fill=(6, 5, 8, 255))
+            d.rectangle((wx_ - 78, dtop + 102, wx_ + 78, dtop + 348), fill=(int(120 * flick), int(86 * flick), int(36 * flick), 255))
+            d.line((wx_, dtop + 102, wx_, dtop + 348), fill=(6, 5, 8, 255), width=8)
+            d.line((wx_ - 78, dtop + 225, wx_ + 78, dtop + 225), fill=(6, 5, 8, 255), width=8)
+        d.rectangle((0, GY, W, H), fill=(22, 16, 14, 255))                       # the porch boards run toward the lens
+        for i in range(-8, 9):
+            d.line((mx + i * 36, GY, mx + i * 190, H), fill=(8, 6, 6, 255), width=4)
+        for y in (GY + 40, GY + 120, GY + 260, GY + 470, GY + 740):
+            d.line((0, y, W, y), fill=(10, 8, 8, 255), width=3)
+        burst = u >= tb
+        kt = 0.0
+        for k_ in knocks:
+            if 0 < t - k_ < 0.4:
+                kt = max(kt, (1 - (t - k_) / 0.4))
+        flex = 14 * kt * math.sin((t - max(k_ for k_ in knocks if k_ <= t) if t >= knocks[0] else 0) * 50) if not burst and t >= knocks[0] else 0.0
+        d.rectangle((dl - 26, dtop - 26, dr + 26, GY), fill=(46, 32, 24, 255))        # the frame
+        if not burst:
+            d.rectangle((dl, dtop, dr, GY), fill=(92, 62, 40, 255))                  # the door itself
+            for i in range(1, 6):
+                d.line((dl + i * DW / 6 + flex * 0.3, dtop, dl + i * DW / 6 + flex * 0.3, GY), fill=(46, 30, 20, 255), width=3)
+            d.rectangle((dl + 18 + flex, dtop + 120, dr - 18 + flex, dtop + 270), outline=(60, 40, 26, 255), width=4)
+            d.ellipse((dr - 50 + flex, GY - 330, dr - 28 + flex, GY - 308), fill=(196, 160, 90, 255))
+            for k_ in knocks:                                                      # dust shaken from above the door and rings of the knock
+                a_ = t - k_
+                if 0 < a_ < 0.6:
+                    for q in range(10):
+                        d.ellipse((dl + q * 33 + 4, dtop - 20 + a_ * 380 + (q % 3) * 14, dl + q * 33 + 12, dtop - 12 + a_ * 380 + (q % 3) * 14), fill=(160, 150, 130, int(150 * (1 - a_ / 0.6))))
+                if 0 < a_ < 0.3:
+                    r_ = 40 + a_ * 500
+                    d.ellipse((mx - r_, GY - 330 - r_ * 0.6, mx + r_, GY - 330 + r_ * 0.6), outline=(210, 190, 150, int(120 * (1 - a_ / 0.3))), width=4)
+            gap = 0.5 + 0.5 * math.sin(t * 5)                                       # a thin line of red light under the door
+            d.rectangle((dl, GY - 5, dr, GY), fill=(200, 60, 40, int(40 + 90 * gap)))
+        else:
+            d.rectangle((dl, dtop, dr, GY), fill=(5, 4, 7, 255))                     # the dark doorway
+            d.ellipse((dl - 80, GY - DH * 0.8, dr + 80, GY + 40), fill=(255, 150, 70, 34))
+            a_b = t - dur * tb
+            for p in planks:                                                         # the door explodes toward the lens: planks come at the camera
+                z = 1.0 + p["vz"] * a_b
+                px = mx + (p["x"] - mx) * z + p["vx"] * a_b
+                py = (dtop + GY) / 2 + p["vy"] * a_b + 500 * a_b * a_b
+                if -200 < px < W + 200 and py < H + 400 and a_b < 1.2:
+                    _plank(d, px, py, DH * 0.55 * z, DW / 6 * z, p["vr"] * a_b + 1.2 + p["x"] * 0.002)
+            for (cx0, cy0, vx, vy) in chips:
+                if a_b < 1.0:
+                    d.ellipse((cx0 + vx * a_b - 5, cy0 + vy * a_b + 700 * a_b * a_b - 5, cx0 + vx * a_b + 5, cy0 + vy * a_b + 700 * a_b * a_b + 5), fill=(150, 110, 70, int(230 * (1 - a_b))))
+            if 0 < a_b < 0.18:
+                d.rectangle((0, 0, W, H), fill=(255, 226, 190, int(150 * (1 - a_b / 0.18))))
+            if u < t_go:                                                             # two eyes open in the dark doorway
+                e_a = _smooth((u - tb - 0.03) / 0.05)
+                for ex in (-34, 34):
+                    d.ellipse((mx + ex - 13, GY - 330 - 9, mx + ex + 13, GY - 330 + 9), fill=eye + (int(240 * e_a),))
+                    d.ellipse((mx + ex - 30, GY - 330 - 22, mx + ex + 30, GY - 330 + 22), fill=eye + (int(60 * e_a),))
+            if u > t_go:
+                k = _smooth((u - t_go) / (t_roar - t_go))
+                s = 0.30 + 1.65 * k ** 1.2
+                gy = GY - 10 + (H - 110 - GY + 10) * k ** 1.4
+                roar = _smooth((u - t_roar) / 0.1)
+                _front_beast(d, mx + 6 * math.sin(t * 2.6), gy, s, sp, t, roar, 0.3 + 0.7 * _smooth(k * 1.5), rim=(255, 190, 120))
+                if s < 1.0:                                                          # it scrapes the splintered frame as it squeezes through
+                    for sd in (-1, 1):
+                        xx = dl - 26 if sd < 0 else dr + 26
+                        d.polygon([(xx, dtop - 26), (xx + sd * 34, dtop + 100), (xx + sd * 10, dtop + 220), (xx + sd * 40, dtop + 380), (xx, GY)], fill=(46, 32, 24, 255))
+                        d.polygon([(xx, dtop - 26), (xx - sd * 4, GY), (xx - sd * 18, GY - 80), (xx - sd * 6, dtop + 200)], fill=(88, 62, 40, 255))
+                if k > 0.1 and k < 0.9:
+                    for sd in (-1, 1):
+                        _dust(d, mx + sd * 240 * s, min(gy, H - 80), (u * 4 + (sd > 0) * 0.5) % 1.0, seed=3, size=1.2)
+        if burst and u > t_roar:                                                      # the roar: shock rings
+            rr = 300 + 900 * ((u * 5) % 1.0)
+            d.ellipse((mx - rr, H * 0.52 - rr * 0.6, mx + rr, H * 0.52 + rr * 0.6), outline=(255, 230, 200, int(120 * (1 - (u * 5) % 1.0))), width=6)
+        dim(im, 30)
+    write_video(out, dur, paint, world, cwd, cam_dir=0)
+    return {"hits": hits}
+
+
+
 if os.environ.get("NIGHTREEL_SAFE"):
     for _d in (RIG, REAL, BIRD_REAL, BUG_REAL, TIMEWARP, HEAD_GUARD, WEIGHT, SKIN, FUR, HOOK_GLITCH, FORM, MUTATE, SCARY, MUSCLE, STANCE):
         _d["on"] = False

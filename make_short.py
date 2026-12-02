@@ -5889,6 +5889,8 @@ def build_folk_main(plan):
                 toon.JUMP_CUT[0] = JUMP_FRAC[j]
             if beat == "chase":
                 toon.CHASE_STYLE["next"] = pick_chase_style(sentences[i].get("text", ""))
+            if beat == "door":
+                w.head_on = (sum(map(ord, str(story.get("title") or story.get("legend_name") or story.get("animal") or "x"))) + j) % 2 == 1    # half the break-ins come at the camera head-on
             hits[j] = getattr(toon, SCENE_NAME.get(beat, beat) + "_scene")(out, dur, w, cur, cwd=WORK).get("hits", [])
             toon.JUMP_CUT[0] = None
         elif beat == "attack":
@@ -5923,6 +5925,8 @@ def build_folk_main(plan):
         elif beat in SCENE_FUNCS and not (i == 0 or last):
             if beat == "chase":
                 toon.CHASE_STYLE["next"] = pick_chase_style(sentences[i].get("text", ""))
+            if beat == "door":
+                w.head_on = (sum(map(ord, str(story.get("title") or story.get("legend_name") or story.get("animal") or "x"))) + j) % 2 == 1
             hits[j] = getattr(toon, SCENE_NAME.get(beat, beat) + "_scene")(out, dur, w, cur, cwd=WORK).get("hits", [])
         else:
             outro = (cur, min(1.6, dur * 0.6)) if last else None
