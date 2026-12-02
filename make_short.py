@@ -1138,7 +1138,7 @@ EDGE_BACKUPS = ("en-US-GuyNeural", "en-GB-RyanNeural", "en-US-ChristopherNeural"
 
 
 async def edge_voice(text, mp3_path, voice=None):
-    comm = edge_tts.Communicate(text, voice or EDGE_VOICE, rate="+0%", boundary="WordBoundary")
+    comm = edge_tts.Communicate(text, voice or EDGE_VOICE, rate="+8%", boundary="WordBoundary")
     words = []
     with open(mp3_path, "wb") as f:
         async for chunk in comm.stream():
@@ -1613,7 +1613,7 @@ DEEPEN = ""   # no artificial pitch change: the natural voice is kept as it is
 def voice_chain():
     """The one filter chain the narrator goes through: gentle compression so every word is clear, levelled to a steady -16 LUFS."""
     fmt = "aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=stereo"
-    return (f"aresample=44100,{DEEPEN}{fmt},highpass=f=70,bass=g=2.5:f=140,"
+    return (f"aresample=44100,{DEEPEN}{fmt},highpass=f=80,bass=g=0.5:f=140,"
             "acompressor=threshold=0.125:ratio=2.2:attack=10:release=160:makeup=1.5,"
             f"loudnorm=I=-16:TP=-2.5:LRA=7,aresample=44100,{fmt}")
 
@@ -4665,8 +4665,13 @@ DRAMATIC_STYLE = ("a deep, confident storyteller with real feeling, telling a fr
                   "never rushing, never racing to the end. Expressive rises and falls in pitch: genuine reactions, a catch of breath, "
                   "wonder turning to dread. The key word of the frightening line lands slowly and hard, with a beat of silence before "
                   "it, then a quiet, slow final line. Never flat, never monotone, no announcer sing-song, not a nature documentary")
-NARR_RATE = float(os.environ.get("NARRATION_RATE", "0.97"))      # the narration plays a touch SLOWER than the voice reads (it was 1.10, then 1.03: the owner still found it rushed on 29 Nov)
-NARRATOR_STYLE = DRAMATIC_STYLE if os.environ.get("VOICE_TONE", "dramatic") != "warm" else FOLK_STYLE
+NARR_RATE = float(os.environ.get("NARRATION_RATE", "1.06"))      # 2 Dec: the owner found the deep, slow narrator flat and wants the host's energy (it was 0.97 after 29 Nov)
+LIVELY_STYLE = ("an upbeat, bright, quick and very expressive young storyteller chatting with the audience, as if telling a friend an unbelievable story "
+                "face to face: lively and animated, big natural rises and falls in pitch, a smile in the voice, curious and a little thrilled, "
+                "real reactions, emphasis on the key words, a quick, natural pace with short breaths between sentences. When it turns frightening he "
+                "gets sharper, lower and more intense for a moment but never slow, never flat, never monotone, never deep and heavy, "
+                "not a nature documentary, not an announcer")
+NARRATOR_STYLE = {"dramatic": DRAMATIC_STYLE, "warm": FOLK_STYLE}.get(os.environ.get("VOICE_TONE", "lively"), LIVELY_STYLE)
 REVEAL_BEATS = ("hallway", "woods", "road", "jump", "birth", "loom", "vista", "curtain", "window", "giant", "tsunami", "ocean", "lake",
                 "lava", "erupt", "clash", "mirror", "lamp", "transform", "attack")
 
@@ -4685,7 +4690,7 @@ def paced_text(sentences, idx, beats=None):
 
 
 # a light touch only: a bit of warmth in the low-mids, a softer top end, gentle levelling. No pitch change, no echo.
-SCARY_CHAIN = ("aresample=44100,highpass=f=60,equalizer=f=140:t=q:w=1:g=3.5,equalizer=f=190:t=q:w=1:g=1.5,equalizer=f=3800:t=q:w=1.2:g=-1.5,"
+SCARY_CHAIN = ("aresample=44100,highpass=f=60,equalizer=f=140:t=q:w=1:g=0.5,equalizer=f=3800:t=q:w=1.2:g=1.5,"
                "acompressor=threshold=-22dB:ratio=2:attack=15:release=250:makeup=1.5,loudnorm=I=-19:TP=-2:LRA=11,"
                "aformat=sample_fmts=s16:channel_layouts=mono")
 
@@ -4704,7 +4709,7 @@ DELIVERY = {
     "awe": ("wide-eyed wonder tipping into dread", 1.0, 0.96, 0.0, 0),
     "dread": ("a cold, sinking dread, almost a gasp", -0.5, 0.94, -1.0, 0),
 }
-MALE_VOICES = ["Charon", "Orus", "Algenib", "Enceladus", "Fenrir"]
+MALE_VOICES = ["Puck", "Charon", "Orus", "Algenib", "Enceladus", "Fenrir", "Sadachbia", "Achird", "Zubenelgenubi"]
 FEMALE_VOICES = ["Kore", "Gacrux", "Leda", "Aoede", "Sulafat"]
 EDGE_MALE = ["en-GB-RyanNeural", "en-US-GuyNeural", "en-US-AndrewNeural"]
 EDGE_FEMALE = ["en-US-AriaNeural", "en-US-JennyNeural", "en-GB-SoniaNeural"]

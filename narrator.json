@@ -1,16 +1,16 @@
 {
   "provider": "gemini",
-  "voice": "Charon",
+  "voice": "Puck",
   "fallback_voices": [
-    "Orus",
-    "Algenib",
-    "Enceladus"
+    "Sadachbia",
+    "Zubenelgenubi",
+    "Achird"
   ],
-  "edge_fallback_voice": "en-US-AndrewNeural",
+  "edge_fallback_voice": "en-US-GuyNeural",
   "language": "en-US",
-  "speaking_rate": 1.01,
+  "speaking_rate": 1.06,
   "pitch_shift_semitones": 0,
-  "style": "energetic",
+  "style": "lively",
   "approved_by_listening": true,
-  "approved_note": "The owner approved the plain Gemini voice (Charon): NO artificial pitch-down. On 23 Nov 2026 the owner asked for a faster, livelier narrator with the same energy as the girl host: the style text is now brisk and expressive and the finished narration plays at x1.05 (NARRATION_RATE). The voice itself (Charon) is unchanged. Do not slow it down again without the owner's explicit request. On 26 Nov 2026 the owner found the pace a bit fast but said the expressions and the vibe are perfect: only the playback pace changed (x1.05 -> x1.01); the voice, the style text and the expressions are untouched."
+  "approved_note": "2 Dec 2026: the owner found Charon deep, slow and without expressions and asked for the energy of the girl host (Aoede), a narrator who talks to the audience while telling the story. Voice changed to Puck (upbeat), a lively conversational style, pace x1.06, and the bass boost was removed. NOT yet heard by the owner: if it is still not right, try GEMINI_VOICE=Sadachbia / Zubenelgenubi / Achird / Fenrir or NARRATION_RATE."
 }
