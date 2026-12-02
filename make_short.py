@@ -653,7 +653,7 @@ def ask_gemini(a, b, place_name, design_text="", fmt=None, strange=None):
     fname, fam, brief, middle = fmt
     brief, middle = brief.format(place=place_name, a=a, b=b), middle.format(place=place_name, a=a, b=b)
     acts = HYB_ACTIONS_ENC if fam == "enc" else HYB_ACTIONS_WILD
-    prompt = f"""You write narration for 40-second YouTube Shorts about IMAGINARY animal hybrids.
+    prompt = f"""You write narration for 45-second YouTube Shorts about IMAGINARY animal hybrids.
 
 Idea: a hybrid of a {a} and a {b}, living in {place_name}.
 STORY FORMAT: "{fname}". {brief} Tell THIS story, with a beginning, a rising problem and an ending, instead of just listing facts.
@@ -671,7 +671,9 @@ Return ONLY valid JSON, no markdown, in exactly this shape:
   ]
 }}
 
-Rules for "sentences" (6 to 8 items, 48 to 62 words in total (the voice reads about 1.6 words per second, so this makes a tight Short of about 35 seconds, and NEVER go over 70 words), plain spoken English, no emojis):
+Rules for "sentences" (8 to 10 items, 66 to 80 words in total (the voice reads about 1.6 words per second, so this makes a full Short of about 45 seconds, and NEVER go over 84 words), plain spoken English, no emojis):
+- STORY SHAPE (what makes it worth watching, never a list of facts): the hook, then CONTEXT (where it lives, what it is and what it hunts, so a stranger understands), then ESCALATION (three events, each worse than the last, each in a DIFFERENT place or situation, never the same walk twice: a sign it is near, it stalks, it strikes), then the TWIST (its surprising weakness, or something about it nobody expected), then the closing line. Every sentence says something new and moves the story forward.
+- Talk to the viewer like a friend telling an unbelievable story out loud: short, spoken sentences, and use "you" at least once ("Now picture this.", "You would never see it coming.").
 - Sentence 1: a short, shocking hook (under 14 words) about the most terrifying thing this creature does. {HOOK_RULE}
 - {LOOP_RULE}
 - {time_line()}
@@ -2722,6 +2724,19 @@ def choose_scene_place(i, text, base, a, b, used):
     if named and named not in pool:
         pool.insert(1, named)
     pick = named if named else None
+    if pick is None and base in toon.PLACES:        # the episode's own place carries the story: every other shot is the same land, a neighbouring part of it, never a far-away homeland
+        neigh = [q for q in NEIGHBOR_PLACES.get(base, ()) if q in toon.PLACES]
+        if not used or used[-1] != base or not neigh:
+            pick = base
+        else:
+            try:
+                ep_no = len(load_history())
+            except Exception:
+                ep_no = 0
+            recent = recent_locations()
+            base_order = list(neigh)
+            neigh.sort(key=lambda p: (used.count(p), recent.count(p), (base_order.index(p) + ep_no + i) % len(base_order)))
+            pick = neigh[0]
     if pick is None:
         cands = [p for p in pool if not used or p != used[-1]]
         counts = {p: used.count(p) for p in pool}
@@ -5460,7 +5475,7 @@ MIN_SHOT = 4.4  # a scene shorter than this is not split
 
 
 ABILITY_LOG, WALK_LOG, ANATOMY_LOG = [], [], []
-ANGLE_CYCLE = ("drift", "wide", "low", "wide", "high", "drift")      # the animal is the star: tighter shots come first, the wide one is only one in six
+ANGLE_CYCLE = ("drift", "wide", "low", "wide", "high", "close")      # the animal is the star: tighter shots come first; no angle ever repeats next to itself, even where the cycle wraps round
 CREATURE_BEATS = ("stalk", "walk", "chase", "omen", "village", "footprints", "aftermath")
 
 
@@ -5473,7 +5488,8 @@ def shot_angle(j, beat, sh, modern, n, i):
         return "wide"
     a = ANGLE_CYCLE[(j + MIX["offset"]) % len(ANGLE_CYCLE)]
     if a in ("low", "close") and beat not in CREATURE_BEATS:
-        a = "drift"
+        prev_a = ANGLE_CYCLE[(j - 1 + MIX["offset"]) % len(ANGLE_CYCLE)]
+        a = "drift" if prev_a not in ("drift", "low", "close") else "high"      # never the same angle as the neighbouring shot
     return a
 
 
@@ -6002,7 +6018,7 @@ def build_folk_main(plan):
 # A real run produced 78.6 s of speech for a 59 s Short: the end of the story was cut off. Now the spoken length is MEASURED after the voice
 # is made. A little too long: the voice is sped up (at most x1.2). Too long for that: the story is shortened (Gemini rewrites the same
 # sentences shorter, plan.json is updated) and the whole build runs again.
-MAX_SPEEDUP = 1.06          # the voice is never sped up by more than this (1.2 sounded rushed): a story that cannot fit is written again, shorter
+MAX_SPEEDUP = 1.12          # the voice is never sped up by more than this (1.2 sounded rushed): a story that cannot fit is written again, shorter
 SHORT_LIMIT_S = 58.0
 HYBRID_TAIL_S = 1.4          # silence after the last word in the hybrid series
 
@@ -6399,6 +6415,7 @@ def build_main():
     k = 0
     prev_shot = None
     vista_done = False
+    walk_n = 0
     arm_clock(total)                                                                          # the scenes share one time budget
     # the four opening clips (the two parents, the meeting, the hybrid) were drawn before the clock was armed, but they are part of the total:
     # without this the planner thinks 13 seconds more video are still to come and draws the last scenes in the emergency mode for nothing
@@ -6523,6 +6540,17 @@ def build_main():
                 shot_type = "walk"
             if shot_type == "vista" and (sc["dur"] < 3.4 or vista_done):
                 shot_type = "walk"
+            if shot_type in ("walk", "walkback"):      # the creature walking is only shown twice in a story: after that, other angles on the same creature
+                if walk_n >= 2:
+                    if re.search(r"\btracks?\b|footprint", stext.lower()) and sc["dur"] >= 2.4 and prev_shot != "footprints":
+                        shot_type = "footprints"
+                    else:
+                        _alts = [x for x in ("loom", "shoulder", "pov", "face") if x != prev_shot and (sc["dur"] >= 2.4 or x == "face")]
+                        if _alts:
+                            shot_type = _alts[(k + len(a)) % len(_alts)]
+                    WALK_LOG.append(("walk capped", i))
+                else:
+                    walk_n += 1
             prev_shot = shot_type
             if shot_type == "vista":
                 toon.vista_scene(out, sc["dur"], w, sh, finale="face", cwd=WORK)
