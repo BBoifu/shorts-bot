@@ -1,311 +1,112 @@
 {
- "series": "hybrid",
- "key": "elephant+wolf@a swamp full of toxic mud",
- "a": "elephant",
- "b": "wolf",
- "place": [
-  "a swamp full of toxic mud",
-  "a foggy swamp with bubbling green mud",
-  "swamp night ambience",
-  "murky greenish dim light and fog",
-  "green"
- ],
+ "series": "folklore",
+ "key": "folk:bull:The Obsidian Bull|dragon|lava|ash|Mount Rainier foothills, 7:05 PM|",
+ "episode": 47,
  "story": {
-  "title": "What If an Elephant and a Wolf Met in Toxic Mud?",
-  "creature_name": "Bog-Strider",
-  "prey": "giant salamander",
-  "signature_move": "It pins the slippery prey with its trunk before tearing the meal apart with wolf-like jaws.",
-  "hybrid_look": "A vast, grey, pillar-legged body with a wolf-shaped head, long knuckle-walking arms, a thick brush of a tail, a ridged back, and deeply wrinkled hide mixed with fur, lopes in a tireless trot.",
+  "legend_name": "The Obsidian Bull",
+  "region": "Mount Rainier foothills, 7:05 PM",
+  "time": "7:05",
+  "animal": "bull",
+  "title": "Why Did the Mountain Bellow at 7:05?",
+  "narrator": {
+   "gender": "male",
+   "persona": "a park ranger who watched the mountain wake"
+  },
+  "hero": "traveller",
+  "people": "alone",
+  "monster": {
+   "body": "dragon",
+   "palette": "ash",
+   "eyes": "orange",
+   "size": "huge",
+   "horn": null,
+   "spine": "long",
+   "eye_count": 2
+  },
   "sentences": [
    {
-    "text": "Every single step this beast takes instantly rusts metal and turns living hair snow white.",
-    "image": "a bubbling swamp of thick grey toxic mud under a pale crescent moon",
-    "action": "walk",
+    "text": "The dormant crater split wide open at exactly 7:05 while the sky bled a bruised purple over the timberline.",
+    "beat": "lava",
+    "delivery": "dread",
     "speaker": "narrator",
-    "frame": false
+    "frame": false,
+    "voice": ""
    },
    {
-    "text": "Meet the elephant-wolf, a terrifying imaginary hybrid born in this poisonous wasteland.",
-    "image": "dense twisted mangrove roots dripping with poisonous green slime in the dark",
-    "action": "turn",
+    "text": "My hiking partner and I were checking the seismic monitors when the ground began to pulse like a massive heart.",
+    "beat": "woods",
+    "delivery": "urgent",
     "speaker": "narrator",
-    "frame": false
+    "frame": false,
+    "voice": ""
    },
    {
-    "text": "You can hear the colossal titan hunting a giant salamander through the choking swamp fog.",
-    "image": "stagnant black water reflecting the dark silhouettes of skeletal dead trees",
-    "action": "hunt",
+    "text": "We should have turned back.",
+    "beat": "woods",
+    "delivery": "trembling",
     "speaker": "narrator",
-    "frame": false
+    "frame": false,
+    "voice": ""
    },
    {
-    "text": "Suddenly, a roaring monster far larger than itself crashes through the dark trees behind it.",
-    "image": "massive towering jungle canopy blocking out the pale moonlight completely",
-    "action": "face",
+    "text": "A jagged silhouette with burning orange eyes dragged its ash-colored dragon body out of the molten rock.",
+    "beat": "emerge",
+    "delivery": "hushed",
     "speaker": "narrator",
-    "frame": false
+    "frame": false,
+    "voice": ""
    },
    {
-    "text": "It tries to block the charging terror with its heavy pillar legs, but the ground gives way!",
-    "image": "crumbling mud banks sliding into a deep abyss of bubbling toxic sludge",
-    "action": "walkback",
+    "text": "It paused, its chest heaving in slow rhythm to my own terrified heartbeat.",
+    "beat": "ridge",
+    "delivery": "calm",
     "speaker": "narrator",
+    "frame": false,
+    "voice": ""
+   },
+   {
+    "text": "Run.",
+    "beat": "woods",
+    "delivery": "shout",
+    "speaker": "person",
+    "voice": "man",
     "frame": false
    },
    {
-    "text": "We should have turned back before the nightmare caught up to us.",
-    "image": "jagged jagged rock pillars rising sharply from the murky toxic swamp",
-    "action": "",
-    "frame": true,
-    "speaker": "narrator"
-   },
-   {
-    "text": "Wait, WHAT?!",
-    "speaker": "host",
-    "image": "a dramatic view of a swamp full of toxic mud",
-    "action": "",
+    "text": "Run.",
+    "beat": "woods",
+    "delivery": "whisper",
+    "speaker": "mimic",
+    "voice": "man",
     "frame": false
    },
    {
-    "text": "Instead of fighting, it breaks into a tireless wolf trot and slips safely into the shadows.",
-    "image": "endless labyrinth of dark muddy tunnels beneath thick tangled root systems",
-    "action": "footprints",
+    "text": "It's me! Open the door!",
+    "beat": "woods",
+    "setting": null,
+    "delivery": "hushed",
+    "speaker": "mimic",
+    "voice": "man"
+   },
+   {
+    "text": "I watched the smoke swallow my friend whole before the colossal beast crested the ridge.",
+    "beat": "fly",
+    "delivery": "sorrow",
     "speaker": "narrator",
-    "frame": false
+    "frame": false,
+    "voice": ""
    },
    {
-    "text": "Its tragic flaw is that every drop of milk it touches sours instantly, rendering it unable to ever drink.",
-    "image": "cracked dry mud flats shimmering with toxic chemical runoff under the stars",
-    "action": "feed",
+    "text": "Would you have looked back when the crater split wide open at 7:05?",
+    "beat": "giant",
+    "delivery": "awe",
     "speaker": "narrator",
-    "frame": false
-   },
-   {
-    "text": "Every single step this beast takes instantly rusts metal and turns living hair snow white. What should I combine next? Tell me in the comments.",
-    "image": "steaming toxic geysers erupting violently in the pitch black wilderness",
-    "action": "walk",
-    "speaker": "narrator",
-    "frame": false
+    "frame": false,
+    "voice": ""
    }
   ],
-  "format": "The great escape"
- },
- "episode": 51,
- "design": {
-  "hybrid": true,
-  "parents": [
-   "elephant",
-   "wolf"
-  ],
-  "dominant": "wolf",
-  "secondary": "elephant",
-  "dom_weight": 0.62,
-  "torso": [
-   "barrel",
-   319.92960058208877,
-   179.1605763259697,
-   0.5
-  ],
-  "arch": 0.0,
-  "legs": [
-   "digi",
-   2,
-   260.9149709158912,
-   42.176888180320866
-  ],
-  "foot": "paw",
-  "gait": "trot",
-  "legs_from": "wolf",
-  "arms": [
-   "ape",
-   270.0
-  ],
-  "head": {
-   "skull": [
-    76.52799096137625,
-    52.47633665922944
-   ],
-   "snout": [
-    "trunk",
-    151.10056287379746,
-    30.220112574759494,
-    15.99888312781385,
-    0.0
-   ],
-   "teeth": "fangs",
-   "ears": [
-    "flap",
-    182.20950228899108
-   ],
-   "eyes": "round",
-   "brow": 0.18,
-   "extras": [
-    "tusks"
-   ],
-   "eyecol": [
-    235,
-    190,
-    60
-   ]
-  },
-  "neck": [
-   43.87251293840952,
-   0.26
-  ],
-  "neck_bow": 0.12,
-  "tail": "bushy",
-  "tail_len": 1.1213602333536896,
-  "wings": null,
-  "wingfly": false,
-  "shell": null,
-  "dorsal": [
-   "ridge"
-  ],
-  "skin": "wrinkled",
-  "skin2": "fur",
-  "pal": [
-   [
-    79,
-    81,
-    89
-   ],
-   [
-    110,
-    110,
-    122
-   ],
-   [
-    71,
-    72,
-    80
-   ]
-  ],
-  "pat": "mask",
-  "hover": 0,
-  "temper": "stoic",
-  "glow": true,
-  "ribs": false,
-  "cracks": false,
-  "strike": "claw",
-  "mutations": [],
-  "stance": "lean",
-  "sig": [
-   "ridge",
-   "a prominent ridge"
-  ],
-  "sigscale": {
-   "ridge": 1.3
-  },
-  "donors": {
-   "body": "elephant",
-   "legs": "wolf",
-   "head": "wolf",
-   "face": "elephant",
-   "mouth": "elephant",
-   "tail": "wolf",
-   "skin": "elephant",
-   "palette": [
-    "wolf",
-    "elephant"
-   ]
-  },
-  "flies": false,
-  "words": {},
-  "name": "elephant-wolf",
-  "fingerprint": {
-   "prof": "barrel",
-   "pitch": 1,
-   "L": 2,
-   "H": 3,
-   "legs": "digi",
-   "nlegs": 2,
-   "legh": 4,
-   "neck": 1,
-   "snout": "trunk",
-   "snoutl": 3,
-   "teeth": "fangs",
-   "ears": "flap",
-   "eyes": "round",
-   "tail": "bushy",
-   "wings": "none",
-   "shell": "none",
-   "dorsal": "ridge",
-   "skin": "wrinkled",
-   "skin2": "fur",
-   "pat": "mask",
-   "hue": -1,
-   "light": 1,
-   "gait": "trot",
-   "hover": false,
-   "arms": "ape",
-   "extras": "tusks"
-  },
-  "fp_distance": 99.0,
-  "attempt": 0
- },
- "profile": {
-  "hybrid_name": "elephant-wolf",
-  "parent_a": "elephant",
-  "parent_b": "wolf",
-  "dominant_parent": "wolf",
-  "dominant": [
-   "elephant body structure"
-  ],
-  "secondary": [
-   "elephant eyes and face details",
-   "wolf tail"
-  ],
-  "proportions": "barrel torso, 319x179, horizontal posture, neck 43, legs digi x2",
-  "head": "a wolf-shaped head with the elephant's mouth and the elephant's eyes",
-  "limbs": "digi x2, ape arms",
-  "texture": "wrinkled body, fur limbs and tail",
-  "colour": {
-   "main": [
-    79,
-    81,
-    89
-   ],
-   "accent": [
-    110,
-    110,
-    122
-   ],
-   "belly": [
-    71,
-    72,
-    80
-   ],
-   "pattern": "mask"
-  },
-  "silhouette": "barrel-bushy-ridge",
-  "locomotion": "lopes in a tireless trot",
-  "gait": "trot",
-  "hovers": false,
-  "signature_ability": "claw",
-  "temperament": "stoic",
-  "signature_feature": "a prominent ridge",
-  "summary": [
-   "a vast, grey, pillar-legged body (from the elephant)",
-   "a wolf-shaped head with the elephant's mouth and the elephant's eyes",
-   "long, tireless running legs (from the wolf)",
-   "long knuckle-walking arms",
-   "a thick brush of a tail (from the wolf)",
-   "a back with ridge",
-   "deeply wrinkled grey hide mixed with fur texture"
-  ]
- },
- "clips": [
-  {
-   "title": "Clip 1 - the reveal (plays when the hybrid first appears)",
-   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. A massive imaginary hybrid creature steps out and walks toward the camera in a swamp full of toxic mud: a foggy swamp with bubbling green mud. A vast, grey, pillar-legged body with a wolf-shaped head, long knuckle-walking arms, a thick brush of a tail, a ridged back, and deeply wrinkled hide mixed with fur, lopes in a tireless trot. It is menacing and dominant."
-  },
-  {
-   "title": "Clip 2 - the signature move on its prey (plays in the middle of the story)",
-   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. In a foggy swamp with bubbling green mud, the same hybrid creature goes after giant salamander. It pins the slippery prey with its trunk before tearing the meal apart with wolf-like jaws.. Fast, powerful movement, camera follows the action. A vast, grey, pillar-legged body with a wolf-shaped head, long knuckle-walking arms, a thick brush of a tail, a ridged back, and deeply wrinkled hide mixed with fur, lopes in a tireless trot."
-  },
-  {
-   "title": "Clip 3 - the close-up (plays at the end)",
-   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. Extreme close-up of the same hybrid creature's face, glowing eyes, snarling and breathing heavily, wind and dust moving around it. A vast, grey, pillar-legged body with a wolf-shaped head, long knuckle-walking arms, a thick brush of a tail, a ridged back, and deeply wrinkled hide mixed with fur, lopes in a tireless trot."
-  }
- ]
+  "story_type": "lava",
+  "format": "modern",
+  "origin": ""
+ }
 }
