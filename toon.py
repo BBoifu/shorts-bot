@@ -12486,7 +12486,7 @@ def quake_scene(out, dur, world, sp, cwd=None):
     return {"hits": hits}
 
 
-def _blob(cx, cy, rx, ry, rnd, n=30, rough=0.10, flat_y=None):
+def _rockblob(cx, cy, rx, ry, rnd, n=30, rough=0.10, flat_y=None):
     """A rounded, uneven rock outline (no sharp corners): points on an ellipse pushed in and out, then smoothed."""
     r = [1 + rnd.uniform(-rough, rough) for _ in range(n)]
     for _ in range(3):
@@ -12676,10 +12676,10 @@ def _origin_site(d, kind, mx, gy, t, env, glow, shake):
         d.polygon([(mx - 52, gy - 80), (mx + 52, gy - 80), (mx + 30, gy - 360), (mx - 30, gy - 360)], fill=(8, 4, 8, int(255 * min(1, glow * 1.3))))
         return mx - 52, gy - 360
     # --- a cave in a mossy, cracked, rounded mound of rock
-    mound = _blob(mx - 10, gy - 330, 600, 520, random.Random(4), 34, 0.07, flat_y=gy)
+    mound = _rockblob(mx - 10, gy - 330, 600, 520, random.Random(4), 34, 0.07, flat_y=gy)
     d.polygon(mound, fill=(64, 66, 58, 255))
-    d.polygon(_blob(mx - 70, gy - 420, 520, 400, random.Random(5), 34, 0.07, flat_y=gy), fill=(84, 86, 76, 255))        # lit, rounder upper mass
-    d.polygon(_blob(mx - 120, gy - 500, 400, 290, random.Random(6), 30, 0.08), fill=(104, 106, 92, 120))
+    d.polygon(_rockblob(mx - 70, gy - 420, 520, 400, random.Random(5), 34, 0.07, flat_y=gy), fill=(84, 86, 76, 255))        # lit, rounder upper mass
+    d.polygon(_rockblob(mx - 120, gy - 500, 400, 290, random.Random(6), 30, 0.08), fill=(104, 106, 92, 120))
     for j in range(10):                                                                                  # layered strata, curved not straight
         yy = gy - 80 - j * 62
         d.arc((mx - 560 + j * 14, yy - 70, mx + 540 - j * 14, yy + 70), 190, 350, fill=(48, 48, 42, 200), width=4)
@@ -12698,14 +12698,14 @@ def _origin_site(d, kind, mx, gy, t, env, glow, shake):
         px, py = mx - 10 + math.cos(a) * 560 * rr, gy - 330 + math.sin(a) * 480 * rr
         d.ellipse((px - 50, py - 24, px + 50, py + 24), fill=(34 + k % 3 * 8, 92 + k % 4 * 6, 46, 235))
     left, top = mx - 160, gy - 330
-    d.polygon(_blob(mx, gy - 160, 230, 260, random.Random(7), 24, 0.06, flat_y=gy + 10), fill=(34, 34, 30, 255))   # worn lip round the opening
-    d.polygon(_blob(mx, gy - 150, 190, 230, random.Random(8), 24, 0.05, flat_y=gy + 10), fill=(3, 3, 5, 255))     # the dark opening, rounded
+    d.polygon(_rockblob(mx, gy - 160, 230, 260, random.Random(7), 24, 0.06, flat_y=gy + 10), fill=(34, 34, 30, 255))   # worn lip round the opening
+    d.polygon(_rockblob(mx, gy - 150, 190, 230, random.Random(8), 24, 0.05, flat_y=gy + 10), fill=(3, 3, 5, 255))     # the dark opening, rounded
     for j in range(9):                                                                                   # roots and vines over the mouth
         vx = mx - 150 + j * 36
         d.line((vx, gy - 370, vx + 6 * math.sin(t * 1.2 + j), gy - 270 + (j % 3) * 40), fill=(32, 76, 40, 255), width=5)
     for k in range(7):                                                                                   # round boulders at the foot
         bx = mx - 520 + k * 170 + rnd.uniform(-30, 30)
-        d.polygon(_blob(bx, gy - 10, rnd.uniform(50, 90), rnd.uniform(34, 56), rnd, 18, 0.1, flat_y=gy + 6), fill=(70, 72, 64, 255))
+        d.polygon(_rockblob(bx, gy - 10, rnd.uniform(50, 90), rnd.uniform(34, 56), rnd, 18, 0.1, flat_y=gy + 6), fill=(70, 72, 64, 255))
         d.ellipse((bx - 40, gy - 50, bx + 20, gy - 26), fill=(40, 98, 50, 220))
     return mx - 190, gy - 380
 
@@ -13081,7 +13081,7 @@ def sleeper_scene(out, dur, world, sp, cwd=None):
                 for k in range(6):
                     _glyph(d, (j + k) % 7, x, 320 + k * 190, 20, (255, int(70 + 140 * (1 - wake)), 60, int(150 + 100 * math.sin(t * 6 + k + j) * wake)) if wake > 0.1 else (120, 232, 240, 120))
             else:
-                d.polygon(_blob(x, 520, 110, 520 + 40 * (j % 2), random.Random(j + 9), 20, 0.12), fill=(40, 42, 36, 255))
+                d.polygon(_rockblob(x, 520, 110, 520 + 40 * (j % 2), random.Random(j + 9), 20, 0.12), fill=(40, 42, 36, 255))
                 d.ellipse((x - 70, 260 + 30 * (j % 3), x + 40, 330 + 30 * (j % 3)), fill=(34, 86, 44, 220))
                 for k in range(3):
                     d.polygon([(x - 30 + k * 30, 120), (x - 10 + k * 30, 120), (x + 5 + k * 30, 120 + 160 + 40 * k)], fill=(52, 54, 46, 255))
