@@ -12364,7 +12364,31 @@ def chase_scene(out, dur, world, sp, prey_text="", cwd=None):
     return {"zoom_at": c[1], "lunge_at": leap_t, "land_at": c[4] + 0.8 * (c[5] - c[4]), "steps": steps, "impact_at": c[4] + 0.8 * (c[5] - c[4])}
 
 
-def rival_scene(out, dur, world, sp, rival, cwd=None):
+def _rival_react(out, dur, world, sp, rival, cwd, mode, zc, zr, GY):
+    """The hero REACTS to a bigger beast. mode 'fear': the rival looms huge and roars, ours flinches, crouches and backs away.
+    mode 'ready': ours plants its feet, lowers its head, steps forward and roars back; no fight yet, a stand-off."""
+    zr = min(zr * 1.25, zc * 1.9)
+    hits = [dur * 0.45]
+
+    def paint(im, d, t, u, cam):
+        k = _smooth(min(1.0, u * 1.25))
+        xr = 1330 - 680 * k + 6 * math.sin(t * 3)
+        roar_r = 0.15 + 0.85 * _smooth((u - 0.3) / 0.2) * (1 - 0.4 * _smooth((u - 0.8) / 0.2))
+        draw_creature(d, rival, xr, GY, t * STEP * 0.35, -1, zr, {"t": t, "moving": u < 0.7, "roar": roar_r, "headup": 0.4})
+        if mode == "fear":
+            xh = 420 - 190 * k                                   # ours backs away, low and shaking
+            st = {"t": t, "moving": u > 0.25, "crouch": 0.25 + 0.4 * k, "headup": -0.2}
+            draw_creature(d, sp, xh + 4 * math.sin(t * 30), GY, -t * STEP * 0.5, 1, zc * (1 - 0.06 * k), st)
+        else:
+            xh = 250 + 110 * k                                   # ours steps up, head low, then roars back
+            st = {"t": t, "moving": u < 0.5, "crouch": 0.3 * k, "headup": 0.3, "roar": _smooth((u - 0.45) / 0.15)}
+            draw_creature(d, sp, xh, GY, t * STEP * 0.3, 1, zc, st)
+        _dust(d, 640, GY - 4, u, seed=3, size=1.0)
+    write_video(out, dur, paint, world, cwd, cam_dir=0)
+    return {"hits": hits, "impact_at": hits[0]}
+
+
+def rival_scene(out, dur, world, sp, rival, cwd=None, mode="clash"):
     """A RIVAL appears: a second, bigger beast. They size each other up, circle, roar, then clash: a lunge, a spray of blood, the rival driven back."""
     zc = _fit_scale(sp, 430)[0]
     zr = min(_fit_scale(rival, 520)[0] * 1.12, zc * 1.5)
@@ -12372,6 +12396,8 @@ def rival_scene(out, dur, world, sp, rival, cwd=None):
     GY = GROUND + 20
     c = [dur * f for f in (0.0, 0.34, 0.58, 0.72, 1.0)]
     hits = [dur * 0.58, dur * 0.66]
+    if mode in ("fear", "ready"):
+        return _rival_react(out, dur, world, sp, rival, cwd, mode, zc, zr, GY)
 
     def paint(im, d, t, u, cam):
         if t < c[1]:                                             # 1 the rival walks in from the far side, ours turns to face it

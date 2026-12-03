@@ -574,7 +574,7 @@ def longest_b64(obj):
 
 
 # ---------------------------------------------------------------- writing
-RIVAL_RX = r"\b(rivals?|challenger|competitor|intruder|invader|foe|enemy|another (?:predator|beast|creature|hybrid)|a (?:bigger|larger|giant) (?:predator|beast|creature))\b"
+RIVAL_RX = r"\b(monsters?|behemoth|goliath|titan|colossus|(?:far|much|twice|three times) (?:larger|bigger|taller)|(?:larger|bigger|taller) than (?:itself|it|anything)|towered over|rivals?|challenger|competitor|intruder|invader|foe|enemy|another (?:predator|beast|creature|hybrid)|a (?:bigger|larger|giant) (?:predator|beast|creature))\b"
 DUSK_RX = r"\b(twilight|dusk|sunset|suns? set|setting sun|evening|dimm\w+|fading light|gloaming)\b"
 NIGHT_RX = r"\b(night|midnight|moonlight|moon|darkness|dark|nightfall|starlit)\b"
 DAWN_RX = r"\b(dawn|sunrise|daybreak|first light)\b"
@@ -603,6 +603,26 @@ def grade_scene(path, dur, text):
     except Exception as e_:
         log(f"Time-of-day colour pass skipped ({e_}).")
         return None
+
+
+FEAR_RX = re.compile(r"\b(froze|frozen|trembl\w+|shook|shiver\w*|fear\w*|afraid|terrif\w+|scared|flinch\w*|back(?:ed|ing)? (?:away|off)|retreat\w*|cower\w*|fled|flee\w*|hid|stepped back|too (?:big|large|strong))\b", re.I)
+READY_RX = re.compile(r"\b(stood (?:its|his|her)? ?ground|braced|growl\w*|snarl\w*|roar\w*|ready|faced|facing|refus\w+|unafraid|did not (?:flinch|back|run)|didn't (?:flinch|back|run)|squared up|challeng\w+|defian\w+)\b", re.I)
+CLASH_RX = re.compile(r"\b(clash\w*|lunged|bit|bite|slammed|crashed into|rammed|fought|fight\w*|tore|struck|charged|attack\w*|collid\w+)\b", re.I)
+
+
+def rival_mode(text, intro):
+    """How the hero meets the bigger beast: 'fear' (flinches and backs away), 'ready' (stands up to it), 'clash' (they fight).
+    Returns None when the sentence is not about meeting it (only used for the sentences right after the rival shows up)."""
+    brave = re.search(r"\b(not|n't|never|refus\w+|unafraid) (?:\w+ )?(?:flinch|back|run|fear|afraid|move)", text, re.I) or re.search(r"\b(unafraid|stood (?:its|his|her)? ?ground|braced|squared up|defian\w+)\b", text, re.I)
+    if CLASH_RX.search(text):
+        return "clash"
+    if brave:
+        return "ready"
+    if FEAR_RX.search(text):
+        return "fear"
+    if READY_RX.search(text):
+        return "ready"
+    return "ready" if intro else None
 
 
 RIVAL_ANIMALS = ("lion", "crocodile", "bear", "wolf", "gorilla", "scorpion", "rhino", "eagle")
@@ -6501,6 +6521,7 @@ def build_main():
             if sc_["ability"] or sc_["anatomy"]:
                 ABILITY_EXPECTED.append(i_)
     sh0 = sh
+    _rival_at, _rival_name = None, None
     for i, sc in enumerate(scenes):
         if sc["kind"] == "open":
             continue
@@ -6542,14 +6563,20 @@ def build_main():
             sc["steps"] = []
             sc["entrance"] = True
             log(f"Scene {i}: a cinematic entrance, because the sentence says it appears.")
-        elif sc["dur"] >= 2.6 and not sc.get("host") and i != hunt_at and not os.environ.get("NIGHTREEL_SAFE") \
-                and re.search(RIVAL_RX, (sentences[sc["si"]].get("text", "") + " " + sentences[sc["si"]].get("image", "")).lower()):
+        elif sc["dur"] >= 2.0 and not sc.get("host") and i != hunt_at and not os.environ.get("NIGHTREEL_SAFE") \
+                and (re.search(RIVAL_RX, (sentences[sc["si"]].get("text", "") + " " + sentences[sc["si"]].get("image", "")).lower())
+                     or (_rival_at is not None and i - _rival_at <= 2 and rival_mode(sentences[sc["si"]].get("text", ""), False))):
+            _txt = (sentences[sc["si"]].get("text", "") + " " + sentences[sc["si"]].get("image", "")).lower()
             _pool = [x for x in RIVAL_ANIMALS if x not in (a, b)]
-            _rv = _pool[len(a + b) % len(_pool)]                                            # a different, bigger beast, the same each time for this story
-            toon.rival_scene(out, sc["dur"], w, sh, toon.hybrid_spec_from(toon.design_hybrid(_rv, _pool[(len(a + b) + 3) % len(_pool)])), cwd=WORK)
+            _named = [x for x in RIVAL_ANIMALS + ("snake", "shark", "tiger", "dragon") if re.search(r"\b" + x + r"s?\b", _txt) and x not in (a, b)]
+            _rv = (_named[0] if _named else None) or _rival_name or _pool[len(a + b) % len(_pool)]     # the beast the sentence names, else one fixed beast for this story
+            _rival_name = _rv
+            _rm = rival_mode(sentences[sc["si"]].get("text", ""), bool(re.search(RIVAL_RX, _txt)))
+            toon.rival_scene(out, sc["dur"], w, sh, toon.hybrid_spec_from(toon.design_hybrid(_rv, _pool[(len(a + b) + 3) % len(_pool)])), cwd=WORK, mode=_rm)
             sc["steps"] = []
             sc["rival"] = True
-            log(f"Scene {i}: a rival ({_rv}-based) faces the hero because the sentence names one.")
+            _rival_at = i
+            log(f"Scene {i}: a rival ({_rv}-based) is on screen and the hero reacts ({_rm}) because the sentence says so.")
         elif sc.get("host"):                      # the two hosts by the fire, recalling what happened to them
             toon.HOST_SPEAKER = 1 if sentences[sc["si"]].get("speaker") == "host" else 0
             toon.hosts_scene(out, sc["dur"], w, sh, cwd=WORK)
