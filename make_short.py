@@ -3371,7 +3371,8 @@ STORY_TYPES = {
                  "hills, footprints, hide, stalk, attack"),
 }
 HOOK_RULE = ("The FIRST sentence is the most shocking moment of the story, said straight away (it may name the place or the legend): no weather, no 'It was a dark night', "
-             "no 'Long ago'. A viewer decides in two seconds, so it must make them need the next sentence.")
+             "no 'Long ago'. A viewer decides in two seconds, so it must make them need the next sentence: use a concrete number, a broken rule, or a detail that is wrong, "
+             "and never a general statement, a greeting, or the word 'legend' as the first word.")
 ARC_RULES = ("STORY SHAPE (this is what makes it worth watching, never a list of scary fragments): "
              "(1) HOOK: sentence 1 is shocking AND names the place or the legend in the same breath. "
              "(2) CONTEXT: sentences 2 and 3 say WHO is in danger (the hero, by role) and WHERE and WHEN, and the one rule or warning of this legend, in plain words, so a stranger understands it. "
@@ -3380,12 +3381,15 @@ ARC_RULES = ("STORY SHAPE (this is what makes it worth watching, never a list of
              "(5) END: one closing line that echoes the opening and leaves a chill. Every sentence must move the story forward and say something new; no filler, no vague one-word lines like 'It copied me.' without saying what or why.")
 LOOP_RULE = ("The LAST sentence must echo the key words of the FIRST sentence, so that when the video repeats, the end flows straight back into "
              "the start (for example start 'Never answer the knocking.' and end 'So never answer the knocking.').")
-HOOKS = ("Open with a rule: \"Never <do something> after midnight in <place>.\"",
-         "Open with a sound: a sound the listener should dread, repeated, for example \"Three knocks. Always three.\"",
-         "Open with a question: \"Have you ever felt someone <doing something> behind you?\"",
-         "Open with the old people's warning, for example \"In <place>, the elders say...\"",
-         "Open mid-action at the worst moment, for example \"The scratching stopped. Then the door opened.\"",
-         "Open in the classic form \"If <something> follows you at night in <place>... don't look back.\"")
+HOOKS = ("Open with a forbidden rule that sounds almost harmless: \"Never answer when <something> says your name in <place>.\"",
+         "Open with a number and a countdown: \"Eleven people went into <place>. Nobody counted the twelfth.\"",
+         "Open with a sound and a count: \"Three knocks. Always three. And tonight there was a fourth.\"",
+         "Open with a question aimed straight at the viewer: \"What would you do if the <thing> in your house was not yours?\"",
+         "Open mid-action at the worst moment: \"The scratching stopped. Then the door opened.\"",
+         "Open with a wrong detail: something that should be normal but is not: \"The dog stopped barking. It was looking at the ceiling.\"",
+         "Open with an impossible fact stated flatly: \"It has been seen in <place> every year since 1887. It has never aged.\"",
+         "Open with a confession in the first person: \"I should never have looked back. Neither should you.\"",
+         "Open with a challenge: \"Watch the <place> in the background of this video. Something moves.\"")
 ENDINGS = ("a tragic ending: the victim is simply never seen again",
            "a narrow escape: someone survives, but is changed by what they saw",
            "a twist: it turns out the narrator, or the one who was saved, is the creature",
@@ -3780,7 +3784,7 @@ def folk_variety(history):
         if pool_:
             fresh = [b for b in pool_ if b not in recent("body", 2)] or list(pool_)
             bodies, strange_body = [cycle_pick(fresh, n_ep, 11)], True
-    return {"format": fmt, "origin": random.choice(origins), "type": stype, "hook": random.choice(HOOKS), "ending": random.choice(ENDINGS),
+    return {"format": fmt, "origin": random.choice(origins), "type": stype, "hook": cycle_pick(HOOKS, n_ep, 21), "ending": cycle_pick(ENDINGS, n_ep, 23),
             "bodies": bodies, "palettes": palettes, "region": random.choice(regions),
             "legends": [p["legend"] for p in past if p["legend"]],
             "strange": strange_pack(n_ep), "strange_body": strange_body}
