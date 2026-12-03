@@ -17856,6 +17856,305 @@ def doorfront_scene(out, dur, world, sp, cwd=None):
 
 
 
+# ====================================================================== SIZE COMPARISON
+def sizecomp_scene(out, dur, world, sp, cwd=None):
+    """HOW BIG IS IT? A measuring wall: a human, then a bus, then the creature rises next to them with a stomp, and the ruler lines run from the top of each
+    shape across to the creature. Labels show the heights."""
+    world.no_cinema = True                                   # this scene paints its whole picture itself: no haze, no foreground grass
+    world.push, world.shake = 0.0, 0.0
+    world.no_fg = True
+    bb = sp.get("bbox") or (-260.0, -800.0, 360.0, 0.0)
+    zc0, front, back_, s0 = _fit_scale(sp, 1000)
+    want_h = 780.0
+    hh_unit = max(-bb[1] * s0, 200.0)
+    zc = _clip(want_h / hh_unit, 0.3, 1.3)
+    size_m = _clip(2.8 * sp.get("scale", 1.0) * 1.6 + (len(str(sp.get("kind", ""))) % 3) * 0.4, 2.8, 8.0)
+    size_m = float(getattr(world, "size_m", None) or round(size_m, 1))
+    P = want_h / size_m                                   # pixels per metre
+    GY = GROUND + 120
+    hits = [dur * 0.62]
+    cx_c = 830.0
+
+    def silhouette(d, kind, x, gy, a):
+        col = (150, 190, 210, int(235 * a)); ol = (230, 244, 250, int(255 * a))
+        if kind == "human":
+            h = 1.75 * P
+            d.ellipse((x - h * 0.07, gy - h, x + h * 0.07, gy - h * 0.86), fill=col, outline=ol, width=3)
+            d.polygon([(x - h * 0.17, gy - h * 0.84), (x + h * 0.17, gy - h * 0.84), (x + h * 0.14, gy - h * 0.46), (x + h * 0.11, gy), (x + h * 0.01, gy), (x, gy - h * 0.40),
+                       (x - h * 0.01, gy), (x - h * 0.11, gy), (x - h * 0.14, gy - h * 0.46)], fill=col, outline=ol)
+            return h
+        h, w_ = 3.2 * P, 2.5 * P                           # a bus seen from the front
+        d.rounded_rectangle((x - w_ / 2, gy - h, x + w_ / 2, gy - h * 0.1), 18, fill=col, outline=ol, width=3)
+        d.rectangle((x - w_ * 0.4, gy - h * 0.92, x + w_ * 0.4, gy - h * 0.55), fill=(20, 40, 56, int(230 * a)))
+        for sx in (-0.3, 0.3):
+            d.ellipse((x + sx * w_ - 14, gy - h * 0.36, x + sx * w_ + 14, gy - h * 0.36 + 28), fill=(255, 236, 160, int(230 * a)))
+        d.rectangle((x - w_ * 0.42, gy - h * 0.1, x - w_ * 0.28, gy), fill=ol); d.rectangle((x + w_ * 0.28, gy - h * 0.1, x + w_ * 0.42, gy), fill=ol)
+        return h
+
+    def paint(im, d, t, u, cam):
+        d.rectangle((0, 0, W, H), fill=(8, 14, 24, 255))
+        for gx in range(0, W, 90):
+            d.line((gx, 0, gx, H), fill=(40, 70, 96, 40), width=2)
+        for gy_ in range(int(GY) % 90, H, 90):
+            d.line((0, gy_, W, gy_), fill=(40, 70, 96, 40), width=2)
+        d.rectangle((0, GY, W, H), fill=(14, 26, 40, 255))
+        d.line((0, GY, W, GY), fill=(120, 200, 230, 255), width=4)
+        d.text((W // 2, 330), "HOW  BIG  IS  IT?", font=_font(54), fill=(190, 230, 245, int(255 * _smooth(u / 0.1))), anchor="mm")
+        for m in range(0, int(size_m) + 1):               # the ruler down the left edge
+            yy = GY - m * P
+            d.line((24, yy, 72 if m % 2 == 0 else 52, yy), fill=(160, 220, 240, 220), width=3)
+            if m % 2 == 0 and yy > 120:
+                d.text((84, yy), f"{m} m", font=_font(30), fill=(160, 220, 240, 220), anchor="lm")
+        a1 = _smooth((u - 0.05) / 0.12); a2 = _smooth((u - 0.2) / 0.12)
+        hs = []
+        if a1 > 0:
+            h_ = silhouette(d, "human", 150, GY, a1); hs.append((h_, "HUMAN", "1.8 m", a1))
+        if a2 > 0:
+            h_ = silhouette(d, "bus", 400, GY + 0, a2); hs.append((h_, "BUS", "3.2 m", a2))
+        rise = _smooth((u - 0.42) / 0.2)
+        if rise > 0:
+            lay = Image.new("RGBA", im.size, (0, 0, 0, 0)); ld = ImageDraw.Draw(lay, "RGBA")
+            yoff = (1 - rise) * 1100
+            draw_creature(ld, sp, cx_c, GY + 30 + yoff, t * STEP * 0.1, -1, zc, {"t": t, "moving": False, "roar": 0.0})
+            im.paste(lay, (0, 0), lay)
+            d = ImageDraw.Draw(im, "RGBA")
+        for (h_, nm, lab, a_) in hs:                      # ruler lines from the top of each shape across to the creature
+            yy = GY - h_
+            for xx in range(int(620 if nm == "BUS" else 260), int(W - 40), 36):
+                d.line((xx, yy, xx + 18, yy), fill=(255, 210, 120, int(150 * a_ * (0.3 + 0.7 * rise))), width=3)
+            lx_ = 150 if nm == "HUMAN" else 400
+            d.text((lx_, GY + 60), nm, font=_font(32), fill=(220, 240, 250, int(255 * a_)), anchor="mm")
+            d.text((lx_, GY + 100), lab, font=_font(32), fill=(160, 220, 240, int(255 * a_)), anchor="mm")
+        if rise > 0.9:
+            top = GY - want_h
+            d.line((1040, top, 1040, GY), fill=(255, 90, 70, 255), width=5)
+            d.line((1020, top, 1060, top), fill=(255, 90, 70, 255), width=5)
+            d.line((1020, GY, 1060, GY), fill=(255, 90, 70, 255), width=5)
+            d.text((cx_c, GY + 60), "IT", font=_font(34), fill=(255, 120, 100, 255), anchor="mm")
+            d.text((cx_c, GY + 100), f"ABOUT {size_m:.1f} m", font=_font(34), fill=(255, 120, 100, 255), anchor="mm")
+        if rise > 0 and rise < 1:
+            world.shake = 8.0 * math.sin(rise * 3.14)
+        else:
+            world.shake = 0.0
+        dim(im, 6)
+    write_video(out, dur, paint, world, cwd, cam_dir=0)
+    return {"hits": hits}
+
+
+# ====================================================================== SOUND WAVES
+def sound_scene(out, dur, world, sp, cwd=None):
+    """WHAT IT HEARS. A small noise in the dark (rings spread out from it); the rings reach the creature far away, its head snaps round, its eyes flare, and it answers
+    with a red ring of its own, coming back toward the noise."""
+    world.push, world.shake = 0.04, 0.0
+    zc = _fit_scale(sp, 520)[0]
+    eye = _pre_eye(sp)
+    SX, SY = 220.0, GROUND + 30
+    CX = 800.0
+    hits = [dur * 0.45]
+    t_hear = 0.42
+
+    def paint(im, d, t, u, cam):
+        dim(im, 70)
+        d = ImageDraw.Draw(im, "RGBA")
+        alert = _smooth((u - t_hear) / 0.08)
+        lay = Image.new("RGBA", im.size, (0, 0, 0, 0)); ld = ImageDraw.Draw(lay, "RGBA")
+        draw_creature(ld, dict(sp, veil=0.55 * (1 - alert)), CX, GROUND + 30, t * STEP * 0.05, -1 if alert > 0 else 1, zc, {"t": t, "moving": False, "headup": 0.6 * alert, "roar": 0.0})
+        im.paste(lay, (0, 0), lay)
+        d = ImageDraw.Draw(im, "RGBA")
+        d.ellipse((SX - 14, SY - 14, SX + 14, SY + 14), fill=(190, 240, 255, 255))      # the small sound: a dripping tap, a snapped twig
+        for k in range(6):
+            age = (t * 0.55 + k / 6.0) % 1.0
+            r = 30 + age * 1300
+            d.ellipse((SX - r, SY - r * 0.32, SX + r, SY + r * 0.32), outline=(150, 230, 255, int(210 * (1 - age) ** 1.4)), width=5)
+            if SX + r > CX - 120 and age < 0.9:                                         # where the ring hits it, the ring brightens
+                d.ellipse((CX - 130, GROUND - 150, CX + 130, GROUND + 60), outline=(190, 245, 255, int(120 * (1 - age))), width=4)
+        if alert > 0:
+            for ex in (-1, 1):
+                ex_ = CX - 150 * zc + ex * 22
+                d.ellipse((ex_ - 30, GROUND - 330 * zc - 22, ex_ + 30, GROUND - 330 * zc + 22), fill=eye + (int(90 * alert),))
+            for k in range(4):                                                         # its answer: red rings going back
+                age = ((u - t_hear) * 1.8 - k * 0.22)
+                if 0 < age < 1:
+                    r = 40 + age * 1100
+                    d.ellipse((CX - r, GROUND - r * 0.32, CX + r, GROUND + r * 0.32), outline=(255, 70, 60, int(220 * (1 - age))), width=6)
+        d.text((W // 2, 150), "LISTEN", font=_font(54), fill=(190, 240, 255, int(120 + 100 * math.sin(t * 5) ** 2)), anchor="mm")
+    write_video(out, dur, paint, world, cwd, cam_dir=0)
+    return {"hits": hits}
+# ====================================================================== EVIDENCE BOARD
+def evidence_scene(out, dur, world, sp, cwd=None):
+    """THE EVIDENCE BOARD. A dark wall under one swinging lamp: a MISSING poster, a blurry photo with a shape in it, a clipping, a map, a clock note. Each pins up in turn
+    and red string is pulled between them, ending on the blurry photo."""
+    world.no_cinema = True                                   # this scene paints its whole picture itself: no haze, no foreground grass
+    world.push, world.shake = 0.0, 0.0
+    world.no_fg = True
+    stamp = getattr(world, "clock", "2:48")
+    rnd = random.Random(14)
+    hits = [dur * 0.2, dur * 0.4, dur * 0.6, dur * 0.8]
+    zc = _fit_scale(sp, 300)[0]
+    items = [("poster", 270, 520, 0.10), ("clip", 790, 480, 0.28), ("map", 250, 1150, 0.46), ("photo", 760, 1080, 0.64), ("note", 520, 1580, 0.80)]
+    tilt = {"poster": -4, "clip": 3, "map": -2, "photo": 5, "note": -3}
+
+    def paper(d, cx, cy, w, h, ang, col, lines=0):
+        c, s_ = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+        pts = [(cx + c * x - s_ * y, cy + s_ * x + c * y) for x, y in ((-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2))]
+        sh_ = [(x + 14, y + 18) for x, y in pts]
+        d.polygon(sh_, fill=(0, 0, 0, 110))
+        d.polygon(pts, fill=col)
+        return pts
+
+    def paint(im, d, t, u, cam):
+        d.rectangle((0, 0, W, H), fill=(70, 46, 30, 255))                       # the cork wall
+        rr = random.Random(3)
+        for _ in range(420):
+            x, y = rr.randint(0, W), rr.randint(0, H)
+            d.ellipse((x, y, x + rr.randint(3, 9), y + rr.randint(3, 8)), fill=(rr.randint(40, 110), rr.randint(26, 70), 18, 120))
+        pos = {}
+        for nm, cx, cy, t0 in items:
+            a = _smooth((u - t0) / 0.07)
+            if a <= 0:
+                continue
+            cy_ = cy - (1 - a) * 160
+            pos[nm] = (cx, cy_)
+            ang = tilt[nm]
+            if nm == "poster":
+                paper(d, cx, cy_, 360, 520, ang, (226, 218, 196, 255))
+                d.text((cx, cy_ - 200), "MISSING", font=_font(64), fill=(160, 20, 20, 255), anchor="mm")
+                d.ellipse((cx - 70, cy_ - 130, cx + 70, cy_ + 10), fill=(96, 90, 84, 255))
+                d.rectangle((cx - 100, cy_ + 20, cx + 100, cy_ + 120), fill=(96, 90, 84, 255))
+                d.text((cx, cy_ + 190), f"LAST SEEN {stamp} AM", font=_font(28), fill=(40, 30, 24, 255), anchor="mm")
+            elif nm == "clip":
+                paper(d, cx, cy_, 380, 440, ang, (214, 208, 190, 255))
+                d.text((cx, cy_ - 170), "ANOTHER ONE GONE", font=_font(36), fill=(30, 26, 22, 255), anchor="mm")
+                for q in range(9):
+                    d.line((cx - 160, cy_ - 110 + q * 30, cx + 160 - (q % 3) * 40, cy_ - 110 + q * 30), fill=(70, 64, 56, 255), width=7)
+            elif nm == "map":
+                paper(d, cx, cy_, 400, 360, ang, (190, 200, 170, 255))
+                for q in range(6):
+                    d.line((cx - 180, cy_ - 140 + q * 55, cx + 180, cy_ - 120 + q * 50), fill=(130, 146, 120, 255), width=3)
+                d.ellipse((cx - 22, cy_ - 22, cx + 22, cy_ + 22), outline=(200, 30, 30, 255), width=6)
+            elif nm == "photo":
+                paper(d, cx, cy_, 380, 440, ang, (236, 232, 222, 255))
+                ph = Image.new("RGBA", (330, 330), (24, 30, 28, 255)); pd = ImageDraw.Draw(ph, "RGBA")
+                draw_creature(pd, dict(sp, veil=0.85), 240, 300, 0.0, -1, zc * 0.8, {"t": 0.0, "moving": False})
+                ph = ph.filter(ImageFilter.GaussianBlur(5))
+                im.paste(ph.convert("RGB"), (int(cx - 165), int(cy_ - 190)))
+                d = ImageDraw.Draw(im, "RGBA")
+                d.text((cx, cy_ + 190), "UNKNOWN", font=_font(30), fill=(40, 30, 24, 255), anchor="mm")
+            else:
+                paper(d, cx, cy_, 320, 170, ang, (240, 226, 120, 255))
+                d.text((cx, cy_ - 20), f"{stamp} AM", font=_font(54), fill=(150, 20, 20, 255), anchor="mm")
+                d.text((cx, cy_ + 38), "EVERY TIME", font=_font(28), fill=(60, 40, 20, 255), anchor="mm")
+            d.ellipse((cx - 14, cy_ - (260 if nm in ("poster", "photo") else 210) - 14, cx + 14, cy_ - (260 if nm in ("poster", "photo") else 210) + 14), fill=(210, 40, 40, 255))
+        order = [n for n, *_ in items if n in pos]
+        for a_, b_ in zip(order, order[1:]):                                    # red string pulled between the pins as each new one goes up
+            (x0, y0), (x1, y1) = pos[a_], pos[b_]
+            k = _smooth((u - dict((n, t0) for n, _, _, t0 in items)[b_] - 0.05) / 0.08)
+            if k > 0:
+                d.line((x0, y0 - 230, x0 + (x1 - x0) * k, y0 - 230 + (y1 - y0) * k - 20 * math.sin(k * 3.14)), fill=(200, 30, 30, 255), width=5)
+        lamp = 0.5 + 0.5 * math.sin(t * 2.0)                                     # the swinging lamp: the light slides across the wall
+        lx = 540 + 420 * math.sin(t * 1.0)
+        lay = Image.new("RGBA", im.size, (0, 0, 0, 0)); ld = ImageDraw.Draw(lay, "RGBA")
+        ld.rectangle((0, 0, W, H), fill=(0, 0, 0, 175))
+        for rr_, al in ((900, 175), (700, 130), (480, 80), (300, 20)):
+            ld.ellipse((lx - rr_, 640 - rr_, lx + rr_, 640 + rr_ * 1.4), fill=(0, 0, 0, al))
+        im.paste(lay, (0, 0), lay)
+    write_video(out, dur, paint, world, cwd, cam_dir=0)
+    return {"hits": hits}
+
+
+# ====================================================================== NIGHT CAMERA (found footage)
+def nightcam_scene(out, dur, world, sp, cwd=None):
+    """FOUND FOOTAGE. A green night-vision trail camera on the dark ground. The picture is empty, then a glitch tears across it and for a moment the creature is
+    there, eyes shining white; it is closer every time the picture flickers back. The last flash is right at the lens."""
+    world.push, world.shake = 0.0, 1.2
+    stamp = getattr(world, "clock", "2:48")
+    hh, mm = (stamp.split(":") + ["48"])[:2]
+    zc = _fit_scale(sp, 600)[0]
+    rnd = random.Random(31)
+    VG = {}
+    flashes = [(0.28, 0.07, 0.15), (0.52, 0.07, 0.30), (0.74, 0.08, 0.55), (0.92, 0.08, 1.0)]       # (when, how long, how close)
+    hits = [dur * f[0] for f in flashes[1:]]
+
+    def paint(im, d, t, u, cam):
+        seen = None
+        for (t0, ln, cl) in flashes:
+            if 0 <= u - t0 < ln:
+                seen = cl
+        if seen is not None:
+            lay = Image.new("RGBA", im.size, (0, 0, 0, 0)); ld = ImageDraw.Draw(lay, "RGBA")
+            sc_ = 0.55 + 1.35 * seen
+            x = 780 - 240 * seen
+            draw_creature(ld, dict(sp, veil=0.0), x, GROUND + 20 + 330 * seen, t * 3.0, -1, zc * sc_, {"t": t, "moving": seen < 0.9, "roar": 0.7 if seen > 0.9 else 0.0})
+            im.paste(lay, (0, 0), lay)
+        PS = _psize(im)                                                       # the real pixels (im.size is the 1080x1920 drawing size)
+        arr = _raw(lambda: np.asarray(im.convert("L"), np.float32)) / 255.0
+        arr = np.clip((arr - 0.04) * 1.9, 0, 1)
+        g = np.zeros((PS[1], PS[0], 3), np.float32)
+        g[..., 0] = arr * 0.45; g[..., 1] = arr * 1.0 + 0.05; g[..., 2] = arr * 0.40
+        hh_, ww_ = PS[1], PS[0]
+        nz = np.random.RandomState(int(t * 30) % 997).rand(hh_ // 3 + 1, ww_ // 3 + 1).astype(np.float32).repeat(3, 0).repeat(3, 1)[:hh_, :ww_]      # grain in small blocks: fast
+        g += (nz[..., None] - 0.5) * 0.22
+        g[::6] *= 0.8
+        if seen is not None or int(t * 7) % 9 == 0:                              # the glitch: bands of the picture slide sideways
+            for _ in range(7):
+                by = rnd.randint(0, PS[1] - 120); bh = rnd.randint(20, 110); sh = rnd.randint(-90, 90)
+                g[by:by + bh] = np.roll(g[by:by + bh], sh, axis=1)
+        if VG.get("shape") != g.shape[:2]:
+            yy, xx = np.mgrid[0:hh_, 0:ww_].astype(np.float32)
+            VG["a"] = (1.0 - 0.55 * np.clip(((xx / ww_ - 0.5) ** 2 * 1.6 + (yy / hh_ - 0.5) ** 2) * 2.2, 0, 1))[..., None]; VG["shape"] = g.shape[:2]
+        g = np.clip(g * VG["a"], 0, 1)
+        o = _hr_reg(_raw(lambda: Image.fromarray((g * 255).astype(np.uint8)).convert("RGBA")))      # built from real pixels: PIL must not apply the hi-res size patches here
+        od = ImageDraw.Draw(o, "RGBA")
+        sx = 1.0                                                              # drawing on a hi-res picture is scaled by the patches already
+        sec = int(13 + t)
+        od.text((50 * sx, 300 * sx), f"TRAIL CAM 3   0{hh}:{mm}:{sec:02d}", font=_font(int(44 * sx)), fill=(190, 255, 190, 255))
+        if int(t * 2) % 2 == 0:
+            od.ellipse(((W - 170) * sx, 300 * sx, (W - 130) * sx, 340 * sx), fill=(255, 60, 50, 255))
+        od.text(((W - 120) * sx, 320 * sx), "REC", font=_font(int(36 * sx)), fill=(190, 255, 190, 255), anchor="lm")
+        for (bx, by, sx_, sy_) in ((60, 380, 1, 1), (W - 60, 380, -1, 1), (60, H - 560, 1, -1), (W - 60, H - 560, -1, -1)):
+            od.line((bx * sx, by * sx, (bx + 70 * sx_) * sx, by * sx), fill=(190, 255, 190, 200), width=max(2, int(5 * sx)))
+            od.line((bx * sx, by * sx, bx * sx, (by + 70 * sy_) * sx), fill=(190, 255, 190, 200), width=max(2, int(5 * sx)))
+        od.text((50 * sx, (H - 520) * sx), "NIGHT  IR  ON", font=_font(int(34 * sx)), fill=(190, 255, 190, 220))
+        if seen is not None and seen > 0.9:
+            od.text((W // 2 * sx, (H // 2 - 420) * sx), "SIGNAL LOST", font=_font(int(60 * sx)), fill=(190, 255, 190, 255), anchor="mm")
+        return o.convert("RGB")
+    write_video(out, dur, paint, world, cwd, cam_dir=0)
+    return {"hits": hits}
+
+
+# ====================================================================== SLOW-MOTION REPLAY
+def replay_scene(out, dur, world, sp, prey_text="", method="claw", cwd=None):
+    """THE REPLAY. The strike again, in slow motion: it is drawn at the normal speed for a short time, then stretched (frames blended) to fill the sentence, with a
+    REPLAY tag, scan lines and a desaturated, contrasty look like a sports replay. The impact freezes for a beat."""
+    import subprocess as _sp
+    d0 = max(0.9, dur * 0.42)
+    tmp = str(out) + ".raw.mp4"
+    res = grab_scene(tmp, d0, world, sp, prey_text, method, cwd=cwd)
+    k = d0 / dur
+    ov = Image.new("RGBA", (OW, OH), (0, 0, 0, 0)); od = ImageDraw.Draw(ov, "RGBA")
+    sc_ = OW / 1080.0
+    for y in range(0, OH, 7):
+        od.line((0, y, OW, y), fill=(0, 0, 0, 34), width=2)
+    od.rounded_rectangle((60 * sc_, 80 * sc_, 330 * sc_, 150 * sc_), 14, fill=(200, 24, 24, 230))
+    od.text((195 * sc_, 115 * sc_), "REPLAY", font=_font(int(44 * sc_)), fill=(255, 255, 255, 255), anchor="mm")
+    od.text((60 * sc_, 190 * sc_), "SLOW MOTION", font=_font(int(30 * sc_)), fill=(255, 255, 255, 220))
+    png = str(out) + ".ov.png"; ov.save(png)
+    hit = (res.get("hits") or [d0 * 0.5])[0] / k if res else dur * 0.5
+    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", tmp, "-i", png, "-filter_complex",
+           f"[0:v]setpts=PTS/{k:.4f},minterpolate=fps=30:mi_mode=blend,eq=saturation=0.65:contrast=1.18[a];[a][1:v]overlay=0:0,tpad=stop_mode=clone:stop_duration=1.0,trim=duration={dur:.3f},setpts=PTS-STARTPTS[o]",
+           "-map", "[o]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "17", "-pix_fmt", "yuv420p", "-an", str(out)]
+    r = _sp.run(cmd, cwd=cwd, capture_output=True)
+    if r.returncode != 0:
+        os.replace(tmp, str(out))                                               # without the effect the plain strike is better than nothing
+    else:
+        try:
+            os.remove(tmp)
+        except Exception:
+            pass
+    return {"hits": [hit]}
+
+
+
 if os.environ.get("NIGHTREEL_SAFE"):
     for _d in (RIG, REAL, BIRD_REAL, BUG_REAL, TIMEWARP, HEAD_GUARD, WEIGHT, SKIN, FUR, HOOK_GLITCH, FORM, MUTATE, SCARY, MUSCLE, STANCE):
         _d["on"] = False

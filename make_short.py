@@ -2869,7 +2869,7 @@ def run_quality_checks(video_path, words, kind):
         add("Narrator louder than music", AUDIO_REPORT.get("p10_db", 99) >= 5.0,
             f"narrator is {AUDIO_REPORT.get('median_db')} dB above the rest (weakest moments {AUDIO_REPORT.get('p10_db')} dB)")
     if ABILITY_EXPECTED:
-        shown = {i for _, i in ABILITY_LOG} | set(ANATOMY_LOG)
+        shown = {i for _, i in ABILITY_LOG} | set(ANATOMY_LOG) | {i for _, i in EXTRA_LOG}
         miss = [i for i in ABILITY_EXPECTED if i not in shown]
         add("Abilities shown", not miss, "every ability the narrator describes is demonstrated" if not miss else f"scene(s) {miss} describe an ability that is not shown")
     if kind == "hybrid" and len(PLACES_USED) >= 3:
@@ -4236,17 +4236,42 @@ def pick_chase_style(text):
     return None
 
 
+# Five "explainer" scenes the narration can ask for. Each fires only where the sentence SAYS the thing, once per story, two per story at most.
+EXTRA_SCENES = ("sizecomp", "sound", "evidence", "nightcam")
+EXTRA_RX = {"sizecomp": r"\b(huge|giant|enormous|massive|towering|taller than|as (big|tall|large) as|bigger than|size of|heavier|weighs?|weighing|tons?)\b",
+            "sound": r"\b(listen\w*|silence|silent|whisper\w*|echo\w*|rustl\w*|creak\w*|sound of|a sound|every sound)\b",
+            "evidence": r"\b(police|investigat\w+|missing|evidence|newspaper|sightings?|detectives?|search part\w+|reports? of)\b",
+            "nightcam": r"\b(camera|footage|filmed|recorded|trail cam\w*|cctv|on video|caught on)\b"}
+REPLAY_RX = r"\b(in a (blink|flash|heartbeat|second)|so fast|too fast|faster than|lightning|instant\w*|split second|slow motion|replay)\b"
+EXTRA_FUNC = {"sizecomp": "sizecomp_scene", "sound": "sound_scene", "evidence": "evidence_scene", "nightcam": "nightcam_scene"}
+EXTRA_LOG = []
+
+
+def extra_said(low, used):
+    """Which explainer scene a sentence asks for, if it still has room: each kind once per story and two in all."""
+    if len(used) >= 2:
+        return None
+    best = None
+    for name in EXTRA_SCENES:
+        if name in used:
+            continue
+        m = re.search(EXTRA_RX[name], low)
+        if m and (best is None or m.start() < best[0]):
+            best = (m.start(), name)
+    return best[1] if best else None
+
+
 SCENE_NAME = {"chase": "person_chase"}   # folk stories: a person runs and the monster gives chase (the plain chase_scene is the hybrid animal hunt)
-SCENE_FUNCS = ("entrance", "dig", "fly", "bedroom", "stairs", "basement", "hallway", "cctv", "jump", "hook", "footprints", "home", "village", "window", "door", "transform", "chase", "hide", "mob",
+SCENE_FUNCS = ("sizecomp", "sound", "evidence", "nightcam", "entrance", "dig", "fly", "bedroom", "stairs", "basement", "hallway", "cctv", "jump", "hook", "footprints", "home", "village", "window", "door", "transform", "chase", "hide", "mob",
                "omen", "pov", "mpov", "curtain", "shoulder", "loom", "emerge", "swirl", "abyss", "dawn", "hosts", "vista",
                "walktoward", "walkaway", "walkclimb")
 CAMERA_SCENES = ("pov", "mpov", "curtain", "shoulder", "loom")
-MODERN_SCENES = ("bedroom", "stairs", "basement", "hallway", "cctv", "door", "window", "curtain", "jump",
+MODERN_SCENES = ("sizecomp", "sound", "evidence", "nightcam", "bedroom", "stairs", "basement", "hallway", "cctv", "door", "window", "curtain", "jump",
                  "woods", "neighbour", "lamp", "road", "mirror", "dig", "fly",
                  "ocean", "lake", "lava", "tornado", "tsunami", "giant",
                  "retreat", "tidelog", "radio", "harbor", "rise", "glass", "ridge", "emerge", "swirl", "abyss", "dawn", "hosts", "vista")
 SECOND_BEAT = {}   # sentence index -> a second story scene for the same sentence
-STORY_SCENES = ("rivdrone", "rivspino", "rivshadow", "rivattack", "rivafter", "rivemerge", "retreat", "tidelog", "radio", "harbor", "rise", "glass", "ridge", "emerge", "swirl", "abyss", "dawn", "hosts", "vista", "breath")   # scenes for one specific narrated event
+STORY_SCENES = ("sizecomp", "sound", "evidence", "nightcam", "rivdrone", "rivspino", "rivshadow", "rivattack", "rivafter", "rivemerge", "retreat", "tidelog", "radio", "harbor", "rise", "glass", "ridge", "emerge", "swirl", "abyss", "dawn", "hosts", "vista", "breath")   # scenes for one specific narrated event
 STORY_NATURE = ("retreat", "harbor", "rise", "ridge")                                  # only for stories set in nature
 MODERN_WORDS = (("vista", ("waterfall", "from the cave", "out of the cave", "mouth of the cave", "the cave", "cavern", "ruined tower", "old tower", "abandoned tower", "ruins on the")),
                 ("emerge", ("out of the ground", "out of the earth", "from the soil", "clawed its way", "dug itself out", "from the grave", "burst from the ground", "broke through the ground")),
@@ -4313,7 +4338,7 @@ def write_storyboard(sentences, beats, durs, settings, path):
         log(f"Storyboard not saved ({e})")
 
 
-SCENES = ("walk", "dig", "fly", "footprints", "home", "village", "window", "door", "transform", "chase", "hide", "mob",
+SCENES = ("sizecomp", "sound", "evidence", "nightcam", "walk", "dig", "fly", "footprints", "home", "village", "window", "door", "transform", "chase", "hide", "mob",
           "stalk", "attack", "aftermath", "omen", "pov", "mpov", "curtain", "shoulder", "loom", "emerge", "swirl", "abyss", "dawn", "hosts", "vista",
           "walktoward", "walkaway", "walkclimb")
 SCENE_WORDS = (("dig", ("dig ", "digging", "dug ", "unearth", "shovel", "burying", "buried it", "claw at the earth", "clawing at the ground")),
@@ -4498,6 +4523,9 @@ def assign_modern_beats(sentences, stype=None):
         b = s.get("beat")
         low = s["text"].lower()
         hits_ = sorted((min(low.find(w) for w in words if w in low), name) for name, words in MODERN_WORDS[:12] if any(w in low for w in words))
+        _ex = extra_said(low, [x for x in beats if x in EXTRA_SCENES]) if s.get("speaker", "narrator") == "narrator" and 1 < i < n - 1 else None
+        if _ex and not hits_:
+            hits_ = [(0, _ex)]
         hits_ = [(pos, nm) for pos, nm in hits_ if nm not in STORY_NATURE or stype in NATURE_TYPES]
         said = hits_[0][1] if hits_ else None
         SECOND_BEAT.pop(i, None)
@@ -4612,6 +4640,8 @@ def assign_beats(sentences, modern=False, stype=None, env=""):
         b = s.get("beat")
         low = s["text"].lower()
         said = legend_said(low) if s.get("speaker", "narrator") == "narrator" and 0 < i < n - 1 else None
+        if said is None and s.get("speaker", "narrator") == "narrator" and 1 < i < n - 1:
+            said = extra_said(low, [x for x in beats if x in EXTRA_SCENES])          # an explainer scene, where the sentence asks for one
         if s.get("speaker") == "host" and 0 < i < n - 1:
             said = "hosts"
         elif said is None and frame_line(s) and 0 < i < n - 1 and beats[-1:] != ["hosts"] and beats.count("hosts") < 4 and sentences[i + 1].get("speaker") != "host":
@@ -6428,6 +6458,15 @@ def build_main():
             sc_["anatomy"] = bool(re.search(toon.ANATOMY_RX, sentences[sc_["si"]].get("text", "").lower())) and sc_["dur"] >= 3.0
             if sc_["anatomy"]:
                 sc_["ability"] = None
+            sc_["extra"] = None                                                                   # an explainer scene, where the sentence asks for one
+            _low = sentences[sc_["si"]].get("text", "").lower()
+            if not sc_["ability"] and not sc_["anatomy"] and sc_["dur"] >= 2.6 and sentences[sc_["si"]].get("speaker", "narrator") == "narrator":
+                if i_ == hunt_at + 1 and re.search(REPLAY_RX, _low) and "replay" not in [x.get("extra") for x in scenes]:
+                    sc_["extra"] = "replay"                                                       # the strike, again, in slow motion
+                else:
+                    sc_["extra"] = extra_said(_low, [x.get("extra") for x in scenes if x.get("extra")])
+            if sc_["extra"]:
+                ABILITY_EXPECTED.append(i_)
             if sc_["ability"] or sc_["anatomy"]:
                 ABILITY_EXPECTED.append(i_)
     sh0 = sh
@@ -6510,6 +6549,13 @@ def build_main():
                 and re.search(toon.SMASH_VERB_RX, sentences[sc["si"]].get("text", "").lower()):
             sc["smash_at"] = toon.smash_scene(out, sc["dur"], w, sh, cwd=WORK)["impact_at"]      # the narration wrecks a vehicle
             sc["steps"] = []
+        elif sc.get("extra"):                    # an explainer scene the sentence asked for
+            if sc["extra"] == "replay":
+                toon.replay_scene(out, sc["dur"], w, sh, story.get("prey", ""), (grab_method(sentences[sc["si"]].get("text", "")) or "claw"), cwd=WORK)
+            else:
+                getattr(toon, EXTRA_FUNC[sc["extra"]])(out, sc["dur"], w, sh, cwd=WORK)
+            sc["steps"] = []
+            EXTRA_LOG.append((sc["extra"], i))
         elif sc.get("anatomy"):                  # the narration talks about bones or anatomy
             toon.anatomy_scene(out, sc["dur"], w, sh, cwd=WORK)
             sc["steps"] = []
