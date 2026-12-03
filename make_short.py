@@ -671,7 +671,7 @@ Return ONLY valid JSON, no markdown, in exactly this shape:
   ]
 }}
 
-Rules for "sentences" (8 to 10 items, 66 to 80 words in total (the voice reads about 1.6 words per second, so this makes a full Short of about 45 seconds, and NEVER go over 84 words), plain spoken English, no emojis):
+Rules for "sentences" (8 to 10 items, 86 to 104 words in total (the voice reads about 2.5 words per second, so this makes a full Short of about 40 seconds, and NEVER go over 110 words), plain spoken English, no emojis):
 - STORY SHAPE (what makes it worth watching, never a list of facts): the hook, then CONTEXT (where it lives, what it is and what it hunts, so a stranger understands), then ESCALATION (three events, each worse than the last, each in a DIFFERENT place or situation, never the same walk twice: a sign it is near, it stalks, it strikes), then the TWIST (its surprising weakness, or something about it nobody expected), then the closing line. Every sentence says something new and moves the story forward.
 - Talk to the viewer like a friend telling an unbelievable story out loud: short, spoken sentences, and use "you" at least once ("Now picture this.", "You would never see it coming.").
 - Sentence 1: a short, shocking hook (under 14 words) about the most terrifying thing this creature does. {HOOK_RULE}
@@ -3832,7 +3832,7 @@ Return ONLY valid JSON, no markdown, in exactly this shape:
   "sentences": [{{"text": "one spoken sentence", "beat": "one scene word from the list below", "setting": "one place word from the list below", "delivery": "one voice mood from the list below", "speaker": "narrator, person, creature, mimic or host", "voice": "only for person and mimic lines: man, woman, boy, girl, old_man or old_woman"}}]
 }}
 
-Rules for "sentences" (8 to 10 items, 66 to 80 words in total (the voice reads about 1.6 words per second, so this makes a full Short of about 45 seconds, and NEVER go over 84 words), plain spoken English, no emojis):
+Rules for "sentences" (8 to 10 items, 86 to 104 words in total (the voice reads about 2.5 words per second, so this makes a full Short of about 40 seconds, and NEVER go over 110 words), plain spoken English, no emojis):
 - Sentence 1: a gripping hook. {var["hook"]} {HOOK_RULE}
 - {ARC_RULES}
 - {LOOP_RULE}
@@ -4019,7 +4019,7 @@ Return ONLY valid JSON, no markdown, in exactly this shape:
   "sentences": [{{"text": "one spoken sentence", "beat": "one scene word from the list below", "delivery": "one voice mood from the list below", "speaker": "narrator, person, creature, mimic or host", "voice": "only for person and mimic lines: man, woman, boy, girl, old_man or old_woman"}}]
 }}
 
-Rules for "sentences" (8 to 10 items, 66 to 80 words in total (the voice reads about 1.6 words per second, so this makes a full Short of about 45 seconds, and NEVER go over 84 words), plain spoken English, first person "I", no emojis):
+Rules for "sentences" (8 to 10 items, 86 to 104 words in total (the voice reads about 2.5 words per second, so this makes a full Short of about 40 seconds, and NEVER go over 110 words), plain spoken English, first person "I", no emojis):
 - Sentence 1: a gripping hook. {var["hook"]} {HOOK_RULE}
 - {ARC_RULES}
 - {LOOP_RULE}
@@ -4183,7 +4183,7 @@ Return ONLY valid JSON, no markdown, in exactly this shape:
 sentence with that number (1 = first sentence). Never after sentence 1 or after the last sentence, never two in a row.
 "tracker" only describes the story you wrote (it is saved so later episodes can be different).
 
-Rules for "sentences" (48 to 62 words in total, the voice reads about 1.6 words per second so NEVER go over 70 words, no filler, plain spoken English, no emojis, no quotation marks):
+Rules for "sentences" (80 to 100 words in total, the voice reads about 2.5 words per second so NEVER go over 110 words, no filler, plain spoken English, no emojis, no quotation marks):
 - Make sentence 1 gripping (a threat, a sound or a question) while still describing what its step shows. {LOOP_RULE}
 - {time_line()}
 - Short, concrete, visual sentences: what can be SEEN and HEARD (ash, roars, glowing eyes, the ground shaking).
@@ -6099,7 +6099,7 @@ def check_speech_fits(speech, lead, tail, extra=0.0):
 
 
 WEAK_END = {"the", "a", "an", "of", "and", "to", "in", "with", "that", "his", "her", "its", "their", "on", "at", "by", "for", "as", "but", "or", "from", "into", "than", "then", "was", "were", "is"}
-STORY_WORD_CAP = 85
+STORY_WORD_CAP = 115      # the voice (Puck) reads about 2.5 words a second; the old 85 made Gemini fail twice a day for nothing
 
 
 def _word_guard(data, attempt):
