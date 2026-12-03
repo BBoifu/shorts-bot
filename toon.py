@@ -3001,6 +3001,7 @@ def _hr_world_on(world, rs):
 RENDER_BUDGET_S = float(os.environ.get("RENDER_BUDGET_MIN", "20")) * 60.0     # the most time all the scenes of one video may take
 RENDER_PLAN = {"total": None, "hr_wall": 0.0, "hr_vid": 0.0, "lo_wall": 0.0, "lo_vid": 0.0,
                "fast_wall": 0.0, "fast_vid": 0.0, "done": 0.0, "mark": None}
+HR_ONE_RATE, HR_ONE_MAX_S = 45.0, 270.0                                       # a single scene is drawn sharp only if dur x 45 s of work is under 300 s
 HR_SLOWDOWN = 2.5                                                               # hi-res takes about this many times longer than normal
 FAST_SPEEDUP = 1.7                                                              # the emergency mode (every second frame drawn) is about this much quicker
 REF_HR_RATE = 32.0                                                              # work seconds per video second on the machine the numbers were made on
@@ -3054,7 +3055,11 @@ def _scene_mode(dur):
     def in_time(cost):
         return end is None or now + cost <= end
     cost_hr = (dur * hr + remaining * lo) * 1.1             # a safety margin: a heavy creature scene can take far longer than the average so far
-    if HR_SCALE > 1.0 and spent + cost_hr <= RENDER_BUDGET_S and in_time(cost_hr):
+    # one sharp scene may never be a gamble: on 3 Dec a 6 s scene took 380 s (63 s of work per video second) when 32 was expected
+    measured = P["hr_vid"] > 1.5
+    rate1 = max(hr * 1.3, 40.0) if measured else 60.0         # no data yet: the first sharp scenes on 3 Dec took 41 to 63 s of work per video second
+    one_ok = dur * rate1 <= HR_ONE_MAX_S
+    if HR_SCALE > 1.0 and one_ok and spent + cost_hr <= RENDER_BUDGET_S and in_time(cost_hr):
         return "hr"
     if in_time((dur + remaining) * lo):
         return "lo"

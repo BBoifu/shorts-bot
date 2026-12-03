@@ -11,6 +11,7 @@ How the video is built
   - Effects: camera shake, flash, vignette, film grain.
   - Every step has a fallback so a video is still made when one service fails.
 """
+import zlib
 import asyncio
 import base64
 import json
@@ -4317,7 +4318,7 @@ SCENE_FUNCS = ("sizecomp", "sound", "evidence", "nightcam", "entrance", "dig", "
                "omen", "pov", "mpov", "curtain", "shoulder", "loom", "emerge", "swirl", "abyss", "dawn", "hosts", "vista",
                "walktoward", "walkaway", "walkclimb")
 CAMERA_SCENES = ("pov", "mpov", "curtain", "shoulder", "loom")
-MODERN_SCENES = ("sizecomp", "sound", "evidence", "nightcam", "bedroom", "stairs", "basement", "hallway", "cctv", "door", "window", "curtain", "jump",
+MODERN_SCENES = ("entrance", "sizecomp", "sound", "evidence", "nightcam", "bedroom", "stairs", "basement", "hallway", "cctv", "door", "window", "curtain", "jump",
                  "woods", "neighbour", "lamp", "road", "mirror", "dig", "fly",
                  "ocean", "lake", "lava", "tornado", "tsunami", "giant",
                  "retreat", "tidelog", "radio", "harbor", "rise", "glass", "ridge", "emerge", "swirl", "abyss", "dawn", "hosts", "vista")
@@ -4457,6 +4458,30 @@ def assign_settings(sentences, beats):
             if beats[i] not in ("home", "village", "mob"):
                 out[i] = next(c for c in rotated(BASE_CYCLE) if c not in out)
                 break
+    return out
+
+
+MODERN_OUTDOOR = ("woods", "neighbour", "lamp", "road", "lake", "ocean", "vista", "ridge", "emerge", "dawn", "entrance", "tornado", "tsunami", "lava",
+                  "harbor", "retreat", "rise", "swirl", "abyss", "giant", "mirror")
+
+
+def modern_settings(sentences, beats):
+    """Where each modern-horror shot is set. Digging is a forest, flying a field; an outdoor shot takes the place the sentence (or the one
+    before it) names: snow, desert, swamp, cave, mountain, river... Everything indoors, and anything the story does not place, stays the village."""
+    out, last = [], None
+    for b, sen in zip(beats, sentences):
+        low = sen.get("text", "").lower()
+        named = next((nm for nm, words in SETTING_WORDS if nm not in ("village", "field", "hills") and any(re.search(r"\b" + re.escape(w), low) for w in words)), None)
+        if named:
+            last = named
+        if b == "dig":
+            out.append("forest")
+        elif b == "fly":
+            out.append("field")
+        elif b in MODERN_OUTDOOR and (named or last):
+            out.append(named or last)
+        else:
+            out.append("village")
     return out
 
 
@@ -4619,6 +4644,14 @@ def assign_modern_beats(sentences, stype=None):
         if beats[i] in ("jump", final):
             beats[i] = fill[i % len(fill)] if place and fill[i % len(fill)] != final else ("hallway" if not place else fill[0])
     beats[-1] = final
+    if "entrance" not in beats and not os.environ.get("NIGHTREEL_SAFE"):          # the creature shows itself head-on once: eyes in the dark, then it walks at the camera and roars
+        for i in range(1, n - 1):
+            if (beats[i] not in STORY_SCENES and beats[i] not in special and beats[i] not in ("hosts", "jump", "dig", "fly")
+                    and not (beats[i] in ("door", "cctv", "window", "curtain", "mirror") and re.search(r"\b(door|camera|window|curtain|mirror|glass)\b", sentences[i]["text"].lower()))
+                    and sentences[i].get("speaker", "narrator") == "narrator" and len(sentences[i]["text"].split()) >= 7
+                    and ENTRANCE_RX.search(sentences[i]["text"]) and (i + 1 >= n or beats[i + 1] != "entrance") and beats[i - 1] != "entrance"):
+                beats[i] = "entrance"
+                break
     for _ in range(3):  # neighbours with the same scene are merged into one longer scene later, but never 3 in a row
         for i in range(2, n - 1):
             if beats[i] in STORY_SCENES:
@@ -5048,15 +5081,17 @@ def make_mixed_voice(sentences, narrator, beats=None):
     if len(runs) > 9:
         raise RuntimeError("too many separate voice parts")
     narr_voice = os.environ.get("GEMINI_VOICE") or GEMINI_VOICE
-    creature_voice = random.choice([v for v in ("Algenib", "Enceladus", "Fenrir") if v != narr_voice])
+    # the voices are chosen from the story's own words, so a retry after a crash picks the SAME voices and reuses the clips already paid for
+    _vr = random.Random(zlib.crc32(" ".join(str(x.get("text", "")) for x in sentences).encode("utf-8")))
+    creature_voice = _vr.choice([v for v in ("Algenib", "Enceladus", "Fenrir") if v != narr_voice])
     # who can speak: (gemini voice, pitch factor). A child is the same kind of voice, only higher.
     host_voice = os.environ.get("HOST_VOICE") or ("Aoede" if narr_voice in MALE_VOICES else "Fenrir")
     creature_voice = creature_voice if creature_voice != host_voice else "Enceladus"
     pool_m = [v for v in MALE_VOICES if v not in (narr_voice, creature_voice, host_voice)] or ["Orus"]
     pool_f = [v for v in FEMALE_VOICES if v != host_voice] or FEMALE_VOICES
-    vmap = {"man": (random.choice(pool_m), 1.0), "woman": (random.choice(pool_f), 1.0),
-            "boy": (random.choice(pool_m), 1.22), "girl": (random.choice(pool_f), 1.12),
-            "old_man": (random.choice(pool_m), 0.92), "old_woman": (random.choice(pool_f), 0.94)}
+    vmap = {"man": (_vr.choice(pool_m), 1.0), "woman": (_vr.choice(pool_f), 1.0),
+            "boy": (_vr.choice(pool_m), 1.22), "girl": (_vr.choice(pool_f), 1.12),
+            "old_man": (_vr.choice(pool_m), 0.92), "old_woman": (_vr.choice(pool_f), 0.94)}
     vmap["host"] = (host_voice, 1.06)                      # the same bright voice every time: the second recurring character
     narr_gender = narrator.get("gender") if narrator.get("gender") in ("male", "female") else "male"
     default_person = "woman" if narr_gender == "male" else "man"
@@ -5841,7 +5876,7 @@ def build_folk_main(plan):
             log(f"Narration pauses skipped ({e_}).")
             PAUSES = {}
             SOUND_SYNC.clear()
-    settings = ["forest" if b == "dig" else "field" if b == "fly" else "village" for b in beats] if modern else assign_settings(sentences, beats)
+    settings = modern_settings(sentences, beats) if modern else assign_settings(sentences, beats)
     if modern:  # sentences that share a scene play as one longer scene, so its action is not restarted
         mb, md, ms = [], [], []
         for b_, d_, s_ in zip(beats, durs, settings):
