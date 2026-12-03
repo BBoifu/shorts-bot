@@ -3390,6 +3390,7 @@ def walk_scene(out, dur, world, sp, facing=1, zoom=(1.0, 1.0), hybrid_roar_end=F
     if sp["kind"] == "chimera":
         cf = (lambda t, g0=chim_ground(sp): t * g0 * facing)
     write_video(out, dur, paint, world, cwd, cam_dir=facing, cam_fn=cf)
+    return {}
 
 
 def face_scene(out, dur, world, sp, cwd=None):

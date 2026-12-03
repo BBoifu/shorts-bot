@@ -1074,7 +1074,34 @@ def _trim_voice_edges(path, text=""):
     return None
 
 
+import tempfile as _tf
+VOICE_CACHE = type(ROOT)(_tf.gettempdir()) / "nightreel_voice_cache"      # outside the repository, so it can never be committed
+
+
 def gemini_tts(text, dest_wav, style=None, voice=None):
+    """A voice clip already made for the same words, voice and style (earlier in this run, e.g. before a safe-mode retry) is reused, because the free tier only
+    allows 10 voice requests a day and a retry used to spend them all again."""
+    import hashlib
+    try:
+        key = hashlib.sha1("|".join((text, str(voice or GEMINI_VOICE), str(style or ""), ",".join(TTS_MODELS))).encode("utf-8")).hexdigest()
+        hit = VOICE_CACHE / f"{key}.wav"
+        if hit.exists() and time.time() - hit.stat().st_mtime < 3 * 3600 and hit.stat().st_size > 2000:
+            shutil.copyfile(hit, dest_wav)
+            log(f"Voice: reused the clip already made for these words ({voice or GEMINI_VOICE})")
+            return True
+    except Exception:
+        key = None
+    ok = _gemini_tts_raw(text, dest_wav, style, voice)
+    if ok and key:
+        try:
+            VOICE_CACHE.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(dest_wav, VOICE_CACHE / f"{key}.wav")
+        except Exception:
+            pass
+    return ok
+
+
+def _gemini_tts_raw(text, dest_wav, style=None, voice=None):
     """More natural voice from Gemini. Returns True on success."""
     headers = {"x-goog-api-key": GEMINI_API_KEY, "Content-Type": "application/json"}
     style = style or "an excited, curious nature-documentary narrator, warm and dramatic, natural pacing"
@@ -5942,7 +5969,7 @@ def build_folk_main(plan):
                 toon.CHASE_STYLE["next"] = pick_chase_style(sentences[i].get("text", ""))
             if beat == "door":
                 w.head_on = (sum(map(ord, str(story.get("title") or story.get("legend_name") or story.get("animal") or "x"))) + j) % 2 == 1    # half the break-ins come at the camera head-on
-            hits[j] = getattr(toon, SCENE_NAME.get(beat, beat) + "_scene")(out, dur, w, cur, cwd=WORK).get("hits", [])
+            hits[j] = (getattr(toon, SCENE_NAME.get(beat, beat) + "_scene")(out, dur, w, cur, cwd=WORK) or {}).get("hits", [])
             toon.JUMP_CUT[0] = None
         elif beat == "attack":
             toon.PAUSE_REMAIN[0] = (PAUSES[i] + 0.1) if i in PAUSES and not sh.get("insert") else None
@@ -5978,7 +6005,7 @@ def build_folk_main(plan):
                 toon.CHASE_STYLE["next"] = pick_chase_style(sentences[i].get("text", ""))
             if beat == "door":
                 w.head_on = (sum(map(ord, str(story.get("title") or story.get("legend_name") or story.get("animal") or "x"))) + j) % 2 == 1
-            hits[j] = getattr(toon, SCENE_NAME.get(beat, beat) + "_scene")(out, dur, w, cur, cwd=WORK).get("hits", [])
+            hits[j] = (getattr(toon, SCENE_NAME.get(beat, beat) + "_scene")(out, dur, w, cur, cwd=WORK) or {}).get("hits", [])
         else:
             outro = (cur, min(1.6, dur * 0.6)) if last else None
             toon.folk_scene(out, dur, w, cur, g0, g1, intro=intro, outro=outro,
