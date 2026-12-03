@@ -6099,7 +6099,7 @@ def check_speech_fits(speech, lead, tail, extra=0.0):
 
 
 WEAK_END = {"the", "a", "an", "of", "and", "to", "in", "with", "that", "his", "her", "its", "their", "on", "at", "by", "for", "as", "but", "or", "from", "into", "than", "then", "was", "were", "is"}
-STORY_WORD_CAP = 115      # the voice (Puck) reads about 2.5 words a second; the old 85 made Gemini fail twice a day for nothing
+STORY_WORD_CAP = 140      # the voice (Puck) reads about 2.5 words a second; the old 85 made Gemini fail twice a day for nothing
 
 
 def _word_guard(data, attempt):

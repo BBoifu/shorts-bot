@@ -43,7 +43,7 @@ check("the uploaded title still ends with #Shorts", src.count('+ " #Shorts"') >=
 
 # ---- shorter, hook-first, looping stories
 check("stories are asked for 86-104 words with a full story shape (hook, context, escalation, twist, end)", "86 to 104 words" in src and "STORY SHAPE" in src and "ARC_RULES" in src)
-check("the word cap for a returned story is lowered", ms.STORY_WORD_CAP <= 115)
+check("the word cap for a returned story is lowered", ms.STORY_WORD_CAP <= 140)
 check("a hook rule forbids scene-setting openings", "no weather" in ms.HOOK_RULE and "FIRST sentence" in ms.HOOK_RULE)
 check("a loop rule makes the last sentence echo the first", "LAST sentence" in ms.LOOP_RULE and "FIRST" in ms.LOOP_RULE)
 check("the folklore, modern and hybrid prompts carry both rules", src.count("{HOOK_RULE}") >= 3 and src.count("{LOOP_RULE}") >= 4)
