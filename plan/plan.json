@@ -1,305 +1,112 @@
 {
- "series": "hybrid",
- "key": "penguin+seal@Mars",
- "a": "penguin",
- "b": "seal",
- "place": [
-  "Mars",
-  "a rusty red desert of rocks and dust under a pink sky",
-  "alien wind",
-  "dusty pinkish-orange hazy light",
-  "red"
- ],
+ "series": "folklore",
+ "key": "folk:snake:The Tide Walker|serpent|lake|teal|A misty cabin dock in Maine, 5:10 AM|",
+ "episode": 46,
  "story": {
-  "title": "What If a Seal and a Penguin Ruled Mars?",
-  "creature_name": "The Mars-Phocid",
-  "prey": "crimson crickets",
-  "signature_move": "It lunges with its seal-shaped head and snatches crimson crickets from the rusty dust using its penguin beak.",
-  "hybrid_look": "With a sleek tapering body and seal-shaped head bearing a penguin's mouth and eyes, it has flippers instead of legs, flipper wings, paired rear flippers, a ridged back, and sleek mottled fur mixed with feather texture, humping itself forward.",
+  "legend_name": "The Tide Walker",
+  "region": "A misty cabin dock in Maine, 5:10 AM",
+  "time": "5:10",
+  "animal": "snake",
+  "title": "Why Does the Mist Speak at 5:10?",
+  "narrator": {
+   "gender": "male",
+   "persona": "a tired fisherman remembering the morning the lake rose"
+  },
+  "hero": "traveller",
+  "people": "alone",
+  "monster": {
+   "body": "serpent",
+   "palette": "teal",
+   "eyes": "gold",
+   "size": "huge",
+   "horn": null,
+   "spine": "bone",
+   "eye_count": 2
+  },
   "sentences": [
    {
-    "text": "It can crush a rover with one sweep of its flipper wings.",
-    "image": "rusty orange dunes glowing softly under a pale gold and rose morning sky",
-    "action": "walk",
+    "text": "The water moved against the morning wind before the tide walker surfaced.",
+    "beat": "lake",
+    "delivery": "dread",
     "speaker": "narrator",
+    "voice": "man",
     "frame": false
    },
    {
-    "text": "Meet the Mars-Phocid, an imaginary beast blending the seal's body and penguin features.",
-    "image": "frosty red crags draped in thin ribbons of cold mist at sunrise",
-    "action": "walkback",
+    "text": "Dawn broke pale rose over the glassy lake where I stood alone with my small rowboat.",
+    "beat": "dawn",
+    "delivery": "calm",
     "speaker": "narrator",
+    "voice": "man",
     "frame": false
    },
    {
-    "text": "High on a crimson cliff, it cradles its solitary egg within a sheltered rock nest.",
-    "image": "narrow canyon ledge overlooking vast red plains touched by early pink light",
-    "action": "feed",
+    "text": "Old locals always warned that whatever sleeps in the deep part will never cross a threshold unless it is politely invited inside.",
+    "beat": "woods",
+    "delivery": "hushed",
     "speaker": "narrator",
+    "voice": "man",
     "frame": false
    },
    {
-    "text": "A roving dust storm kicks up tiny pebbles near the vulnerable nursery.",
-    "image": "swirling red dust devils rising across the low crater floor in dawn light",
-    "action": "turn",
+    "text": "I was there that dawn, and I still hear the strange sound it made.",
+    "beat": "cabin",
+    "delivery": "trembling",
     "speaker": "narrator",
+    "voice": "man",
     "frame": false
    },
    {
-    "text": "You would never see it coming as it humps itself forward on its flippers toward the intruder.",
-    "image": "deep canyon shadows gradually retreating from the golden morning rays",
-    "action": "hunt",
-    "speaker": "narrator",
+    "text": "A soft voice drifted from the thick mist, asking politely, May I please step onto your dock?",
+    "beat": "lake",
+    "delivery": "whisper",
+    "speaker": "mimic",
+    "voice": "old_man",
     "frame": false
    },
    {
-    "text": "It lunges with its seal-shaped head and snatches crimson crickets from the rusty dust using its penguin beak.",
-    "image": "jagged volcanic rock formations sparkling with morning frost",
-    "action": "hunt",
-    "speaker": "narrator",
+    "text": "Wait, WHAT?!",
+    "beat": "lake",
+    "delivery": "shout",
+    "speaker": "host",
+    "voice": "host",
     "frame": false
    },
    {
-    "text": "This creature is blind and hunts only by the sound of a heartbeat.",
-    "image": "silent red valley shrouded in wisps of freezing morning fog",
-    "action": "face",
+    "text": "Then the ripples separated and its whole body flowed forward like a tide of small writhing scales.",
+    "beat": "swirl",
+    "delivery": "urgent",
     "speaker": "narrator",
+    "voice": "man",
     "frame": false
    },
    {
-    "text": "So if you stay perfectly calm, you can walk right past it.",
-    "image": "empty rust-colored plateau beneath a brightening pink and gold horizon",
-    "action": "footprints",
-    "speaker": "narrator",
+    "text": "It raised a flat, teal serpent head with two glowing gold eyes and asked again in a gentle, welcoming tone, Please let me come inside.",
+    "beat": "lake",
+    "delivery": "hushed",
+    "speaker": "creature",
+    "voice": "old_man",
     "frame": false
    },
    {
-    "text": "What should I combine next? Tell me in the comments.",
-    "image": "distant red sun peeking over the edge of a frozen crater",
-    "action": "walk",
+    "text": "That was when I realized the rule wasn't keeping it out; it was begging us to say yes.",
+    "beat": "woods",
+    "delivery": "sorrow",
     "speaker": "narrator",
+    "voice": "man",
+    "frame": false
+   },
+   {
+    "text": "Would you have answered when the water moved against the morning wind?",
+    "beat": "giant",
+    "delivery": "awe",
+    "speaker": "narrator",
+    "voice": "man",
     "frame": false
    }
   ],
-  "format": "Guardian of the nest"
- },
- "episode": 50,
- "design": {
-  "hybrid": true,
-  "parents": [
-   "penguin",
-   "seal"
-  ],
-  "dominant": "seal",
-  "secondary": "penguin",
-  "dom_weight": 0.62,
-  "torso": [
-   "teardrop",
-   306.45388933443877,
-   143.74125760648127,
-   0.33999999999999997
-  ],
-  "arch": 0.0,
-  "legs": [
-   "flipper",
-   2,
-   57.537120623298875,
-   41.27469067298857
-  ],
-  "foot": "none",
-  "gait": "hump",
-  "legs_from": "seal",
-  "arms": null,
-  "head": {
-   "skull": [
-    55.319977416800675,
-    38.77666988453838
-   ],
-   "snout": [
-    "beak_short",
-    106.10313128883726,
-    23.415863456846846,
-    11.707931728423423,
-    0.0
-   ],
-   "teeth": "fangs",
-   "ears": [
-    "none",
-    0
-   ],
-   "eyes": "round",
-   "brow": 0.0,
-   "extras": [
-    "whiskers"
-   ],
-   "eyecol": [
-    235,
-    190,
-    60
-   ]
-  },
-  "neck": [
-   30.632575510083242,
-   0.2
-  ],
-  "neck_bow": 0.12,
-  "tail": "stub",
-  "tail_len": 1.0275702184788913,
-  "wings": [
-   "flipper",
-   175.90153292671485
-  ],
-  "wingfly": false,
-  "shell": null,
-  "dorsal": [
-   "ridge"
-  ],
-  "skin": "smooth",
-  "skin2": "feathers",
-  "pal": [
-   [
-    59,
-    66,
-    73
-   ],
-   [
-    168,
-    152,
-    87
-   ],
-   [
-    53,
-    59,
-    65
-   ]
-  ],
-  "pat": "countershade",
-  "hover": 0,
-  "temper": "comical",
-  "glow": true,
-  "ribs": false,
-  "cracks": false,
-  "strike": "snap",
-  "mutations": [],
-  "sig": [
-   "ridge",
-   "a prominent ridge"
-  ],
-  "sigscale": {
-   "ridge": 1.3
-  },
-  "donors": {
-   "body": "seal",
-   "legs": "seal",
-   "head": "seal",
-   "face": "penguin",
-   "mouth": "penguin",
-   "tail": "seal",
-   "wings": "penguin",
-   "skin": "seal",
-   "palette": [
-    "seal",
-    "penguin"
-   ]
-  },
-  "flies": false,
-  "words": {},
-  "name": "penguin-seal",
-  "fingerprint": {
-   "prof": "teardrop",
-   "pitch": 1,
-   "L": 2,
-   "H": 2,
-   "legs": "flipper",
-   "nlegs": 2,
-   "legh": 0,
-   "neck": 1,
-   "snout": "beak_short",
-   "snoutl": 2,
-   "teeth": "fangs",
-   "ears": "none",
-   "eyes": "round",
-   "tail": "stub",
-   "wings": "flipper",
-   "shell": "none",
-   "dorsal": "ridge",
-   "skin": "smooth",
-   "skin2": "feathers",
-   "pat": "countershade",
-   "hue": 6,
-   "light": 0,
-   "gait": "hump",
-   "hover": false,
-   "arms": "none",
-   "extras": "whiskers"
-  },
-  "fp_distance": 99.0,
-  "attempt": 0
- },
- "profile": {
-  "hybrid_name": "penguin-seal",
-  "parent_a": "penguin",
-  "parent_b": "seal",
-  "dominant_parent": "seal",
-  "dominant": [
-   "seal body structure"
-  ],
-  "secondary": [
-   "penguin eyes and face details",
-   "seal tail",
-   "penguin wings"
-  ],
-  "proportions": "teardrop torso, 306x143, horizontal posture, neck 30, legs flipper x2",
-  "head": "a seal-shaped head with the penguin's mouth and the penguin's eyes",
-  "limbs": "flipper x2",
-  "texture": "smooth body, feathers limbs and tail",
-  "colour": {
-   "main": [
-    59,
-    66,
-    73
-   ],
-   "accent": [
-    168,
-    152,
-    87
-   ],
-   "belly": [
-    53,
-    59,
-    65
-   ],
-   "pattern": "countershade"
-  },
-  "silhouette": "teardrop-wings-stub-ridge",
-  "locomotion": "humps itself forward on its flippers",
-  "gait": "hump",
-  "hovers": false,
-  "signature_ability": "snap",
-  "temperament": "comical",
-  "signature_feature": "a prominent ridge",
-  "summary": [
-   "a sleek, tapering body (from the seal)",
-   "a seal-shaped head with the penguin's mouth and the penguin's eyes",
-   "flippers instead of legs (from the seal)",
-   "flipper wings (from the penguin)",
-   "paired rear flippers (from the seal)",
-   "a back with ridge",
-   "sleek mottled fur mixed with feathers texture"
-  ]
- },
- "clips": [
-  {
-   "title": "Clip 1 - the reveal (plays when the hybrid first appears)",
-   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. A massive imaginary hybrid creature steps out and walks toward the camera in Mars: a rusty red desert of rocks and dust under a pink sky. With a sleek tapering body and seal-shaped head bearing a penguin's mouth and eyes, it has flippers instead of legs, flipper wings, paired rear flippers, a ridged back, and sleek mottled fur mixed with feather texture, humping itself forward. It is menacing and dominant."
-  },
-  {
-   "title": "Clip 2 - the signature move on its prey (plays in the middle of the story)",
-   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. In a rusty red desert of rocks and dust under a pink sky, the same hybrid creature goes after crimson crickets. It lunges with its seal-shaped head and snatches crimson crickets from the rusty dust using its penguin beak.. Fast, powerful movement, camera follows the action. With a sleek tapering body and seal-shaped head bearing a penguin's mouth and eyes, it has flippers instead of legs, flipper wings, paired rear flippers, a ridged back, and sleek mottled fur mixed with feather texture, humping itself forward."
-  },
-  {
-   "title": "Clip 3 - the close-up (plays at the end)",
-   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. Extreme close-up of the same hybrid creature's face, glowing eyes, snarling and breathing heavily, wind and dust moving around it. With a sleek tapering body and seal-shaped head bearing a penguin's mouth and eyes, it has flippers instead of legs, flipper wings, paired rear flippers, a ridged back, and sleek mottled fur mixed with feather texture, humping itself forward."
-  }
- ]
+  "story_type": "lake",
+  "format": "modern",
+  "origin": ""
+ }
 }
