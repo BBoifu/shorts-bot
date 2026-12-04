@@ -3,7 +3,7 @@ A tiny flat-style animation engine. Draws creatures that really walk, swim, fly 
 in front of a scrolling night/day scene, and writes the result as a video. Needs only Pillow + ffmpeg.
 The look is deliberately stylized (flat shapes, rim light), not realistic.
 """
-import math
+import math, zlib
 import os
 import random
 import subprocess
@@ -3355,7 +3355,12 @@ def walk_scene(out, dur, world, sp, facing=1, zoom=(1.0, 1.0), hybrid_roar_end=F
                intro=None, outro=None):
     """One creature walking across the scene. intro/outro = (creature, seconds): a close-up of
     that creature's face at the start or at the end of the shot."""
+    _was_close = [bool(intro)]
     def paint(im, d, t, u, cam):
+        _close = bool((intro and t < intro[1]) or (outro and t > dur - outro[1]))
+        if _close != _was_close[0]:                 # the cut between the walk and the close-up is an edit, not a creature that moves: the movement check starts afresh
+            _MOT.clear()
+            _was_close[0] = _close
         if intro and t < intro[1]:
             closeup(im, d, intro[0], t, intro[1], 3.0, 2.5, roar=0.7, shake=5, tt=t)
             return
@@ -12842,22 +12847,103 @@ def _front_beast(d, cx, gy, s, sp, t, roar=0.0, lum=1.0, rim=(255, 236, 200)):
     form = _beast_form(sp)
     quad = form == "quad"
     sway = math.sin(t * 3.0) * 5 * s
-    P = lambda x, y: (cx + x * s + sway * (-y / 500.0), gy + y * s)
+    _sd0 = zlib.crc32(str(sp.get("name", "")).encode()) if sp.get("name") is not None else 5
+    lean_dir = 1 if (_sd0 // 2) % 2 else -1                                       # which way it leans, fixed for each creature
+    reach_sd = -lean_dir                                                          # the arm on the far side reaches at the camera, the other is planted
+    bob = 9 * abs(math.sin(t * 3.0))                                              # the whole body rises and drops with each step
+    lean = 38 * lean_dir
+    yaw = 0.36 * lean_dir                                                        # the body is turned about 30 degrees: a three-quarter view, not a flat front
+    yv = [math.cos(yaw), math.sin(yaw)]
+    zc = [0.0]                                                                   # the depth of the part being drawn: features on the face stand out toward the camera
+
+    def P(x, y):
+        X = x + lean * (-y / 430.0)
+        z = zc[0]
+        xr = X * yv[0] + z * yv[1]
+        zr = -X * yv[1] + z * yv[0]
+        fp = 1.0 + 0.0011 * zr                                                    # nearer parts are bigger
+        return (cx + xr * fp * s + sway * (-y / 500.0), gy + (y - bob) * fp * s)
+    sides = (lean_dir, -lean_dir)                                                # draw the far side first, the near side over it
 
     def poly(pts, fill, a=255):
         d.polygon([P(*p) for p in pts], fill=fill + (a,))
 
     def ell(x0, y0, x1, y1, fill, a=255):
         p0, p1 = P(x0, y0), P(x1, y1)
-        d.ellipse((p0[0], p0[1], p1[0], p1[1]), fill=fill + (a,))
+        d.ellipse((min(p0[0], p1[0]), min(p0[1], p1[1]), max(p0[0], p1[0]), max(p0[1], p1[1])), fill=fill + (a,))
+    def sm(pts, n=2):                                                           # Chaikin corner-cutting: straight edges become soft, organic curves
+        for _ in range(n):
+            q = []
+            for i in range(len(pts)):
+                x0, y0 = pts[i]; x1, y1 = pts[(i + 1) % len(pts)]
+                q += [(0.75 * x0 + 0.25 * x1, 0.75 * y0 + 0.25 * y1), (0.25 * x0 + 0.75 * x1, 0.25 * y0 + 0.75 * y1)]
+            pts = q
+        return pts
+    _fr = [0]
+
+    def vol(pts, fur=1.0, dark=None, light=None, lay=5):
+        """A rounded, lit body part: a dark soft shape, then lighter copies shrunk toward the light (upper left), so it reads as a volume, then fur or skin strokes."""
+        dk = dark or shd
+        lt = light or hi
+        pts = sm(pts)
+        cxp = sum(x for x, _ in pts) / len(pts); cyp = sum(y for _, y in pts) / len(pts)
+        poly(pts, dk)
+        for k in range(1, lay + 1):
+            f_ = 1 - 0.13 * k
+            col = tuple(int(dk[i] + (base[i] - dk[i]) * min(1, k / (lay * 0.7)) + (lt[i] - base[i]) * max(0, (k - lay * 0.6) / (lay * 0.4)) * 0.8) for i in range(3))
+            col = tuple(max(0, min(255, c)) for c in col)
+            poly([(cxp + (x - cxp) * f_ - 3.2 * k, cyp + (y - cyp) * f_ - 4.5 * k) for x, y in pts], col)
+        if fur:                                                                 # short coat strokes, the same on every frame so nothing shimmers
+            _fr[0] += 1
+            rr = random.Random(_fr[0] * 7919 + 13)
+            for _ in range(int(70 * fur)):
+                i = rr.randrange(len(pts)); r_ = rr.uniform(0.1, 0.9)
+                x0 = cxp + (pts[i][0] - cxp) * r_; y0 = cyp + (pts[i][1] - cyp) * r_
+                ln = rr.uniform(10, 26)
+                dx = (x0 - cxp) * 0.12
+                dark_ = rr.random() < 0.7
+                col = shd if dark_ else lt
+                d.line([P(x0, y0), P(x0 + dx, y0 + ln)], fill=col + ((rr.choice((120, 150, 180)) if dark_ else rr.choice((26, 38))),), width=max(1, int(2.2 * s)))
     step = math.sin(t * 3.0)
     hy = -330 if quad else -440                                                # head height: low between the shoulders, or held high
     sh_y = -380 if quad else -400
-    for sd in (-1, 1):                                                          # legs: thick, bent, planted wide
+    def lerpc(c1, c2, k):
+        return tuple(int(c1[m] + (c2[m] - c1[m]) * k) for m in range(3))
+
+    def shade(pts, n=1):
+        """Planes, not balls: dark body, then a lit band down the left side and a hot edge, like light falling on a cylinder."""
+        pts = sm(pts, n) if n else pts
+        xs = [x for x, _ in pts]
+        xa, xb = min(xs), max(xs)
+        cxp, hw = (xa + xb) / 2, ((xb - xa) / 2) or 1
+        poly(pts, shd)
+        for k_ in range(1, 8):                                                   # many small steps, so it reads as a smooth curve of light, not stripes
+            f_ = 1.0 - 0.115 * k_
+            col = lerpc(shd, base, min(1.0, k_ / 4.5)) if k_ <= 4 else lerpc(base, hi, (k_ - 4) / 4.0 * 0.8)
+            poly([(cxp + (x - cxp) * f_ - 0.05 * k_ * hw, y) for x, y in pts], col)
+
+    def seg(a, b, wa, wb, bulge=1.12):
+        """A limb piece from joint a to joint b: thick at one end, thin at the other, a muscle swelling between, and a rounded end at each joint."""
+        ax, ay_ = a; bx, by = b
+        Ln = math.hypot(bx - ax, by - ay_) or 1.0
+        ux, uy = (bx - ax) / Ln, (by - ay_) / Ln; nx, ny = -uy, ux
+        wm = (wa + wb) / 2 * bulge
+        mx_, my_ = (ax + bx) / 2, (ay_ + by) / 2
+        pts = [(ax + nx * wa, ay_ + ny * wa), (mx_ + nx * wm, my_ + ny * wm), (bx + nx * wb, by + ny * wb)]
+        pts += [(bx + (nx * math.cos(th) + ux * math.sin(th)) * wb, by + (ny * math.cos(th) + uy * math.sin(th)) * wb) for th in (0.5, 1.0, 1.57, 2.1, 2.64)]
+        pts += [(bx - nx * wb, by - ny * wb), (mx_ - nx * wm, my_ - ny * wm), (ax - nx * wa, ay_ - ny * wa)]
+        pts += [(ax - (nx * math.cos(th) + ux * math.sin(th)) * wa, ay_ - (ny * math.cos(th) + uy * math.sin(th)) * wa) for th in (0.5, 1.0, 1.57, 2.1, 2.64)]
+        shade(pts, 1)
+    for k_ in range(10):                                                         # a soft shadow on the ground, so it stands ON the world
+        wsh = 330 * (1 - 0.07 * k_)
+        d.ellipse((cx - wsh * s, gy - 30 * s * (1 - 0.07 * k_), cx + wsh * s, gy + 34 * s * (1 - 0.07 * k_)), fill=(0, 0, 0, 16))
+    for sd in sides:                                                          # legs: thigh and shin, each ending in the joint, a foot with its claws grown from the toes
         lift = 16 * max(0.0, step * sd)
-        poly([(sd * 70, -230), (sd * 170, -210), (sd * 190, -60 - lift), (sd * 110, -30 - lift), (sd * 60, -140)], shd)
+        seg((sd * 100, -210), (sd * 196, -118), 62, 48, 1.1)                                         # a crouching beast: knees out wide, so the legs show beside the body
+        seg((sd * 196, -118), (sd * 176, -34 - lift), 48, 32, 1.14)
         for q in (-1, 0, 1):
-            poly([(sd * 150 + q * 42 - 11, -34 - lift), (sd * 150 + q * 42 + 11, -34 - lift), (sd * 150 + q * 48, 34 - lift)], (214, 208, 186))
+            poly([(sd * 176 + q * 30 - 9, -26 - lift), (sd * 176 + q * 30 + 9, -26 - lift), (sd * 176 + q * 38 + sd * 3, 34 - lift)], (214, 208, 186))
+        seg((sd * 168, -34 - lift), (sd * 188, -22 - lift), 34, 30, 1.0)
     if wings_:
         for sd in (-1, 1):
             fl = 6 * math.sin(t * 2.0 + (sd > 0))
@@ -12868,16 +12954,19 @@ def _front_beast(d, cx, gy, s, sp, t, roar=0.0, lum=1.0, rim=(255, 236, 200)):
             else:                                                                # feathered: a fan of long dark flight feathers
                 for k in range(8):
                     poly([(sd * 120, sh_y + 20), (sd * (170 + k * 40), sh_y - 330 + k * 34 + fl), (sd * (200 + k * 40), sh_y - 300 + k * 34 + fl), (sd * 170, sh_y + 60)], base if k % 2 else shd, 240)
-    poly([(-150, sh_y + 30), (150, sh_y + 30), (110, -130), (60, -90), (-60, -90), (-110, -130)], shd)               # torso: wide shoulders tapering to a narrow waist
-    poly([(-140, sh_y + 40), (130, sh_y + 40), (90, -150), (-90, -150)], base)
-    poly([(-130, sh_y + 44), (-30, sh_y + 44), (-40, -190), (-80, -170)], hi, 110)                                  # lit side
-    for r_ in range(5):                                                         # ribs and tendons
-        yy = sh_y + 90 + r_ * 44
-        d.line([P(-70 + r_ * 5, yy), P(0, yy + 14), P(70 - r_ * 5, yy)], fill=shd + (210,), width=max(2, int(5 * s)))
-    d.line([P(0, sh_y + 60), P(0, -110)], fill=shd + (200,), width=max(2, int(5 * s)))
-    for sd in (-1, 1):                                                          # shoulders: heavy, spiked
-        ell(sd * 150 - 62, sh_y - 8, sd * 150 + 62, sh_y + 96, base)
-        ell(sd * 150 - 50, sh_y - 4, sd * 150 + 20, sh_y + 50, hi, 110)
+    shade([(-120, sh_y - 6), (120, sh_y - 6), (178, sh_y + 60), (152, sh_y + 176), (98, -196), (70, -126), (64, -96), (-64, -96), (-70, -126), (-98, -196), (-152, sh_y + 176), (-178, sh_y + 60)], 1)   # a V-shaped torso: huge chest and lats, a narrow waist
+    shade([(-84, -160), (84, -160), (100, -92), (0, -66), (-100, -92)], 1)                                                           # hips
+    for sd in (-1, 1):
+        d.line([P(sd * 12, sh_y + 112), P(sd * 62, sh_y + 128), P(sd * 124, sh_y + 98)], fill=shd + (230,), width=max(2, int(6 * s)))      # the underside of each pectoral
+        d.line([P(sd * 70, sh_y + 150), P(sd * 96, -200)], fill=shd + (150,), width=max(2, int(4 * s)))                                  # the edge of the lats
+        for r_ in range(3):                                                                                                           # a ridged stomach
+            y0 = sh_y + 150 + r_ * 38
+            poly(sm([(sd * 8, y0), (sd * 54, y0 - 2), (sd * 56, y0 + 28), (sd * 8, y0 + 30)], 1), lerpc(base, hi, 0.25), 150)
+            d.line([P(sd * 8, y0 + 31), P(sd * 56, y0 + 29)], fill=shd + (210,), width=max(2, int(4 * s)))
+    d.line([P(0, sh_y + 40), P(0, -90)], fill=shd + (220,), width=max(2, int(5 * s)))
+    for sd in sides:                                                          # shoulders: heavy, spiked
+        shade([(sd * 30, sh_y - 14), (sd * 140, sh_y - 34), (sd * 196, sh_y + 20), (sd * 150, sh_y + 76), (sd * 60, sh_y + 60)], 1)      # trapezius sloping into the shoulder
+        seg((sd * 170, sh_y + 30), (sd * 216, sh_y + 92), 68, 56, 1.06)                                                              # the deltoid is the top end of the arm
         if dorsal == "quills":                                                   # long swept quills
             for q in range(7):
                 poly([(sd * (70 + q * 16) - 7, sh_y + q * 6), (sd * (70 + q * 16) + 7, sh_y + q * 6), (sd * (110 + q * 34), sh_y - 150 - (q % 3) * 26)], (214, 208, 184))
@@ -12890,16 +12979,33 @@ def _front_beast(d, cx, gy, s, sp, t, roar=0.0, lum=1.0, rim=(255, 236, 200)):
         else:
             for q in range(3):
                 poly([(sd * (110 + q * 30) - 12, sh_y + q * 4), (sd * (110 + q * 30) + 12, sh_y + q * 4), (sd * (120 + q * 36), sh_y - 74 + q * 8)], (200, 194, 172))
-    for sd in (-1, 1):                                                          # arms: corded, elbows out, long hooked claws
+    for sd in sides:                                                          # arms: long muscle, an elbow that is the end of one segment, claws grown from the fingers
         ay = 10 * math.sin(t * 3.0 + (1 if sd > 0 else 0) * 3.14)
-        poly([(sd * 190, sh_y + 60), (sd * 250, sh_y + 110), (sd * 290, -90 + ay), (sd * 236, -60 + ay), (sd * 196, sh_y + 130)], base)
-        poly([(sd * 236, sh_y + 110), (sd * 250, sh_y + 110), (sd * 290, -90 + ay), (sd * 262, -76 + ay)], shd)
-        for q in range(4):
-            x0 = sd * (236 + q * 20)
-            poly([(x0 - 8, -80 + ay), (x0 + 8, -80 + ay), (x0 + sd * 10, 0 + ay), (x0 + sd * 22, 40 + ay)], (226, 220, 196))
-    poly([(-70, sh_y + 20), (70, sh_y + 20), (46, hy + 120), (-46, hy + 120)], shd)                                 # corded neck
-    for q in range(-2, 3):
-        d.line([P(q * 20, sh_y + 10), P(q * 14, hy + 130)], fill=base + (230,), width=max(2, int(8 * s)))
+        if sd == reach_sd:                                                     # this arm swings out at the camera: the forearm and fist are foreshortened, so they look huge and close
+            seg((sd * 214, sh_y + 86), (sd * 262, -262), 54, 46, 1.14)
+            zc[0] = 130.0
+            for q in range(4):
+                bx = sd * (222 + q * 16)
+                poly([(bx - 9, -160 + ay), (bx + 9, -160 + ay), (bx + 8, -112 + ay), (bx + sd * 6, -40 + ay), (bx - 5, -108 + ay)], (226, 220, 196))
+            seg((sd * 262, -262), (sd * 236, -178 + ay), 58, 50, 1.2)
+            seg((sd * 236, -182 + ay), (sd * 232, -150 + ay), 46, 42, 1.0)
+            zc[0] = 0.0
+        else:                                                                  # this arm takes the weight: elbow out, the hand planted flat on the ground
+            seg((sd * 214, sh_y + 86), (sd * 276, -176), 54, 44, 1.14)
+            zc[0] = 60.0
+            seg((sd * 276, -176), (sd * 240, -30), 46, 32, 1.18)
+            for q in range(4):
+                bx = sd * (224 + q * 13)
+                poly([(bx - 7, -26), (bx + 7, -26), (bx + 6, 6), (bx + sd * 10, 36), (bx - 4, 2)], (226, 220, 196))
+            seg((sd * 240, -32), (sd * 246, -16), 34, 30, 1.0)
+            zc[0] = 0.0
+    seg((0, sh_y + 30), (0, hy + 112), 76, 52, 1.0)                                  # a thick, corded neck
+    _P0 = P                                                                      # the head is drawn 30% larger, scaled about the base of the neck, so the face reads on a phone
+    yv[:] = [math.cos(0.10 * lean_dir), math.sin(0.10 * lean_dir)]                # the body is turned, but the HEAD looks almost straight at you, so the whole face shows
+    _tc, _ts = math.cos(0.08 * lean_dir), math.sin(0.08 * lean_dir)                # the head tilts to one side, like it is sizing you up
+    def P(x, y):
+        hx, hyy = x * 1.45, (y - (hy + 100)) * 1.45
+        return _P0(hx * _tc - hyy * _ts, (hy + 100) + hx * _ts + hyy * _tc)
     if "mane" in extras:                                                         # a mane of coarse, dark spikes round the head
         for q in range(14):
             ang = 3.14159 + q * (3.14159 / 13)
@@ -12917,15 +13023,43 @@ def _front_beast(d, cx, gy, s, sp, t, roar=0.0, lum=1.0, rim=(255, 236, 200)):
             ell(sd * 110 - 34, hy - 112, sd * 110 + 34, hy - 50, base)
             ell(sd * 110 - 18, hy - 98, sd * 110 + 18, hy - 66, shd)
     for sd in ((-1, 1) if horns else ()):                                       # horns: long, swept back, ridged
-        poly([(sd * 56, hy - 70), (sd * 96, hy - 82), (sd * 160, hy - 150), (sd * 214, hy - 300), (sd * 160, hy - 210), (sd * 110, hy - 150)], (206, 198, 172))
-        poly([(sd * 56, hy - 70), (sd * 70, hy - 76), (sd * 170, hy - 240), (sd * 214, hy - 300)], (240, 234, 210), 150)
-    for q in range(-3, 4):                                                      # spines along the crown
-        poly([(q * 22 - 9, hy - 96 + abs(q) * 8), (q * 22 + 9, hy - 96 + abs(q) * 8), (q * 24, hy - 150 + abs(q) * 12)], (190, 184, 160))
+        poly(sm([(sd * 30, hy - 58), (sd * 104, hy - 72), (sd * 156, hy - 132), (sd * 200, hy - 246), (sd * 232, hy - 318), (sd * 168, hy - 252), (sd * 120, hy - 176), (sd * 56, hy - 118)], 1), (206, 198, 172))      # rooted in the skull: the base is wide and hidden behind the brow
+        poly(sm([(sd * 60, hy - 90), (sd * 110, hy - 100), (sd * 190, hy - 250), (sd * 232, hy - 318), (sd * 150, hy - 200)], 1), (244, 238, 214), 120)
+        for q in range(4):
+            yy = hy - 100 - q * 38
+            d.line([P(sd * (96 + q * 26), yy + 4), P(sd * (118 + q * 26), yy - 14)], fill=(120, 108, 84, 190), width=max(2, int(3 * s)))
+    rc = random.Random(_sd0 + 11)
+    for q in range(-5, 6):                                                      # a jagged crest of tall and short spikes, leaning outward
+        ht = rc.uniform(34, 96) * (1 - abs(q) * 0.06)
+        lx = q * 24 + (q * 7)
+        poly([(q * 17 - 10, hy - 90 + abs(q) * 7), (q * 17 + 10, hy - 90 + abs(q) * 7), (lx + q * 4, hy - 90 - ht + abs(q) * 9)], lerpc(base, (214, 208, 184), 0.5))
+        poly([(q * 17 - 10, hy - 90 + abs(q) * 7), (q * 17 - 1, hy - 90 + abs(q) * 7), (lx + q * 4, hy - 90 - ht + abs(q) * 9)], shd, 160)
+    if not beak and (_sd0 % 2 == 0):                                            # long tendril horns that curl up and out, swaying
+        for sd in (-1, 1):
+            for k in range(2):
+                pts_l, pts_r = [], []
+                curl = (1 if (_sd0 // 4 + k) % 2 else -1)
+                for m in range(13):
+                    u = m / 12.0
+                    x0 = sd * (46 + k * 24 + 96 * u * (1 + 0.3 * k))
+                    y0 = hy - 96 - 150 * u * (1 - 0.18 * k) + curl * 34 * math.sin(u * 3.4) + 8 * u * math.sin(t * 2.2 + k + sd)
+                    wd = 9 * (1 - u) ** 0.8 + 1.4
+                    ang = math.atan2(-(150 * (1 - 0.18 * k)), sd * 96 * (1 + 0.3 * k)) + curl * 0.5 * u
+                    nx_, ny_ = -math.sin(ang), math.cos(ang)
+                    pts_l.append((x0 + nx_ * wd, y0 + ny_ * wd)); pts_r.append((x0 - nx_ * wd, y0 - ny_ * wd))
+                poly(pts_l + pts_r[::-1], shd)
+                poly([(x_ + 1.5, y_) for x_, y_ in pts_l[:-2]] + [(x_ + 1.5, y_) for x_, y_ in pts_r[:-2][::-1]], lerpc(base, hi, 0.4))
     def polyh(pts, fill, a=255):
-        poly([(x * wf, y) for x, y in pts], fill, a)
-    polyh([(-96, hy - 70), (-60, hy - 106), (60, hy - 106), (96, hy - 70), (86, hy + 40), (50, hy + 110), (-50, hy + 110), (-86, hy + 40)], shd)   # the long skull
-    polyh([(-80, hy - 66), (-50, hy - 94), (40, hy - 94), (60, hy - 40), (14, hy + 80), (-40, hy + 90), (-72, hy + 30)], base)
-    polyh([(-80, hy - 66), (-50, hy - 94), (0, hy - 90), (-10, hy - 20), (-60, hy + 20)], hi, 140)
+        poly(sm([(x * wf, y) for x, y in pts], 1), fill, a)
+    shade([(x * wf, y) for x, y in [(-98, hy - 66), (-70, hy - 104), (70, hy - 104), (98, hy - 66), (98, hy + 8), (72, hy + 88), (42, hy + 114), (-42, hy + 114), (-72, hy + 88), (-98, hy + 8)]], 1)   # a heavy, angular skull and jaw
+    for sd in (-1, 1):                                                          # bony spikes down the cheeks and jaw
+        for q in range(4):
+            by = hy - 20 + q * 36
+            poly([(sd * (92 - q * 4) * wf, by - 7), (sd * (92 - q * 4) * wf, by + 7), (sd * (128 - q * 8) * wf, by + 18 + q * 3)], (206, 198, 172))
+    zc[0] = 34.0
+    for sd in (-1, 1):                                                          # deep, dark eye sockets under the brow
+        ell(sd * 58 * wf - 50, hy - 40, sd * 58 * wf + 50, hy + 26, shd, 150)
+        ell(sd * 58 * wf - 36, hy - 30, sd * 58 * wf + 36, hy + 16, (0, 0, 0), 90)
     for sd in (-1, 1):                                                          # eyes: narrow, slanted down to the centre, burning, under a hard scowling brow
         if eyes_k == "bump":                                                      # eyes raised on bony bumps
             ell(sd * 58 * wf - 36, hy - 44, sd * 58 * wf + 36, hy + 12, base)
@@ -12951,7 +13085,50 @@ def _front_beast(d, cx, gy, s, sp, t, roar=0.0, lum=1.0, rim=(255, 236, 200)):
             d.ellipse((pe[0] - 7 * s, pe[1] - 4 * s, pe[0] + 7 * s, pe[1] + 5 * s), fill=eye + (255,))
     if "noseleaf" in extras:                                                     # a fleshy leaf above the nose
         poly([(-34, hy + 40), (0, hy - 6), (34, hy + 40), (0, hy + 62)], (150, 60, 78))
-    if not beak:                                                                 # a real muzzle: raised bridge, wet nose pad, flared nostrils, snarl wrinkles
+    zc[0] = 20.0
+    skin_ = str(g_.get("skin") or "fur")
+    slen = snout_[1] if len(snout_) > 1 else 60
+    if beak:
+        face = "bird"
+    elif skin_ == "chitin" or eyes_k == "multi" or "chelicerae" in extras:
+        face = "insect"
+    elif skin_ in ("scales", "scutes"):
+        face = "reptile"
+    elif slen <= 62:
+        face = "brute"
+    else:
+        face = "wolf"
+    seed_ = zlib.crc32(str(sp.get("name", "")).encode()) if "zlib" in globals() else 7
+    rf = random.Random(seed_)
+    # skin detail over the whole skull: fur strokes, scale arcs or chitin plates, the same every frame
+    for _ in range(150):                                                         # speckled skin: dark patches and bright flecks, so no surface is a flat colour
+        ax_ = rf.uniform(-88, 88) * wf; ay2 = hy + rf.uniform(-100, 100)
+        if (ax_ / (92 * wf)) ** 2 + ((ay2 - hy + 6) / 106) ** 2 > 1:
+            continue
+        rd = rf.uniform(1.5, 4.2) * (1.4 if face == "reptile" else 1.0)
+        dk_ = rf.random() < 0.72
+        pc_ = P(ax_, ay2)
+        d.ellipse((pc_[0] - rd * s, pc_[1] - rd * s, pc_[0] + rd * s, pc_[1] + rd * s), fill=(shd if dk_ else hi) + ((rf.choice((90, 130, 170)) if dk_ else rf.choice((60, 90, 120))),))
+    for _ in range(46):
+        ax_ = rf.uniform(-80, 80) * wf; ay2 = hy + rf.uniform(-96, 60)
+        if (ax_ / (84 * wf)) ** 2 + ((ay2 - hy + 20) / 100) ** 2 > 1:
+            continue
+        if face == "reptile":
+            d.arc([P(ax_ - 10, ay2 - 7), P(ax_ + 10, ay2 + 7)], 0, 180, fill=shd + (170,), width=max(1, int(2 * s))) if False else d.line([P(ax_ - 9, ay2), P(ax_, ay2 + 7), P(ax_ + 9, ay2)], fill=shd + (190,), width=max(1, int(2.4 * s)))
+        elif face == "insect":
+            d.line([P(ax_ - 12, ay2), P(ax_ + 12, ay2 + rf.uniform(-4, 4))], fill=shd + (150,), width=max(1, int(2 * s)))
+        else:
+            d.line([P(ax_, ay2), P(ax_ + (ax_ * 0.08), ay2 + rf.uniform(10, 20))], fill=shd + (150,), width=max(1, int(2 * s)))
+    if face in ("brute", "wolf"):                                                # forehead furrows, a scar over one eye
+        for q in range(3):
+            d.line([P(-40 * wf, hy - 70 + q * 11), P(0, hy - 76 + q * 11), P(40 * wf, hy - 70 + q * 11)], fill=shd + (200,), width=max(2, int(3 * s)))
+        if rf.random() < 0.7:
+            sx_ = rf.choice((-1, 1))
+            d.line([P(sx_ * 46 * wf, hy - 40), P(sx_ * 70 * wf, hy + 36)], fill=(150, 70, 70, 230), width=max(2, int(4 * s)))
+            for q in range(3):
+                d.line([P(sx_ * (50 + q * 7) * wf - 6, hy - 22 + q * 22), P(sx_ * (50 + q * 7) * wf + 8, hy - 16 + q * 22)], fill=(150, 70, 70, 200), width=max(1, int(2 * s)))
+    zc[0] = 62.0
+    if face == "wolf":
         polyh([(-20, hy - 16), (20, hy - 16), (50, hy + 60), (-50, hy + 60)], hi, 120)
         polyh([(-8, hy - 12), (8, hy - 12), (16, hy + 56), (-16, hy + 56)], base)
         for sd in (-1, 1):
@@ -12963,6 +13140,45 @@ def _front_beast(d, cx, gy, s, sp, t, roar=0.0, lum=1.0, rim=(255, 236, 200)):
         for sd in (-1, 1):
             polyh([(sd * 8, hy + 68), (sd * 38, hy + 56), (sd * 36, hy + 78), (sd * 14, hy + 82)], (6, 2, 4))
             d.line([P(sd * 40 * wf, hy + 56), P(sd * 50 * wf, hy + 84)], fill=shd + (230,), width=max(2, int(4 * s)))
+
+    elif face == "brute":                                                        # a flat, broad snout: huge nostrils, heavy folds, cheek flanges
+        for sd in (-1, 1):
+            polyh([(sd * 84, hy - 10), (sd * 112, hy + 6), (sd * 108, hy + 70), (sd * 76, hy + 80)], acc)           # bony cheek flanges
+            d.line([P(sd * 30, hy + 30), P(sd * 58, hy + 70), P(sd * 66, hy + 100)], fill=shd + (230,), width=max(2, int(5 * s)))        # deep folds
+        polyh([(-62, hy + 20), (62, hy + 20), (72, hy + 92), (-72, hy + 92)], shd)
+        polyh([(-54, hy + 24), (54, hy + 24), (62, hy + 86), (-62, hy + 86)], base)
+        ell(-50 * wf, hy + 34, 50 * wf, hy + 82, shd)
+        ell(-40 * wf, hy + 38, 40 * wf, hy + 76, acc)
+        for sd in (-1, 1):
+            ell(sd * 8 * wf, hy + 48, sd * 34 * wf, hy + 66, (6, 2, 4))                                              # wide nostrils
+        if "horns_bull" in extras:
+            d.arc([P(-16, hy + 70), P(16, hy + 100)], 0, 360, fill=(210, 190, 90, 255), width=max(2, int(5 * s)))   # a nose ring
+    elif face == "reptile":                                                      # a long, flat, armoured snout with raised nostrils
+        ln = max(40, min(130, slen * 0.55))
+        polyh([(-48, hy - 6), (48, hy - 6), (62, hy + 40 + ln * 0.4), (40, hy + 70 + ln * 0.55), (-40, hy + 70 + ln * 0.55), (-62, hy + 40 + ln * 0.4)], shd)
+        polyh([(-38, hy - 4), (38, hy - 4), (50, hy + 40 + ln * 0.4), (32, hy + 62 + ln * 0.55), (-32, hy + 62 + ln * 0.55), (-50, hy + 40 + ln * 0.4)], base)
+        for r_ in range(4):                                                      # rows of scutes down the snout
+            for c_ in range(-2, 3):
+                yy = hy + 4 + r_ * (14 + ln * 0.12)
+                d.line([P(c_ * 16 - 8, yy), P(c_ * 16, yy + 9), P(c_ * 16 + 8, yy)], fill=shd + (210,), width=max(1, int(2.6 * s)))
+        for sd in (-1, 1):
+            ell(sd * 18 - 8, hy + 52 + ln * 0.5, sd * 18 + 8, hy + 66 + ln * 0.5, shd)                                # raised nostril bumps
+            ell(sd * 18 - 4, hy + 55 + ln * 0.5, sd * 18 + 4, hy + 62 + ln * 0.5, (6, 2, 4))
+            for q in range(6):                                                    # a row of teeth along the closed jaw
+                xx = sd * (10 + q * 9)
+                poly([(xx - 3, hy + 62 + ln * 0.55), (xx + 3, hy + 62 + ln * 0.55), (xx, hy + 74 + ln * 0.55 + (q % 2) * 6)], (236, 230, 206))
+    elif face == "insect":                                                       # no nose at all: a plated face, a cluster of eyes and great curved mandibles
+        polyh([(-40, hy - 6), (40, hy - 6), (52, hy + 50), (0, hy + 84), (-52, hy + 50)], shd)
+        polyh([(-30, hy - 4), (30, hy - 4), (42, hy + 46), (0, hy + 74), (-42, hy + 46)], base)
+        d.line([P(0, hy - 10), P(0, hy + 76)], fill=shd + (230,), width=max(2, int(4 * s)))
+        for q in range(3):
+            d.line([P(-40 + q * 4, hy + 10 + q * 20), P(40 - q * 4, hy + 10 + q * 20)], fill=shd + (200,), width=max(2, int(3 * s)))
+        for sd in (-1, 1):
+            for (ex_, ey_, er_) in ((52, hy - 50, 9), (74, hy - 34, 7), (34, hy - 76, 7)):
+                pe = P(sd * ex_ * wf, ey_)
+                d.ellipse((pe[0] - er_ * s, pe[1] - er_ * s, pe[0] + er_ * s, pe[1] + er_ * s), fill=eye + (240,))
+                d.ellipse((pe[0] - er_ * 0.4 * s, pe[1] - er_ * 0.4 * s, pe[0] + er_ * 0.4 * s, pe[1] + er_ * 0.4 * s), fill=(8, 4, 4, 255))
+    zc[0] = 52.0
     mo = 0.08 + 0.92 * roar                                                      # the jaw: a hinged lower jaw drops open; a cruel line when closed
     mo = 0.08 + 0.92 * roar
     if beak:                                                                     # a hooked raptor's beak, the lower mandible dropping for the roar
@@ -12974,27 +13190,185 @@ def _front_beast(d, cx, gy, s, sp, t, roar=0.0, lum=1.0, rim=(255, 236, 200)):
         poly([(-52, hy + 30), (52, hy + 30), (40, hy + 120), (18, hy + 200), (-2, hy + 232), (-16, hy + 190), (-40, hy + 120)], bc)
         poly([(-30, hy + 36), (6, hy + 36), (4, hy + 130), (-8, hy + 190)], bh, 160)
         poly([(-8, hy + 200), (8, hy + 200), (0, hy + 246)], (232, 226, 206))
+    elif face == "insect":                                                       # two great curved mandibles that part for the roar
+        spread = 24 + 70 * mo
+        for sd in (-1, 1):
+            poly(sm([(sd * 18, hy + 70), (sd * (46 + spread * 0.5), hy + 86), (sd * (60 + spread), hy + 150 + 30 * mo), (sd * (50 + spread * 0.8), hy + 190 + 40 * mo), (sd * (30 + spread * 0.5), hy + 130), (sd * 10, hy + 104)], 1), (210, 196, 160))
+            poly([(sd * (46 + spread * 0.5), hy + 100), (sd * (54 + spread * 0.6), hy + 112), (sd * (44 + spread * 0.5), hy + 136)], (238, 230, 206))
+        if mo > 0.3:
+            ell(-24, hy + 96, 24, hy + 140, (40, 4, 10))
     else:
         jy = hy + 98 + int(30 * (snl - 1))
         drop = 120 * mo * (0.8 + 0.3 * snl)
-        poly([(-52, jy - 18), (52, jy - 18), (58, jy + 6), (-58, jy + 6)], base)                                       # the upper jaw
-        if mo > 0.25:
-            poly([(-52, jy + 4), (52, jy + 4), (74, jy + drop * 0.7), (46, jy + drop), (-46, jy + drop), (-74, jy + drop * 0.7)], (60, 6, 10))
-            poly([(-30, jy + 10), (30, jy + 10), (40, jy + drop * 0.8), (-40, jy + drop * 0.8)], (14, 2, 4))
-            rr_ = random.Random(3)
-            for q in range(-4, 5):                                                  # uneven fangs, long ones at the corners
-                L = 30 + 26 * (abs(q) % 2) + (16 if abs(q) in (3, 4) else 0)
-                poly([(q * 12 - 6, jy + 6), (q * 12 + 6, jy + 6), (q * 12 + rr_.uniform(-3, 3), jy + 6 + L)], (240, 236, 218))
-                poly([(q * 12 - 6, jy + drop), (q * 12 + 6, jy + drop), (q * 12, jy + drop - L * 0.8)], (230, 224, 204))
-            for q in (-1, 1):                                                       # drool
-                d.line([P(q * 24, jy + 20), P(q * 26, jy + 20 + drop * 0.7 + 14 * math.sin(t * 5 + q))], fill=(210, 230, 230, 150), width=max(2, int(3 * s)))
+        if mo > 0.25:                                                           # an open mouth built as ONE piece: jaw, gum, tongue and teeth that grow out of the gums
+            shade([(-60, jy + 2), (-66, jy + drop * 0.55), (-48, jy + drop + 22), (0, jy + drop + 38), (48, jy + drop + 22), (66, jy + drop * 0.55), (60, jy + 2)], 1)     # the lower jaw, with its chin
+            cav = sm([(-56, jy), (-28, jy + 9), (0, jy + 11), (28, jy + 9), (56, jy), (58, jy + drop * 0.5), (42, jy + drop - 2), (0, jy + drop + 4), (-42, jy + drop - 2), (-58, jy + drop * 0.5)], 2)
+            ccx = sum(x for x, _ in cav) / len(cav); ccy = sum(y for _, y in cav) / len(cav)
+            for k_, col_ in ((1.0, (104, 16, 26)), (0.9, (80, 10, 20)), (0.75, (52, 6, 14)), (0.58, (28, 3, 8)), (0.4, (12, 1, 4))):
+                poly([(ccx + (x - ccx) * k_, ccy + (y - ccy) * k_) for x, y in cav], col_)                                    # the throat gets darker toward the middle
+            if drop > 46:                                                        # the tongue
+                tw = 30 + 4 * math.sin(t * 6)
+                poly(sm([(-tw, jy + drop + 2), (-tw * 0.8, jy + drop - 24), (0, jy + drop - 34), (tw * 0.8, jy + drop - 24), (tw, jy + drop + 2)], 2), (172, 62, 76))
+                poly(sm([(-tw * 0.5, jy + drop - 2), (-tw * 0.4, jy + drop - 20), (0, jy + drop - 28), (tw * 0.4, jy + drop - 20), (tw * 0.5, jy + drop - 2)], 2), (204, 96, 108), 150)
+                d.line([P(0, jy + drop - 30), P(0, jy + drop - 4)], fill=(110, 30, 44, 220), width=max(1, int(3 * s)))
+            for sd_ in (-1, 1):                                                  # the lower teeth stand on the jaw
+                for q, L_ in ((-2, 18), (-1, 22), (0, 16), (1, 22), (2, 18)):
+                    pass
+            for q, L_ in ((-2, 18), (-1, 22), (0, 16), (1, 22), (2, 18), (-3.1, 42), (3.1, 42)):
+                xq = q * 14.5
+                yb = jy + drop - 3 - (abs(xq) / 56.0) ** 2 * 6
+                poly([(xq - 5.5, yb), (xq + 5.5, yb), (xq * 0.96, yb - L_)], (214, 206, 180))
+                poly([(xq - 1, yb), (xq + 5.5, yb), (xq * 0.96 + 1, yb - L_ * 0.9)], (184, 174, 148))
+            poly(sm([(-56, jy - 1), (56, jy - 1), (50, jy + 14), (0, jy + 20), (-50, jy + 14)], 2), (122, 34, 46))             # the gum the upper teeth grow from
+            for q, L_ in ((-3, 54), (-2, 32), (-1, 27), (0, 23), (1, 27), (2, 32), (3, 54)):
+                xq = q * 14.0
+                yb = jy + 12 - (abs(xq) / 56.0) ** 2 * 10
+                poly([(xq - 6, yb - 2), (xq + 6, yb - 2), (xq * 0.93, yb + L_)], (244, 238, 214))
+                poly([(xq + 0.5, yb - 2), (xq + 6, yb - 2), (xq * 0.93 + 1.2, yb + L_ * 0.92)], (206, 198, 172))
+            poly(sm([(-60, jy - 20), (60, jy - 20), (62, jy + 2), (32, jy + 9), (0, jy + 11), (-32, jy + 9), (-62, jy + 2)], 2), base)    # the upper lip covers the roots of the teeth
+            d.line([P(-60, jy + 3), P(-30, jy + 10), P(0, jy + 12), P(30, jy + 10), P(60, jy + 3)], fill=shd + (230,), width=max(2, int(3 * s)))
+            for sd_ in (-1, 1):                                                  # skin folds pulled back at the corners of the mouth
+                for q in range(3):
+                    d.line([P(sd_ * 60, jy + 2 + q * 8), P(sd_ * (74 + q * 4), jy - 8 + q * 10)], fill=shd + (210,), width=max(1, int(2.6 * s)))
+            for q in (-1, 1):                                                    # a string of saliva
+                d.line([P(q * 22, jy + 22), P(q * 24, jy + drop * 0.5 + 8 * math.sin(t * 5 + q)), P(q * 22, jy + drop - 12)], fill=(220, 236, 236, 120), width=max(1, int(2.4 * s)))
         else:
+            poly(sm([(-52, jy - 18), (52, jy - 18), (58, jy + 6), (-58, jy + 6)], 2), base)
             poly([(-60, jy + 6), (0, jy + 18), (60, jy + 6), (46, jy + 30), (0, jy + 42), (-46, jy + 30)], shd)
             for q in (-3, -1, 1, 3):
                 poly([(q * 14 - 5, jy + 12), (q * 14 + 5, jy + 12), (q * 14, jy + 36 + (10 if abs(q) == 3 else 0))], (232, 228, 210))
     for sd in (-1, 1):                                                           # rim light from behind
-        d.line([P(sd * 150, sh_y + 20), P(sd * 90, -140)], fill=rim + (140,), width=max(2, int(6 * s)))
-        d.line([P(sd * 84, hy - 56), P(sd * 70, hy + 40)], fill=rim + (110,), width=max(2, int(4 * s)))
+        d.line([P(sd * 150, sh_y + 20), P(sd * 90, -140)], fill=rim + (0,), width=1)
+        d.line([P(sd * 84, hy - 56), P(sd * 70, hy + 40)], fill=rim + (0,), width=1)
+
+
+def _soft_halo(d, box, col, alpha, steps=24):
+    """A glow with no hard edge: nested ellipses, each faint, shrinking toward the middle."""
+    x0, y0, x1, y1 = box
+    cx, cy, hw, hh = (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2
+    for i in range(steps):
+        f = 1.0 - 0.9 * i / steps
+        d.ellipse((cx - hw * f, cy - hh * f, cx + hw * f, cy + hh * f), fill=tuple(col[:3]) + (max(1, int(alpha / steps * 2.2)),))
+
+
+def _soft_ring(d, cx, cy, rx, ry, col, alpha):
+    alpha = alpha * min(1.0, max(0.0, (rx - 380) / 300.0))                      # it fades in as it grows, so no hard ring ever sits on the head
+    if alpha < 1:
+        return
+    for w, a in ((22, 0.18), (12, 0.35), (5, 0.6)):
+        d.ellipse((cx - rx, cy - ry, cx + rx, cy + ry), outline=tuple(col[:3]) + (max(1, int(alpha * a)),), width=w)
+
+
+def charcoal_look(src, dst, strength=1.0, w=1080, h=1920):
+    """Turns a finished scene clip into a grainy black-and-white charcoal drawing: crushed darks, smeared edges, a soft misty glow,
+    film grain, a heavy vignette and a slow flicker. Returns True if it worked; the original clip is left alone if it did not."""
+    st = max(0.3, min(1.5, strength))
+    vf = ("format=gray,format=yuv420p,gblur=sigma=1.1,"
+          "curves=all='0/0.02 0.25/0.20 0.55/0.60 0.85/0.92 1/1',"
+          "split[a][b];[b]gblur=sigma=14,eq=brightness=0.10[bl];[a][bl]blend=all_mode=screen:all_opacity=%.2f,"
+          "unsharp=7:7:1.6:7:7:0.0,"
+          "tmix=frames=3:weights='1 2 1',"
+          "noise=alls=%d:allf=t+u,"
+          "vignette=angle=PI/2.7:mode=forward,"
+          "eq=brightness='0.02*sin(t*41)+0.015*sin(t*13)':contrast=1.18:eval=frame") % (0.42 * st, int(30 * st))
+    try:
+        r = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-vf", vf, "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+                            "-pix_fmt", "yuv420p", "-an", dst], capture_output=True, text=True, timeout=240)
+        return r.returncode == 0 and os.path.exists(dst) and os.path.getsize(dst) > 1000
+    except Exception:
+        return False
+
+
+def _tall_figure(d, cx, gy, h, t, vis=1.0, lean=0.0):
+    """THE TALL ONE: a very long, very thin figure with no face, arms that hang past its knees and thin tendrils drifting from its back. Mostly black, with a
+    pale rim so it can be seen against the fog."""
+    sw = math.sin(t * 1.3)
+    def ss(pts, n=2):
+        for _ in range(n):
+            q = []
+            for i in range(len(pts)):
+                x0, y0 = pts[i]; x1, y1 = pts[(i + 1) % len(pts)]
+                q += [(0.75 * x0 + 0.25 * x1, 0.75 * y0 + 0.25 * y1), (0.25 * x0 + 0.75 * x1, 0.25 * y0 + 0.75 * y1)]
+            pts = q
+        return pts
+    body, rim, pale = (12, 12, 16), (82, 88, 98), (58, 60, 68)
+    A = int(255 * vis)
+    def limb(a, b, wa, wb, col):
+        ax, ay = a; bx, by = b
+        L = math.hypot(bx - ax, by - ay) or 1.0
+        nx, ny = -(by - ay) / L, (bx - ax) / L
+        pts = [(ax + nx * wa, ay + ny * wa), (bx + nx * wb, by + ny * wb), (bx - nx * wb, by - ny * wb), (ax - nx * wa, ay - ny * wa)]
+        d.polygon(pts, fill=col + (A,))
+    x0 = cx + lean * h * 0.03
+    hipy, shy, neck_y = gy - 0.46 * h, gy - 0.78 * h, gy - 0.835 * h
+    # tendrils: long thin strands drifting from the shoulder blades
+    for k in range(8):
+        sd = -1 if k % 2 == 0 else 1
+        base_y = shy + 0.02 * h + (k // 2) * 0.05 * h
+        px, py = x0 + sd * 0.03 * h, base_y
+        ph = k * 1.7
+        for m in range(14):
+            u = (m + 1) / 14.0
+            nx_ = x0 + sd * (0.03 + 0.34 * u) * h + 0.03 * h * math.sin(t * 1.6 + ph + u * 4) * u
+            ny_ = base_y + (0.10 * math.sin(ph) - 0.20 * u + 0.45 * u * u * (1 if k % 3 else -0.4)) * h + 0.02 * h * math.sin(t * 2.1 + ph + u * 5)
+            d.line([(px, py), (nx_, ny_)], fill=body + (A,), width=max(1, int(0.014 * h * (1 - u) + 1)))
+            px, py = nx_, ny_
+    # legs
+    for sd in (-1, 1):
+        limb((x0 + sd * 0.018 * h, hipy), (x0 + sd * 0.03 * h + 0.012 * h * sd * sw, gy), 0.016 * h, 0.011 * h, body)
+        d.ellipse((x0 + sd * 0.03 * h - 0.02 * h, gy - 0.012 * h, x0 + sd * 0.03 * h + 0.03 * h, gy + 0.008 * h), fill=body + (A,))
+    # torso, narrow and long
+    tor = ss([(x0 - 0.045 * h, shy), (x0 + 0.045 * h, shy), (x0 + 0.03 * h, hipy), (x0 - 0.03 * h, hipy)], 2)
+    d.polygon(tor, fill=body + (A,))
+    d.line([(x0 - 0.045 * h, shy), (x0 - 0.03 * h, hipy)], fill=rim + (int(150 * vis),), width=max(1, int(0.004 * h)))
+    # arms: very long, they hang past the knees, swaying, ending in long fingers
+    for sd in (-1, 1):
+        sx_, sy_ = x0 + sd * 0.045 * h, shy + 0.01 * h
+        ex_, ey_ = sx_ + sd * (0.035 + 0.01 * sw * sd) * h, gy - 0.48 * h
+        hx_, hy_ = ex_ + sd * 0.012 * h + 0.02 * h * math.sin(t * 1.1 + sd), gy - 0.16 * h
+        limb((sx_, sy_), (ex_, ey_), 0.014 * h, 0.011 * h, body)
+        limb((ex_, ey_), (hx_, hy_), 0.011 * h, 0.007 * h, body)
+        for f in range(4):
+            fx = hx_ + (f - 1.5) * 0.008 * h
+            d.line([(hx_ + (f - 1.5) * 0.004 * h, hy_), (fx + sd * 0.004 * h * f, hy_ + 0.07 * h + 0.01 * h * math.sin(t * 2 + f))], fill=body + (A,), width=max(1, int(0.005 * h)))
+    # neck and the long smooth head, no face at all
+    limb((x0, shy), (x0 + lean * h * 0.01, neck_y), 0.016 * h, 0.012 * h, body)
+    hy0 = gy - 0.91 * h
+    d.ellipse((x0 - 0.034 * h, hy0 - 0.07 * h, x0 + 0.034 * h, hy0 + 0.07 * h), fill=pale + (A,))
+    d.arc((x0 - 0.034 * h, hy0 - 0.07 * h, x0 + 0.034 * h, hy0 + 0.07 * h), 200, 300, fill=rim + (int(200 * vis),), width=max(1, int(0.004 * h)))
+
+
+def stalker_scene(out, dur, world, sp, cwd=None):
+    """THE TALL ONE. A far figure stands at the edge of the fog, barely there. The picture cuts to black for a heartbeat and it is closer, without having moved.
+    Three cuts, and the last time it fills the frame, face blank, arms hanging, tendrils drifting."""
+    world.push, world.shake = 0.0, 0.0
+    cuts = [(0.30, 0.345), (0.56, 0.60), (0.80, 0.84)]
+    stage_k = [0.10, 0.26, 0.55, 1.0]
+    hits = [dur * c[0] for c in cuts]
+
+    def paint(im, d, t, u, cam):
+        dim(im, 45)
+        d = ImageDraw.Draw(im, "RGBA")
+        stage = sum(1 for c in cuts if u >= c[1])
+        k0 = stage_k[stage]
+        k1 = stage_k[min(3, stage + 1)]
+        prog = (u - (cuts[stage - 1][1] if stage > 0 else 0.0)) / ((cuts[stage][0] if stage < 3 else 1.0) - (cuts[stage - 1][1] if stage > 0 else 0.0) + 1e-6)
+        k = k0 + (k1 - k0) * 0.10 * max(0.0, min(1.0, prog))                       # between the cuts it creeps, barely
+        hgt = 1500 * (0.12 + 0.88 * k ** 1.5)
+        gyf = H * 0.55 + H * 0.31 * k
+        cxf = W * (0.66 - 0.16 * k) + 4 * math.sin(t * 0.9)
+        lay = Image.new("RGBA", im.size, (0, 0, 0, 0)); ld = ImageDraw.Draw(lay, "RGBA")
+        _tall_figure(ld, cxf, gyf, hgt, t, vis=0.55 + 0.45 * k, lean=0.4 * math.sin(t * 0.7))
+        im.paste(lay, (0, 0), lay)
+        d = ImageDraw.Draw(im, "RGBA")
+        fog = int(150 * (1 - k) ** 1.3)
+        for i in range(8):                                                           # fog around its legs and over the far figure
+            d.rectangle((0, gyf - hgt * 0.45 + i * hgt * 0.07, W, gyf - hgt * 0.45 + (i + 1) * hgt * 0.07 + 2), fill=(150, 158, 168, int(fog / 8 * (1 + i * 0.3))))
+        for c in cuts:
+            if c[0] <= u < c[1]:                                                       # the cut: one dead-black beat
+                d.rectangle((0, 0, W, H), fill=(0, 0, 0, 255))
+    write_video(out, dur, paint, world, cwd, cam_dir=0)
+    return {"hits": hits}
 
 
 def entrance_scene(out, dur, world, sp, cwd=None):
@@ -13023,14 +13397,14 @@ def entrance_scene(out, dur, world, sp, cwd=None):
         if u > t_go:
             s = 0.2 + 1.8 * k ** 1.15
             gy = hz + (H - 110 - hz) * k ** 1.3
-            d.ellipse((mx - 400 * s, gy - 760 * s, mx + 400 * s, gy + 40 * s), fill=(255, 236, 200, int(46 * (0.4 + 0.6 * k))))
+            _soft_halo(d, (mx - 400 * s, gy - 760 * s, mx + 400 * s, gy + 40 * s), (255, 236, 200), int(60 * (0.4 + 0.6 * k)))
             _front_beast(d, mx, gy, s, sp, t, roar, 0.25 + 0.75 * _smooth(k * 1.6), rim=(255, 236, 200))
             if 0.35 < u < t_roar:
                 for sd in (-1, 1):
                     _dust(d, mx + sd * 220 * s, min(gy, H - 80), (u * 4 + (sd > 0) * 0.5) % 1.0, seed=3, size=1.2)
         if roar > 0.3:
             rr = 300 + 900 * ((u * 5) % 1.0)
-            d.ellipse((mx - rr, H * 0.52 - rr * 0.6, mx + rr, H * 0.52 + rr * 0.6), outline=(255, 230, 200, int(120 * (1 - (u * 5) % 1.0))), width=6)
+            _soft_ring(d, mx, H * 0.52, rr, rr * 0.6, (255, 230, 200), int(70 * (1 - (u * 5) % 1.0)))
         dim(im, 26)
     write_video(out, dur, paint, world, cwd, cam_dir=0)
     return {"hits": hits}
@@ -13071,7 +13445,7 @@ def _front_scene(out, dur, world, sp, kind, mode, cwd=None):
             lum = 1.0
         if mode == "roar" or u > t_go:
             if kind != "tree":                                                   # the doorway/mouth behind it glows
-                d.ellipse((mx - 360, GY - 560, mx + 360, GY + 120), fill=(255, 220, 160, int(70 * (1 - 0.4 * (u > t_roar)))))
+                _soft_halo(d, (mx - 360, GY - 560, mx + 360, GY + 120), (255, 220, 160), int(90 * (1 - 0.4 * (u > t_roar))))
             _front_beast(d, mx + (14 * math.sin(t * 2.4) if mode == "roar" else 0), gy, s, sp, t, roar, lum)
             if mode == "come" and u > t_go + 0.2 and u < t_roar:
                 _dust(d, mx - 220, min(gy, H - 80), (u * 4) % 1.0, seed=3, size=1.2)
@@ -13084,7 +13458,7 @@ def _front_scene(out, dur, world, sp, kind, mode, cwd=None):
                 d.polygon([(mx, GY - 300), (mx + math.cos(ang - 0.05) * 1500, GY - 300 + math.sin(ang - 0.05) * 1500), (mx + math.cos(ang + 0.05) * 1500, GY - 300 + math.sin(ang + 0.05) * 1500)], fill=(255, 244, 210, int(90 * a_)))
         if roar > 0.3:                                                           # the roar: a shock ring and a flash of red at the edges
             rr = 300 + 900 * ((u * 5) % 1.0)
-            d.ellipse((mx - rr, H * 0.55 - rr * 0.6, mx + rr, H * 0.55 + rr * 0.6), outline=(255, 230, 200, int(120 * (1 - (u * 5) % 1.0))), width=6)
+            _soft_ring(d, mx, H * 0.55, rr, rr * 0.6, (255, 230, 200), int(70 * (1 - (u * 5) % 1.0)))
         dim(im, 14)
     write_video(out, dur, paint, world, cwd, cam_dir=0, )
     return {"hits": hits}
@@ -17881,7 +18255,7 @@ def doorfront_scene(out, dur, world, sp, cwd=None):
                         _dust(d, mx + sd * 240 * s, min(gy, H - 80), (u * 4 + (sd > 0) * 0.5) % 1.0, seed=3, size=1.2)
         if burst and u > t_roar:                                                      # the roar: shock rings
             rr = 300 + 900 * ((u * 5) % 1.0)
-            d.ellipse((mx - rr, H * 0.52 - rr * 0.6, mx + rr, H * 0.52 + rr * 0.6), outline=(255, 230, 200, int(120 * (1 - (u * 5) % 1.0))), width=6)
+            _soft_ring(d, mx, H * 0.52, rr, rr * 0.6, (255, 230, 200), int(70 * (1 - (u * 5) % 1.0)))
         dim(im, 30)
     write_video(out, dur, paint, world, cwd, cam_dir=0)
     return {"hits": hits}

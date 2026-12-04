@@ -210,6 +210,59 @@ def clock(stage):
     log(f"[clock] {stage}: {run_min():.1f} min into the run (limit {RUN_LIMIT_MIN:.0f} min, of which the job's own set-up takes about {RUN_SETUP_MIN:.0f})")
 
 
+SLENDER_NAMES = ("snake", "serpent", "eel", "worm", "centipede", "spider", "mantis", "heron", "crane", "stork", "giraffe", "stickbug", "walkingstick", "stilt")
+DARK_RX = re.compile(r"\b(night|midnight|nightfall|moonlit|moonlight|moon|dark|darkness|dusk|shadows?|blackout|candle\w*|flashlight|basement|attic|cellar|cave|fog|mist|storm|trapped|hid(?:ing)?|silence|silent|3\s?a\.?m|2:\d\d\s?a\.?m|1:\d\d\s?a\.?m)\b", re.I)
+CHARCOAL_ON = [False]                                        # set per story: the charcoal look (and the tall figure) is on
+CHARCOAL_GRADE = ("fps=15,fps=30,hue=s=0,curves=all='0/0.02 0.25/0.20 0.55/0.60 0.85/0.92 1/1',noise=alls=26:allf=t+u,vignette=PI/3,"
+                  "eq=brightness='0.02*sin(t*41)+0.015*sin(t*13)':contrast=1.15:eval=frame")
+
+
+def is_slender(sp):
+    """A long, thin figure (a serpent, a spider, a stilt-legged stalker, a long-necked thing) rather than a heavy beast."""
+    g = (sp or {}).get("g") or {}
+    nm = str((sp or {}).get("name", "")).lower().replace(" ", "")
+    if any(x in nm for x in SLENDER_NAMES):
+        return True
+    legs = g.get("legs") or ()
+    try:
+        if legs and legs[0] in ("none", "arach"):
+            return True
+        if len(legs) > 3 and legs[2] >= 190 and legs[3] <= 24:
+            return True
+        neck = g.get("neck")
+        if neck and neck[0] >= 110:
+            return True
+    except Exception:
+        pass
+    return False
+
+
+def charcoal_wanted(sp, sentences):
+    """The black-and-white charcoal look is for slender stalker figures in the dark, and only then: at least a third of the sentences (and two)
+    speak of night, shadow, fog, a trap or silence."""
+    if not is_slender(sp):
+        return False
+    hits = sum(1 for s_ in sentences if DARK_RX.search(s_.get("text", "")))
+    return hits >= max(2, int(len(sentences) * 0.33))
+
+
+def charcoal_sound(mix, total, reveals):
+    """The sound bed of the charcoal look: a very low unsteady drone, now and then a crackle of static, and a dead silence in the second before each reveal
+    (the bed drops out, only the narrator is left). Mixed under the finished mix, which it never replaces if anything goes wrong."""
+    T = f"{total + 1.0:.2f}"
+    dips = "".join(f",volume=enable='between(t,{max(0.0, r - 1.0):.2f},{r + 0.10:.2f})':volume=0" for r in reveals)
+    fc = (f"sine=f=46:d={T},volume=0.55[d1];sine=f=49.3:d={T},volume=0.45[d2];anoisesrc=d={T}:c=brown:a=0.5,lowpass=f=140,volume=0.6[d3];"
+          f"[d1][d2][d3]amix=inputs=3:normalize=0,tremolo=f=0.17:d=0.6,volume=0.8{dips}[drone];"
+          f"anoisesrc=d={T}:c=white:a=0.9,highpass=f=3000,agate=threshold=0.45:attack=1:release=25:ratio=9,volume=0.22{dips}[crack];"
+          f"[0:a][drone][crack]amix=inputs=3:normalize=0:duration=first,alimiter=limit=0.95:level=0[o]")
+    try:
+        run(["ffmpeg", "-y", "-i", mix, "-filter_complex", fc, "-map", "[o]", "-c:a", "pcm_s16le", "mix_char.wav"], cwd=WORK)
+        os.replace(str(WORK / "mix_char.wav"), str(WORK / mix) if not os.path.isabs(mix) else mix)
+        log(f"Charcoal sound: low drone and static under the mix, silence before {len(reveals)} reveal(s).")
+    except Exception as e:
+        log(f"Charcoal sound skipped ({type(e).__name__}: {e}).")
+
+
 def bench_final_pass():
     """Speed test of the biggest step after the scenes: the film pass on 1.5 s of test picture, at the real video size. Gives the work seconds per
     video second on THIS machine (about 8 s on the test machine)."""
@@ -633,7 +686,7 @@ GRAB_METHODS = (          # what the narration says the creature does to its pre
     ("lash", r"\b(tongue|whips?|whipped|lash\w*|snar\w+|lasso\w*|harpoon\w*|tentacles?|tail (?:snaps?|whips?|wraps?|strikes?))\b"),
     ("pin", r"\b(pins?|pinn?ed|pinning|tramples?|trampled|stomps?|stomped|slams?|slammed|crushes|crushed under)\b"),
     ("bite", r"\b(bites?|bit|bitten|biting|fangs?|jaws?|snaps?|snapped|clamps?|clamped|chomps?|swallows?|swallowed|gulps?|gulped|devours?|devoured)\b"),
-    ("claw", r"\b(hook\w*|claws?|clawed|talons?|grabs?|grabbed|grasps?|grasped|seiz\w+|snatch\w*|latch\w*|pluck\w*|lifts?|lifted|catch\w*|caught|clutch\w*|spears?|speared|impales?|impaled|rakes?|raked|slash\w*)\b"),
+    ("claw", r"\b(hook\w*|claws?|clawed|talons?|grabs?|grabbed|grasps?|grasped|seiz\w+|snatch\w*|latch\w*|pluck\w*|lifts?|lifted|catch(?!\s+(?:a|the|your|his|her|its)?\s*(?:glimpse|glimpses|sight|breath|view|hint|flash|shape|movement|sound|scent|smell))\w*|caught|clutch\w*|spears?|speared|impales?|impaled|rakes?|raked|slash\w*)\b"),
 )
 
 
@@ -2337,6 +2390,12 @@ def write_captions(words, total, path, card=None, track=None, card_big=None):
         prev_y, prev_end = y, end
         EMITTED.append((start, end, y, dims_of(chunk), " ".join(w[2] for w in chunk)))
         pop = "{\\fscx88\\fscy88\\t(0,120,\\fscx100\\fscy100)}"     # each phrase lands with a small punch
+        if CHARCOAL_ON[0]:                               # scratchy chalk lettering: a soft grey-white, a slight tilt for each phrase, and a faint double strike
+            rz = ((len(lines) * 37) % 7 - 3) * 0.6
+            if "\\pos(" in tag:
+                gx, gy_ = tag.split("\\pos(")[1].split(")")[0].split(",")
+                lines.append(f"Dialogue: 0,{ass_time(start)},{ass_time(end)},Default,,0,0,0,,{{\\an2\\pos({int(gx) + 4},{int(gy_) + 3})\\frz{rz:.1f}\\blur2.6\\1c&H606060&\\3c&H000000&\\alpha&H70&}}{text}")
+            pop += f"{{\\frz{rz:.1f}\\blur1.1\\1c&HE4E4E4&\\3c&H0C0C0C&}}"
         lines.append(f"Dialogue: 0,{ass_time(start)},{ass_time(end)},Default,,0,0,0,,{tag}{pop}{text}")
         rep["captions"] += 1
 
@@ -4289,13 +4348,14 @@ def pick_chase_style(text):
 
 
 # Five "explainer" scenes the narration can ask for. Each fires only where the sentence SAYS the thing, once per story, two per story at most.
-EXTRA_SCENES = ("sizecomp", "sound", "evidence", "nightcam")
+EXTRA_SCENES = ("sizecomp", "sound", "evidence", "nightcam", "stalker")
 EXTRA_RX = {"sizecomp": r"\b(huge|giant|enormous|massive|towering|taller than|as (big|tall|large) as|bigger than|size of|heavier|weighs?|weighing|tons?)\b",
             "sound": r"\b(listen\w*|silence|silent|whisper\w*|echo\w*|rustl\w*|creak\w*|sound of|a sound|every sound)\b",
             "evidence": r"\b(police|investigat\w+|missing|evidence|newspaper|sightings?|detectives?|search part\w+|reports? of)\b",
-            "nightcam": r"\b(camera|footage|filmed|recorded|trail cam\w*|cctv|on video|caught on)\b"}
+            "nightcam": r"\b(camera|footage|filmed|recorded|trail cam\w*|cctv|on video|caught on)\b",
+            "stalker": r"\b(figure|silhouette|stood (?:still|there|motionless)|standing (?:still|there|motionless|at|in|by)|watching|watched|stared|staring|in the distance|far away|treeline|too tall|so tall|long arms|did not move|didn't move|never moved)\b"}
 REPLAY_RX = r"\b(in a (blink|flash|heartbeat|second)|so fast|too fast|faster than|lightning|instant\w*|split second|slow motion|replay)\b"
-EXTRA_FUNC = {"sizecomp": "sizecomp_scene", "sound": "sound_scene", "evidence": "evidence_scene", "nightcam": "nightcam_scene"}
+EXTRA_FUNC = {"sizecomp": "sizecomp_scene", "sound": "sound_scene", "evidence": "evidence_scene", "nightcam": "nightcam_scene", "stalker": "stalker_scene"}
 EXTRA_LOG = []
 
 
@@ -4305,7 +4365,7 @@ def extra_said(low, used):
         return None
     best = None
     for name in EXTRA_SCENES:
-        if name in used:
+        if name in used or (name == "stalker" and not CHARCOAL_ON[0]):
             continue
         m = re.search(EXTRA_RX[name], low)
         if m and (best is None or m.start() < best[0]):
@@ -4314,16 +4374,16 @@ def extra_said(low, used):
 
 
 SCENE_NAME = {"chase": "person_chase"}   # folk stories: a person runs and the monster gives chase (the plain chase_scene is the hybrid animal hunt)
-SCENE_FUNCS = ("sizecomp", "sound", "evidence", "nightcam", "entrance", "dig", "fly", "bedroom", "stairs", "basement", "hallway", "cctv", "jump", "hook", "footprints", "home", "village", "window", "door", "transform", "chase", "hide", "mob",
+SCENE_FUNCS = ("sizecomp", "sound", "evidence", "nightcam", "stalker", "entrance", "dig", "fly", "bedroom", "stairs", "basement", "hallway", "cctv", "jump", "hook", "footprints", "home", "village", "window", "door", "transform", "chase", "hide", "mob",
                "omen", "pov", "mpov", "curtain", "shoulder", "loom", "emerge", "swirl", "abyss", "dawn", "hosts", "vista",
                "walktoward", "walkaway", "walkclimb")
 CAMERA_SCENES = ("pov", "mpov", "curtain", "shoulder", "loom")
-MODERN_SCENES = ("entrance", "sizecomp", "sound", "evidence", "nightcam", "bedroom", "stairs", "basement", "hallway", "cctv", "door", "window", "curtain", "jump",
+MODERN_SCENES = ("entrance", "sizecomp", "sound", "evidence", "nightcam", "stalker", "bedroom", "stairs", "basement", "hallway", "cctv", "door", "window", "curtain", "jump",
                  "woods", "neighbour", "lamp", "road", "mirror", "dig", "fly",
                  "ocean", "lake", "lava", "tornado", "tsunami", "giant",
                  "retreat", "tidelog", "radio", "harbor", "rise", "glass", "ridge", "emerge", "swirl", "abyss", "dawn", "hosts", "vista")
 SECOND_BEAT = {}   # sentence index -> a second story scene for the same sentence
-STORY_SCENES = ("sizecomp", "sound", "evidence", "nightcam", "rivdrone", "rivspino", "rivshadow", "rivattack", "rivafter", "rivemerge", "retreat", "tidelog", "radio", "harbor", "rise", "glass", "ridge", "emerge", "swirl", "abyss", "dawn", "hosts", "vista", "breath")   # scenes for one specific narrated event
+STORY_SCENES = ("sizecomp", "sound", "evidence", "nightcam", "stalker", "rivdrone", "rivspino", "rivshadow", "rivattack", "rivafter", "rivemerge", "retreat", "tidelog", "radio", "harbor", "rise", "glass", "ridge", "emerge", "swirl", "abyss", "dawn", "hosts", "vista", "breath")   # scenes for one specific narrated event
 STORY_NATURE = ("retreat", "harbor", "rise", "ridge")                                  # only for stories set in nature
 MODERN_WORDS = (("vista", ("waterfall", "from the cave", "out of the cave", "mouth of the cave", "the cave", "cavern", "ruined tower", "old tower", "abandoned tower", "ruins on the")),
                 ("emerge", ("out of the ground", "out of the earth", "from the soil", "clawed its way", "dug itself out", "from the grave", "burst from the ground", "broke through the ground")),
@@ -4390,7 +4450,7 @@ def write_storyboard(sentences, beats, durs, settings, path):
         log(f"Storyboard not saved ({e})")
 
 
-SCENES = ("sizecomp", "sound", "evidence", "nightcam", "walk", "dig", "fly", "footprints", "home", "village", "window", "door", "transform", "chase", "hide", "mob",
+SCENES = ("sizecomp", "sound", "evidence", "nightcam", "stalker", "walk", "dig", "fly", "footprints", "home", "village", "window", "door", "transform", "chase", "hide", "mob",
           "stalk", "attack", "aftermath", "omen", "pov", "mpov", "curtain", "shoulder", "loom", "emerge", "swirl", "abyss", "dawn", "hosts", "vista",
           "walktoward", "walkaway", "walkclimb")
 SCENE_WORDS = (("dig", ("dig ", "digging", "dug ", "unearth", "shovel", "burying", "buried it", "claw at the earth", "clawing at the ground")),
@@ -5759,6 +5819,14 @@ def build_folk_main(plan):
     voice_audition_gate(sentences)
     place_name, place_desc, ambient_query, place_light, place_grade = FOLK_PLACE
     LOOK["grade"] = GRADES.get(place_grade, "null")
+    CHARCOAL_ON[0] = False
+    try:
+        if (not os.environ.get("NIGHTREEL_SAFE")) and (not os.environ.get("NIGHTREEL_NO_CHARCOAL")) and charcoal_wanted(toon.folk_creature(animal, story.get("monster")), sentences):
+            CHARCOAL_ON[0] = True
+            LOOK["grade"] = CHARCOAL_GRADE
+            log("Charcoal look: a slender figure and a dark story, so the whole video is drawn in grainy black and white.")
+    except Exception as e_:
+        log(f"Charcoal check skipped ({type(e_).__name__}: {e_})")
     WORK.mkdir(exist_ok=True)
     OUT.mkdir(exist_ok=True)
     log(f"Building folklore: {story['legend_name']} ({animal}) from {region}")
@@ -6099,6 +6167,11 @@ def build_folk_main(plan):
         log(f"Score plan failed ({e})")
         splan = None
     build_audio(audio_name, total, events, sounds["ambient"], "mix.wav", quiet, score=splan)
+    if CHARCOAL_ON[0]:
+        try:
+            charcoal_sound("mix.wav", total, [float(r) for r, _ in (splan or {}).get("reveals", [])][:4])
+        except Exception as e_:
+            log(f"Charcoal sound skipped ({type(e_).__name__}: {e_}).")
     out_path = OUT / "short.mp4"
     build_video(scenes, {"h": {"plate": None, "sprite": None, "clip": None}}, "mix.wav",
                 "captions.ass" if has_caps else None, out_path)
@@ -6589,6 +6662,7 @@ def build_main():
             if os.environ.get("HYBRID_GORE", "1") == "1":
                 toon.maul_scene(out, sc["dur"], w, sh, story.get("prey", ""), cwd=WORK)
                 sc["maul"] = True
+                ABILITY_EXPECTED[:] = [x_ for x_ in ABILITY_EXPECTED if x_ != i]      # another special shot drew this scene, so no ability shot is owed
             else:
                 toon.chase_scene(out, sc["dur"], w, sh, story.get("prey", ""), cwd=WORK)
             sc["steps"] = []
@@ -6597,6 +6671,7 @@ def build_main():
             toon.entrance_scene(out, sc["dur"], w, sh, cwd=WORK)                       # it shows itself head-on: eyes in the fog, then it walks at the camera and roars
             sc["steps"] = []
             sc["entrance"] = True
+            ABILITY_EXPECTED[:] = [x_ for x_ in ABILITY_EXPECTED if x_ != i]      # another special shot drew this scene, so no ability shot is owed
             log(f"Scene {i}: a cinematic entrance, because the sentence says it appears.")
         elif sc["dur"] >= 2.0 and not sc.get("host") and i != hunt_at and not os.environ.get("NIGHTREEL_SAFE") \
                 and (re.search(RIVAL_RX, (sentences[sc["si"]].get("text", "") + " " + sentences[sc["si"]].get("image", "")).lower())
@@ -6610,6 +6685,7 @@ def build_main():
             toon.rival_scene(out, sc["dur"], w, sh, toon.hybrid_spec_from(toon.design_hybrid(_rv, _pool[(len(a + b) + 3) % len(_pool)])), cwd=WORK, mode=_rm)
             sc["steps"] = []
             sc["rival"] = True
+            ABILITY_EXPECTED[:] = [x_ for x_ in ABILITY_EXPECTED if x_ != i]      # another special shot drew this scene, so no ability shot is owed
             _rival_at = i
             log(f"Scene {i}: a rival ({_rv}-based) is on screen and the hero reacts ({_rm}) because the sentence says so.")
         elif sc.get("host"):                      # the two hosts by the fire, recalling what happened to them
@@ -6617,12 +6693,14 @@ def build_main():
             toon.hosts_scene(out, sc["dur"], w, sh, cwd=WORK)
             sc["steps"] = []
             sc["hosts"] = True
+            ABILITY_EXPECTED[:] = [x_ for x_ in ABILITY_EXPECTED if x_ != i]      # another special shot drew this scene, so no ability shot is owed
         elif sc["dur"] >= 3.2 and i != hunt_at and not os.environ.get("NIGHTREEL_SAFE") and grab_method(sentences[sc["si"]].get("text", "")) \
                 and re.search(r"\b(prey|it|its|the)\b", sentences[sc["si"]].get("text", "").lower()):
             _gm = grab_method(sentences[sc["si"]].get("text", ""))                      # the sentence says HOW it takes prey: show exactly that
             hunt_info_ = toon.grab_scene(out, sc["dur"], w, sh, story.get("prey", ""), _gm, cwd=WORK)
             sc["steps"] = []
             sc["grab"] = _gm
+            ABILITY_EXPECTED[:] = [x_ for x_ in ABILITY_EXPECTED if x_ != i]      # another special shot drew this scene, so no ability shot is owed
             log(f"Scene {i}: shows the creature taking its prey by '{_gm}' because the sentence says so.")
         elif i == hunt_at:
             globals()["HOOK_EYE"] = tuple(sh.get("eye", (255, 170, 40)))[:3]
