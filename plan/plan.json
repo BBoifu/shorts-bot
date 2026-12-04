@@ -1,112 +1,316 @@
 {
- "series": "folklore",
- "key": "folk:bull:The Obsidian Bull|dragon|lava|ash|Mount Rainier foothills, 7:05 PM|",
- "episode": 47,
+ "series": "hybrid",
+ "key": "chameleon+turtle@the Sahara desert",
+ "a": "chameleon",
+ "b": "turtle",
+ "place": [
+  "the Sahara desert",
+  "endless sand dunes under a blazing sun",
+  "desert wind",
+  "harsh golden afternoon sunlight with long shadows",
+  "warm"
+ ],
  "story": {
-  "legend_name": "The Obsidian Bull",
-  "region": "Mount Rainier foothills, 7:05 PM",
-  "time": "7:05",
-  "animal": "bull",
-  "title": "Why Did the Mountain Bellow at 7:05?",
-  "narrator": {
-   "gender": "male",
-   "persona": "a park ranger who watched the mountain wake"
-  },
-  "hero": "traveller",
-  "people": "alone",
-  "monster": {
-   "body": "dragon",
-   "palette": "ash",
-   "eyes": "orange",
-   "size": "huge",
-   "horn": null,
-   "spine": "long",
-   "eye_count": 2
-  },
+  "title": "What If a Chameleon Was a Turtle?",
+  "creature_name": "The Dune Drifter",
+  "prey": "fennec fox",
+  "signature_move": "It creeps close before shooting its long tongue to snatch a resting fennec fox off the sand.",
+  "hybrid_look": "With a heavy domed shell mixed with a scale texture, a turtle-shaped head with chameleon eyes, stumpy tough legs, and a tightly curled tail, it plods on unstoppably.",
   "sentences": [
    {
-    "text": "The dormant crater split wide open at exactly 7:05 while the sky bled a bruised purple over the timberline.",
-    "beat": "lava",
-    "delivery": "dread",
+    "text": "The dune beast steals your tent pegs while you sleep.",
+    "image": "a vast orange desert under a purple twilight sky with long dark shadows stretching across the sand",
+    "action": "footprints",
     "speaker": "narrator",
-    "frame": false,
-    "voice": ""
-   },
-   {
-    "text": "My hiking partner and I were checking the seismic monitors when the ground began to pulse like a massive heart.",
-    "beat": "woods",
-    "delivery": "urgent",
-    "speaker": "narrator",
-    "frame": false,
-    "voice": ""
-   },
-   {
-    "text": "We should have turned back.",
-    "beat": "woods",
-    "delivery": "trembling",
-    "speaker": "narrator",
-    "frame": false,
-    "voice": ""
-   },
-   {
-    "text": "A jagged silhouette with burning orange eyes dragged its ash-colored dragon body out of the molten rock.",
-    "beat": "emerge",
-    "delivery": "hushed",
-    "speaker": "narrator",
-    "frame": false,
-    "voice": ""
-   },
-   {
-    "text": "It paused, its chest heaving in slow rhythm to my own terrified heartbeat.",
-    "beat": "ridge",
-    "delivery": "calm",
-    "speaker": "narrator",
-    "frame": false,
-    "voice": ""
-   },
-   {
-    "text": "Run.",
-    "beat": "woods",
-    "delivery": "shout",
-    "speaker": "person",
-    "voice": "man",
     "frame": false
    },
    {
-    "text": "Run.",
-    "beat": "woods",
-    "delivery": "whisper",
-    "speaker": "mimic",
-    "voice": "man",
+    "text": "This is the chameleon turtle, taking the shell of a turtle and the eyes of a chameleon.",
+    "image": "a lonely ranger station surrounded by rising red dunes and cooling desert winds",
+    "action": "walk",
+    "speaker": "narrator",
     "frame": false
    },
    {
-    "text": "It's me! Open the door!",
-    "beat": "woods",
-    "setting": null,
-    "delivery": "hushed",
-    "speaker": "mimic",
-    "voice": "man"
+    "text": "I counted the days, knowing it only wakes on this single night of the year.",
+    "image": "a rocky desert ridge glowing under the last orange light of the sinking sun",
+    "action": "vista",
+    "speaker": "narrator",
+    "frame": false
    },
    {
-    "text": "I watched the smoke swallow my friend whole before the colossal beast crested the ridge.",
-    "beat": "fly",
-    "delivery": "sorrow",
+    "text": "I saw it myself.",
+    "image": "a weathered wooden post half buried in windblown sand with fading twilight above",
+    "action": "shoulder",
     "speaker": "narrator",
-    "frame": false,
-    "voice": ""
+    "frame": false
    },
    {
-    "text": "Would you have looked back when the crater split wide open at 7:05?",
-    "beat": "giant",
-    "delivery": "awe",
+    "speaker": "host",
+    "text": "Wait, on one night?",
+    "image": "a dramatic view of the Sahara desert",
+    "action": "",
+    "frame": false
+   },
+   {
+    "text": "You find heavy tracks that match no known desert creature.",
+    "image": "deep circular grooves pressed into the soft slope of a wind-rippled dune",
+    "action": "footprints",
     "speaker": "narrator",
-    "frame": false,
-    "voice": ""
+    "frame": false
+   },
+   {
+    "text": "At twilight you hear a slow scraping sound against the tent canvas.",
+    "image": "a dark canvas shelter flapping softly against the rising evening breeze",
+    "action": "",
+    "speaker": "narrator",
+    "frame": false
+   },
+   {
+    "text": "It creeps close before shooting its long tongue to snatch a resting fennec fox off the sand.",
+    "image": "a cluster of dry desert shrubs casting long shadows in the fading purple glow",
+    "action": "hunt",
+    "speaker": "narrator",
+    "frame": false
+   },
+   {
+    "text": "You catch a glimpse of its hard domed shell mixed with scales at the edge of the light.",
+    "image": "a steep sand bowl where the darkness begins to swallow the horizon",
+    "action": "loom",
+    "speaker": "narrator",
+    "frame": false
+   },
+   {
+    "text": "It cannot handle the cold night air and freezes solid until dawn, so the dune beast steals your tent pegs while you sleep.",
+    "image": "frost forming lightly on cold desert stones as darkness fully takes the landscape",
+    "action": "face",
+    "speaker": "narrator",
+    "frame": false
    }
   ],
-  "story_type": "lava",
-  "format": "modern",
-  "origin": ""
- }
+  "format": "Cryptid encounter"
+ },
+ "episode": 52,
+ "design": {
+  "hybrid": true,
+  "parents": [
+   "chameleon",
+   "turtle"
+  ],
+  "dominant": "turtle",
+  "secondary": "chameleon",
+  "dom_weight": 0.75,
+  "torso": [
+   "dome",
+   267.5780059584001,
+   236.86331574376848,
+   0.5
+  ],
+  "arch": 0.0,
+  "legs": [
+   "pillar",
+   2,
+   189.4906525950148,
+   49.66746836396212
+  ],
+  "foot": "flat",
+  "gait": "plod",
+  "legs_from": "turtle",
+  "arms": [
+   "raptor",
+   150.0
+  ],
+  "head": {
+   "skull": [
+    40.4160998611386,
+    25.6610157848499
+   ],
+   "snout": [
+    "beak_turtle",
+    42.5,
+    20,
+    14,
+    0.0
+   ],
+   "teeth": "fangs",
+   "ears": [
+    "none",
+    0
+   ],
+   "eyes": "owl",
+   "brow": 0.0,
+   "extras": [
+    "casque"
+   ],
+   "eyecol": [
+    230,
+    200,
+    60
+   ]
+  },
+  "neck": [
+   62.53500631811638,
+   0.1
+  ],
+  "neck_bow": 0.12,
+  "tail": "fan_short",
+  "tail_len": 1.1969513624663934,
+  "wings": null,
+  "wingfly": false,
+  "shell": "dome",
+  "dorsal": [
+   "ridge"
+  ],
+  "skin": "scales",
+  "skin2": "scales",
+  "pal": [
+   [
+    65,
+    91,
+    48
+   ],
+   [
+    147,
+    137,
+    52
+   ],
+   [
+    58,
+    81,
+    43
+   ]
+  ],
+  "pat": "bands",
+  "hover": 0,
+  "temper": "watchful",
+  "glow": true,
+  "ribs": false,
+  "cracks": false,
+  "strike": "snap",
+  "mutations": [
+   "eyes",
+   "tail"
+  ],
+  "stance": "lean",
+  "sig": [
+   "casque",
+   "a striking casque"
+  ],
+  "sigscale": {
+   "casque": 1.3
+  },
+  "donors": {
+   "body": "turtle",
+   "legs": "turtle",
+   "head": "turtle",
+   "face": "chameleon",
+   "mouth": "turtle",
+   "tail": "chameleon",
+   "shell": "turtle",
+   "skin": "turtle",
+   "palette": [
+    "turtle",
+    "chameleon"
+   ]
+  },
+  "flies": false,
+  "words": {},
+  "name": "chameleon-turtle",
+  "fingerprint": {
+   "prof": "dome",
+   "pitch": 1,
+   "L": 1,
+   "H": 4,
+   "legs": "pillar",
+   "nlegs": 2,
+   "legh": 3,
+   "neck": 1,
+   "snout": "beak_turtle",
+   "snoutl": 1,
+   "teeth": "fangs",
+   "ears": "none",
+   "eyes": "owl",
+   "tail": "fan_short",
+   "wings": "none",
+   "shell": "dome",
+   "dorsal": "ridge",
+   "skin": "scales",
+   "skin2": "scales",
+   "pat": "bands",
+   "hue": 3,
+   "light": 0,
+   "gait": "plod",
+   "hover": false,
+   "arms": "raptor",
+   "extras": "casque"
+  },
+  "fp_distance": 99.0,
+  "attempt": 0
+ },
+ "profile": {
+  "hybrid_name": "chameleon-turtle",
+  "parent_a": "chameleon",
+  "parent_b": "turtle",
+  "dominant_parent": "turtle",
+  "dominant": [
+   "turtle body structure"
+  ],
+  "secondary": [
+   "chameleon eyes and face details",
+   "chameleon tail"
+  ],
+  "proportions": "dome torso, 267x236, horizontal posture, neck 62, legs pillar x2",
+  "head": "a turtle-shaped head and the chameleon's eyes",
+  "limbs": "pillar x2, raptor arms",
+  "texture": "scales body, scales limbs and tail",
+  "colour": {
+   "main": [
+    65,
+    91,
+    48
+   ],
+   "accent": [
+    147,
+    137,
+    52
+   ],
+   "belly": [
+    58,
+    81,
+    43
+   ],
+   "pattern": "bands"
+  },
+  "silhouette": "dome-fan_short-shell-ridge",
+  "locomotion": "plods on, unstoppable",
+  "gait": "plod",
+  "hovers": false,
+  "signature_ability": "snap",
+  "temperament": "watchful",
+  "signature_feature": "a striking casque",
+  "summary": [
+   "a heavy, domed body (from the turtle)",
+   "a turtle-shaped head and the chameleon's eyes",
+   "stumpy, tough legs (from the turtle)",
+   "spiked grasping forelegs",
+   "a dome shell",
+   "a tightly curled tail (from the chameleon)",
+   "a back with ridge",
+   "a hard domed shell mixed with scales texture"
+  ]
+ },
+ "clips": [
+  {
+   "title": "Clip 1 - the reveal (plays when the hybrid first appears)",
+   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. A massive imaginary hybrid creature steps out and walks toward the camera in the Sahara desert: endless sand dunes under a blazing sun. With a heavy domed shell mixed with a scale texture, a turtle-shaped head with chameleon eyes, stumpy tough legs, and a tightly curled tail, it plods on unstoppably. It is menacing and dominant."
+  },
+  {
+   "title": "Clip 2 - the signature move on its prey (plays in the middle of the story)",
+   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. In endless sand dunes under a blazing sun, the same hybrid creature goes after fennec fox. It creeps close before shooting its long tongue to snatch a resting fennec fox off the sand.. Fast, powerful movement, camera follows the action. With a heavy domed shell mixed with a scale texture, a turtle-shaped head with chameleon eyes, stumpy tough legs, and a tightly curled tail, it plods on unstoppably."
+  },
+  {
+   "title": "Clip 3 - the close-up (plays at the end)",
+   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. Extreme close-up of the same hybrid creature's face, glowing eyes, snarling and breathing heavily, wind and dust moving around it. With a heavy domed shell mixed with a scale texture, a turtle-shaped head with chameleon eyes, stumpy tough legs, and a tightly curled tail, it plods on unstoppably."
+  }
+ ]
 }
