@@ -98,6 +98,7 @@
  "elephant+wolf@a swamp full of toxic mud",
  "folk:bull:The Obsidian Bull|dragon|lava|ash|Mount Rainier foothills, 7:05 PM|",
  "chameleon+turtle@the Sahara desert",
+ "folk:crocodile:The Clockwork Maw|serpent|river|bone|Late Cretaceous, 95 million years ago|",
  "scenes|hybrid|38|turn,pov,loom,shoulder,face,feed,walk,face,turn,hunt,walkback,footprints",
  "scenes|folklore|34|valley,valley,valley,erupt,erupt,birth,birth,clash,reign",
  "scenes|hybrid|39|pov,loom,shoulder,face,feed,turn,face,walk,hunt,turn,walkback,footprints,feed,turn",
@@ -127,8 +128,10 @@
  "scenes|hybrid|51|pov,loom,shoulder,face,feed,turn,walk,turn,hunt,face,walkback,footprints,feed,walk",
  "scenes|folklore|47|lava,tidelog,hosts,emerge,ridge,harbor,fly,lava,ridge,giant",
  "scenes|hybrid|52|loom,shoulder,face,feed,turn,pov,footprints,walk,vista,shoulder,footprints,hunt,loom,face",
+ "scenes|folklore|48|rivdrone,rivdrone,rivdrone,rivspino,rivshadow,rivattack,rivafter,rivemerge,rivemerge",
  "track|40|{\"main_dinosaur\":\"Tyrannosaurus rex\",\"secondary_dinosaur\":\"Sauropod\",\"monster\":\"The Void Strider\",\"environment\":\"valley\",\"location\":\"impact crater\",\"conflict\":\"meteor shower brings new predator\",\"monster_intro\":\"rising from smoking crater\",\"reveal\":\"towering charcoal armor\",\"ending\":\"lingering question\",\"camera\":\"wide tracking shot\"}",
  "track|41|{\"main_dinosaur\":\"Spinosaurus\",\"secondary_dinosaur\":\"none\",\"monster\":\"The River Weaver\",\"environment\":\"wetland\",\"location\":\"prehistoric river\",\"conflict\":\"ambushed from the depths\",\"monster_intro\":\"massive shadow shifts beneath\",\"reveal\":\"horned head breaks surface\",\"ending\":\"question for viewers\",\"camera\":\"wide drone tracking\"}",
  "track|44|{\"main_dinosaur\":\"Tyrannosaurus rex\",\"secondary_dinosaur\":\"Sauropod\",\"monster\":\"The Cinder Chorus\",\"environment\":\"volcanic\",\"location\":\"volcanic basin\",\"conflict\":\"volcano births new apex\",\"monster_intro\":\"rising from molten crater\",\"reveal\":\"blooming motion silences king\",\"ending\":\"question for viewers\",\"camera\":\"wide cinematic pan\"}",
- "track|45|{\"main_dinosaur\":\"Tyrannosaurus\",\"secondary_dinosaur\":\"Iguanodon\",\"monster\":\"The Timber Mimic\",\"environment\":\"tropical forest\",\"location\":\"sunlit jungle heart\",\"conflict\":\"viral rot corrupts the food chain\",\"monster_intro\":\"splitting open from dying bark\",\"reveal\":\"towering timber and weeping flesh\",\"ending\":\"question for viewers\",\"camera\":\"close macro to wide tracking\"}"
+ "track|45|{\"main_dinosaur\":\"Tyrannosaurus\",\"secondary_dinosaur\":\"Iguanodon\",\"monster\":\"The Timber Mimic\",\"environment\":\"tropical forest\",\"location\":\"sunlit jungle heart\",\"conflict\":\"viral rot corrupts the food chain\",\"monster_intro\":\"splitting open from dying bark\",\"reveal\":\"towering timber and weeping flesh\",\"ending\":\"question for viewers\",\"camera\":\"close macro to wide tracking\"}",
+ "track|48|{\"main_dinosaur\":\"Spinosaurus\",\"secondary_dinosaur\":\"none\",\"monster\":\"The Clockwork Maw\",\"environment\":\"wetland\",\"location\":\"midnight swamp\",\"conflict\":\"ambushed by temporal predator\",\"monster_intro\":\"jerking shadow beneath water\",\"reveal\":\"horned skull with gold eyes\",\"ending\":\"lingering question\",\"camera\":\"wide drone tracking\"}"
 ]
