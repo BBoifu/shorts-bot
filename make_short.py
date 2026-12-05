@@ -3703,17 +3703,18 @@ PRE_TYPES = {
                 "The old king roars up at it. The dragon answers with fire. Imply, do not describe, what happens to the king.",
                 "The sky and the ground have a new ruler. End with a question for viewers that fits this story."]),
 }
-PRE_TYPES["river"] = ("A wide, winding prehistoric river seen from a drone. A Spinosaurus, a great sail-backed fish-hunter, swims along it. Something far bigger "
-                      "lives under the water and hunts the hunter. It drags the Spinosaurus under and then rises: the real owner of the river. "
-                      "(Set in a river valley. No lava, no volcano, no T-rex.)",
-                      ["rivdrone", "rivdrone", "rivspino", "rivshadow", "rivattack", "rivafter", "rivemerge", "rivemerge"],
+PRE_TYPES["river"] = ("A wide, winding prehistoric river seen from a drone, then from the water's edge. A Spinosaurus, a great sail-backed fish-hunter, swims along it. Something far bigger "
+                      "lives under the water and hunts the hunter. Huge tentacle-arms burst out of the river, seize the Spinosaurus, it fights back and is torn in two, "
+                      "and then the real owner of the river rises. (Set in a river valley. No lava, no volcano, no T-rex.)",
+                      ["rivdrone", "rivdrone", "rivspino", "rivside", "rivgrab", "rivfight", "rivrip", "rivemerge", "rivemerge"],
                       ["Hook: open high above a prehistoric river valley and say, in one vivid line, that this river feeds everything in it and nothing in it feels afraid.",
                        "The camera drifts lower over the endless forest and the slow, winding water. Describe the size of the land and the quiet.",
-                       "Now we see it: a Spinosaurus, a giant with a sail on its back and a long snout, swimming up the river as the king of the water.",
-                       "Something is wrong. The water below it darkens, a huge shadow moves underneath, and the Spinosaurus turns its head.",
-                       "Without warning enormous arms burst out of the water on every side and seize the Spinosaurus. It is dragged under. Imply, do not describe, what happens next.",
-                       "The river goes still. A dark stain and bubbles are all that is left, and the shadow stays down there, waiting.",
-                       "Then the water rises. Something much bigger than the Spinosaurus breaks the surface: a head with horns, glowing eyes, a toothed mouth, a body wider than the river.",
+                       "Now we see it from above: a Spinosaurus, a giant with a sail on its back and a long snout, entering the river as the king of the water.",
+                       "From the side, the Spinosaurus swims calmly past the endless trees on the shore, sail above the water, unaware of anything below. Say something is wrong: the water below it darkens.",
+                       "A huge tentacle bursts out of the water and wraps around the Spinosaurus, then more of them. It is seized and dragged down.",
+                       "The Spinosaurus fights back: it thrashes, bites at the tentacles, roars and whips its tail, but they only pull tighter.",
+                       "The tentacles pull in opposite directions and the Spinosaurus is torn in two. Do not describe it in detail: the river turns dark and red.",
+                       "The river goes still, then the water rises. Something much bigger than the Spinosaurus breaks the surface: a head with horns, glowing eyes, a toothed mouth.",
                        "The river has a new ruler. Give this creature a name and end with a question for viewers that fits this story."])
 PRE_BODIES = {"volcano": ("theropod",), "meteor": ("theropod",), "dragon": ("dragon",), "river": ("serpent",)}
 PRE_CRACKS = {"volcano": True, "meteor": False, "dragon": True, "river": False}
@@ -3762,8 +3763,8 @@ PRE_BEAT_KIND = {"cave": "cave", "temple": "temple", "blight": "tree"}
 PRE_NEW_BEATS = ("habitat", "quake", "crack", "cave", "temple", "blight", "duel", "newking")
 PRE_LAST = {"quake": "newking", "temple": "newking", "blight": "newking"}
 SND_ALIAS = {"entrance": "birth", "habitat": "valley", "quake": "erupt", "crack": "birth", "cave": "birth", "temple": "birth", "blight": "birth", "duel": "clash", "newking": "reign"}
-RIVER_BEATS = ("rivdrone", "rivspino", "rivshadow", "rivattack", "rivafter", "rivemerge")
-RIVER_SOUND_BEAT = {"rivdrone": "valley", "rivspino": "valley", "rivshadow": "omen", "rivattack": "attack", "rivafter": "aftermath", "rivemerge": "birth"}
+RIVER_BEATS = ("rivdrone", "rivspino", "rivshadow", "rivattack", "rivafter", "rivemerge", "rivside", "rivgrab", "rivfight", "rivrip")
+RIVER_SOUND_BEAT = {"rivdrone": "valley", "rivspino": "valley", "rivshadow": "omen", "rivattack": "attack", "rivside": "valley", "rivgrab": "attack", "rivfight": "attack", "rivrip": "attack", "rivafter": "aftermath", "rivemerge": "birth"}
 # Creature designs that are never picked again (the owner did not like them). The drawing code stays, but nothing chooses them.
 BANNED_BODIES = ("stalker",)      # the tall, thin, antlered forest spirit with the skull face
 MODERN_BODIES = ("crawler", "wraith", "owlman", "beast", "arachnid", "hollow")
@@ -4383,7 +4384,7 @@ MODERN_SCENES = ("entrance", "sizecomp", "sound", "evidence", "nightcam", "stalk
                  "ocean", "lake", "lava", "tornado", "tsunami", "giant",
                  "retreat", "tidelog", "radio", "harbor", "rise", "glass", "ridge", "emerge", "swirl", "abyss", "dawn", "hosts", "vista")
 SECOND_BEAT = {}   # sentence index -> a second story scene for the same sentence
-STORY_SCENES = ("sizecomp", "sound", "evidence", "nightcam", "stalker", "rivdrone", "rivspino", "rivshadow", "rivattack", "rivafter", "rivemerge", "retreat", "tidelog", "radio", "harbor", "rise", "glass", "ridge", "emerge", "swirl", "abyss", "dawn", "hosts", "vista", "breath")   # scenes for one specific narrated event
+STORY_SCENES = ("sizecomp", "sound", "evidence", "nightcam", "stalker", "rivdrone", "rivspino", "rivshadow", "rivattack", "rivafter", "rivemerge", "rivside", "rivgrab", "rivfight", "rivrip", "retreat", "tidelog", "radio", "harbor", "rise", "glass", "ridge", "emerge", "swirl", "abyss", "dawn", "hosts", "vista", "breath")   # scenes for one specific narrated event
 STORY_NATURE = ("retreat", "harbor", "rise", "ridge")                                  # only for stories set in nature
 MODERN_WORDS = (("vista", ("waterfall", "from the cave", "out of the cave", "mouth of the cave", "the cave", "cavern", "ruined tower", "old tower", "abandoned tower", "ruins on the")),
                 ("emerge", ("out of the ground", "out of the earth", "from the soil", "clawed its way", "dug itself out", "from the grave", "burst from the ground", "broke through the ground")),
@@ -4728,9 +4729,21 @@ def assign_modern_beats(sentences, stype=None):
     return limit_vista(beats, lambda i: fill[i % len(fill)] if fill[i % len(fill)] != final else "hallway", [x["text"].lower() for x in sentences])
 
 
-def assign_pre_beats(n, stype, env=""):
-    """Prehistoric stories follow a fixed order of scenes, spread evenly over however many sentences came back."""
+def assign_pre_beats(n, stype, env="", sentences=None):
+    """Prehistoric stories follow a fixed order of scenes, spread evenly over however many sentences came back. A friend's reaction line is not a step of the
+    story: it keeps the picture of the sentence before it, so the steps never slide out of step with the words."""
     stages = PRE_TYPES[stype][1]
+    if sentences and len(sentences) == n and any(x.get("speaker") == "host" for x in sentences):
+        idx = [k for k, x in enumerate(sentences) if x.get("speaker") != "host"]
+        base = [stages[min(len(stages) - 1, int(r * len(stages) / max(len(idx), 1)))] for r in range(len(idx))]
+        out, r = [], -1
+        for k, x in enumerate(sentences):
+            if x.get("speaker") != "host":
+                r += 1
+            out.append(base[max(r, 0)])
+        if stype != "river":
+            out[-1] = PRE_LAST.get(stype, "reign")
+        return out
     if env and stype in ("volcano", "meteor", "dragon"):      # the opening shows this story's own habitat instead of the same valley every time
         stages = ["habitat" if x == "valley" else x for x in stages]
     beats = [stages[min(len(stages) - 1, int(i * len(stages) / n))] for i in range(n)]
@@ -4775,7 +4788,7 @@ def frame_line(s):
 
 def assign_beats(sentences, modern=False, stype=None, env=""):
     if stype in PRE_TYPES:
-        return assign_pre_beats(len(sentences), stype, env)
+        return assign_pre_beats(len(sentences), stype, env, sentences)
     if modern:
         return assign_modern_beats(sentences, stype)
     n = len(sentences)
@@ -6070,6 +6083,9 @@ def build_folk_main(plan):
             if beat == "rivattack":                                # the first arm closes on the Spinosaurus: the boom lands there
                 t_imp = ((0.62 - 0.58) / 0.14 - a_) / max(b_ - a_, 1e-6)
                 impacts[j] = min(max(t_imp, 0.15), 0.85) * dur
+            _imp_tau = {"rivgrab": 0.30, "rivrip": 0.28}.get(beat)          # the new side-view scenes: the first grip and the tearing land here
+            if _imp_tau is not None:
+                impacts[j] = min(max((_imp_tau - a_) / max(b_ - a_, 1e-6), 0.12), 0.88) * dur
             sh["beat"] = RIVER_SOUND_BEAT[beat]
         elif sh["insert"]:
             w.variant = sh["variant"]

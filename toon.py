@@ -17710,6 +17710,9 @@ ARM_SPEED = (0.030, 0.045, 0.036, 0.028, 0.050, 0.034)             # and how lon
 ARM_GRIP = ((-150, -1), (-120, 1), (30, -1), (60, 1), (200, -1), (230, 1))   # where it grabs the Spinosaurus: (distance along the body, side)
 
 
+STANDING_TREES = False       # the upright tree sprites slid against the flat canopy and stuck out: the canopy alone is drawn
+
+
 def _standing_trees(fr, info, seed, size):
     """When the camera is low (pitch under about 66) the flat canopy gets upright trees on top: a straight trunk and a rounded crown standing on
     the ground along both banks. They fade in as the camera comes down, so the forest 'stands up' once we are close enough."""
@@ -17764,7 +17767,8 @@ def river_frame(tau, seed=1, size=(1080, 1920), tq=None):
     info.update(h=cam[0], pitch=cam[1], cy=cam[2], cx=cam[3])
     fr = bg.convert("RGBA")
     W_, H_ = size
-    _standing_trees(fr, info, seed, size)
+    if STANDING_TREES:
+        _standing_trees(fr, info, seed, size)
     ta0, ta1 = RIVER_PHASES["rivattack"]
     ts0, ts1 = RIVER_PHASES["rivshadow"]
     e0, e1 = RIVER_PHASES["rivemerge"]
@@ -17966,19 +17970,23 @@ def _front_bg(W, H, rnd, hz):
     return im, d
 
 
-def front_frame(ev, t, seed=1):
+def front_frame(ev, t, seed=1, endless=False):
     """Ground-level view from the water in FRONT of the monster, looking up at it as it rises: a towering head with horns, the toothed mouth, four
     eyes, a wide plated chest and six clawed arms raised, trees standing on both banks, mist on the horizon."""
     W, H = 1080, 1920
     rnd = random.Random(7)
     hz = 1020
-    im, d = _front_bg(W, H, rnd, hz)
+    if endless:
+        im = _side_bg(1.0, t, seed).convert("RGB")
+        d = ImageDraw.Draw(im, "RGBA")
+    else:
+        im, d = _front_bg(W, H, rnd, hz)
     for i in range(34):                                              # water: long horizontal ripples
         y = hz + 30 + (i / 34.0) ** 1.6 * (H - hz)
         w = 80 + (y - hz) * 0.9
         x = rnd.uniform(0, W)
         d.line((x - w, y, x + w, y), fill=(180, 220, 220, int(40 + 50 * (y - hz) / (H - hz))), width=max(1, int(2 + (y - hz) / 160)))
-    for sd in (-1, 1):                                               # standing trees on both banks, big because we are low
+    for sd in ((-1, 1) if not endless else ()):                      # standing trees on both banks, big because we are low
         for j in range(5):
             bx = (-20 + j * 60) if sd < 0 else (W + 20 - j * 60)
             by = hz + 60 + j * 14
@@ -18088,6 +18096,584 @@ def ImageChops_multiply(a, b):
 AERIAL_TINTS = {"night": (0.50, 0.58, 0.78), "dusk": (0.85, 0.62, 0.60), "dawn": (0.85, 0.80, 0.86), "storm": (0.55, 0.62, 0.68), "day": (1.0, 1.0, 1.0)}
 
 
+# ======================= PREHISTORIC RIVER, SIDE VIEW: swim, tentacles, fight, tear, rise =======================
+# One shared world (sky, endless layered forest, water with reflections) and one timeline G (0..1) over the four side beats, so the Spinosaurus keeps
+# the same place, size and wounds from one sentence to the next.
+SIDE_W, SIDE_H = 1080, 1920
+SIDE_WL = 1030                    # where the near water begins (the base of the nearest tree line)
+SIDE_ANCH = (500, 1370)           # the Spinosaurus: body centre at the waterline
+SIDE_D = 14.0                     # nominal seconds of the whole side sequence (for wobbles)
+SIDE_RANGE = {"rivside": (0.0, 0.21), "rivgrab": (0.21, 0.42), "rivfight": (0.42, 0.68), "rivrip": (0.68, 1.0)}
+SIDE_BEATS = tuple(SIDE_RANGE)
+RIVER_SIDE_STORY = [True]         # the new river story: side-view scenes and a side-view rising
+_SIDE = {}
+_SSM = lambda x: max(0.0, min(1.0, x)) ** 2 * (3 - 2 * max(0.0, min(1.0, x)))
+_HAZE = (176, 202, 184)
+
+
+def _mixc(a, b, k):
+    return tuple(int(a[i] * (1 - k) + b[i] * k) for i in range(3))
+
+
+def _tree_strip(layer, seed):
+    """One layer of the forest wall as a wide strip that tiles sideways: conifers, tree ferns and broadleaf crowns, hazier the farther they are."""
+    rnd = random.Random(seed * 31 + layer * 7)
+    SW, SH = 2160, 820
+    spec = [(110, 230, 0.80, 46), (190, 330, 0.64, 38), (300, 480, 0.44, 26), (360, 560, 0.24, 18)][layer]
+    im = Image.new("RGBA", (SW, SH), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im, "RGBA")
+    base = SH - 6
+    hz = spec[2]
+    xs = sorted(rnd.uniform(0, SW) for _ in range(spec[3]))
+    for x in xs:
+        h = rnd.uniform(spec[0], spec[1])
+        kind = rnd.choice(("conifer", "conifer", "fern", "round"))
+        g = (rnd.randint(14, 30), rnd.randint(44, 76), rnd.randint(28, 46))
+        col = _mixc(g, _HAZE, hz)
+        dk = _mixc((int(g[0] * 0.6), int(g[1] * 0.62), int(g[2] * 0.64)), _HAZE, hz)
+        hi = _mixc((min(255, g[0] + 40), min(255, g[1] + 52), min(255, g[2] + 30)), _HAZE, hz * 0.9)
+        tr = _mixc((46, 34, 26), _HAZE, hz)
+        for ox in (0, SW, -SW):                                          # wrap, so the strip tiles
+            xx = x + ox
+            if xx < -400 or xx > SW + 400:
+                continue
+            tw = max(3.0, h * 0.032)
+            if kind == "conifer":                                         # tall straight trunk, tiers of flat crowns
+                d.polygon([(xx - tw, base), (xx + tw, base), (xx + tw * 0.5, base - h * 0.9), (xx - tw * 0.5, base - h * 0.9)], fill=tr)
+                for k in range(5):
+                    cy = base - h * (0.5 + 0.1 * k); wd = h * (0.30 - 0.04 * k) + rnd.uniform(-3, 3)
+                    d.ellipse((xx - wd, cy - h * 0.055, xx + wd, cy + h * 0.055), fill=dk)
+                    d.ellipse((xx - wd * 0.9, cy - h * 0.07, xx + wd * 0.8, cy + h * 0.02), fill=col)
+                    d.ellipse((xx - wd * 0.6, cy - h * 0.07, xx + wd * 0.2, cy - h * 0.02), fill=hi + (150,))
+            elif kind == "fern":                                          # a thin curved trunk and a crown of arching fronds
+                top = (xx + rnd.uniform(-h * 0.08, h * 0.08), base - h * 0.62)
+                d.line([(xx, base), ((xx + top[0]) / 2 + 4, base - h * 0.3), top], fill=tr, width=int(tw * 1.4) + 1)
+                for a in range(11):
+                    ang = -math.pi + a * math.pi / 10
+                    pts = [(top[0] + math.cos(ang) * h * 0.30 * f, top[1] - math.sin(ang) * h * 0.20 * f + (f ** 2) * h * 0.22 * (1 if abs(math.cos(ang)) > 0.3 else 0.3)) for f in (0.0, 0.3, 0.6, 0.85, 1.0)]
+                    d.line(pts, fill=col if a % 2 else dk, width=max(2, int(h * 0.02)))
+                    d.line([(p[0], p[1] - 2) for p in pts], fill=hi + (110,), width=1)
+            else:                                                         # broadleaf crown: overlapping masses, lit on the upper left
+                d.polygon([(xx - tw, base), (xx + tw, base), (xx + tw * 0.6, base - h * 0.55), (xx - tw * 0.6, base - h * 0.55)], fill=tr)
+                for k in range(7):
+                    cx_ = xx + rnd.uniform(-h * 0.2, h * 0.2); cy_ = base - h * rnd.uniform(0.5, 0.8); r = h * rnd.uniform(0.14, 0.21)
+                    d.ellipse((cx_ - r, cy_ - r * 0.85, cx_ + r, cy_ + r * 0.85), fill=dk)
+                    d.ellipse((cx_ - r * 0.95, cy_ - r * 0.85, cx_ + r * 0.35, cy_ + r * 0.2), fill=col)
+                    d.ellipse((cx_ - r * 0.7, cy_ - r * 0.8, cx_ - r * 0.1, cy_ - r * 0.3), fill=hi + (120,))
+    for _ in range(int(SW / 26)):                                         # undergrowth along the shore, so nothing floats
+        x = rnd.uniform(0, SW); r = rnd.uniform(16, 40) * (0.5 + 0.35 * layer)
+        c = _mixc((12, 44, 30), _HAZE, hz)
+        for ox in (0, SW, -SW):
+            d.ellipse((x + ox - r * 1.6, base - r * 0.7, x + ox + r * 1.6, base + r * 0.5), fill=c + (255,))
+    return im
+
+
+def _side_world(seed=1):
+    key = ("w", seed)
+    if key in _SIDE:
+        return _SIDE[key]
+    W, H = SIDE_W, SIDE_H
+    yy = np.linspace(0, 1, H, dtype=np.float32)[:, None]
+    hzr = (SIDE_WL - 30) / H
+    k1 = np.clip(yy / hzr, 0, 1)[..., None]
+    sky = np.array((30, 56, 72), np.float32) * (1 - k1 ** 0.8) + np.array((170, 198, 184), np.float32) * k1 ** 0.8
+    sx, sy = 740, 640                                                     # a low, pale sun in the haze
+    xx = np.arange(W, dtype=np.float32)[None, :]
+    glow = np.exp(-(((xx - sx) ** 2 + ((yy * H) - sy) ** 2) / (2 * 190.0 ** 2)))[..., None]
+    sky = sky + glow * np.array((70, 56, 30), np.float32)
+    sky = np.broadcast_to(sky, (H, W, 3)).copy()
+    k2 = np.clip((yy - SIDE_WL / H) / (1 - SIDE_WL / H), 0, 1)[..., None]
+    wat = np.array((58, 112, 112), np.float32) * (1 - k2 ** 0.6) + np.array((4, 22, 30), np.float32) * k2 ** 0.6
+    wat = np.broadcast_to(wat, (H, W, 3)).copy()
+    arr = np.where((yy * H)[..., None] < SIDE_WL, sky, wat)
+    bg = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8))
+    d = ImageDraw.Draw(bg, "RGBA")
+    rnd = random.Random(seed + 3)
+    for lay_, col, hh in ((0, (122, 150, 148, 255), 200), (1, (104, 134, 134, 255), 140)):    # far hills in the haze
+        pts = [(0, SIDE_WL - 40)]
+        for x in range(0, W + 60, 60):
+            pts.append((x, SIDE_WL - 90 - hh * (0.35 + 0.65 * abs(math.sin(x / 260.0 + lay_ * 2 + rnd.random() * 0.2)))))
+        pts.append((W, SIDE_WL - 40))
+        d.polygon(pts, fill=col)
+    # water glints (a tiling layer)
+    gl = Image.new("RGBA", (2160, H - SIDE_WL), (0, 0, 0, 0)); gd = ImageDraw.Draw(gl, "RGBA")
+    for i in range(240):
+        k = rnd.random() ** 1.7; y = k * (H - SIDE_WL - 10); x = rnd.uniform(0, 2160); ln = 30 + 160 * k + rnd.uniform(0, 40)
+        for ox in (0, 2160, -2160):
+            gd.line((x + ox, y, x + ox + ln, y), fill=(214, 238, 232, int(26 + 70 * (1 - k) * rnd.random())), width=1 + int(2 * k))
+    strips = [_tree_strip(L, seed) for L in range(4)]
+    mist = []
+    for a_ in (70, 60, 44):
+        m = Image.new("RGBA", (W, 170), (0, 0, 0, 0)); md = ImageDraw.Draw(m, "RGBA")
+        for y in range(170):
+            md.line((0, y, W, y), fill=_HAZE + (int(a_ * (1 - abs(y - 85) / 85.0)),))
+        mist.append(m)
+    vg = np.ones((H, W), np.float32)
+    yy2, xx2 = np.mgrid[0:H, 0:W].astype(np.float32)
+    vg = 1.0 - 0.5 * np.clip(((xx2 / W - 0.5) ** 2 * 1.6 + (yy2 / H - 0.55) ** 2) * 2.2, 0, 1)
+    out = dict(bg=bg, glints=gl, strips=strips, mist=mist, vg=vg[..., None].astype(np.float32))
+    _SIDE.clear(); _SIDE[key] = out
+    return out
+
+
+_SIDE_OFF = []
+
+
+def _side_scroll(G):
+    """How far the world has slid past the camera by progress G: steady while the Spinosaurus swims, easing to a stop as it is seized."""
+    if not _SIDE_OFF:
+        s, n = 0.0, 600
+        for i in range(n + 1):
+            g = i / n
+            _SIDE_OFF.append(s)
+            v = 1.0 - _SSM((g - 0.22) / 0.08)
+            s += v * (SIDE_D / n) * 110.0
+    return float(np.interp(G, np.linspace(0, 1, len(_SIDE_OFF)), _SIDE_OFF))
+
+
+def _side_bg(G, t, seed=1, mono=False):
+    """The shared backdrop at progress G: sky, hills, four layers of forest sliding at their own speeds, mist between them, the water with the
+    forest reflected in it, glints."""
+    Wd = _side_world(seed)
+    off = _side_scroll(G)
+    fr = Wd["bg"].copy()
+    bases = (SIDE_WL - 92, SIDE_WL - 58, SIDE_WL - 28, SIDE_WL)
+    spd = (0.10, 0.22, 0.45, 0.80)
+    for L in range(4):
+        st = Wd["strips"][L]
+        sh = st.size[1]
+        x0 = -int((off * spd[L]) % 2160)
+        for ox in (0, 2160):
+            fr.paste(st, (x0 + ox, bases[L] - sh), st)
+        if L < 3:
+            fr.paste(Wd["mist"][L], (0, bases[L] - 110), Wd["mist"][L])
+    # reflection: the forest wall flipped into the water, rippled and faded
+    top = fr.crop((0, SIDE_WL - 420, SIDE_W, SIDE_WL)).transpose(Image.FLIP_TOP_BOTTOM)
+    wat = Image.new("RGB", (SIDE_W, 420), (10, 50, 56))
+    ref = Image.blend(top, wat, 0.58)
+    band = 14
+    for k in range(0, 420, band):
+        dx = int(7 * math.sin(t * 2.2 + k * 0.09) + 3 * math.sin(t * 3.1 + k * 0.23))
+        seg = ref.crop((0, k, SIDE_W, k + band))
+        fr.paste(seg, (dx, SIDE_WL + k), Image.fromarray((np.clip(1.0 - (k / 420.0), 0, 1) ** 1.3 * 190).astype(np.uint8)[None, None].repeat(band, 0).repeat(SIDE_W, 1)).convert("L"))
+    gl = Wd["glints"]
+    gx = -int((off * 1.5) % 2160)
+    for ox in (0, 2160):
+        fr.paste(gl, (gx + ox, SIDE_WL), gl)
+    return fr
+
+
+def _side_finish(im, kind_shake=0.0, t=0.0, seed=1):
+    Wd = _side_world(seed)
+    a = np.asarray(im, np.float32) * Wd["vg"]
+    out = Image.fromarray(np.clip(a * np.array((0.95, 1.0, 1.0), np.float32), 0, 255).astype(np.uint8))
+    if kind_shake > 0.01:
+        dx, dy = int(kind_shake * 7 * math.sin(t * 61)), int(kind_shake * 6 * math.cos(t * 53))
+        out = out.crop((10 + dx, 10 + dy, SIDE_W - 10 + dx, SIDE_H - 10 + dy)).resize((SIDE_W, SIDE_H), Image.BILINEAR)
+    return out
+
+
+# ---- the Spinosaurus, from the side
+_SP_KEYS = [(200, -102, 40), (130, -96, 54), (50, -84, 72), (-40, -74, 80), (-130, -68, 72), (-220, -56, 58), (-310, -44, 42),
+            (-400, -30, 30), (-490, -14, 20), (-570, 0, 11), (-625, 8, 4)]
+_SPS = 0.86
+
+
+def _catmull(pts, n=7):
+    out = []
+    P = [pts[0]] + list(pts) + [pts[-1]]
+    for i in range(1, len(P) - 2):
+        p0, p1, p2, p3 = P[i - 1], P[i], P[i + 1], P[i + 2]
+        for k in range(n):
+            s = k / n
+            out.append(tuple(0.5 * ((2 * p1[j]) + (-p0[j] + p2[j]) * s + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * s * s + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * s ** 3) for j in range(len(p1))))
+    out.append(tuple(pts[-1]))
+    return out
+
+
+def _spino_canvas(t, ph, tail_amp=1.0, neck_up=0.0, head_pitch=0.0, jaw=0.0, blood=0.0, bite=0.0):
+    """The Spinosaurus drawn once on its own canvas (body centre at CX, CY; the waterline is y = CY). Returns (RGB, mask, info) with info holding
+    the canvas positions of the neck, chest, hips and tail so that tentacles can hold them."""
+    CW, CH, CX, CY = 1500, 900, 760, 560
+    S = _SPS
+    cv = Image.new("RGB", (CW, CH), (60, 70, 52)); dr = ImageDraw.Draw(cv, "RGBA")
+    mk = Image.new("L", (CW, CH), 0); md = ImageDraw.Draw(mk)
+    keys = []
+    n = len(_SP_KEYS)
+    for i, (x, y, w) in enumerate(_SP_KEYS):
+        s = i / (n - 1)
+        yy = y + tail_amp * 15 * math.sin(ph - s * 6.0) * (s ** 1.2) * 2.0
+        if i <= 2:
+            yy -= neck_up * 34 * (1 - i / 3.0)
+        keys.append((x, yy, w))
+    sp = _catmull(keys, 6)
+    T = lambda x, y: (CX + x * S, CY + y * S)
+    top, bot, nrm = [], [], []
+    for i, (x, y, w) in enumerate(sp):
+        a, b = sp[max(0, i - 1)], sp[min(len(sp) - 1, i + 1)]
+        tx, ty = b[0] - a[0], b[1] - a[1]
+        L = math.hypot(tx, ty) or 1.0
+        nx, ny = -ty / L, tx / L                                           # points up for a body running to the left
+        nrm.append((nx, ny))
+        top.append(T(x + nx * w * 0.86, y + ny * w * 0.86))
+        bot.append(T(x - nx * w, y - ny * w))
+    poly = top + bot[::-1]
+    md.polygon(poly, fill=255)
+    dr.polygon(poly, fill=(86, 98, 68))
+    # dark back, light belly, mottling
+    for i in range(len(sp) - 1):
+        (x, y, w), (x2, y2, w2) = sp[i], sp[i + 1]
+        nx, ny = nrm[i]; mx2, my2 = nrm[i + 1]
+        dr.polygon([T(x + nx * w * 0.86, y + ny * w * 0.86), T(x2 + mx2 * w2 * 0.86, y2 + my2 * w2 * 0.86), T(x2 + mx2 * w2 * 0.3, y2 + my2 * w2 * 0.3), T(x + nx * w * 0.3, y + ny * w * 0.3)], fill=(54, 64, 46))
+        dr.polygon([T(x - nx * w, y - ny * w), T(x2 - mx2 * w2, y2 - my2 * w2), T(x2 - mx2 * w2 * 0.35, y2 - my2 * w2 * 0.35), T(x - nx * w * 0.35, y - ny * w * 0.35)], fill=(150, 148, 116))
+    rr = random.Random(5)
+    for _ in range(260):                                                   # scutes and blotches
+        i = rr.randrange(len(sp) - 1); x, y, w = sp[i]; nx, ny = nrm[i]
+        k = rr.uniform(-0.9, 0.8)
+        px, py = T(x + nx * w * k, y + ny * w * k)
+        r = rr.uniform(2, 7) * (0.4 + w / 60)
+        dr.ellipse((px - r, py - r * 0.8, px + r, py + r * 0.8), fill=(30, 36, 26, 90) if rr.random() < 0.6 else (176, 176, 138, 70))
+    for i in range(8, len(sp) - 4, 4):                                     # dark bands across the back and tail
+        x, y, w = sp[i]; nx, ny = nrm[i]
+        dr.line([T(x + nx * w * 0.86, y + ny * w * 0.86), T(x + nx * w * 0.1, y + ny * w * 0.1)], fill=(26, 30, 22, 150), width=max(2, int(7 * S * w / 60)))
+    # the sail: spines from the back, joined by a striped membrane
+    sail = [(1, 14), (2, 90), (3, 176), (4, 206), (5, 168), (6, 96), (7, 16)]
+    tops, bases = [], []
+    for k, h in sail:
+        i = min(len(sp) - 1, k * 6); x, y, w = sp[i]; nx, ny = nrm[i]
+        bases.append(T(x + nx * w * 0.8, y + ny * w * 0.8))
+        tops.append(T(x + nx * (w * 0.86 + h) + 6 * math.sin(ph * 1.3 + k), y + ny * (w * 0.86 + h)))
+    tp = _catmull([(p[0], p[1]) for p in tops], 5)
+    bp = [(p[0], p[1]) for p in bases]
+    sail_poly = tp + bp[::-1]
+    md.polygon(sail_poly, fill=255)
+    dr.polygon(sail_poly, fill=(196, 84, 44))
+    for (bx, by), (tx_, ty_) in zip(bases, tops):                          # spines
+        dr.line((bx, by, tx_, ty_), fill=(110, 40, 26), width=4)
+        dr.line((bx + 3, by, tx_ + 3, ty_ + 4), fill=(238, 170, 90, 150), width=2)
+    for k in range(len(bases) - 1):                                        # membrane stripes between spines
+        a = ((bases[k][0] + tops[k][0]) / 2, (bases[k][1] + tops[k][1]) / 2); b = ((bases[k + 1][0] + tops[k + 1][0]) / 2, (bases[k + 1][1] + tops[k + 1][1]) / 2)
+        dr.line((a[0], a[1], b[0], b[1]), fill=(250, 190, 100, 120), width=5)
+    dr.line([(p[0], p[1]) for p in tp], fill=(250, 196, 110), width=3)
+    # a paddling arm and a hind leg under the water (claws out)
+    for (ax_, ay_, sg) in ((70, 58, 1), (-160, 52, -1)):
+        i = int((1 - (ax_ + 625) / 825.0) * (len(sp) - 1)); i = max(0, min(len(sp) - 1, i))
+        x, y, w = sp[i]
+        sw = math.sin(ph * 1.7 + (0 if sg > 0 else 2))
+        p0 = T(x, y + w * 0.6); p1 = T(x + 30 * sg + 22 * sw, y + w * 0.6 + 70); p2 = T(x + 70 * sg + 40 * sw, y + w * 0.6 + 110)
+        md.line([p0, p1, p2], fill=255, width=int(22 * S * 1.4)); dr.line([p0, p1, p2], fill=(80, 90, 62), width=int(22 * S * 1.4))
+        for q in (-1, 0, 1):
+            dr.line((p2[0], p2[1], p2[0] + 20 * S + q * 4, p2[1] + 14 + q * 8), fill=(226, 220, 196), width=3)
+            md.line((p2[0], p2[1], p2[0] + 20 * S + q * 4, p2[1] + 14 + q * 8), fill=255, width=3)
+    # the head: skull and snout with the rosette of teeth, a hinged lower jaw, the eye, the nostril and a low crest
+    hx, hy = T(sp[0][0] + 14, sp[0][1] + 8)
+    ha = math.radians(head_pitch - 6)
+    ca, sa = math.cos(ha), math.sin(ha)
+    H = lambda x, y: (hx + (x * ca + y * sa) * S, hy + (-x * sa + y * ca) * S)
+    upper = [(-60, -34), (-30, -52), (10, -58), (40, -50), (90, -44), (150, -38), (210, -33), (250, -30), (285, -26), (304, -16), (312, -2), (302, 9), (250, 7), (180, 5), (110, 7), (40, 11), (-10, 17), (-60, 20)]
+    jr = math.radians(jaw * 36)
+    cj, sj = math.cos(jr), math.sin(jr)
+    JH = (-30, 18)
+    Jr = lambda x, y: (JH[0] + (x - JH[0]) * cj - (y - JH[1]) * sj, JH[1] + (x - JH[0]) * sj + (y - JH[1]) * cj)
+    lower = [Jr(x, y) for (x, y) in ((-40, 14), (20, 16), (110, 12), (190, 10), (265, 8), (286, 14), (272, 28), (200, 36), (110, 42), (30, 48), (-30, 42))]
+    if jaw > 0.04:                                                         # open mouth: dark red inside, tongue, two rows of teeth
+        inside = [(-20, 12), (110, 7), (250, 7), (300, 8)] + [Jr(x, y) for (x, y) in ((280, 10), (190, 12), (100, 14), (20, 18))]
+        md.polygon([H(*p) for p in inside], fill=255); dr.polygon([H(*p) for p in inside], fill=(112, 26, 38))
+        tg = [Jr(x, y) for (x, y) in ((40, 22), (120, 20), (200, 18), (250, 16))]
+        dr.line([H(*p) for p in tg], fill=(196, 84, 92), width=int(10 * S))
+    md.polygon([H(*p) for p in lower], fill=255)
+    dr.polygon([H(*p) for p in lower], fill=(158, 154, 118))
+    dr.line([H(*p) for p in lower[:6]], fill=(70, 66, 50), width=2)
+    md.polygon([H(*p) for p in upper], fill=255)
+    dr.polygon([H(*p) for p in upper], fill=(92, 102, 72))
+    dr.polygon([H(*p) for p in upper[:10]] + [H(300, -6), H(100, -14), H(-40, -6)], fill=(70, 80, 56, 150))
+    ell = [H(288 + 12 * math.cos(a), -6 + 11 * math.sin(a)) for a in np.linspace(0, 6.283, 18)]   # the bulb at the tip of the snout
+    md.polygon(ell, fill=255); dr.polygon(ell, fill=(108, 116, 82))
+    for k in range(12):                                                    # upper teeth (long, conical, pale) and lower teeth
+        x = 36 + k * 22
+        yb = 8 if jaw > 0.04 else 6
+        tl = 12 + 8 * (k % 2)
+        dr.polygon([H(x - 5, yb), H(x + 5, yb), H(x, yb + tl)], fill=(240, 236, 214))
+        if jaw > 0.04:
+            ly = Jr(x + 8, 14)
+            lq = Jr(x + 3, 14 - 13); lq2 = Jr(x + 13, 14 - 13); lp = Jr(x + 8, 14 - 22)
+            dr.polygon([H(*lq), H(*lq2), H(*lp)], fill=(232, 228, 204))
+    crest = [(10, -56), (36, -92), (62, -98), (92, -76), (112, -46)]
+    md.polygon([H(*p) for p in crest], fill=255); dr.polygon([H(*p) for p in crest], fill=(206, 96, 48))
+    dr.line([H(*p) for p in crest[:4]], fill=(250, 190, 100), width=2)
+    dr.line([H(30, -44), H(70, -46), H(104, -38)], fill=(40, 46, 34), width=int(10 * S) + 2)           # heavy brow
+    ex, ey = H(66, -30)
+    r = 11 * S * 1.35
+    dr.ellipse((ex - r - 3, ey - r - 3, ex + r + 3, ey + r + 3), fill=(30, 34, 24))
+    dr.ellipse((ex - r, ey - r, ex + r, ey + r), fill=(246, 206, 70))
+    dr.ellipse((ex - r * 0.28, ey - r * 0.85, ex + r * 0.28, ey + r * 0.85), fill=(16, 12, 6))
+    dr.ellipse((ex - r * 0.5, ey - r * 0.7, ex - r * 0.1, ey - r * 0.3), fill=(255, 255, 240))
+    nx_, ny_ = H(256, -24)
+    dr.ellipse((nx_ - 4, ny_ - 3, nx_ + 4, ny_ + 3), fill=(24, 26, 18))
+    if bite > 0.05:                                                        # tentacle ichor on the teeth
+        for k in range(4):
+            px, py = H(80 + k * 50, 12 + 4 * k)
+            dr.ellipse((px - 4, py, px + 4, py + 12 + 8 * bite), fill=(120, 54, 150, 200))
+    info = dict(neck=T(*sp[3][:2]), chest=T(50, -84), hips=T(-130, -68), tail=T(-310, -44), head=(hx, hy), CX=CX, CY=CY, snout=H(300, 0), S=S)
+    return cv, mk, info
+
+
+def _tint_under(cv, mk, wl_rows, k_dark=0.5):
+    """Everything below the waterline (a row threshold per column) is seen through the water: darker, greener, fading with depth."""
+    a = np.asarray(cv, np.float32).copy()
+    m = np.asarray(mk, np.float32).copy()
+    H, W = m.shape
+    rows = np.arange(H, dtype=np.float32)[:, None]
+    depth = np.clip((rows - wl_rows[None, :]) / 240.0, -1, 4)
+    under = (depth > 0).astype(np.float32)
+    dk = 1.0 - k_dark * np.clip(depth * 2.0, 0, 1)
+    a = a * (1 - under[..., None] * (1 - dk[..., None] * 1.0)) 
+    a = a * (1 - under[..., None] * 0.35) + under[..., None] * np.array((6, 44, 52), np.float32) * 0.45
+    m = m * (1 - under * np.clip(0.16 + depth * 0.35, 0, 0.9))
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)), Image.fromarray(np.clip(m, 0, 255).astype(np.uint8))
+
+
+def _tent_pts(base, target, grow, t, ph, amp=60.0, arch=160.0, n=26):
+    pts = []
+    dx, dy = target[0] - base[0], target[1] - base[1]
+    L = math.hypot(dx, dy) or 1.0
+    px, py = -dy / L, dx / L
+    for i in range(n + 1):
+        f = i / n * grow
+        w = math.sin(f * math.pi * 2.4 + t * 5.0 + ph) * amp * (0.25 + 0.75 * f) * (1 - 0.7 * (f > 0.98))
+        x = base[0] + dx * f + px * w
+        y = base[1] + dy * f + py * w - arch * math.sin(math.pi * min(1.0, f)) * (1.0 - 0.6 * f)
+        pts.append((x, y))
+    return pts
+
+
+def _tent_arc(base, target, grow, t, ph, high, wob=26.0, n=30):
+    """A tentacle that climbs out of the deep, arches high over the water and comes down on its grip (a bent curve, the tip leading while it grows)."""
+    c = (target[0] + 0.55 * (base[0] - target[0]) * 0.0 + 90 * math.sin(ph) - 0.25 * (base[0] - target[0]), target[1] - high)
+    pts = []
+    for i in range(n + 1):
+        f = i / n * grow
+        x = (1 - f) ** 2 * base[0] + 2 * (1 - f) * f * c[0] + f * f * target[0]
+        y = (1 - f) ** 2 * base[1] + 2 * (1 - f) * f * c[1] + f * f * target[1]
+        w = math.sin(f * 9 + t * 5 + ph) * wob * f * (1 - f) * 4
+        pts.append((x + w, y))
+    return pts
+
+
+def _tent_draw(fr, pts, w0, wl, seed=0, alpha=255, w1=12.0):
+    """A tentacle as shaded segments: a dark plated back with a lit upper edge and pale suckers on the underside; parts under the waterline are murky."""
+    d = ImageDraw.Draw(fr, "RGBA")
+    n = len(pts) - 1
+    for i in range(n):
+        (x0, y0), (x1, y1) = pts[i], pts[i + 1]
+        f = i / max(n, 1)
+        w = w1 + (w0 - w1) * (1 - f) ** 0.8
+        wn = w1 + (w0 - w1) * (1 - (i + 1) / max(n, 1)) ** 0.8
+        L = math.hypot(x1 - x0, y1 - y0) or 1.0
+        nx, ny = -(y1 - y0) / L, (x1 - x0) / L
+        under = (y0 + y1) / 2 > wl
+        base_c = (20, 34, 48) if not under else (8, 26, 34)
+        hi_c = (74, 106, 126) if not under else (20, 56, 64)
+        a = int(alpha * (0.78 if under else 1.0))
+        d.polygon([(x0 + nx * w, y0 + ny * w), (x1 + nx * wn, y1 + ny * wn), (x1 - nx * wn, y1 - ny * wn), (x0 - nx * w, y0 - ny * w)], fill=base_c + (a,))
+        d.polygon([(x0 + nx * w * 0.9, y0 + ny * w * 0.9), (x1 + nx * wn * 0.9, y1 + ny * wn * 0.9), (x1 + nx * wn * 0.2, y1 + ny * wn * 0.2), (x0 + nx * w * 0.2, y0 + ny * w * 0.2)], fill=hi_c + (int(a * 0.85),))
+        if i % 3 == 1 and w > 14:
+            sx_, sy_ = (x0 - nx * w * 0.55, y0 - ny * w * 0.55)
+            r = w * 0.24
+            d.ellipse((sx_ - r, sy_ - r, sx_ + r, sy_ + r), fill=(214, 204, 182, int(a * 0.95)), outline=(60, 48, 52, a))
+        if i % 4 == 2:
+            d.line((x0 + nx * w, y0 + ny * w, x0 - nx * w, y0 - ny * w), fill=(6, 12, 20, int(a * 0.6)), width=2)
+
+
+def _coil(fr, c, rx, ry, w, ph=0.0, n=3, under_wl=None):
+    """Bands of tentacle wound round a part of the body: their front halves drawn across it."""
+    d = ImageDraw.Draw(fr, "RGBA")
+    for k in range(n):
+        cy = c[1] + (k - (n - 1) / 2.0) * w * 1.15
+        pts = [(c[0] + math.cos(a) * rx + k * 3, cy + math.sin(a) * ry + (a - 1.57) * 5) for a in np.linspace(0.12, 3.02, 14)]
+        _tent_draw(fr, pts, w, 99999, alpha=255, w1=w * 0.78)
+
+
+def _splash(fr, X, Y, age, power=1.0, seed=1):
+    """Foam rings and flying drops where something breaks the surface."""
+    if age < 0 or age > 1.4:
+        return
+    d = ImageDraw.Draw(fr, "RGBA")
+    k = age / 1.4
+    for j in range(3):
+        kk = max(0.0, k - j * 0.12)
+        rw = 30 + 220 * kk * power
+        d.ellipse((X - rw, Y - rw * 0.16, X + rw, Y + rw * 0.16), outline=(228, 246, 242, int(210 * (1 - kk))), width=max(1, int(5 * (1 - kk))))
+    rnd = random.Random(seed)
+    for i in range(int(34 * power)):
+        a = rnd.uniform(-1.2, 1.2); v = rnd.uniform(260, 620) * power; ang = -math.pi / 2 + a
+        tt = age * 1.1
+        x = X + math.cos(ang) * v * tt * 0.6
+        y = Y + math.sin(ang) * v * tt + 900 * tt * tt
+        if y > Y + 6:
+            continue
+        r = rnd.uniform(2, 6) * (1 - k * 0.5)
+        d.ellipse((x - r, y - r, x + r, y + r), fill=(232, 248, 244, int(220 * (1 - k))))
+
+
+def _blood_cloud(fr, X, Y, amt, t, seed=3):
+    if amt <= 0.01:
+        return
+    lay = Image.new("RGBA", (SIDE_W, 700), (0, 0, 0, 0)); d = ImageDraw.Draw(lay, "RGBA")
+    rnd = random.Random(seed)
+    for i in range(46):
+        a = rnd.uniform(0, 6.28); r = rnd.uniform(0.1, 1.0) * (80 + 330 * amt)
+        x = X + math.cos(a) * r * 1.5 + 14 * math.sin(t * 1.3 + i); y = 220 + math.sin(a) * r * 0.55 + 10 * math.cos(t * 1.1 + i)
+        s = rnd.uniform(34, 90) * (0.4 + amt)
+        d.ellipse((x - s, y - s * 0.6, x + s, y + s * 0.6), fill=(150, 14, 22, int(95 * min(1.0, amt * 1.4))))
+    lay = lay.filter(ImageFilter.GaussianBlur(16))
+    fr.paste(lay, (0, int(Y) - 220), lay)
+
+
+def _side_pose(G, t):
+    """The Spinosaurus' pose at progress G: swimming, seized, fighting, torn."""
+    sw = math.sin(t * 2.4)
+    p = dict(tail=1.0, neck_up=0.0, head=0.0, jaw=0.0, rot=0.0, dy=0.0, bite=0.0)
+    p["dy"] = 5 * math.sin(t * 1.6)
+    p["head"] = 3 * math.sin(t * 1.3)
+    g1 = _SSM((G - 0.285) / 0.04)                                        # seized: the head snaps up, the jaws open
+    p["neck_up"] = 0.8 * g1
+    p["head"] += 26 * g1 * (1 - _SSM((G - 0.37) / 0.05))
+    p["jaw"] = 0.85 * g1 * (1 - _SSM((G - 0.36) / 0.04))
+    f = _SSM((G - 0.42) / 0.03) * (1 - _SSM((G - 0.74) / 0.04))          # the fight: it whips its head round, bites, roars, thrashes
+    tn = G * SIDE_D
+    p["head"] += f * (-18 + 36 * math.sin(tn * 5.2))
+    p["jaw"] = max(p["jaw"], f * (0.5 + 0.5 * math.sin(tn * 6.3 + 1.0)) ** 1.5)
+    p["tail"] = 1.0 + 2.2 * f + 1.0 * g1
+    p["neck_up"] += 0.6 * f
+    p["bite"] = f * (0.5 + 0.5 * math.sin(tn * 6.3 + 1.0))
+    p["rot"] = 14 * _SSM((G - 0.30) / 0.1) + 5 * f * math.sin(tn * 4.1)
+    p["dy"] += 120 * _SSM((G - 0.38) / 0.32) - 6 * f * abs(math.sin(tn * 4.1)) * 6
+    return p
+
+
+def _rot_pt(p, c, ang):
+    a = math.radians(ang)
+    dx, dy = p[0] - c[0], p[1] - c[1]
+    return (c[0] + dx * math.cos(a) + dy * math.sin(a), c[1] - dx * math.sin(a) + dy * math.cos(a))
+
+
+def _paste_piece(fr, cv, mk, pos, ang, wl_screen, pivot):
+    """Rotate a piece about `pivot` (canvas coords), tint what is under the water and put it on the frame at `pos`."""
+    if abs(ang) > 0.05:
+        cv = cv.rotate(ang, resample=Image.BILINEAR, center=pivot)
+        mk = mk.rotate(ang, resample=Image.BILINEAR, center=pivot)
+    W_, H_ = cv.size
+    cols = np.arange(W_, dtype=np.float32) + pos[0]
+    wl = (wl_screen + 3.0 * np.sin(cols * 0.03) ) - pos[1]
+    cv2, mk2 = _tint_under(cv, mk, wl.astype(np.float32))
+    fr.paste(cv2, (int(pos[0]), int(pos[1])), mk2)
+    return wl
+
+
+def side_frame(beat, tau, seed=1):
+    """One frame of the side-view sequence for `beat` at progress tau (0..1) within that beat."""
+    lo, hi = SIDE_RANGE[beat]
+    G = lo + (hi - lo) * max(0.0, min(1.0, tau))
+    t = G * SIDE_D
+    fr = _side_bg(G, t, seed)
+    WL = float(SIDE_ANCH[1])
+    ax, ay0 = SIDE_ANCH
+    P = _side_pose(G, t)
+    ay = ay0 + P["dy"]
+    # a shadow gathering in the deep water before the grab, and again at the end
+    sh = max(_SSM((G - 0.10) / 0.12) * (1 - _SSM((G - 0.30) / 0.1)), _SSM((G - 0.90) / 0.1))
+    if sh > 0.02:
+        lay = Image.new("RGBA", (SIDE_W, 700), (0, 0, 0, 0)); ImageDraw.Draw(lay).ellipse((ax - 420 - 200 * (G > 0.8), 330, ax + 420 + 200 * (G > 0.8), 640), fill=(0, 10, 16, int(150 * sh)))
+        lay = lay.filter(ImageFilter.GaussianBlur(40)); fr.paste(lay, (0, 1360), lay)
+    rip = _SSM((G - 0.76) / 0.10)
+    sink = _SSM((G - 0.84) / 0.16)
+    blood = _SSM((G - 0.74) / 0.2)
+    _blood_cloud(fr, ax, 1480, blood, t)
+    cv, mk, info = _spino_canvas(t, t * 3.2, P["tail"], P["neck_up"], P["head"], P["jaw"], bite=P["bite"])
+    CX, CY = info["CX"], info["CY"]
+    pivot = (CX, CY)
+    gpos = lambda pt, ang=P["rot"], off=(0, 0): (ax + off[0] + (_rot_pt(pt, pivot, ang)[0] - CX), ay + off[1] + (_rot_pt(pt, pivot, ang)[1] - CY))
+    grips = {}
+    cutx = CX - 20 * _SPS
+    if rip < 0.01:
+        _paste_piece(fr, cv, mk, (ax - CX, ay - CY), P["rot"], WL, pivot)
+        for k in ("neck", "chest", "hips", "tail"):
+            grips[k] = gpos(info[k])
+    else:                                                                 # torn in two: a jagged line, raw edges, the halves pulled apart and down
+        W_, H_ = mk.size
+        yy, xx = np.mgrid[0:H_, 0:W_].astype(np.float32)
+        jag = 16 * np.sin(yy * 0.31) + 10 * np.sin(yy * 0.77 + 1.3) + 6 * np.sin(yy * 1.9)
+        front = (xx >= cutx + jag)
+        for name in ("front", "rear"):
+            msk = np.asarray(mk, np.float32) * (front if name == "front" else ~front)
+            cvn = np.asarray(cv, np.float32).copy()
+            edge = (np.abs(xx - (cutx + jag)) < 15) & (msk > 0)
+            inner = (np.abs(xx - (cutx + jag)) < 7) & (msk > 0)
+            cvn[edge] = (150, 24, 34); cvn[inner] = (220, 96, 96)
+            core = ((xx - (cutx + jag)) ** 2 / 100.0 + (yy - (CY - 70 * _SPS)) ** 2 / 500.0) < 1
+            cvn[core & edge] = (238, 226, 200)
+            cvp, mkp = Image.fromarray(cvn.astype(np.uint8)), Image.fromarray(msk.astype(np.uint8))
+            sgn = 1 if name == "front" else -1
+            off = (sgn * 150 * rip, -70 * rip * sgn + 420 * sink + (-20 if sgn > 0 else 40) * rip)
+            ang = P["rot"] + sgn * 34 * rip + (-22 if sgn < 0 else 0) * 0
+            _paste_piece(fr, cvp, mkp, (ax - CX + off[0], ay - CY + off[1]), ang, WL, pivot)
+            for k in (("neck", "chest") if name == "front" else ("hips", "tail")):
+                grips[k] = gpos(info[k], ang, off)
+    # tentacles: (appears at G, holds at G, base offset, grip, ph)
+    TS = [(0.225, 0.290, (520, 760), "neck", 0.0, 1.0), (0.250, 0.315, (-480, 740), "hips", 1.7, 1.0),
+          (0.345, 0.392, (260, 800), "chest", 3.1, 0.9), (0.362, 0.405, (-620, 720), "tail", 4.4, 0.8)]
+    for (g0, g1, bo, gk, ph, wsc) in TS:
+        if G < g0:
+            continue
+        gp = grips.get(gk) or gpos(info[gk])
+        grow = _SSM((G - g0) / (g1 - g0))
+        base = (ax + bo[0], WL + bo[1])
+        held = grow >= 0.999
+        tight = _SSM((G - g1) / 0.3)
+        amp = 70 * (1 - 0.8 * held) + (18 * math.sin(t * 9 + ph) * held)
+        arch = (230 if not held else 110) * (1 - 0.4 * tight)
+        if rip > 0.01 and held:
+            amp *= 0.5
+        hi_ = (520 if gk in ("neck", "chest") else 420) * (1 - 0.55 * tight)
+        pts = _tent_arc(base, gp, grow, t, ph, hi_, wob=(30 if not held else 14 + 10 * math.sin(t * 8 + ph)))
+        w0 = 74 * wsc * (1 - 0.1 * tight)
+        _tent_draw(fr, pts, w0, WL, w1=13)
+        if held:
+            rx, ry = 46 + 6 * (gk == "chest"), 16
+            _coil(fr, gp, rx, ry, 17, n=3)
+        cross = next((i for i in range(1, len(pts)) if (pts[i - 1][1] - WL) * (pts[i][1] - WL) < 0), None)
+        if cross is not None:
+            _splash(fr, pts[cross][0], WL, (G - g0) * SIDE_D * 0.75 + (0.0 if G - g0 < 0.15 else 0.0), power=1.0 if gk in ("neck", "hips") else 0.7, seed=int(ph * 10) + 1)
+    # the fight: its own splashes as the tail and head slap the surface
+    f = _SSM((G - 0.42) / 0.03) * (1 - _SSM((G - 0.74) / 0.04))
+    if f > 0.1:
+        tn = G * SIDE_D
+        k = (tn * 2.1) % 1.0
+        _splash(fr, grips["tail"][0] if "tail" in grips else ax - 200, WL, k * 1.0, power=0.8 * f, seed=int(tn * 2.1) % 7 + 20)
+        k2 = (tn * 1.7 + 0.5) % 1.0
+        _splash(fr, grips["neck"][0] + 60 if "neck" in grips else ax + 150, WL, k2 * 1.0, power=0.9 * f, seed=int(tn * 1.7) % 5 + 40)
+    # the V of the wake while it swims; ripples left behind at the end
+    if G < 0.32:
+        d = ImageDraw.Draw(fr, "RGBA")
+        a_ = 1 - _SSM((G - 0.24) / 0.08)
+        hx_ = ax + 330
+        for sgn in (1, -1):
+            d.line((hx_, WL + 4, hx_ - 330, WL + 4 + sgn * 36 + 20), fill=(224, 244, 240, int(120 * a_)), width=3)
+        d.ellipse((ax + 20, WL - 8, ax + 380, WL + 22), outline=(226, 246, 242, int(150 * a_)), width=3)
+    if G > 0.82:
+        d = ImageDraw.Draw(fr, "RGBA")
+        for j in range(4):
+            age = ((t * 0.25 + j / 4.0) % 1.0)
+            rw = 80 + 430 * age
+            d.ellipse((ax - rw, WL + 10 - rw * 0.12, ax + rw, WL + 10 + rw * 0.12), outline=(226, 246, 242, int(150 * (1 - age) * _SSM((G - 0.82) / 0.06))), width=3)
+        for i in range(14):                                             # bubbles
+            bx = ax - 160 + (i * 61) % 380; by = WL + 50 + ((i * 97 - t * 70) % 260)
+            d.ellipse((bx - 5, by - 5, bx + 5, by + 5), outline=(220, 240, 240, 150), width=2)
+    shake = f * 1.0 + 1.2 * (_SSM((G - 0.755) / 0.02) * (1 - _SSM((G - 0.82) / 0.04))) + 0.8 * (_SSM((G - 0.225) / 0.01) * (1 - _SSM((G - 0.27) / 0.03)))
+    return _side_finish(fr, shake, t, seed)
+
+
 def _aerial_grade(im, kind, u=0.0):
     """Moods the drone flight for the series it is used in: a cold night, a red dusk, a grey storm; darker edges and a low mist."""
     t = AERIAL_TINTS.get(kind, AERIAL_TINTS["night"])
@@ -18118,7 +18704,7 @@ def river_scene(out, dur, world=None, sp=None, phase="rivdrone", a=0.0, b=1.0, c
     t0 = _time.time()
     if P["mark"] is None:
         P["mark"] = t0
-    p0, p1 = RIVER_PHASES[phase]
+    p0, p1 = RIVER_PHASES.get(phase, (0.0, 1.0))
     n = max(int(dur * FPS), 2)
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{OW}x{OH}", "-r", str(FPS), "-i", "-",
            "-c:v", "libx264", "-preset", "veryfast", "-crf", "15", "-pix_fmt", "yuv420p", "-an", out]
@@ -18135,7 +18721,12 @@ def river_scene(out, dur, world=None, sp=None, phase="rivdrone", a=0.0, b=1.0, c
             else:
                 u = i / max(n - 1, 1)
                 tau = p0 + (p1 - p0) * (a + (b - a) * u)
-                im = river_frame(min(1.0, max(0.0, tau)), seed)
+                if phase in SIDE_BEATS:
+                    im = side_frame(phase, a + (b - a) * u, seed)
+                elif phase == "rivemerge" and RIVER_SIDE_STORY[0]:
+                    im = front_frame(min(1.0, max(0.0, a + (b - a) * u)), (a + (b - a) * u) * 7.0, seed, endless=True)
+                else:
+                    im = river_frame(min(1.0, max(0.0, tau)), seed)
                 if im.size != (OW, OH):
                     im = im.resize((OW, OH), Image.LANCZOS)
                 if grade:
