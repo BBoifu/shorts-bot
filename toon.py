@@ -18776,7 +18776,7 @@ def aerial_scene(out, dur, world=None, sp=None, cwd=None, seed=1, grade="night")
     return {"hits": []}
 
 
-def river_scene(out, dur, world=None, sp=None, phase="rivdrone", a=0.0, b=1.0, cwd=None, seed=1, grade=None):
+def river_scene(out, dur, world=None, sp=None, phase="rivdrone", a=0.0, b=1.0, cwd=None, seed=1, grade=None, no_spino=False):
     """PREHISTORIC river episode. Draws the part [a, b] (0..1) of the given phase of the one continuous flight (drone descent, Spinosaurus, shadow,
     attack, aftermath, monster emerging), so that consecutive sentences of the story show consecutive pieces of the same flight and the river never changes."""
     import time as _time
@@ -18787,6 +18787,8 @@ def river_scene(out, dur, world=None, sp=None, phase="rivdrone", a=0.0, b=1.0, c
     if P["mark"] is None:
         P["mark"] = t0
     p0, p1 = RIVER_PHASES.get(phase, (0.0, 1.0))
+    if no_spino and phase == "rivdrone":                 # the flight stops before the Spinosaurus steps into the river: the side view shows it instead
+        a, b = a * 0.62, b * 0.62
     n = max(int(dur * FPS), 2)
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{OW}x{OH}", "-r", str(FPS), "-i", "-",
            "-c:v", "libx264", "-preset", "veryfast", "-crf", "15", "-pix_fmt", "yuv420p", "-an", out]

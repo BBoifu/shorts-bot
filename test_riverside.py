@@ -9,13 +9,14 @@ def check(n, c):
     global ok
     print(("PASS " if c else "FAIL ") + n); ok = ok and bool(c)
 st = m.PRE_TYPES["river"][1]
-check("river story has the new order", st == ["rivdrone", "rivdrone", "rivspino", "rivside", "rivgrab", "rivfight", "rivrip", "rivemerge", "rivemerge"])
+check("river story has the new order", st == ["rivdrone", "rivdrone", "rivside", "rivside", "rivgrab", "rivfight", "rivrip", "rivemerge", "rivemerge"])
 check("one step text per scene", len(m.PRE_TYPES["river"][2]) == len(st))
 S = [{"speaker": "narrator"} for _ in range(9)]
 S.insert(3, {"speaker": "host"})
 b = m.assign_pre_beats(len(S), "river", "", S)
 check("a host line keeps the beat of the sentence before it", b[3] == b[2])
 check("the narrator sentences follow the steps in order", [b[k] for k in range(10) if k != 3] == st)
+check("the aerial flight can stop before the Spinosaurus appears", "no_spino" in toon.river_scene.__code__.co_varnames)
 check("no billboard trees on the drone flight", toon.STANDING_TREES is False)
 for beat in toon.SIDE_BEATS:
     a = np.asarray(toon.side_frame(beat, 0.1), np.int16); c = np.asarray(toon.side_frame(beat, 0.9), np.int16)

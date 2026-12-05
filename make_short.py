@@ -3751,11 +3751,11 @@ PRE_TYPES = {
 PRE_TYPES["river"] = ("A wide, winding prehistoric river seen from a drone, then from the water's edge. A Spinosaurus, a great sail-backed fish-hunter, swims along it. Something far bigger "
                       "lives under the water and hunts the hunter. Huge tentacle-arms burst out of the river, seize the Spinosaurus, it fights back and is torn in two, "
                       "and then the real owner of the river rises. (Set in a river valley. No lava, no volcano, no T-rex.)",
-                      ["rivdrone", "rivdrone", "rivspino", "rivside", "rivgrab", "rivfight", "rivrip", "rivemerge", "rivemerge"],
+                      ["rivdrone", "rivdrone", "rivside", "rivside", "rivgrab", "rivfight", "rivrip", "rivemerge", "rivemerge"],
                       ["Hook: open high above a prehistoric river valley and say, in one vivid line, that this river feeds everything in it and nothing in it feels afraid.",
                        "The camera drifts lower over the endless forest and the slow, winding water. Describe the size of the land and the quiet.",
-                       "Now we see it from above: a Spinosaurus, a giant with a sail on its back and a long snout, entering the river as the king of the water.",
-                       "From the side, the Spinosaurus swims calmly past the endless trees on the shore, sail above the water, unaware of anything below. Say something is wrong: the water below it darkens.",
+                       "Now we see it, from the water level with endless trees behind: a Spinosaurus, a giant with a sail on its back and a long snout, swimming as the king of the water.",
+                       "The Spinosaurus swims calmly on, sail above the water, unaware of anything below. Say something is wrong: the water beneath it darkens.",
                        "A huge tentacle bursts out of the water and wraps around the Spinosaurus, then more of them. It is seized and dragged down.",
                        "The Spinosaurus fights back: it thrashes, bites at the tentacles, roars and whips its tail, but they only pull tighter.",
                        "The tentacles pull in opposite directions and the Spinosaurus is torn in two. Do not describe it in detail: the river turns dark and red.",
@@ -6124,7 +6124,7 @@ def build_folk_main(plan):
             hits[j] = []
         elif beat in RIVER_BEATS:                                    # the river episode: consecutive pieces of ONE continuous drone flight
             ph, a_, b_ = river_seg[j]
-            toon.river_scene(out, dur, w, cur, phase=beat, a=a_, b=b_, cwd=WORK)
+            toon.river_scene(out, dur, w, cur, phase=beat, a=a_, b=b_, cwd=WORK, no_spino=True)
             if beat == "rivattack":                                # the first arm closes on the Spinosaurus: the boom lands there
                 t_imp = ((0.62 - 0.58) / 0.14 - a_) / max(b_ - a_, 1e-6)
                 impacts[j] = min(max(t_imp, 0.15), 0.85) * dur
