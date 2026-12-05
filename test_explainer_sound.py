@@ -23,4 +23,21 @@ check("silence where no scene has an effect (0-5 s)", seg(0, 5) < 1e-4)
 check("size comparison scene has a boom", seg(5, 9) > 0.1)
 check("every effect stays below the limiter", float(np.abs(a).max()) <= 0.96)
 check("an unknown or out-of-range scene is ignored", m.explainer_sound("mix.wav", scenes, [("stalker", 1), ("sizecomp", 99)]) == 0)
-print("ALL EXPLAINER SOUND CHECKS PASSED" if ok else "SOME CHECKS FAILED"); sys.exit(0 if ok else 1)
+
+# ---- river sound
+import subprocess as _sp
+_sp.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo", "-t", "40", "-c:a", "pcm_s16le", td + "/mix.wav"], check=True)
+durs = [6.0, 5.0, 5.0, 5.0, 5.0, 7.0, 7.0]
+raw = {2: ("rivside", 0.0, 1.0), 3: ("rivgrab", 0.0, 1.0), 4: ("rivfight", 0.0, 1.0), 5: ("rivrip", 0.0, 1.0), 6: ("rivemerge", 0.0, 1.0)}
+n2 = m.river_sound("mix.wav", durs, raw)
+print("river effects", n2)
+b, sr2, ch2 = rd(td + "/mix.wav")
+b = b.reshape(-1, ch2).mean(1)
+seg2 = lambda s0, s1: float(np.abs(b[int(s0 * sr2):int(s1 * sr2)]).max())
+check("river effects were mixed", n2 >= 20)
+check("the first scenes (no river beat) stay silent", seg2(0, 11) < 1e-4)
+check("the tearing scene is loud", seg2(21, 26) > 0.1)
+check("the rise has a rumble", seg2(26, 33) > 0.05)
+check("length unchanged", abs(len(b) / sr2 - 40.0) < 0.1)
+check("nothing clips", float(np.abs(b).max()) <= 0.96)
+print("ALL EXPLAINER+RIVER SOUND CHECKS PASSED" if ok else "SOME CHECKS FAILED"); sys.exit(0 if ok else 1)

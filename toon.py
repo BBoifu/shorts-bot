@@ -18408,6 +18408,11 @@ def _spino_canvas(t, ph, tail_amp=1.0, neck_up=0.0, head_pitch=0.0, jaw=0.0, blo
         nx, ny = nrm[i]; mx2, my2 = nrm[i + 1]
         dr.polygon([T(x + nx * w * 0.86, y + ny * w * 0.86), T(x2 + mx2 * w2 * 0.86, y2 + my2 * w2 * 0.86), T(x2 + mx2 * w2 * 0.3, y2 + my2 * w2 * 0.3), T(x + nx * w * 0.3, y + ny * w * 0.3)], fill=(54, 64, 46))
         dr.polygon([T(x - nx * w, y - ny * w), T(x2 - mx2 * w2, y2 - my2 * w2), T(x2 - mx2 * w2 * 0.35, y2 - my2 * w2 * 0.35), T(x - nx * w * 0.35, y - ny * w * 0.35)], fill=(150, 148, 116))
+    top_line = [(a_, b_) for (a_, b_) in [T(x + nx * w * 0.80, y + ny * w * 0.80) for (x, y, w), (nx, ny) in zip(sp, nrm)]]
+    bot_line = [T(x - nx * w * 0.92, y - ny * w * 0.92) for (x, y, w), (nx, ny) in zip(sp, nrm)]
+    dr.line(bot_line, fill=(24, 30, 22, 120), width=max(3, int(14 * S)))             # the belly in shadow
+    dr.line(top_line, fill=(150, 168, 112, 120), width=max(3, int(10 * S)))          # light along the spine
+    dr.line([(a_, b_ + 5) for a_, b_ in top_line], fill=(190, 206, 150, 70), width=max(2, int(5 * S)))
     rr = random.Random(5)
     for _ in range(260):                                                   # scutes and blotches
         i = rr.randrange(len(sp) - 1); x, y, w = sp[i]; nx, ny = nrm[i]
@@ -18559,6 +18564,9 @@ def _tent_draw(fr, pts, w0, wl, seed=0, alpha=255, w1=12.0):
         a = int(alpha * (0.78 if under else 1.0))
         d.polygon([(x0 + nx * w, y0 + ny * w), (x1 + nx * wn, y1 + ny * wn), (x1 - nx * wn, y1 - ny * wn), (x0 - nx * w, y0 - ny * w)], fill=base_c + (a,))
         d.polygon([(x0 + nx * w * 0.9, y0 + ny * w * 0.9), (x1 + nx * wn * 0.9, y1 + ny * wn * 0.9), (x1 + nx * wn * 0.2, y1 + ny * wn * 0.2), (x0 + nx * w * 0.2, y0 + ny * w * 0.2)], fill=hi_c + (int(a * 0.85),))
+        if not under:                                                                   # a wet sheen along the top and a dark underside
+            d.line((x0 + nx * w * 0.55, y0 + ny * w * 0.55, x1 + nx * wn * 0.55, y1 + ny * wn * 0.55), fill=(206, 232, 240, int(a * 0.28)), width=max(2, int(w * 0.14)))
+            d.line((x0 - nx * w * 0.85, y0 - ny * w * 0.85, x1 - nx * wn * 0.85, y1 - ny * wn * 0.85), fill=(2, 6, 12, int(a * 0.5)), width=max(2, int(w * 0.2)))
         if i % 3 == 1 and w > 14:
             sx_, sy_ = (x0 - nx * w * 0.55, y0 - ny * w * 0.55)
             r = w * 0.24

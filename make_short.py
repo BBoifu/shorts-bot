@@ -308,6 +308,67 @@ def explainer_sound(mix, scenes, logged):
         return 0
 
 
+RIVER_RAW = {}            # shot number -> (river beat, start, end) of that beat's own timeline, for the river sound effects
+_FXS = {
+    "splash": (0.9, "anoisesrc=d=0.9:c=white:a=0.9,highpass=f=400,lowpass=f=6000,volume='exp(-5*t)':eval=frame", 0.55),
+    "thump": (0.7, "aevalsrc='0.9*sin(2*PI*(80*t-40*t*t))*exp(-6*t)':d=0.7", 0.6),
+    "roar": (1.5, "aevalsrc='0.55*sin(2*PI*(130*t-50*t*t)+4*sin(2*PI*28*t))*exp(-1.3*t)*min(1,t*20)':d=1.5,lowpass=f=1800", 0.6),
+    "bigroar": (2.2, "aevalsrc='0.7*sin(2*PI*(70*t-14*t*t)+5*sin(2*PI*21*t))*exp(-0.9*t)*min(1,t*10)':d=2.2,lowpass=f=1200", 0.7),
+    "bite": (0.4, "anoisesrc=d=0.4:c=white:a=0.9,highpass=f=2500,volume='exp(-18*t)':eval=frame", 0.5),
+    "tear": (1.2, "anoisesrc=d=1.2:c=pink:a=0.9,bandpass=f=900:w=1500,tremolo=f=38:d=0.9,volume='min(1,t*12)*exp(-1.8*t)':eval=frame", 0.7),
+    "bubble": (0.2, "aevalsrc='0.4*sin(2*PI*(500+1500*t)*t)*exp(-30*t)':d=0.2", 0.4),
+}
+RIVER_FX = {
+    # beat: [(position in the beat 0..1, sound)]; what the picture does at that moment (see side_frame)
+    "rivgrab": [(0.07, "splash"), (0.07, "thump"), (0.19, "splash"), (0.40, "roar"), (0.65, "splash"), (0.72, "splash"), (0.72, "thump")],
+    "rivfight": [(0.06, "bite"), (0.12, "splash"), (0.20, "roar"), (0.30, "splash"), (0.38, "bite"), (0.50, "splash"), (0.58, "roar"), (0.68, "bite"), (0.80, "splash")],
+    "rivrip": [(0.25, "tear"), (0.26, "thump"), (0.30, "splash"), (0.34, "roar"), (0.55, "bubble"), (0.62, "bubble"), (0.70, "bubble"), (0.80, "bubble")],
+    "rivemerge": [(0.05, "splash"), (0.38, "splash"), (0.55, "bigroar"), (0.62, "splash")],
+}
+
+
+def river_sound(mix, durs, raw):
+    """Sound for the river scenes: water breaking, wet crunches, the Spinosaurus' roar, the tearing, bubbles, a deep rumble under the rise.
+    Mixed under the finished mix; the mix is left alone if anything goes wrong."""
+    starts, at = [], 0.0
+    for d_ in durs:
+        starts.append(at)
+        at += d_
+    parts, labels, n = [], [], 0
+    for j, (beat, a_, b_) in sorted(raw.items()):
+        if not (0 <= j < len(durs)) or beat not in ("rivside", "rivgrab", "rivfight", "rivrip", "rivemerge"):
+            continue
+        span = max(b_ - a_, 1e-6)
+        for tau, kind in RIVER_FX.get(beat, []):
+            f = (tau - a_) / span
+            if not (0.0 <= f <= 0.98):
+                continue
+            ln, src, vol = _FXS[kind]
+            ms = int((starts[j] + f * durs[j]) * 1000)
+            parts.append(f"{src},adelay={ms}|{ms},volume={vol}[r{n}]")
+            labels.append(f"[r{n}]")
+            n += 1
+        L = durs[j]
+        ms0 = int(starts[j] * 1000)
+        if beat in ("rivside", "rivgrab", "rivfight", "rivrip"):          # the water itself, low, all through the side view
+            parts.append(f"anoisesrc=d={L:.2f}:c=brown:a=0.5,lowpass=f=450,volume=0.35,afade=t=in:d=0.3,afade=t=out:st={max(0.0, L - 0.3):.2f}:d=0.3,adelay={ms0}|{ms0}[r{n}]")
+            labels.append(f"[r{n}]"); n += 1
+        if beat == "rivemerge":                                           # something enormous coming up: a deep rumble that swells
+            parts.append(f"aevalsrc='0.6*sin(2*PI*34*t)+0.4*sin(2*PI*41*t)':d={L:.2f},volume='0.25+0.6*t/{max(L, 0.5):.2f}':eval=frame,afade=t=out:st={max(0.0, L - 0.3):.2f}:d=0.3,adelay={ms0}|{ms0}[r{n}]")
+            labels.append(f"[r{n}]"); n += 1
+    if not labels:
+        return 0
+    fc = ";".join(parts) + f";[0:a]{''.join(labels)}amix=inputs={n + 1}:normalize=0:duration=first,alimiter=limit=0.95:level=0[o]"
+    try:
+        run(["ffmpeg", "-y", "-i", mix, "-filter_complex", fc, "-map", "[o]", "-c:a", "pcm_s16le", "mix_river.wav"], cwd=WORK)
+        os.replace(str(WORK / "mix_river.wav"), str(WORK / mix) if not os.path.isabs(mix) else mix)
+        log(f"River sound: {n} effect(s): water, crunches, roars, the tearing, the rumble.")
+        return n
+    except Exception as e:
+        log(f"River sound skipped ({type(e).__name__}: {e}).")
+        return 0
+
+
 def bench_final_pass():
     """Speed test of the biggest step after the scenes: the film pass on 1.5 s of test picture, at the real video size. Gives the work seconds per
     video second on THIS machine (about 8 s on the test machine)."""
@@ -5892,6 +5953,7 @@ def build_folk_main(plan):
 
     fmt = story.get("format")
     modern = fmt in ("modern", "prehistoric")
+    RIVER_RAW.clear()
     toon.EMERGE["seen"] = False  # the first time the monster shows up it fades in slowly, eyes first
     beats = assign_beats(sentences, modern, story.get("story_type"), story.get("pre_env", ""))
     log(("Modern indoor story. " if fmt == "modern" else "Prehistoric story. " if fmt == "prehistoric" else "") + "Beats: " + ", ".join(beats))
@@ -6128,6 +6190,7 @@ def build_folk_main(plan):
             if beat == "rivattack":                                # the first arm closes on the Spinosaurus: the boom lands there
                 t_imp = ((0.62 - 0.58) / 0.14 - a_) / max(b_ - a_, 1e-6)
                 impacts[j] = min(max(t_imp, 0.15), 0.85) * dur
+            RIVER_RAW[j] = (beat, a_, b_)
             _imp_tau = {"rivgrab": 0.30, "rivrip": 0.28}.get(beat)          # the new side-view scenes: the first grip and the tearing land here
             if _imp_tau is not None:
                 impacts[j] = min(max((_imp_tau - a_) / max(b_ - a_, 1e-6), 0.12), 0.88) * dur
@@ -6228,6 +6291,8 @@ def build_folk_main(plan):
         log(f"Score plan failed ({e})")
         splan = None
     build_audio(audio_name, total, events, sounds["ambient"], "mix.wav", quiet, score=splan)
+    if RIVER_RAW and not os.environ.get("NIGHTREEL_SAFE"):
+        river_sound("mix.wav", durs, dict(RIVER_RAW))
     if CHARCOAL_ON[0]:
         try:
             charcoal_sound("mix.wav", total, [float(r) for r, _ in (splan or {}).get("reveals", [])][:4])
