@@ -263,6 +263,51 @@ def charcoal_sound(mix, total, reveals):
         log(f"Charcoal sound skipped ({type(e).__name__}: {e}).")
 
 
+EXPLAINER_FX = {
+    # kind: list of (fraction of the scene, length s, filter source). Quiet, short effects under the narrator; each is a made sound, so nothing is downloaded.
+    "sizecomp": [(0.22, 1.6, "aevalsrc='0.9*sin(2*PI*(70*t-18*t*t))*exp(-1.8*t)':d=1.6"), (0.58, 1.6, "aevalsrc='1.0*sin(2*PI*(58*t-14*t*t))*exp(-1.6*t)':d=1.6")],
+    "sound": [(f, 1.0, "aevalsrc='0.55*sin(2*PI*1300*t)*exp(-8*t)':d=1.0,aecho=0.8:0.6:190|380:0.4|0.22") for f in (0.12, 0.42, 0.72)],
+    "evidence": [(f, 0.6, "anoisesrc=d=0.6:c=white:a=0.9,highpass=f=1800,volume='if(lt(t,0.03),1,if(between(t,0.07,0.1),0.8,0))':eval=frame,afade=t=out:st=0.2:d=0.4") for f in (0.18, 0.5)]
+    + [(f, 0.5, "aevalsrc='0.6*sin(2*PI*90*t)*exp(-7*t)':d=0.5") for f in (0.18, 0.5)],
+    "nightcam": [(0.0, 0.2, "aevalsrc='0.45*sin(2*PI*1500*t)':d=0.14,afade=t=out:st=0.1:d=0.04")],
+    "replay": [(0.0, 1.4, "aevalsrc='0.55*sin(2*PI*(900*t-640*t*t))*min(1,t*8)*exp(-1.3*t)':d=1.4"), (0.3, 0.6, "aevalsrc='0.7*sin(2*PI*55*t)*exp(-9*t)':d=0.5"), (0.42, 0.6, "aevalsrc='0.6*sin(2*PI*50*t)*exp(-9*t)':d=0.5")],
+}
+
+
+def explainer_sound(mix, scenes, logged):
+    """Sound for the explainer scenes (size comparison, sound, evidence, night camera, replay), mixed under the finished mix like the charcoal bed.
+    The mix is left as it is if anything goes wrong."""
+    starts, at = [], 0.0
+    for sc in scenes:
+        starts.append(at)
+        at += sc["dur"]
+    parts, labels, n = [], [], 0
+    for kind, i in logged:
+        if kind not in EXPLAINER_FX or not (0 <= i < len(scenes)):
+            continue
+        d_ = scenes[i]["dur"]
+        for frac, ln, src in EXPLAINER_FX[kind]:
+            ms = int(max(0.0, starts[i] + frac * d_) * 1000)
+            parts.append(f"{src},adelay={ms}|{ms},volume=0.55[e{n}]")
+            labels.append(f"[e{n}]")
+            n += 1
+        if kind == "nightcam":                                   # the camera's own electronic hum for the whole scene, very low
+            parts.append(f"sine=f=118:d={d_:.2f},volume=0.05,afade=t=in:d=0.3,afade=t=out:st={max(0.0, d_ - 0.4):.2f}:d=0.4,adelay={int(starts[i] * 1000)}|{int(starts[i] * 1000)}[e{n}]")
+            labels.append(f"[e{n}]")
+            n += 1
+    if not labels:
+        return 0
+    fc = ";".join(parts) + f";[0:a]{''.join(labels)}amix=inputs={n + 1}:normalize=0:duration=first,alimiter=limit=0.95:level=0[o]"
+    try:
+        run(["ffmpeg", "-y", "-i", mix, "-filter_complex", fc, "-map", "[o]", "-c:a", "pcm_s16le", "mix_fx.wav"], cwd=WORK)
+        os.replace(str(WORK / "mix_fx.wav"), str(WORK / mix) if not os.path.isabs(mix) else mix)
+        log(f"Explainer sound: {n} effect(s) for {len({i for k, i in logged if k in EXPLAINER_FX})} scene(s).")
+        return n
+    except Exception as e:
+        log(f"Explainer sound skipped ({type(e).__name__}: {e}).")
+        return 0
+
+
 def bench_final_pass():
     """Speed test of the biggest step after the scenes: the film pass on 1.5 s of test picture, at the real video size. Gives the work seconds per
     video second on THIS machine (about 8 s on the test machine)."""
@@ -6834,6 +6879,8 @@ def build_main():
     clock("all scenes are drawn")
     events = sound_events(scenes, sounds, hunt_info, steps_file)
     build_audio(audio_name, total, events, sounds["ambient"], "mix.wav", score=ramp_score(total))
+    if EXTRA_LOG and not os.environ.get("NIGHTREEL_SAFE"):
+        explainer_sound("mix.wav", scenes, list(EXTRA_LOG))
 
     out_path = OUT / "short.mp4"
     build_video(scenes, assets, "mix.wav", "captions.ass" if has_caps else None, out_path)

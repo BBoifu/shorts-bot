@@ -12864,6 +12864,52 @@ def _front_beast(d, cx, gy, s, sp, t, roar=0.0, lum=1.0, rim=(255, 236, 200)):
         fp = 1.0 + 0.0011 * zr                                                    # nearer parts are bigger
         return (cx + xr * fp * s + sway * (-y / 500.0), gy + (y - bob) * fp * s)
     sides = (lean_dir, -lean_dir)                                                # draw the far side first, the near side over it
+    _skin_b = str(g_.get("skin") or "fur")
+    spidery = _skin_b == "chitin" or eyes_k == "multi" or "chelicerae" in extras
+    eye_style = _sd0 % 4                                                         # 0 thin slit, 1 round and wide, 2 goat bar, 3 hollow white-hot: no two kinds look alike
+    _tx = [0]
+
+    def _tex(pts, strength=1.0):
+        """Skin on a body part: fur strokes, scale crescents, glossy chitin pits or feather chevrons, scattered inside its outline, the same on every frame."""
+        xs = [x for x, _ in pts]; ys = [y for _, y in pts]
+        x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+        if (x1 - x0) < 20 or (y1 - y0) < 20:
+            return
+        _tx[0] += 1
+        rr = random.Random(_sd0 * 3 + _tx[0] * 131)
+        n = int(min(46, max(8, (x1 - x0) * (y1 - y0) / 1100.0)) * strength)
+
+        def inside(px, py):
+            c = False
+            j = len(pts) - 1
+            for i in range(len(pts)):
+                xi, yi = pts[i]; xj, yj = pts[j]
+                if (yi > py) != (yj > py) and px < (xj - xi) * (py - yi) / ((yj - yi) or 1e-9) + xi:
+                    c = not c
+                j = i
+            return c
+        done = 0
+        for _ in range(n * 3):
+            px, py = rr.uniform(x0, x1), rr.uniform(y0, y1)
+            if not inside(px, py):
+                continue
+            lit = (px - x0) / max(x1 - x0, 1) < 0.42
+            if _skin_b in ("scales", "scutes", "leathery", "hide"):
+                d.line([P(px - 9, py), P(px, py + 7), P(px + 9, py)], fill=shd + (rr.choice((120, 160)),), width=max(1, int(2 * s)))
+                if lit:
+                    d.line([P(px - 6, py - 3), P(px, py + 1), P(px + 6, py - 3)], fill=hi + (70,), width=max(1, int(1.6 * s)))
+            elif _skin_b == "chitin":
+                q0 = P(px, py)
+                d.ellipse((q0[0] - 3 * s, q0[1] - 2 * s, q0[0] + 3 * s, q0[1] + 2 * s), fill=shd + (150,))
+                if lit and rr.random() < 0.5:
+                    d.line([P(px - 4, py - 12), P(px + 2, py + 6)], fill=(255, 255, 255, 46), width=max(1, int(2 * s)))
+            elif _skin_b == "feathers":
+                d.line([P(px - 8, py - 6), P(px, py + 5), P(px + 8, py - 6)], fill=(hi if lit else shd) + (120,), width=max(1, int(2 * s)))
+            else:
+                d.line([P(px, py), P(px + (px - (x0 + x1) / 2) * 0.06, py + rr.uniform(9, 18))], fill=(shd if rr.random() < 0.7 else hi) + (rr.choice((90, 130)),), width=max(1, int(2 * s)))
+            done += 1
+            if done >= n:
+                break
 
     def poly(pts, fill, a=255):
         d.polygon([P(*p) for p in pts], fill=fill + (a,))
@@ -12921,6 +12967,7 @@ def _front_beast(d, cx, gy, s, sp, t, roar=0.0, lum=1.0, rim=(255, 236, 200)):
             f_ = 1.0 - 0.115 * k_
             col = lerpc(shd, base, min(1.0, k_ / 4.5)) if k_ <= 4 else lerpc(base, hi, (k_ - 4) / 4.0 * 0.8)
             poly([(cxp + (x - cxp) * f_ - 0.05 * k_ * hw, y) for x, y in pts], col)
+        _tex(pts)
 
     def seg(a, b, wa, wb, bulge=1.12):
         """A limb piece from joint a to joint b: thick at one end, thin at the other, a muscle swelling between, and a rounded end at each joint."""
@@ -12937,6 +12984,13 @@ def _front_beast(d, cx, gy, s, sp, t, roar=0.0, lum=1.0, rim=(255, 236, 200)):
     for k_ in range(10):                                                         # a soft shadow on the ground, so it stands ON the world
         wsh = 330 * (1 - 0.07 * k_)
         d.ellipse((cx - wsh * s, gy - 30 * s * (1 - 0.07 * k_), cx + wsh * s, gy + 34 * s * (1 - 0.07 * k_)), fill=(0, 0, 0, 16))
+    for k_ in range(8):                                                          # the light is up on the left: a long, darker shadow falls to the right, with a dark core under the feet
+        wsh = 300 * (1 - 0.09 * k_)
+        d.ellipse((cx + 40 * s - wsh * s, gy - 18 * s * (1 - 0.09 * k_), cx + 40 * s + wsh * s * 1.25, gy + 26 * s * (1 - 0.09 * k_)), fill=(0, 0, 0, 22))
+    for sd_ in sides:
+        for k_ in range(4):
+            wf_ = 70 * (1 - 0.2 * k_)
+            d.ellipse((cx + sd_ * 176 * s - wf_ * s, gy - 4 * s, cx + sd_ * 176 * s + wf_ * s, gy + 20 * s), fill=(0, 0, 0, 34))
     for sd in sides:                                                          # legs: thigh and shin, each ending in the joint, a foot with its claws grown from the toes
         lift = 16 * max(0.0, step * sd)
         seg((sd * 100, -210), (sd * 196, -118), 62, 48, 1.1)                                         # a crouching beast: knees out wide, so the legs show beside the body
@@ -12954,6 +13008,20 @@ def _front_beast(d, cx, gy, s, sp, t, roar=0.0, lum=1.0, rim=(255, 236, 200)):
             else:                                                                # feathered: a fan of long dark flight feathers
                 for k in range(8):
                     poly([(sd * 120, sh_y + 20), (sd * (170 + k * 40), sh_y - 330 + k * 34 + fl), (sd * (200 + k * 40), sh_y - 300 + k * 34 + fl), (sd * 170, sh_y + 60)], base if k % 2 else shd, 240)
+    if spidery:                                                                  # a spider's extra legs: three jointed pairs that arch up over the shoulders and come down to the ground, hairy, with a hooked tip
+        for sd in sides:
+            for q in range(3):
+                a0 = (sd * (120 + q * 14), sh_y + 6 - q * 4)
+                kn = (sd * (250 + q * 34), sh_y - 190 - q * 40)
+                a2 = (sd * (330 + q * 46), sh_y - 20 + q * 26)
+                ft = (sd * (370 + q * 56), -14 + q * 4)
+                seg(a0, kn, 30 - q * 3, 22, 1.05)
+                seg(kn, a2, 22, 16, 1.0)
+                seg(a2, ft, 16, 8, 1.0)
+                d.line([P(*ft), P(ft[0] + sd * 10, ft[1] + 22)], fill=(214, 208, 186, 255), width=max(2, int(4 * s)))
+                for r_ in range(5):                                                              # bristles along the leg
+                    bx_ = kn[0] + (a2[0] - kn[0]) * r_ / 5.0; by_ = kn[1] + (a2[1] - kn[1]) * r_ / 5.0
+                    d.line([P(bx_, by_), P(bx_ + sd * 12, by_ - 10)], fill=shd + (200,), width=max(1, int(2 * s)))
     shade([(-120, sh_y - 6), (120, sh_y - 6), (178, sh_y + 60), (152, sh_y + 176), (98, -196), (70, -126), (64, -96), (-64, -96), (-70, -126), (-98, -196), (-152, sh_y + 176), (-178, sh_y + 60)], 1)   # a V-shaped torso: huge chest and lats, a narrow waist
     shade([(-84, -160), (84, -160), (100, -92), (0, -66), (-100, -92)], 1)                                                           # hips
     for sd in (-1, 1):
@@ -12984,9 +13052,11 @@ def _front_beast(d, cx, gy, s, sp, t, roar=0.0, lum=1.0, rim=(255, 236, 200)):
         if sd == reach_sd:                                                     # this arm swings out at the camera: the forearm and fist are foreshortened, so they look huge and close
             seg((sd * 214, sh_y + 86), (sd * 262, -262), 54, 46, 1.14)
             zc[0] = 130.0
-            for q in range(4):
-                bx = sd * (222 + q * 16)
-                poly([(bx - 9, -160 + ay), (bx + 9, -160 + ay), (bx + 8, -112 + ay), (bx + sd * 6, -40 + ay), (bx - 5, -108 + ay)], (226, 220, 196))
+            for q in range(4):                                                   # the reaching hand: four long fingers curled toward you
+                bx = sd * (222 + q * 16); fo = sd * (q - 1.5) * 7
+                k1 = (bx + fo * 0.4, -134 + ay); k2 = (bx + fo * 0.9, -104 + ay + (q % 2) * 6); k3 = (bx + fo * 0.6 - sd * 6, -74 + ay + (q % 2) * 6)
+                seg((bx, -170 + ay), k1, 12, 10, 1.0); seg(k1, k2, 10, 8, 1.0); seg(k2, k3, 8, 6, 1.0)
+                poly([(k3[0] - 5, k3[1] - 2), (k3[0] + 5, k3[1] - 2), (k3[0] - sd * 8, k3[1] + 34)], (226, 220, 196))
             seg((sd * 262, -262), (sd * 236, -178 + ay), 58, 50, 1.2)
             seg((sd * 236, -182 + ay), (sd * 232, -150 + ay), 46, 42, 1.0)
             zc[0] = 0.0
@@ -12994,9 +13064,11 @@ def _front_beast(d, cx, gy, s, sp, t, roar=0.0, lum=1.0, rim=(255, 236, 200)):
             seg((sd * 214, sh_y + 86), (sd * 276, -176), 54, 44, 1.14)
             zc[0] = 60.0
             seg((sd * 276, -176), (sd * 240, -30), 46, 32, 1.18)
-            for q in range(4):
-                bx = sd * (224 + q * 13)
-                poly([(bx - 7, -26), (bx + 7, -26), (bx + 6, 6), (bx + sd * 10, 36), (bx - 4, 2)], (226, 220, 196))
+            for q in range(4):                                                   # long jointed fingers spread on the ground, each ending in a hooked claw
+                fx0 = sd * (212 + q * 15); fo = sd * (q - 1.5) * 9
+                k1 = (fx0 + fo * 0.5, -6 + q % 2 * 4); k2 = (fx0 + fo, 22 + q % 2 * 6); k3 = (fx0 + fo * 1.6 + sd * 4, 50 + q % 2 * 6)
+                seg((fx0, -28), k1, 11, 9, 1.0); seg(k1, k2, 9, 7, 1.0); seg(k2, k3, 7, 5, 1.0)
+                poly([(k3[0] - 4, k3[1] - 2), (k3[0] + 4, k3[1] - 2), (k3[0] + sd * 9, k3[1] + 26)], (226, 220, 196))
             seg((sd * 240, -32), (sd * 246, -16), 34, 30, 1.0)
             zc[0] = 0.0
     seg((0, sh_y + 30), (0, hy + 112), 76, 52, 1.0)                                  # a thick, corded neck
@@ -13074,7 +13146,17 @@ def _front_beast(d, cx, gy, s, sp, t, roar=0.0, lum=1.0, rim=(255, 236, 200)):
             poly(eye_pts, eye)
             ec = tuple(min(255, c + 90) for c in eye)
             poly([(xi + sd * 14 * wf, hy + 2), (sd * 52 * wf, hy - 8), (sd * 70 * wf, hy - 14), (sd * 54 * wf, hy + 1)], ec, 255)       # hot core
-            d.line([P(sd * 54 * wf, hy - 12), P(sd * 54 * wf, hy + 3)], fill=(8, 4, 4, 255), width=max(2, int(4 * s)))              # a thin vertical pupil
+            if eye_style == 0:
+                d.line([P(sd * 54 * wf, hy - 12), P(sd * 54 * wf, hy + 3)], fill=(8, 4, 4, 255), width=max(2, int(4 * s)))              # a thin vertical pupil
+            elif eye_style == 1:                                                  # round and wide: a ring of colour round a black pupil, a spark of light
+                d.ellipse((pc[0] - 14 * s, pc[1] - 13 * s, pc[0] + 14 * s, pc[1] + 13 * s), fill=ec + (255,), outline=(8, 4, 4, 255))
+                d.ellipse((pc[0] - 7 * s, pc[1] - 7 * s, pc[0] + 7 * s, pc[1] + 7 * s), fill=(8, 4, 4, 255))
+                d.ellipse((pc[0] - 9 * s, pc[1] - 10 * s, pc[0] - 3 * s, pc[1] - 4 * s), fill=(255, 255, 255, 230))
+            elif eye_style == 2:                                                  # a goat's flat horizontal bar
+                d.line([P(sd * 40 * wf, hy - 6), P(sd * 70 * wf, hy - 12)], fill=(8, 4, 4, 255), width=max(3, int(6 * s)))
+            else:                                                                 # hollow: white-hot, no pupil, a streak running down from it
+                poly(eye_pts, (255, 250, 235), 255)
+                d.line([P(sd * 56 * wf, hy + 6), P(sd * 60 * wf, hy + 58)], fill=eye + (150,), width=max(2, int(3 * s)))
         poly([(sd * 100 * wf, hy - 54), (sd * 12 * wf, hy - 2), (sd * 12 * wf, hy + 16), (sd * 96 * wf, hy - 20), (sd * 112 * wf, hy - 36)], shd)      # the brow cuts across the top of the eye
         d.line([P(sd * 100 * wf, hy - 54), P(sd * 12 * wf, hy - 2)], fill=hi + (170,), width=max(2, int(3 * s)))
         d.line([P(sd * 30 * wf, hy + 12), P(sd * 76 * wf, hy + 6)], fill=shd + (230,), width=max(2, int(4 * s)))                   # heavy lower lid
