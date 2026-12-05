@@ -1,108 +1,306 @@
 {
- "series": "folklore",
- "key": "folk:crocodile:The Clockwork Maw|serpent|river|bone|Late Cretaceous, 95 million years ago|",
- "episode": 48,
+ "series": "hybrid",
+ "key": "frog+turtle@a land of active volcanoes",
+ "a": "frog",
+ "b": "turtle",
+ "place": [
+  "a land of active volcanoes",
+  "black rock and glowing red lava rivers",
+  "volcano rumble",
+  "glowing orange light from lava and smoke",
+  "red"
+ ],
  "story": {
-  "legend_name": "The Clockwork Maw",
-  "region": "Late Cretaceous, 95 million years ago",
-  "title": "What Hunts the Spinosaurus in the Midnight Swamp?",
-  "narrator": {
-   "gender": "male",
-   "persona": "a calm, warm storyteller, like a nature documentary narrator who is quietly afraid"
-  },
-  "monster": {
-   "palette": "bone",
-   "eyes": "gold",
-   "size": "huge",
-   "body": "serpent",
-   "horn": null,
-   "cracks": false
-  },
+  "title": "What If a Frog and a Turtle Ruled Volcanoes?",
+  "creature_name": "Magma Terrapod",
+  "prey": "ash beetle",
+  "signature_move": "It launches a long, lightning-fast frog tongue to snatch an ash beetle from a hot rock before pulling it back into its heavy turtle mouth.",
+  "hybrid_look": "It has a squat, round body, a frog-shaped head with a turtle's mouth and eyes, stumpy tough legs, long knuckle-walking arms, no tail, a fin and quills on its back, and damp warty skin mixed with a scale texture.",
   "sentences": [
    {
-    "text": "Never swim the midnight river when the moon is high.",
-    "delivery": "calm",
+    "text": "It freezes instantly the moment you look at it.",
+    "image": "a smoking volcanic ridge under a pale gold and rose morning sky",
+    "action": "walk",
     "speaker": "narrator",
-    "voice": ""
+    "frame": false
    },
    {
-    "text": "Deep in the misty wetlands, absolute silence reigned beneath the ancient, drowned trees.",
-    "delivery": "hushed",
+    "text": "Meet the imaginary Terrapod, inheriting a frog's round body and a turtle's heavy mouth.",
+    "image": "cold dawn mist rolling over glowing red lava fields",
+    "action": "face",
     "speaker": "narrator",
-    "voice": ""
+    "frame": false
    },
    {
-    "text": "A massive Spinosaurus glided smoothly through the tea-colored water, totally unaware of the strange hour.",
-    "delivery": "low",
-    "speaker": "narrator",
-    "voice": ""
+    "text": "I saw it myself near the boiling sulphur springs.",
+    "image": "steaming hot springs surrounded by jagged black obsidian rock",
+    "action": "walkback",
+    "frame": true,
+    "speaker": "narrator"
    },
    {
-    "text": "Suddenly, the calm current darkened as an impossible shadow began to circle below.",
-    "delivery": "trembling",
+    "text": "The frog's explosive leg power fights the turtle's slow armor across the ash slopes.",
+    "image": "steep slopes of dark volcanic ash and rising steam",
+    "action": "hunt",
     "speaker": "narrator",
-    "voice": ""
+    "frame": false
    },
    {
-    "text": "Without warning, jagged bone-white arms jerked upward in broken, staccato motions and pulled the giant under.",
-    "delivery": "dread",
-    "speaker": "narrator",
-    "voice": ""
-   },
-   {
-    "text": "Bubbles broke the surface for a brief moment before the swamp fell completely dead.",
-    "delivery": "whisper",
-    "speaker": "narrator",
-    "voice": ""
-   },
-   {
-    "text": "Did it just glitch?!",
-    "delivery": "urgent",
+    "text": "Wait, WHAT?!",
     "speaker": "host",
-    "voice": "host"
+    "image": "a dramatic view of a land of active volcanoes",
+    "action": "",
+    "frame": false
    },
    {
-    "text": "Then a horned skull with blazing gold eyes rose abruptly, moving in rigid, stuttering frames like a broken film.",
-    "delivery": "awe",
+    "text": "Long knuckle-walking arms pull its damp, warty skin past glowing cracks in the earth.",
+    "image": "narrow canyons glowing with underground magma rivers",
+    "action": "turn",
     "speaker": "narrator",
-    "voice": ""
+    "frame": false
    },
    {
-    "text": "Could you survive the midnight river before the hour strikes?",
-    "delivery": "calm",
+    "text": "It launches a long frog tongue to catch an ash beetle before snapping its turtle jaws.",
+    "image": "barren volcanic plateaus under towering smoke plumes",
+    "action": "feed",
     "speaker": "narrator",
-    "voice": ""
+    "frame": false
+   },
+   {
+    "text": "The turtle's heavy shell-textured back wins the armor test against falling cinders.",
+    "image": "active cinder cones puffing grey ash into the quiet air",
+    "action": "footprints",
+    "speaker": "narrator",
+    "frame": false
+   },
+   {
+    "text": "You can walk right past if you never blink, because it freezes instantly the moment you look at it. What should I combine next? Tell me in the comments.",
+    "image": "sunlight breaking over a vast crater field of cold black stone",
+    "action": "walk",
+    "speaker": "narrator",
+    "frame": false
    }
   ],
-  "host_lines": [
-   {
-    "after": 3,
-    "text": "Wait, WHAT?! Look at the size of that sail!"
-   },
-   {
-    "after": 6,
-    "text": "Did it just glitch?!"
-   }
+  "format": "Which parent wins?"
+ },
+ "episode": 53,
+ "design": {
+  "hybrid": true,
+  "parents": [
+   "frog",
+   "turtle"
   ],
-  "tracker": {
-   "main_dinosaur": "Spinosaurus",
-   "secondary_dinosaur": "none",
-   "monster": "The Clockwork Maw",
-   "environment": "wetland",
-   "location": "midnight swamp",
-   "conflict": "ambushed by temporal predator",
-   "monster_intro": "jerking shadow beneath water",
-   "reveal": "horned skull with gold eyes",
-   "ending": "lingering question",
-   "camera": "wide drone tracking"
+  "dominant": "frog",
+  "secondary": "turtle",
+  "dom_weight": 0.88,
+  "torso": [
+   "round",
+   209.99635997241202,
+   205.4789106222973,
+   0.5
+  ],
+  "arch": 0.0,
+  "legs": [
+   "pillar",
+   2,
+   164.38312849783784,
+   46.26011934670788
+  ],
+  "foot": "flat",
+  "gait": "plod",
+  "legs_from": "turtle",
+  "arms": [
+   "ape",
+   270.0
+  ],
+  "head": {
+   "skull": [
+    69.72849246925387,
+    34.37595146943608
+   ],
+   "snout": [
+    "beak_turtle",
+    63.75,
+    36.89338225886448,
+    25.825367581205136,
+    0.0
+   ],
+   "teeth": "fangs",
+   "ears": [
+    "none",
+    0
+   ],
+   "eyes": "bulge",
+   "brow": 0.0,
+   "extras": [],
+   "eyecol": [
+    230,
+    200,
+    60
+   ]
   },
-  "animal": "crocodile",
-  "pre_env": "",
-  "story_type": "river",
-  "format": "prehistoric",
-  "origin": "",
-  "time": "2:48",
-  "hero": "traveller",
-  "people": "alone"
- }
+  "neck": [
+   0.0,
+   0.0
+  ],
+  "neck_bow": 0.12,
+  "tail": "none",
+  "tail_len": 1.055116544526298,
+  "wings": null,
+  "wingfly": false,
+  "shell": null,
+  "dorsal": [
+   "fin_small",
+   "quills"
+  ],
+  "skin": "warty",
+  "skin2": "scales",
+  "pal": [
+   [
+    59,
+    101,
+    45
+   ],
+   [
+    125,
+    255,
+    130
+   ],
+   [
+    53,
+    90,
+    40
+   ]
+  ],
+  "pat": "spots",
+  "hover": 0,
+  "temper": "patient",
+  "glow": true,
+  "ribs": false,
+  "cracks": true,
+  "strike": "tongue",
+  "mutations": [
+   "dorsal",
+   "glow"
+  ],
+  "stance": "lean",
+  "sig": [
+   "fin_small",
+   "a prominent fin small"
+  ],
+  "sigscale": {
+   "fin_small": 1.3
+  },
+  "donors": {
+   "body": "frog",
+   "legs": "turtle",
+   "head": "frog",
+   "face": "turtle",
+   "mouth": "turtle",
+   "tail": "frog",
+   "skin": "frog",
+   "palette": [
+    "frog",
+    "turtle"
+   ]
+  },
+  "flies": false,
+  "words": {},
+  "name": "frog-turtle",
+  "fingerprint": {
+   "prof": "round",
+   "pitch": 1,
+   "L": 1,
+   "H": 3,
+   "legs": "pillar",
+   "nlegs": 2,
+   "legh": 2,
+   "neck": 0,
+   "snout": "beak_turtle",
+   "snoutl": 1,
+   "teeth": "fangs",
+   "ears": "none",
+   "eyes": "bulge",
+   "tail": "none",
+   "wings": "none",
+   "shell": "none",
+   "dorsal": "fin_small+quills",
+   "skin": "warty",
+   "skin2": "scales",
+   "pat": "spots",
+   "hue": 3,
+   "light": 0,
+   "gait": "plod",
+   "hover": false,
+   "arms": "ape",
+   "extras": ""
+  },
+  "fp_distance": 99.0,
+  "attempt": 0
+ },
+ "profile": {
+  "hybrid_name": "frog-turtle",
+  "parent_a": "frog",
+  "parent_b": "turtle",
+  "dominant_parent": "frog",
+  "dominant": [
+   "frog body structure"
+  ],
+  "secondary": [
+   "turtle eyes and face details",
+   "frog tail"
+  ],
+  "proportions": "round torso, 209x205, horizontal posture, neck 0, legs pillar x2",
+  "head": "a frog-shaped head with the turtle's mouth and the turtle's eyes",
+  "limbs": "pillar x2, ape arms",
+  "texture": "warty body, scales limbs and tail",
+  "colour": {
+   "main": [
+    59,
+    101,
+    45
+   ],
+   "accent": [
+    125,
+    255,
+    130
+   ],
+   "belly": [
+    53,
+    90,
+    40
+   ],
+   "pattern": "spots"
+  },
+  "silhouette": "round-none-fin_small+quills",
+  "locomotion": "plods on, unstoppable",
+  "gait": "plod",
+  "hovers": false,
+  "signature_ability": "tongue",
+  "temperament": "patient",
+  "signature_feature": "a prominent fin small",
+  "summary": [
+   "a squat, round body (from the frog)",
+   "a frog-shaped head with the turtle's mouth and the turtle's eyes",
+   "stumpy, tough legs (from the turtle)",
+   "long knuckle-walking arms",
+   "no tail (from the frog)",
+   "a back with fin small and quills",
+   "damp, warty skin mixed with scales texture"
+  ]
+ },
+ "clips": [
+  {
+   "title": "Clip 1 - the reveal (plays when the hybrid first appears)",
+   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. A massive imaginary hybrid creature steps out and walks toward the camera in a land of active volcanoes: black rock and glowing red lava rivers. It has a squat, round body, a frog-shaped head with a turtle's mouth and eyes, stumpy tough legs, long knuckle-walking arms, no tail, a fin and quills on its back, and damp warty skin mixed with a scale texture. It is menacing and dominant."
+  },
+  {
+   "title": "Clip 2 - the signature move on its prey (plays in the middle of the story)",
+   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. In black rock and glowing red lava rivers, the same hybrid creature goes after ash beetle. It launches a long, lightning-fast frog tongue to snatch an ash beetle from a hot rock before pulling it back into its heavy turtle mouth.. Fast, powerful movement, camera follows the action. It has a squat, round body, a frog-shaped head with a turtle's mouth and eyes, stumpy tough legs, long knuckle-walking arms, no tail, a fin and quills on its back, and damp warty skin mixed with a scale texture."
+  },
+  {
+   "title": "Clip 3 - the close-up (plays at the end)",
+   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. Extreme close-up of the same hybrid creature's face, glowing eyes, snarling and breathing heavily, wind and dust moving around it. It has a squat, round body, a frog-shaped head with a turtle's mouth and eyes, stumpy tough legs, long knuckle-walking arms, no tail, a fin and quills on its back, and damp warty skin mixed with a scale texture."
+  }
+ ]
 }
