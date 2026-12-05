@@ -2258,7 +2258,7 @@ def _spaced(draw, xy_center, text, font, fill, spacing):
     x = xy_center[0] - total / 2
     top = None
     for ch, w in zip(text, widths):
-        draw.text((x, xy_center[1]), ch, font=font, fill=fill)
+        draw.text((x, xy_center[1]), ch, font=font, fill=fill, stroke_width=2, stroke_fill=(0, 0, 0, 190))    # a dark edge, so thin letters stay readable over a pale or busy picture
         x += w + spacing
     bb = draw.textbbox((xy_center[0] - total / 2, xy_center[1]), text, font=font)
     return (int(xy_center[0] - total / 2), bb[1], int(xy_center[0] + total / 2), bb[3])
@@ -2300,7 +2300,7 @@ def title_card_png(series, episode, title, place, path, accent=None):
     im = Image.new("RGBA", (W_, H_), (0, 0, 0, 0))
     glow = Image.new("RGBA", (W_, H_), (0, 0, 0, 0))
     gd = ImageDraw.Draw(glow)
-    gd.ellipse((-120, CARD_Y0 - 60, W_ + 120, CARD_Y1 + 120), fill=(4, 6, 12, 150))          # a dark soft pool so the text reads on any scene
+    gd.ellipse((-120, CARD_Y0 - 60, W_ + 120, CARD_Y1 + 120), fill=(4, 6, 12, 190))          # a dark soft pool so the text reads on any scene
     gd.ellipse((200, 380, 880, 700), fill=accent + (28,))                                      # a faint coloured light behind the title
     im = Image.alpha_composite(im, glow.filter(ImageFilter.GaussianBlur(70)))
     d = ImageDraw.Draw(im)
@@ -2401,7 +2401,7 @@ def title_card_png(series, episode, title, place, path, accent=None):
         py_ = tb[3] + (40 if len(lines) <= 2 else 26)
         pb = None
         for ln in plines:
-            bx_ = _spaced(d, (cx, py_), ln, f_pl, (200, 198, 190, 255), pspace_)
+            bx_ = _spaced(d, (cx, py_), ln, f_pl, (234, 230, 220, 255), pspace_)
             pb = bx_ if pb is None else (min(pb[0], bx_[0]), pb[1], max(pb[2], bx_[2]), bx_[3])
             py_ = bx_[3] + 10
         boxes["place"] = pb
@@ -2611,6 +2611,9 @@ def write_captions(words, total, path, card=None, track=None, card_big=None):
         mm = re.match(r"(.*?)\s*#\s*(\d+)\s*$", top)
         ser, ep = (mm.group(1).strip(), mm.group(2)) if mm else (top, "")
         TITLECARD.update({"series": ser, "episode": ep, "title": str(card_big or ser), "place": low or ""})
+    if TITLECARD.get("episode", "").isdigit() and total > 6 and not os.environ.get("NIGHTREEL_NO_NEXT"):      # a small "next" line while the picture holds after the last word
+        nxt = f"NEXT: {TITLECARD['series'].upper()} #{int(TITLECARD['episode']) + 1}"
+        lines.append(f"Dialogue: 1,{ass_time(max(0.0, total - 0.05))},{ass_time(total + 1.25)},Default,,0,0,0,,{{\\an8\\pos(540,250)\\fs44\\bord3\\fad(350,350)\\1c&HDCE6E8&\\3c&H000000&}}{nxt}")
     path.write_text(header + "\n".join(lines) + "\n", encoding="utf-8")
     return True
 
@@ -6076,6 +6079,9 @@ def build_folk_main(plan):
                 ms.append(s_)
         beats, durs, settings, n = mb, md, ms, len(mb)
         log("Scenes: " + ", ".join(beats))
+    if fmt == "prehistoric":                      # the river sequence is set on the river (or in the swamp it runs through), whatever words the sentences use
+        _rv = "swamp" if toon.WORLD_ENV.get("name") == "wetland" else "river"
+        settings = [_rv if b_ in RIVER_BEATS else x_ for b_, x_ in zip(beats, settings)]
     log("Settings: " + ", ".join(settings))
     write_storyboard(sentences, beats, durs, settings, OUT / "storyboard.json")
     people = story.get("people", "alone")
