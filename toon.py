@@ -1838,6 +1838,44 @@ def draw_sauropod(pen, sp, ph, st):
     limb(pen, -120, -300 + bob, ph + math.pi, 130, 130, 70, col, 0.35 * amp + 0.02, 0.4)
 
 
+def draw_ceratops(pen, sp, ph, st):
+    """Triceratops: a heavy four-legged plant eater with a bony frill, two long brow horns, a nose horn and a beak."""
+    col = sp["color"]
+    dk = dark(col, 0.6)
+    bone = (226, 214, 184)
+    frill = mix(col, (190, 120, 90), 0.35)
+    moving = st.get("moving", True)
+    t = st.get("t", 0.0)
+    amp = 1.0 if moving else 0.0
+    roar = st.get("roar", 0.0)
+    bob = (-abs(math.sin(ph)) * 6) if moving else math.sin(t * 1.4) * 3
+    limb(pen, 140, -190 + bob, ph + math.pi, 100, 100, 62, dk, 0.3 * amp + 0.02, 0.4)
+    limb(pen, -150, -190 + bob, ph, 100, 100, 64, dk, 0.3 * amp + 0.02, 0.4)
+    tp = [(-230 - i * 45, -250 + bob + 9 * i) for i in range(5)]
+    _taper(pen, tp, 70, 12, col)
+    pen.ell(-10, -260 + bob, 260, 120, col)
+    pen.ell(10, -215 + bob, 200, 56, mix(col, (230, 215, 180), 0.25), rim=False)
+    for i in range(7):                                                      # a row of small back ridges
+        x = -170 + i * 52
+        pen.poly([(x - 12, -362 + bob), (x + 12, -362 + bob), (x, -386 + bob)], dk, rim=False)
+    hb = bob + 3 * math.sin(t * 1.3) - 10 * roar
+    pen.poly([(200, -300 + hb), (290, -330 + hb), (330, -250 + hb), (240, -200 + hb)], col)     # thick neck
+    fr = [(280, -320), (262, -420), (290, -490), (340, -480), (372, -520), (404, -470), (418, -400), (390, -320)]
+    pen.poly([(x, y + hb) for x, y in fr], frill)                            # the great frill
+    for x, y in fr[1:-1]:
+        pen.dot(x + 3, y + hb + 2, 8, bone)                                  # bony knobs along its edge
+    pen.dot(340, -400 + hb, 30, mix(frill, bone, 0.4))
+    pen.poly([(x, y + hb) for x, y in [(300, -300), (380, -352), (500, -334), (560, -285), (545, -225), (470, -205), (340, -215)]], col)  # head
+    pen.poly([(x, y + hb) for x, y in [(525, -305), (592, -290), (600, -255), (555, -228), (520, -250)]], dark(bone, 0.9))                # beak
+    pen.poly([(x, y + hb) for x, y in [(340, -350), (385, -356), (500, -440 - 50 * roar), (480, -462 - 50 * roar)]], bone)               # brow horn far
+    pen.poly([(x, y + hb) for x, y in [(385, -350), (432, -346), (560, -420 - 50 * roar), (535, -446 - 50 * roar)]], bone)               # brow horn near
+    pen.poly([(x, y + hb) for x, y in [(505, -322), (550, -304), (588, -372), (566, -378)]], bone)                                       # nose horn
+    eye(pen, 440, -318 + hb, 11, sp, st)
+    pen.dot(575, -262 + hb, 5, dk)
+    limb(pen, 150, -190 + bob, ph, 100, 100, 70, col, 0.3 * amp + 0.02, 0.4)
+    limb(pen, -140, -190 + bob, ph + math.pi, 100, 100, 72, col, 0.3 * amp + 0.02, 0.4)
+
+
 def draw_dragon(pen, sp, ph, st):
     """A winged dragon: long neck, swept horns, spiked back, barbed tail. Breathes fire when it roars."""
     col = sp["color"]
@@ -1902,10 +1940,10 @@ def draw_dragon(pen, sp, ph, st):
     wing(1.0, mix(col, (10, 6, 12), 0.15), mix(col, (255, 255, 255), 0.12), 1.0)   # near wing
 
 
-KINDS.update({"theropod": draw_theropod, "sauropod": draw_sauropod, "dragon": draw_dragon})
-KIND_SCALE.update({"theropod": 0.5, "sauropod": 0.5, "dragon": 0.55})
-HEAD_AT.update({"theropod": (420, -580), "sauropod": (430, -775), "dragon": (390, -650)})
-PRINT_OF.update({"theropod": "claw", "sauropod": "claw", "dragon": "claw"})
+KINDS.update({"theropod": draw_theropod, "sauropod": draw_sauropod, "dragon": draw_dragon, "ceratops": draw_ceratops})
+KIND_SCALE.update({"theropod": 0.5, "sauropod": 0.5, "dragon": 0.55, "ceratops": 0.5})
+HEAD_AT.update({"theropod": (420, -580), "sauropod": (430, -775), "dragon": (390, -650), "ceratops": (440, -330)})
+PRINT_OF.update({"theropod": "claw", "sauropod": "claw", "dragon": "claw", "ceratops": "claw"})
 
 
 def dino_spec(kind, color, eye=(240, 230, 200), **kw):
@@ -1917,6 +1955,10 @@ def dino_spec(kind, color, eye=(240, 230, 200), **kw):
 def rex_spec():
     """The old king of the prehistoric world."""
     return dino_spec("theropod", (104, 92, 58), (240, 200, 70))
+
+
+def trike_spec(color=(112, 100, 76)):
+    return dino_spec("ceratops", color)
 
 
 def sauro_spec(color=(84, 92, 72)):
@@ -5694,7 +5736,7 @@ SECONDARY = {"on": True}
 
 # ---------------------------------------------------------------- dinosaur skin: realism WITHOUT touching the shapes
 SKIN = {"on": True}
-SKIN_KINDS = ("theropod", "sauropod")
+SKIN_KINDS = ("theropod", "sauropod", "ceratops")
 _SKIN_TILE = {}
 
 
@@ -5791,7 +5833,7 @@ def _form_shade(layer, sp):
     """Hybrids and invented monsters: gives the flat colours a body. Light from above-front (lighter back line, darker belly and underside),
     a dark edge where each part turns away, a thin bright rim on top, fine skin grain and mottled patches. Only recolours pixels that are
     already covered; shape, pose and outline are unchanged."""
-    if not FORM["on"] or not (sp.get("hybrid") or sp.get("kind") == "chimera"):
+    if not FORM["on"] or not (sp.get("hybrid") or sp.get("kind") in ("chimera", "theropod", "sauropod", "ceratops")):
         return layer
     try:
         import numpy as np
@@ -5824,7 +5866,10 @@ def _form_shade(layer, sp):
         if float(glowc.sum()) < 200:
             glowc = np.array((255, 90, 40), np.float32)
         rim_soft = np.asarray(Image.fromarray((np.clip(rim + 0.5 * edge, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(2.2)), np.float32) / 255.0
-        out = np.clip(rgb * k[..., None] + rim_soft[..., None] * glowc * 0.75 * (0.4 + 0.6 * (1 - yy))[..., None], 0, 255)
+        gw = 0.75
+        if sp.get("kind") in ("theropod", "sauropod", "ceratops") and not sp.get("hybrid"):
+            glowc, gw = np.array((214, 205, 160), np.float32), 0.30   # natural dinosaurs: a pale sunlit edge, no fire glow
+        out = np.clip(rgb * k[..., None] + rim_soft[..., None] * glowc * gw * (0.4 + 0.6 * (1 - yy))[..., None], 0, 255)
         res = Image.fromarray(out.astype(np.uint8), "RGB").convert("RGBA")
         res.putalpha(a_img)
         layer = layer.copy()
@@ -6392,7 +6437,7 @@ def valley_scene(out, dur, world, sp, cwd=None):
     """Dusk in the age of dinosaurs. A distant volcano smokes, long-necked giants graze, and the old king of the
     valley, a tyrant lizard, strides through the ferns and roars."""
     sky = _gradient((250, 176, 102), (74, 36, 44), 1250)
-    rex, sau = rex_spec(), sauro_spec((60, 44, 56))
+    rex, sau, trike = rex_spec(), sauro_spec((60, 44, 56)), trike_spec((92, 76, 62))
     hits = [dur * 0.52]
     world.push, world.shake = 0.08, 0.0
     herd = [(0.1, 0.62), (0.42, 0.5), (0.74, 0.58)]
@@ -6407,6 +6452,10 @@ def valley_scene(out, dur, world, sp, cwd=None):
         for hi_, (x0, sc) in enumerate(herd):
             x = ((x0 + t * (0.010 + 0.004 * hi_)) % 1.2) * 1200 - 60
             draw_creature(d, sau, x, 1236 + 9 * hi_, t * STEP * (0.15 + 0.035 * hi_) + hi_ * 1.9, 1, sc * 0.6, {"t": t, "moving": True})
+        for hi_, (x0, sc) in enumerate(herd):                                                           # horned plant eaters walk in front of the long-necks
+            if hi_ != 1:
+                x = ((x0 + t * (0.010 + 0.004 * hi_)) % 1.2) * 1200 - 60
+                draw_creature(d, trike, x + 190, 1312 + 12 * hi_, t * STEP * (0.15 + 0.035 * hi_) + hi_, 1, 0.7, {"t": t, "moving": True})
         for i in range(9):
             _fern(d, 80 + i * 130 + 30 * math.sin(i * 7), 1320 + 18 * (i % 3), 0.5, (36, 52, 36), t, i)
         x = -280 + 1000 * u ** 0.9
@@ -12472,6 +12521,7 @@ def habitat_scene(out, dur, world, sp, cwd=None):
         for hi_, (x0, sc) in enumerate(((0.12, 0.62), (0.45, 0.5), (0.76, 0.58))):
             x = ((x0 + t * (0.010 + 0.004 * hi_)) % 1.2) * 1200 - 60
             draw_creature(d, sau, x, GROUND - 6 + 9 * hi_, t * STEP * (0.15 + 0.035 * hi_) + hi_ * 1.9, 1, sc * 0.6, {"t": t, "moving": True})
+            draw_creature(d, trike_spec(), (x + 420) % 1300 - 80, GROUND + 14 + 9 * hi_, t * STEP * (0.2 + 0.03 * hi_) + hi_, 1, 0.55, {"t": t, "moving": True})
         x = (-260 + 1000 * u ** 0.9) if var == 0 else (1300 - 1050 * u ** 0.9)
         roar = 0.2 + 0.8 * _smooth((u - 0.4) / 0.1) * (1 - _smooth((u - 0.62) / 0.12))
         draw_creature(d, rex, x, GROUND + 90, t * STEP * 0.3, 1 if var == 0 else -1, 1.0, {"t": t, "moving": True, "roar": roar})
@@ -12497,6 +12547,7 @@ def quake_scene(out, dur, world, sp, cwd=None):
         for i in range(3):
             x = ((0.05 + 0.3 * i + t * 0.22) % 1.3) * 1100 - 100
             draw_creature(d, sau, x, GROUND + 4 + 10 * i, t * STEP * 1.4, 1, 0.42, {"t": t, "moving": True, "dip": 0.3})
+            if i % 2 == 0: draw_creature(d, trike_spec(), x + 90, GROUND + 14 + 10 * i, t * STEP * 1.5, 1, 0.5, {"t": t, "moving": True, "dip": 0.3})
         for ti_, (tx, ts, tdir) in enumerate(trees[:5]):                       # big old trees sway harder and harder, leaves shaken loose
             _big_tree(d, tx, GROUND + 170, 0.55 + 0.3 * ts, t, ti_ + 2, 1.0 + 2.5 * u, tdir * 0.18 * max(0.0, (u - 0.3) / 0.7) ** 2, veins=False)
         for (tx, ts, tdir) in []:
@@ -18188,6 +18239,8 @@ SIDE_ANCH = (500, 1370)           # the Spinosaurus: body centre at the waterlin
 SIDE_D = 14.0                     # nominal seconds of the whole side sequence (for wobbles)
 SIDE_RANGE = {"rivside": (0.0, 0.21), "rivgrab": (0.21, 0.42), "rivfight": (0.42, 0.68), "rivrip": (0.68, 1.0)}
 SIDE_BEATS = tuple(SIDE_RANGE)
+_TEAR_TAU = (0.0, 0.20, 0.36, 1.0)           # in rivrip: picture progress per unit of the scene; slow between 0.20 and 0.36
+_TEAR_G = (0.68, 0.745, 0.775, 1.0)
 RIVER_SIDE_STORY = [True]         # the new river story: side-view scenes and a side-view rising
 _SIDE = {}
 _SSM = lambda x: max(0.0, min(1.0, x)) ** 2 * (3 - 2 * max(0.0, min(1.0, x)))
@@ -18665,7 +18718,11 @@ def _paste_piece(fr, cv, mk, pos, ang, wl_screen, pivot):
 def side_frame(beat, tau, seed=1):
     """One frame of the side-view sequence for `beat` at progress tau (0..1) within that beat."""
     lo, hi = SIDE_RANGE[beat]
-    G = lo + (hi - lo) * max(0.0, min(1.0, tau))
+    tau = max(0.0, min(1.0, tau))
+    if beat == "rivrip":
+        G = float(np.interp(tau, _TEAR_TAU, _TEAR_G))                    # a beat of slow motion as the tentacles pull, then the time catches up
+    else:
+        G = lo + (hi - lo) * tau
     t = G * SIDE_D
     fr = _side_bg(G, t, seed)
     WL = float(SIDE_ANCH[1])
@@ -18761,8 +18818,79 @@ def side_frame(beat, tau, seed=1):
         for i in range(14):                                             # bubbles
             bx = ax - 160 + (i * 61) % 380; by = WL + 50 + ((i * 97 - t * 70) % 260)
             d.ellipse((bx - 5, by - 5, bx + 5, by + 5), outline=(220, 240, 240, 150), width=2)
+    red = 0.30 * _SSM((G - 0.755) / 0.012) * (1 - _SSM((G - 0.79) / 0.10)) + 0.10 * _SSM((G - 0.80) / 0.06)        # the whole picture flushes red as it tears, and stays a little red
+    if red > 0.005:
+        fr = Image.blend(fr, Image.new("RGB", fr.size, (150, 12, 18)), min(0.5, red))
+    flash = 0.7 * _SSM((G - 0.7598) / 0.0008) * (1 - _SSM((G - 0.7615) / 0.0035))                                    # a white flash on the tear itself
+    if flash > 0.01:
+        fr = Image.blend(fr, Image.new("RGB", fr.size, (255, 244, 236)), min(0.8, flash))
     shake = f * 1.0 + 1.2 * (_SSM((G - 0.755) / 0.02) * (1 - _SSM((G - 0.82) / 0.04))) + 0.8 * (_SSM((G - 0.225) / 0.01) * (1 - _SSM((G - 0.27) / 0.03)))
     return _side_finish(fr, shake, t, seed)
+
+
+# ======================= PREHISTORIC LAND SCENES IN THE SIDE-VIEW WORLD =======================
+# The valley / eruption / birth / clash / reign scenes keep their creatures and action; only the backdrop changes: the same layered forest wall as the river
+# story (hills, four tree layers sliding at their own speeds, mist), tinted for the story, with the volcano standing behind the trees.
+SIDE_WORLD_PRE = [False]
+SIDE_PRE_TINT = ["ember"]          # ember (volcano, dragon), night (meteor), dusk (the others)
+_PRE_TINTS = {"ember": ((1.35, 0.80, 0.58), 1.2), "night": ((0.62, 0.62, 0.95), 0.9), "dusk": ((1.15, 0.92, 0.78), 0.9), "sick": ((0.95, 1.05, 0.72), 0.9)}
+
+
+def _pre_backdrop(im, hz, t, seed=3, glow=1.0, dom_x=720, dom_h=560, erupt=0.0):
+    """The backdrop is made at the normal size (the sharp mode's size patching is switched off while it is made) and then put on `im`, which scales it up."""
+    keep = RSF[0]
+    RSF[0] = 1.0
+    try:
+        cv = _pre_backdrop_img(hz, t, dom_x, dom_h, erupt, glow)
+    finally:
+        RSF[0] = keep
+    im.paste(cv, (0, 0))
+
+
+def _pre_backdrop_img(hz, t, dom_x, dom_h, erupt, glow):
+    fr = _side_bg(min(0.2, 0.0162 * t), t, 1).convert("RGB")
+    W_, H_ = 1080, 1920
+    dy = int(hz - SIDE_WL)
+    top = fr.crop((0, 0, W_, SIDE_WL))
+    cv = Image.new("RGB", (W_, H_), (0, 0, 0))
+    if dy > 0:
+        cv.paste(top.crop((0, 0, W_, 1)).resize((W_, dy)), (0, 0))
+    cv.paste(top, (0, max(dy, 0)))
+    tint, k = _PRE_TINTS.get(SIDE_PRE_TINT[0], _PRE_TINTS["dusk"])
+    a = np.asarray(cv, np.float32)
+    yy = np.linspace(0, 1, H_, dtype=np.float32)[:, None, None]
+    a = a * (1 + (np.array(tint, np.float32) - 1) * np.clip(k - yy * 0.7, 0, 1))
+    cv = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+    if SIDE_PRE_TINT[0] == "ember":                                                # the volcano, standing behind the nearest trees
+        d = ImageDraw.Draw(cv, "RGBA")
+        cx, top_y = dom_x, hz - dom_h
+        g = 0.6 + 0.4 * erupt
+        gl = Image.new("RGBA", (W_, H_), (0, 0, 0, 0))
+        ImageDraw.Draw(gl).ellipse((cx - 240, top_y - 130, cx + 240, top_y + 210), fill=(255, 110, 30, int(140 * g * glow)))
+        gl = gl.filter(ImageFilter.GaussianBlur(60))
+        cv.paste(gl, (0, 0), gl)
+        d = ImageDraw.Draw(cv, "RGBA")
+        d.polygon([(cx - 520, hz), (cx - 120, top_y + 40), (cx - 70, top_y), (cx + 70, top_y), (cx + 120, top_y + 40), (cx + 520, hz)], fill=(54, 34, 38, 255))
+        d.polygon([(cx - 70, top_y), (cx + 70, top_y), (cx + 30, top_y + 40), (cx - 20, top_y + 24)], fill=(255, 140, 50, 255))
+        for i in range(24):
+            x = cx + 30 * math.sin(i * 0.7 + t * 0.4) + i * 10; y = top_y - 14 - i * 20; r = 36 + i * 8 * (0.6 + 0.8 * erupt)
+            d.ellipse((x - r, y - r * 0.7, x + r, y + r * 0.7), fill=(70, 56, 58, int(max(20, 125 - i * 4))))
+        st = _side_world(1)["strips"][3]                                            # the nearest tree layer is drawn again over the foot of the volcano
+        cv.paste(st, (-int((0.8 * _side_scroll(min(0.2, 0.0162 * t))) % 2160), hz - st.size[1]), st)
+        cv.paste(st, (2160 - int((0.8 * _side_scroll(min(0.2, 0.0162 * t))) % 2160), hz - st.size[1]), st)
+    return cv
+
+
+_panorama_mountains = _panorama
+
+
+def _panorama(im, hz, t, seed=3, glow=1.0, dom_x=720, dom_h=560, erupt=0.0):
+    if SIDE_WORLD_PRE[0]:
+        try:
+            return _pre_backdrop(im, hz, t, seed, glow, dom_x, dom_h, erupt)
+        except Exception as e:
+            print(f"[toon] side-view backdrop failed ({type(e).__name__}: {e}); the mountain backdrop is used", flush=True)
+    return _panorama_mountains(im, hz, t, seed, glow, dom_x, dom_h, erupt)
 
 
 def _aerial_grade(im, kind, u=0.0):

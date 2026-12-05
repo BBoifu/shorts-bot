@@ -21,6 +21,11 @@ check("no billboard trees on the drone flight", toon.STANDING_TREES is False)
 for beat in toon.SIDE_BEATS:
     a = np.asarray(toon.side_frame(beat, 0.1), np.int16); c = np.asarray(toon.side_frame(beat, 0.9), np.int16)
     check(f"{beat} draws and changes over time", a.shape == (1920, 1080, 3) and np.abs(a - c).mean() > 0.3)
+import numpy as _np
+_g = [toon.side_frame("rivrip", t) for t in (0.20, 0.285, 0.50)]
+_m = [float(_np.asarray(f, _np.float32).mean()) for f in _g]
+check("the tear has a white flash and the next frames come back dark", _m[1] > _m[0] + 40 and _m[2] < _m[1] - 40)
+check("slow motion before the tear: the picture time moves slower between 0.20 and 0.36", (toon._TEAR_G[2] - toon._TEAR_G[1]) / (toon._TEAR_TAU[2] - toon._TEAR_TAU[1]) < 0.7 * (toon._TEAR_G[1] - toon._TEAR_G[0]) / (toon._TEAR_TAU[1] - toon._TEAR_TAU[0]))
 td = tempfile.mkdtemp()
 for beat in ("rivside", "rivemerge"):
     o = td + f"/{beat}.mp4"

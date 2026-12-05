@@ -322,7 +322,7 @@ RIVER_FX = {
     # beat: [(position in the beat 0..1, sound)]; what the picture does at that moment (see side_frame)
     "rivgrab": [(0.07, "splash"), (0.07, "thump"), (0.19, "splash"), (0.40, "roar"), (0.65, "splash"), (0.72, "splash"), (0.72, "thump")],
     "rivfight": [(0.06, "bite"), (0.12, "splash"), (0.20, "roar"), (0.30, "splash"), (0.38, "bite"), (0.50, "splash"), (0.58, "roar"), (0.68, "bite"), (0.80, "splash")],
-    "rivrip": [(0.25, "tear"), (0.26, "thump"), (0.30, "splash"), (0.34, "roar"), (0.55, "bubble"), (0.62, "bubble"), (0.70, "bubble"), (0.80, "bubble")],
+    "rivrip": [(0.285, "tear"), (0.29, "thump"), (0.32, "splash"), (0.36, "roar"), (0.55, "bubble"), (0.62, "bubble"), (0.70, "bubble"), (0.80, "bubble")],
     "rivemerge": [(0.05, "splash"), (0.38, "splash"), (0.55, "bigroar"), (0.62, "splash")],
 }
 
@@ -351,7 +351,11 @@ def river_sound(mix, durs, raw):
         L = durs[j]
         ms0 = int(starts[j] * 1000)
         if beat in ("rivside", "rivgrab", "rivfight", "rivrip"):          # the water itself, low, all through the side view
-            parts.append(f"anoisesrc=d={L:.2f}:c=brown:a=0.5,lowpass=f=450,volume=0.35,afade=t=in:d=0.3,afade=t=out:st={max(0.0, L - 0.3):.2f}:d=0.3,adelay={ms0}|{ms0}[r{n}]")
+            dip = ""
+            if beat == "rivrip":                                          # the water drops out for half a second before the tear, so the tear lands in silence
+                fr_ = max(0.0, ((0.285 - a_) / span) * L)
+                dip = f",volume=enable='between(t,{max(0.0, fr_ - 0.55):.2f},{fr_ + 0.05:.2f})':volume=0"
+            parts.append(f"anoisesrc=d={L:.2f}:c=brown:a=0.5,lowpass=f=450,volume=0.35{dip},afade=t=in:d=0.3,afade=t=out:st={max(0.0, L - 0.3):.2f}:d=0.3,adelay={ms0}|{ms0}[r{n}]")
             labels.append(f"[r{n}]"); n += 1
         if beat == "rivemerge":                                           # something enormous coming up: a deep rumble that swells
             parts.append(f"aevalsrc='0.6*sin(2*PI*34*t)+0.4*sin(2*PI*41*t)':d={L:.2f},volume='0.25+0.6*t/{max(L, 0.5):.2f}':eval=frame,afade=t=out:st={max(0.0, L - 0.3):.2f}:d=0.3,adelay={ms0}|{ms0}[r{n}]")
@@ -5987,6 +5991,13 @@ def build_folk_main(plan):
     fmt = story.get("format")
     modern = fmt in ("modern", "prehistoric")
     RIVER_RAW.clear()
+    try:                                                                                  # the volcano, meteor and dragon stories stand in the same forest world as the river story
+        _st = story.get("story_type")
+        toon.SIDE_WORLD_PRE[0] = bool(story.get("format") == "prehistoric" and _st in ("volcano", "meteor", "dragon", "quake", "temple", "blight")
+                                      and not os.environ.get("NIGHTREEL_SAFE") and not os.environ.get("NIGHTREEL_NO_SIDEBG"))
+        toon.SIDE_PRE_TINT[0] = {"volcano": "ember", "dragon": "ember", "meteor": "night", "blight": "sick", "quake": "dusk", "temple": "dusk"}.get(_st, "dusk")
+    except Exception as e_:
+        log(f"Side-view backdrop switch skipped ({type(e_).__name__}: {e_})")
     toon.EMERGE["seen"] = False  # the first time the monster shows up it fades in slowly, eyes first
     beats = assign_beats(sentences, modern, story.get("story_type"), story.get("pre_env", ""))
     log(("Modern indoor story. " if fmt == "modern" else "Prehistoric story. " if fmt == "prehistoric" else "") + "Beats: " + ", ".join(beats))
@@ -6227,7 +6238,7 @@ def build_folk_main(plan):
                 t_imp = ((0.62 - 0.58) / 0.14 - a_) / max(b_ - a_, 1e-6)
                 impacts[j] = min(max(t_imp, 0.15), 0.85) * dur
             RIVER_RAW[j] = (beat, a_, b_)
-            _imp_tau = {"rivgrab": 0.30, "rivrip": 0.28}.get(beat)          # the new side-view scenes: the first grip and the tearing land here
+            _imp_tau = {"rivgrab": 0.30, "rivrip": 0.29}.get(beat)          # the new side-view scenes: the first grip and the tearing land here
             if _imp_tau is not None:
                 impacts[j] = min(max((_imp_tau - a_) / max(b_ - a_, 1e-6), 0.12), 0.88) * dur
             sh["beat"] = RIVER_SOUND_BEAT[beat]
