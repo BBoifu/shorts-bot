@@ -1281,6 +1281,19 @@ def gemini_tts(text, dest_wav, style=None, voice=None):
     return ok
 
 
+_TTS_WAITS = [0]          # how many per-minute waits this run has used (at most 3: the voice must not eat the time budget)
+
+
+def tts_wait_seconds(msg):
+    """Seconds to wait when Gemini says the per-MINUTE request limit was hit ('limit: 3 requests per minute ... retry in 39s'); None for anything else
+    (a daily quota, or a wait longer than 50 s, is not worth waiting for)."""
+    low = str(msg or "").lower()
+    m_ = re.search(r"retry in (\d+(?:\.\d+)?)\s*s", low)
+    if "per minute" in low and m_ and float(m_.group(1)) <= 50.0:
+        return float(m_.group(1)) + 1.5
+    return None
+
+
 def _gemini_tts_raw(text, dest_wav, style=None, voice=None):
     """More natural voice from Gemini. Returns True on success."""
     headers = {"x-goog-api-key": GEMINI_API_KEY, "Content-Type": "application/json"}
@@ -1325,7 +1338,24 @@ def _gemini_tts_raw(text, dest_wav, style=None, voice=None):
                     _TTS_NO_META.add((model, "meta"))             # remember: do not waste a request on this next time
                 if r.status_code in (401, 403):
                     return False
-                continue
+                if r.status_code == 429 and _TTS_WAITS[0] < 3:
+                    wait_ = tts_wait_seconds(r.text)
+                    if wait_:                                       # a per-minute limit: waiting keeps the same good voice for the whole story (a daily limit is never waited for)
+                        _TTS_WAITS[0] += 1
+                        log(f"Gemini voice: the per-minute limit was hit; waiting {wait_:.0f} s and trying the same voice again.")
+                        time.sleep(wait_)
+                        try:
+                            r = requests.post(url, headers=headers, json=body, timeout=180)
+                        except Exception as e_:
+                            log(f"Gemini voice retry failed: {e_}")
+                            continue
+                        if r.status_code != 200:
+                            log(f"Gemini voice {model} [{style_kind}] -> {r.status_code}: {r.text[:250]}")
+                            continue
+                    else:
+                        continue
+                else:
+                    continue
             item = find_media(r.json(), "audio")
             if not item:
                 log(f"Gemini voice {model} [{style_kind}]: no audio in reply")
