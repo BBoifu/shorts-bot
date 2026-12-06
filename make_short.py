@@ -6779,6 +6779,7 @@ def build_main():
     hunt_info = None
     k = 0
     prev_shot = None
+    fly_n = 0
     vista_done = False
     walk_n = 0
     arm_clock(total)                                                                          # the scenes share one time budget
@@ -6878,6 +6879,12 @@ def build_main():
             sc["grab"] = _gm
             ABILITY_EXPECTED[:] = [x_ for x_ in ABILITY_EXPECTED if x_ != i]      # another special shot drew this scene, so no ability shot is owed
             log(f"Scene {i}: shows the creature taking its prey by '{_gm}' because the sentence says so.")
+        elif i == hunt_at and re.search(r"\b(flee|flees|fled|escape|escapes|escaped|darts?|dashes|soars?|flies up|flying up|into the (sun|glare)|takes? off|rises?)\b", sentences[sc["si"]].get("text", "").lower()) \
+                and not grab_method(sentences[sc["si"]].get("text", "")) and sc["dur"] >= 2.6 and not os.environ.get("NIGHTREEL_SAFE"):
+            toon.fly_scene(out, sc["dur"], w, dict(sh, flying=True), cwd=WORK, mode="drone", seed=i + 5)         # the story says it escapes: it climbs out over the trees into the open sky
+            sc["steps"] = []
+            sc["hunt"] = True
+            fly_n += 1
         elif i == hunt_at:
             globals()["HOOK_EYE"] = tuple(sh.get("eye", (255, 170, 40)))[:3]
             globals()["HOOK_EYES"] = toon.eye_count_of(sh)
@@ -6944,8 +6951,19 @@ def build_main():
                     WALK_LOG.append(("walk capped", i))
                 else:
                     walk_n += 1
+            if (sc["dur"] >= 3.0 and fly_n < 2 and not os.environ.get("NIGHTREEL_SAFE") and shot_type not in ("feed", "turn", "vista", "footprints")
+                    and (re.search(r"forest|jungle|trees?|woods|canopy|approach|closer|toward|stalk|hunt|run|race", stext.lower()) or k % 3 == 2) and prev_shot not in ("drone", "povrun")):
+                shot_type = "drone" if fly_n == 0 else "povrun"
             prev_shot = shot_type
-            if shot_type == "vista":
+            if shot_type == "drone":
+                toon.fly_scene(out, sc["dur"], w, sh, cwd=WORK, mode="drone", seed=i + 11)
+                sc["steps"] = []
+                fly_n += 1
+            elif shot_type == "povrun":
+                toon.fly_scene(out, sc["dur"], w, sh, cwd=WORK, mode="pov", front=bool(isinstance(sh.get("g"), dict)), seed=i + 17)
+                sc["steps"] = []
+                fly_n += 1
+            elif shot_type == "vista":
                 toon.vista_scene(out, sc["dur"], w, sh, finale="face", cwd=WORK)
                 sc["steps"] = []
                 vista_done = True

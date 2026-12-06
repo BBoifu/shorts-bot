@@ -2352,13 +2352,38 @@ def shadow(d, cx, gy, w):
     d.ellipse((cx - w, gy - 14, cx + w, gy + 18), fill=(8, 8, 14))
 
 
+def draw_jelly(pen, sp, ph, st):
+    """A glowing sulfur jelly: a translucent bell that pulses, a bright core, and long trailing tentacles. It floats well above the ground."""
+    col = sp["color"]
+    t = st.get("t", 0.0)
+    pul = math.sin(t * 3.0 + ph * 0.3)
+    bob = -330 + 22 * math.sin(t * 1.6)
+    for k in range(7):                                                            # tentacles, drawn first so the bell sits over them
+        x0 = -150 + k * 50
+        pts = [(x0, bob + 20)] + [(x0 + 16 * math.sin(t * 2.2 + k + j * 0.9) * (j + 1) * 0.5, bob + 20 + j * 52) for j in range(1, 7)]
+        pen.line(pts, 9 - (k % 3) * 2, mix(col, (255, 255, 200), 0.35))
+    for r_, a_ in ((1.0, 0.0), (0.82, 0.3), (0.62, 0.55)):
+        bell = [(-190 * r_, bob + 10), (-170 * r_, bob - 110 * r_ - 18 * pul), (-60 * r_, bob - 190 * r_ - 20 * pul), (60 * r_, bob - 190 * r_ - 20 * pul),
+                (170 * r_, bob - 110 * r_ - 18 * pul), (190 * r_, bob + 10), (90 * r_, bob + 30 + 10 * pul), (-90 * r_, bob + 30 + 10 * pul)]
+        pen.poly(_cr_closed(bell, 4), mix(col, (255, 255, 190), a_), rim=(r_ == 1.0))
+    pen.ell(0, bob - 70, 46, 54, (255, 250, 170), rim=False)
+    pen.ell(0, bob - 70, 26, 30, (255, 255, 235), rim=False)
+
+KINDS["jelly"] = draw_jelly
+KIND_SCALE["jelly"] = 0.5
+HEAD_AT["jelly"] = (0, -400)
+PRINT_OF["jelly"] = "dots"
+
+
 def prey_spec(text):
     """Pick a small animal to chase, based on what the story says the hybrid hunts."""
     x = (text or "").lower()
     has = lambda *w: any(k in x for k in w)
     if has("bird", "eagle", "owl", "hawk", "sparrow", "pigeon", "vulture", "gull", "bat"):
         return animal_spec("owl"), 0.42
-    if has("fish", "shark", "eel", "squid", "krill", "shrimp", "seal", "penguin", "jelly"):
+    if has("jelly", "jellies", "medusa", "sulfur", "sulphur"):
+        return {"name": "jelly", "kind": "jelly", "color": (232, 214, 70), "traits": set(), "scale": 1.0, "hybrid": False}, 0.6
+    if has("fish", "shark", "eel", "squid", "krill", "shrimp", "seal", "penguin"):
         return animal_spec("shark"), 0.4
     if has("lizard", "gecko", "snake", "skink", "scorpion", "beetle", "insect", "spider", "ant ", "crab", "frog"):
         return animal_spec("lizard"), 0.5
@@ -19201,6 +19226,254 @@ def river_scene(out, dur, world=None, sp=None, phase="rivdrone", a=0.0, b=1.0, c
             print(f"[toon] {os.path.basename(str(out))}: river {phase} {dur:.1f}s of video drawn {mode} in {w:.0f}s", flush=True)
     if rc != 0:
         raise RuntimeError(f"river render failed (ffmpeg code {rc})")
+    return {"hits": []}
+
+
+# ---------------------------------------------------------------- camera variety: a drone glide and a first-person run through a forest
+# One small 3-D engine: a camera moves forward through trees that really pass by (near trunks sweep past the lens, far ones drift), over a ground that streams
+# toward the viewer, in the colours and haze of the story's own place. mode "drone": the camera glides between dense trunks, then climbs out over open land where
+# the creature is. mode "pov": a first-person run at head height (the bobbing of steps, a vignette, flying leaf specks), with the target coming straight at you.
+FLY = {"F": 880.0, "ZFAR": 150.0}
+
+
+def _fly_col(c, dflt):
+    try:
+        return tuple(int(v) for v in (rgb(c) if isinstance(c, str) else c))[:3]
+    except Exception:
+        return dflt
+
+
+def _fly_trees(seed, ztot, z_open, mode):
+    """Trees as (z, x, trunk_height, crown_radius, shade): dense up to z_open, then thinning to open land. A winding corridor is kept clear for the camera."""
+    rnd = random.Random(seed * 131 + 7)
+    out = []
+    z = 2.0
+    while z < ztot + FLY["ZFAR"]:
+        dens = 1.0 if z < z_open else max(0.04, 1.0 - (z - z_open) / 26.0)
+        n = int(dens * (2.6 if mode == "drone" else 2.0) + rnd.random())
+        for _ in range(n):
+            x = rnd.uniform(-26, 26)
+            cx_ = _fly_path(z)
+            if abs(x - cx_) < (2.9 if mode == "drone" else 2.4):
+                x = cx_ + (3.2 if x >= cx_ else -3.2) * rnd.uniform(1.0, 2.2)
+            out.append((z + rnd.uniform(-0.5, 0.5), x, rnd.uniform(6.0, 11.5), rnd.uniform(2.3, 4.1), rnd.random()))
+        z += 1.0
+    return out
+
+
+def _fly_path(z):
+    return 2.4 * math.sin(z * 0.043) + 1.2 * math.sin(z * 0.113 + 1.0)
+
+
+def _fly_bg(hor, sky0, sky1, gnd0, gnd1):
+    import numpy as np
+    ys = np.arange(H, dtype=np.float32)[:, None]
+    up = np.clip(ys / max(hor, 1.0), 0, 1)
+    dn = np.clip((ys - hor) / max(H - hor, 1.0), 0, 1)
+    s0, s1, g0, g1 = (np.array(c, np.float32) for c in (sky0, sky1, gnd0, gnd1))
+    sky = s0 * (1 - up[..., None]) + s1 * up[..., None]
+    gr = g0 * (1 - dn[..., None]) + g1 * dn[..., None]
+    col = np.where(ys[..., None] < hor, sky, gr)
+    return Image.fromarray(np.broadcast_to(col, (H, W, 3)).astype(np.uint8), "RGB")
+
+
+_FLY_VIG = {}
+
+
+def _fly_vignette(strength):
+    import numpy as np
+    key = round(strength, 2)
+    if key not in _FLY_VIG:
+        yy, xx = np.mgrid[0:H:8, 0:W:8].astype(np.float32)
+        r = np.sqrt(((xx - W / 2) / (W * 0.62)) ** 2 + ((yy - H * 0.5) / (H * 0.62)) ** 2)
+        m = np.clip((r - 0.55) / 0.65, 0, 1) ** 1.6 * strength
+        _FLY_VIG[key] = Image.fromarray((m * 255).astype(np.uint8), "L").resize((W, H), Image.BILINEAR)
+    return _FLY_VIG[key]
+
+
+def fly_scene(out, dur, world, sp, cwd=None, mode="drone", target=None, front=False, seed=3):
+    """A moving camera through a forest. mode 'drone': glide between dense trunks, climb out over open land where `target` (a creature spec, default the hero) is
+    crossing the plain; mode 'pov': a first-person run, `target` coming at the lens (front=True draws it head-on and growing, otherwise it crosses ahead)."""
+    import time as _time
+    P = RENDER_PLAN
+    rmode = _scene_mode(dur)
+    rmode = "lo" if rmode == "hr" else rmode
+    t0 = _time.time()
+    if P["mark"] is None:
+        P["mark"] = t0
+    tgt = target or sp
+    st = world.st
+    sky0, sky1 = _fly_col(st["sky"][0], (30, 40, 70)), _fly_col(st["sky"][1], (120, 130, 150))
+    far, near, gnd = _fly_col(st["far"], (60, 70, 80)), _fly_col(st["near"], (30, 40, 40)), _fly_col(st["ground"], (30, 28, 26))
+    haze = mix(sky1, (200, 205, 215), 0.35)
+    crown0 = mix(near, (28, 74, 44), 0.5)
+    trunk0 = mix(near, (40, 30, 24), 0.6)
+    speed = 21.0 if mode == "drone" else 27.0
+    ztot = speed * dur
+    z_open = ztot * (0.62 if mode == "drone" else 0.74)
+    trees = _fly_trees(seed, ztot, z_open, mode)
+    trees.sort(key=lambda a: -a[0])
+    Fc = FLY["F"]
+    n = max(int(dur * FPS), 2)
+    cache = {}
+    tgt_unit = 9.0
+
+    def target_layer(t, roar):
+        key = (int(t * 7.5), round(roar, 1))
+        if key not in cache:
+            cache.clear()
+            lay, anc, s = _sprite(tgt, 0.8, t, facing=-1 if not cache.get("f") else 1, moving=True, roar=roar, flying=bool(tgt.get("flying")))
+            bb = lay.getbbox() or (0, 0, lay.width, lay.height)
+            cache[key] = (lay, anc, max(bb[3] - bb[1], 40))
+        return cache[key]
+
+    def frame(i):
+        u = i / max(n - 1, 1)
+        t = i / FPS
+        cz = speed * t
+        k_out = _smooth((u - (z_open / ztot) + 0.10) / 0.22)                  # the climb out into the open
+        if mode == "drone":
+            Hc = 4.6 + 8.5 * k_out + 0.25 * math.sin(t * 1.7)
+            hor = H * (0.34 + 0.10 * k_out)
+            roll = 2.4 * math.sin(t * 0.9) + 1.5 * math.cos(cz * 0.043)
+        else:
+            Hc = 1.75 + 0.14 * abs(math.sin(t * 9.0)) + 0.05 * math.sin(t * 4.3)
+            hor = H * (0.47 + 0.012 * math.sin(t * 9.0))
+            roll = 1.4 * math.sin(t * 4.5)
+        camx = _fly_path(cz)
+        im = _fly_bg(hor, sky0, sky1, mix(gnd, haze, 0.25), mix(gnd, (0, 0, 0), 0.30))
+        d = ImageDraw.Draw(im, "RGBA")
+        sun = st.get("sun")
+        if sun not in (None, "eclipse"):                                      # the sun, with a soft glow
+            sc_ = _fly_col(sun if isinstance(sun, str) and sun.startswith("#") else "#fff0c0", (255, 240, 200))
+            sx_, sy_ = W * 0.66, hor - H * 0.23
+            for r_, a_ in ((330, 18), (220, 30), (130, 55)):
+                d.ellipse((sx_ - r_, sy_ - r_, sx_ + r_, sy_ + r_), fill=sc_ + (a_,))
+            d.ellipse((sx_ - 70, sy_ - 70, sx_ + 70, sy_ + 70), fill=sc_ + (255,))
+        for ci_ in range(7):                                                  # drifting clouds, slower than the trees
+            cxp = (ci_ * 260 - camx * 6 - t * 9) % (W + 500) - 250
+            cyp = hor * (0.18 + 0.1 * (ci_ % 4)) 
+            for ox_, ow_ in ((-70, 90), (0, 120), (80, 85)):
+                d.ellipse((cxp + ox_ - ow_, cyp - 34, cxp + ox_ + ow_, cyp + 34), fill=mix(sky1, (255, 255, 255), 0.55) + (70,))
+        rp = [(-40, hor + 6)]                                                 # a far ridge
+        for x_ in range(0, W + 60, 60):
+            rp.append((x_, hor - 26 - 38 * math.sin(x_ * 0.006 + camx * 0.05) - 20 * math.sin(x_ * 0.017 + 2)))
+        rp.append((W + 40, hor + 6))
+        d.polygon(rp, fill=mix(far, haze, 0.5))
+        for kz in range(0, 16):                                               # bands on the ground that stream toward the lens: the speed you feel
+            za = (math.floor(cz / 6.0) + kz) * 6.0
+            if za <= cz + 1.0:
+                continue
+            ya = hor + Fc * Hc / max(za - cz, 0.5)
+            yb = hor + Fc * Hc / max(za + 3.0 - cz, 0.5)
+            if ya > hor and yb < H + 80:
+                d.rectangle((0, yb, W, min(ya, H + 80)), fill=(0, 0, 0, 20 if (int(za / 6.0) % 2) else 0))
+        items = []
+        for (z, x, ht, cr, sh_) in trees:
+            dz = z - cz
+            if 2.0 < dz < FLY["ZFAR"]:
+                items.append((dz, "tree", (x, ht, cr, sh_)))
+        tz = None
+        if mode == "drone" and u > z_open / ztot - 0.12:                         # the creature, out on the open land ahead, crossing the plain
+            pr = _smooth((u - (z_open / ztot - 0.12)) / 0.5)
+            tz = 52.0 - 26.0 * pr
+            items.append((tz, "target", (camx + 8.0 - 17.0 * pr, 0.0)))
+        elif mode == "pov":
+            pr = _smooth(u / 0.92)
+            tz = 70.0 - 55.0 * pr
+            items.append((tz, "target", (camx + (0.0 if front else 6.0 - 12.0 * pr), 0.0)))
+        items.sort(key=lambda a: -a[0])
+        for dz, kind, data in items:
+            kf = Fc / dz
+            fade = min(1.0, (dz / FLY["ZFAR"]) ** 0.75) * 0.9
+            if kind == "tree":
+                x, ht, cr, sh_ = data
+                sx = W / 2 + (x - camx) * kf
+                if sx < -520 or sx > W + 520:
+                    continue
+                by = hor + Hc * kf
+                if by < hor - 4:
+                    continue
+                cy = by - ht * kf
+                tw = max(2.0, 0.45 * kf)
+                tc = mix(trunk0, haze, fade)
+                d.polygon([(sx - tw, by), (sx - tw * 0.6, cy), (sx + tw * 0.6, cy), (sx + tw, by)], fill=tc)
+                if tw > 6:
+                    d.polygon([(sx + tw * 0.25, by), (sx + tw * 0.15, cy), (sx + tw * 0.6, cy), (sx + tw, by)], fill=mix(tc, (0, 0, 0), 0.3))
+                    for bk_ in range(5):
+                        yb_ = cy + (by - cy) * (bk_ + 0.5) / 5
+                        d.line((sx - tw * 0.7, yb_, sx - tw * 0.1, yb_ + 10), fill=mix(tc, (0, 0, 0), 0.35), width=2)
+                cc = mix(mix(crown0, (60, 110, 60), sh_ * 0.5), haze, fade)
+                cd = mix(cc, (0, 0, 0), 0.28)
+                R = cr * kf
+                for ox, oy, rr, cl in ((0, 0.1, 1.0, cd), (-0.7, -0.1, 0.62, cd), (0.7, -0.05, 0.6, cd), (-0.55, -0.35, 0.78, cc), (0.5, -0.4, 0.8, cc), (0.0, -0.75, 0.7, mix(cc, (255, 255, 255), 0.06)), (-0.25, -0.9, 0.38, mix(cc, (210, 240, 150), 0.25)), (0.35, -0.55, 0.34, mix(cc, (210, 240, 150), 0.2))):
+                    d.ellipse((sx + ox * R - rr * R, cy + oy * R - rr * R * 0.8, sx + ox * R + rr * R, cy + oy * R + rr * R * 0.8), fill=cc if cl is cc else cl)
+            else:
+                x, y = data
+                sx = W / 2 + (x - camx) * kf
+                by = hor + Hc * kf
+                if front:
+                    hp = tgt_unit * kf
+                    sc_f = max(0.05, hp / 900.0)
+                    roar = _smooth((u - 0.80) / 0.12)
+                    d.ellipse((sx - hp * 0.45, by - hp * 0.04, sx + hp * 0.45, by + hp * 0.05), fill=(0, 0, 0, 90))
+                    dd = ImageDraw.Draw(im, "RGBA")
+                    _front_beast(dd, sx, by, sc_f, tgt, t, roar, 0.5 + 0.5 * min(1.0, pr if mode == "pov" else 1.0))
+                else:
+                    lay, anc, bh = target_layer(t, 0.3)
+                    zoom = min(3.0, tgt_unit * kf / bh)
+                    facing_left = (mode == "drone")
+                    if facing_left and not cache.get("flipped"):
+                        pass
+                    shadow_w = tgt_unit * kf * 0.5
+                    d.ellipse((sx - shadow_w, by - 6, sx + shadow_w, by + 10), fill=(0, 0, 0, 80))
+                    _put_sprite(im, lay, anc, sx, by - (3.5 * kf if tgt.get("flying") else 0), zoom=zoom)
+                    d = ImageDraw.Draw(im, "RGBA")
+        if mode == "pov":                                                     # flying specks and the dark edge of the lens
+            rr = random.Random(int(t * 30) % 7)
+            for _ in range(10):
+                px_, py_ = rr.uniform(0, W), rr.uniform(H * 0.2, H * 0.85)
+                d.line((px_, py_, px_ + (px_ - W / 2) * 0.10, py_ + (py_ - H / 2) * 0.10), fill=(240, 235, 220, 70), width=3)
+            im.paste((0, 0, 0), (0, 0), _fly_vignette(0.8))
+        else:
+            im.paste((0, 0, 0), (0, 0), _fly_vignette(0.45))
+        if abs(roll) > 0.05:
+            im = im.rotate(roll, resample=Image.BILINEAR, center=(W / 2, H / 2), fillcolor=haze)
+        return im
+
+    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{OW}x{OH}", "-r", str(FPS), "-i", "-",
+           "-c:v", "libx264", "-preset", "veryfast", "-crf", "15", "-pix_fmt", "yuv420p", "-an", out]
+    if _SINK[0] is not None:
+        proc = subprocess.Popen(["cat"], stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, cwd=cwd)
+    else:
+        proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, cwd=cwd)
+    prev = None
+    try:
+        for i in range(n):
+            if rmode == "fast" and i % 2 == 1 and i < n - 1 and prev is not None:
+                im = prev
+            else:
+                im = frame(i)
+                if im.size != (OW, OH):
+                    im = im.resize((OW, OH), Image.LANCZOS)
+                prev = im
+            if _SINK[0] is not None:
+                _SINK[0].append(im.copy())
+            else:
+                proc.stdin.write(im.tobytes())
+    finally:
+        proc.stdin.close()
+        rc = proc.wait()
+        now = _time.time()
+        w_ = now - P["mark"]
+        P["mark"] = now
+        P["done"] += dur
+        P[rmode + "_wall"] += w_
+        P[rmode + "_vid"] += dur
+        if os.environ.get("RENDER_LOG", "1") != "0":
+            print(f"[toon] {os.path.basename(str(out))}: {mode} flight {dur:.1f}s of video drawn {rmode} in {w_:.0f}s", flush=True)
+    if rc != 0:
+        raise RuntimeError(f"flight render failed (ffmpeg code {rc})")
     return {"hits": []}
 
 
