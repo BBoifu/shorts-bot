@@ -4589,6 +4589,41 @@ SCENE_INFO = {
 }
 
 
+MATCH_ROWS = []
+OBJ_WORDS = r"pebble|stone|gem|jewel|crystal|orb|egg|coin|amulet|relic|feather|shard|pearl|key|lantern|idol|ring|tooth|fang"
+PREY_WORDS = r"jelly|jellies|jellyfish|rabbit|hare|deer|fish|bird|lizard|frog|mouse|insect|beetle|sheep|goat"
+PLACE_WORDS = {"tree": r"\btrees?\b|forest|jungle", "cave": r"\bcave\b", "river": r"\briver\b|\bstream\b", "ocean": r"\bocean\b|\bsea\b|underwater", "door": r"\bdoor\b", "lamp": r"\blamp\b",
+               "mirror": r"\bmirror\b", "window": r"\bwindow\b", "stairs": r"\bstairs?\b", "car": r"\bcar\b|\bvan\b|\btruck\b"}
+SHOWS = {"relic": ("relic_scene",), "prey": ("pounce", "chase", "grab", "maul", "hunt", "attack", "replay", "lookback", "ability", "vista"),
+         "tree": ("fly_scene", "walk", "river", "drift", "aerial", "origin", "blight", "tree", "vista", "folk_scene", "habitat", "valley", "stalk", "aerial_scene")}
+
+
+def match_report(rows, label=""):
+    """LOG ONLY, changes nothing. Writes the full sentence-to-scene list, then marks anything a sentence names that its scene cannot show, and a scene repeated three times running."""
+    try:
+        log(f"=== STORYBOARD{label}: sentence -> scene ===")
+        flags = 0
+        prev = []
+        for n_, (idx, text, fn, dur) in enumerate(rows):
+            x = (text or "").lower()
+            notes = []
+            mo = re.search(r"\b(" + OBJ_WORDS + r")\b", x)
+            if mo and re.search(r"stole|stolen|took|taken|grabbed|carry|carried|holding|picked|pocket|kept", x) and "relic" not in fn:
+                notes.append(f"names the {mo.group(1)} that was taken, but the scene is {fn}")
+            mp = re.search(r"\b(" + PREY_WORDS + r")\b", x)
+            if mp and not any(s_ in fn for s_ in SHOWS["prey"]) and re.search(r"hunt|chase|eat|feed|bite|catch|prey|devour|snatch|swarm|drift|hover", x):
+                notes.append(f"names {mp.group(1)} as prey, but the scene is {fn}")
+            if fn and prev[-2:] == [fn, fn]:
+                notes.append(f"the same scene ({fn}) three times in a row")
+            prev.append(fn)
+            if notes:
+                flags += 1
+            log(f"  [{idx}] {dur:.1f}s {fn or '?'} | {str(text)[:150]}" + ("   !! " + "; ".join(notes) if notes else ""))
+        log(f"=== STORYBOARD{label}: {len(rows)} scenes, {flags} to look at (log only, nothing was changed) ===")
+    except Exception as e:
+        log(f"storyboard report skipped ({e})")
+
+
 def write_storyboard(sentences, beats, durs, settings, path):
     """The storyboard of the video: for each narration sentence, the picture that is made for it."""
     rows = []
@@ -6159,6 +6194,8 @@ def build_folk_main(plan):
     log(f"Shots ({len(shots)}): " + ", ".join(sh["beat"] + (f"[{sh['variant']}]" if sh["variant"] else "") for sh in shots))
     SMASH_AT.clear()
     fly_used, fly_prev = 0, -9
+    toon.XF["last"] = None
+    MATCH_ROWS.clear()
     river_seg = {}                      # river episode: which part of its phase each shot shows (shots of one phase share it in order)
     j0 = 0
     while j0 < len(shots):
@@ -6234,10 +6271,10 @@ def build_folk_main(plan):
         _fly_kind = None                                           # camera variety for every series: a drone glide or a first-person run, at most two a story
         _ftx = sentences[i].get("text", "").lower()
         _empty_fly = bool(sh.get("repeat")) and beat in ("blight", "crack", "omen", "ridge") and modern
-        if ((beat in ("stalk", "walk", "aerial") or _empty_fly) and not sh["insert"] and i != 0 and not last and dur >= 3.0 and fly_used < 2
+        if ((beat in ("stalk", "walk", "aerial") or _empty_fly) and not sh["insert"] and i != 0 and not last and dur >= 3.0 and fly_used < 3
                 and not os.environ.get("NIGHTREEL_SAFE") and cur.get("kind") not in ("swim", "float")
                 and (re.search(r"forest|jungle|trees?|woods|canopy|approach|closer|toward|stalk|hunt|run|race|herd|plain|valley|land", _ftx) or j % 3 == 1)
-                and fly_prev != j - 1) or (_empty_fly and not sh["insert"] and i != 0 and not last and dur >= 3.0 and fly_used < 2 and not os.environ.get("NIGHTREEL_SAFE")):
+                and fly_prev != j - 1) or (_empty_fly and not sh["insert"] and i != 0 and not last and dur >= 3.0 and fly_used < 3 and not os.environ.get("NIGHTREEL_SAFE")):
             _fly_kind = "drone" if fly_used == 0 else "pov"
             fly_used += 1
             fly_prev = j
@@ -6338,9 +6375,11 @@ def build_folk_main(plan):
             toon.folk_scene(out, dur, w, cur, g0, g1, intro=intro, outro=outro,
                             roar_end=(beats[min(i + 1, n - 1)] == "attack"), cwd=WORK)
         cap_track += [(scene_at + tt, bb) for tt, bb in toon.LAST_TRACK]
+        MATCH_ROWS.append((j, sentences[i].get("text", "") if i < len(sentences) else "", ("relic_scene" if False else toon.LAST_FN.get("name", "")), dur))
         scene_at += dur
         scenes.append({"kind": "hold" if last else "scene", "dur": dur,
                        "clip": f"toon_s{j}.mp4", "plate": None})
+    match_report(MATCH_ROWS, " (legend)")
     beats = [sh["beat"] for sh in shots]  # the sound and the score follow the shots, not the sentences
     durs = [sh["dur"] for sh in shots]
     has_caps = write_captions(words, total, WORK / "captions.ass",
@@ -6806,6 +6845,17 @@ def build_main():
     k = 0
     prev_shot = None
     fly_n = 0
+    toon.XF["last"] = None
+    MATCH_ROWS.clear()
+    relic_at, relic_info = None, None                 # the first spoken sentence that says an object was taken or held (never the hunt shot or a host line)
+    if not os.environ.get("NIGHTREEL_SAFE"):
+        for i_, sc_ in enumerate(scenes):
+            if sc_["kind"] == "scene" and i_ != hunt_at and not sc_.get("host") and sc_["dur"] >= 2.4 and sc_.get("si") is not None and sc_["si"] < len(sentences) \
+                    and sentences[sc_["si"]].get("speaker", "narrator") == "narrator":
+                _ri = toon.relic_object(sentences[sc_["si"]].get("text", ""))
+                if _ri:
+                    relic_at, relic_info = i_, _ri
+                    break
     vista_done = False
     walk_n = 0
     arm_clock(total)                                                                          # the scenes share one time budget
@@ -6905,6 +6955,16 @@ def build_main():
             sc["grab"] = _gm
             ABILITY_EXPECTED[:] = [x_ for x_ in ABILITY_EXPECTED if x_ != i]      # another special shot drew this scene, so no ability shot is owed
             log(f"Scene {i}: shows the creature taking its prey by '{_gm}' because the sentence says so.")
+        elif i == relic_at:                       # the story says the hero took an object: that object is the reason for everything, so the picture shows it
+            toon.relic_scene(out, sc["dur"], w, sh, relic_info[0], relic_info[1], cwd=WORK)
+            sc["steps"] = []
+            ABILITY_EXPECTED[:] = [x_ for x_ in ABILITY_EXPECTED if x_ != i]
+            log(f"Scene {i}: shows the {relic_info[0]} the narration says was taken.")
+        elif i == hunt_at and re.search(r"\byou(r)?\b", " ".join(x.get("text", "").lower() for x in sentences)) and re.search(r"behind you|follow|chas|closer|closing|gaining|stalks? you|hunts? you|run|flee|hears?|hum", sentences[sc["si"]].get("text", "").lower()) \
+                and not grab_method(sentences[sc["si"]].get("text", "")) and sc["dur"] >= 3.0 and not os.environ.get("NIGHTREEL_SAFE"):
+            toon.lookback_scene(out, sc["dur"], w, sh, cwd=WORK)                  # the runner glances back as the creature gains on them, from three angles
+            sc["steps"] = []
+            sc["hunt"] = True
         elif i == hunt_at and re.search(r"\b(flee|flees|fled|escape|escapes|escaped|darts?|dashes|soars?|flies up|flying up|into the (sun|glare)|takes? off|rises?)\b", sentences[sc["si"]].get("text", "").lower()) \
                 and not grab_method(sentences[sc["si"]].get("text", "")) and sc["dur"] >= 2.6 and not os.environ.get("NIGHTREEL_SAFE"):
             toon.fly_scene(out, sc["dur"], w, dict(sh, flying=True), cwd=WORK, mode="drone", seed=i + 5)         # the story says it escapes: it climbs out over the trees into the open sky
@@ -6979,7 +7039,7 @@ def build_main():
                     WALK_LOG.append(("walk capped", i))
                 else:
                     walk_n += 1
-            if (sc["dur"] >= 3.0 and fly_n < 2 and not os.environ.get("NIGHTREEL_SAFE") and shot_type not in ("feed", "turn", "vista", "footprints")
+            if (sc["dur"] >= 3.0 and fly_n < 3 and not os.environ.get("NIGHTREEL_SAFE") and shot_type not in ("feed", "turn", "vista", "footprints")
                     and (re.search(r"forest|jungle|trees?|woods|canopy|approach|closer|toward|stalk|hunt|run|race", stext.lower()) or k % 3 == 2) and prev_shot not in ("drone", "povrun")):
                 shot_type = "drone" if fly_n == 0 else "povrun"
             prev_shot = shot_type
@@ -7012,12 +7072,15 @@ def build_main():
                 toon.face_scene(out, sc["dur"], w, sh, cwd=WORK)
             k += 1
         scene_tracks[i] = list(toon.LAST_TRACK)
+        if sc["kind"] != "open":
+            MATCH_ROWS.append((i, sentences[sc["si"]].get("text", "") if sc.get("si") is not None and sc["si"] < len(sentences) else "", toon.LAST_FN.get("name", ""), sc["dur"]))
         sc["clip"] = f"toon_s{i}.mp4"
         sc["plate"] = None
         if sc["kind"] != "open" and not os.environ.get("NIGHTREEL_SAFE") and sc.get("si") is not None and sc["si"] < len(sentences):
             _tod = grade_scene(WORK / f"toon_s{i}.mp4", sc["dur"], sentences[sc["si"]].get("text", ""))
             if _tod:
                 log(f"Scene {i}: {_tod} look, because the narration says so.")
+    match_report(MATCH_ROWS, " (hybrid)")
     ct, at0 = [], 0.0                       # subtitles step out of the creature's way in this series too
     for i, sc in enumerate(scenes):
         ct += [(at0 + tt, bb) for tt, bb in scene_tracks.get(i, [])]

@@ -3,7 +3,7 @@ A tiny flat-style animation engine. Draws creatures that really walk, swim, fly 
 in front of a scrolling night/day scene, and writes the result as a video. Needs only Pillow + ffmpeg.
 The look is deliberately stylized (flat shapes, rim light), not realistic.
 """
-import math, zlib
+import math, zlib, re, sys
 import os
 import random
 import subprocess
@@ -3367,7 +3367,34 @@ def _use_hr(dur):
     return _scene_mode(dur) == "hr"
 
 
+XF = {"last": None}                                       # the last frame of the scene drawn just before: the next scene dissolves out of it for a moment (smooth angle changes)
+XF_LEN = 0.30
+
+
+def _xf(im, i, n, fps=None):
+    """Blend the first frames of a scene with the last frame of the one before it, so a change of angle is a soft dissolve and not a hard cut. The timing never changes."""
+    last = XF.get("last")
+    nb = max(2, int(XF_LEN * (fps or FPS)))
+    try:
+        if last is not None and i < nb:
+            lf = last if last.size == im.size else last.resize(im.size)
+            im = Image.blend(lf, im, _smooth((i + 1) / (nb + 1)))
+        if i == n - 1:
+            XF["last"] = im.copy()
+    except Exception:
+        XF["last"] = None
+    return im
+
+
+
+LAST_FN = {"name": ""}
+
+
 def write_video(out, dur, painter, world, cwd=None, cam_dir=1, cam_fn=None):
+    try:
+        LAST_FN["name"] = sys._getframe(1).f_code.co_name
+    except Exception:
+        pass
     """painter(draw, t, u, cam) draws the actors. Frames are piped straight into ffmpeg.
     The scene is drawn hi-res (HR_SCALE times the pixels) and shrunk to the video size; if anything in a scene cannot be
     drawn that way, it is simply drawn the old way instead. If the run is behind its time, later scenes are drawn the normal way,
@@ -3533,6 +3560,7 @@ def _write_video(out, dur, painter, world, cwd, cam_dir, cam_fn, rs, fast=False)
             if LOOK.get("name") in SERIES_LOOK:
                 im = look_grade(im, i, grain=(rs != 1.0))                    # grain only when the scene is drawn in full quality
                 im = impact_flash(im, t)
+            im = _xf(im, i, n)
             if _SINK[0] is not None:
                 _SINK[0].append(im.copy())
                 if fast:
@@ -19370,6 +19398,7 @@ def fly_scene(out, dur, world, sp, cwd=None, mode="drone", target=None, front=Fa
     """A moving camera through a forest. mode 'drone': glide between dense trunks, climb out over open land where `target` (a creature spec, default the hero) is
     crossing the plain; mode 'pov': a first-person run, `target` coming at the lens (front=True draws it head-on and growing, otherwise it crosses ahead)."""
     import time as _time
+    LAST_FN["name"] = "fly_scene:" + mode
     P = RENDER_PLAN
     rmode = _scene_mode(dur)
     rmode = "lo" if rmode == "hr" else rmode
@@ -19393,6 +19422,8 @@ def fly_scene(out, dur, world, sp, cwd=None, mode="drone", target=None, front=Fa
     n = max(int(dur * FPS), 2)
     cache = {}
     tgt_unit = 9.0
+    env_k = "tree" if st.get("sil") in ("trees", "reeds", None) else "rock"      # a desert, a moon or a peak gets rock towers in its own colours, not a forest
+    rock_c = mix(near, gnd, 0.35)
 
     def target_layer(t, roar):
         key = (int(t * 7.5), round(roar, 1))
@@ -19473,6 +19504,13 @@ def fly_scene(out, dur, world, sp, cwd=None, mode="drone", target=None, front=Fa
                 if by < hor - 4:
                     continue
                 cy = by - ht * kf
+                if env_k == "rock":
+                    wd = (0.9 + cr * 0.5) * kf
+                    tipx = sx + (sh_ - 0.5) * wd * 0.8
+                    tc = mix(rock_c, haze, fade)
+                    d.polygon([(sx - wd, by), (tipx - wd * 0.12, cy - ht * kf * 0.25), (tipx + wd * 0.12, cy - ht * kf * 0.25), (sx + wd, by)], fill=tc)
+                    d.polygon([(tipx, cy - ht * kf * 0.25), (tipx + wd * 0.12, cy - ht * kf * 0.25), (sx + wd, by), (sx + wd * 0.1, by)], fill=mix(tc, (0, 0, 0), 0.32))
+                    continue
                 tw = max(2.0, 0.45 * kf)
                 tc = mix(trunk0, haze, fade)
                 d.polygon([(sx - tw, by), (sx - tw * 0.6, cy), (sx + tw * 0.6, cy), (sx + tw, by)], fill=tc)
@@ -19534,6 +19572,7 @@ def fly_scene(out, dur, world, sp, cwd=None, mode="drone", target=None, front=Fa
                 im = frame(i)
                 if im.size != (OW, OH):
                     im = im.resize((OW, OH), Image.LANCZOS)
+                im = _xf(im, i, n)
                 prev = im
             if _SINK[0] is not None:
                 _SINK[0].append(im.copy())
@@ -19552,6 +19591,150 @@ def fly_scene(out, dur, world, sp, cwd=None, mode="drone", target=None, front=Fa
             print(f"[toon] {os.path.basename(str(out))}: {mode} flight {dur:.1f}s of video drawn {rmode} in {w_:.0f}s", flush=True)
     if rc != 0:
         raise RuntimeError(f"flight render failed (ffmpeg code {rc})")
+    return {"hits": []}
+
+
+RELIC_RX = r"\b(?:stole|stolen|took|taken|grabbed|picked up|pocketed|kept|carry|carried|carrying|holding|hold)\b[^.!?]{0,40}?\b(pebble|stone|gem|jewel|crystal|orb|egg|coin|amulet|relic|feather|shard|bone|seed|pearl|key|lantern|idol|ring|tooth|fang|scale)\b"
+RELIC_GLOW = {"glass": (150, 225, 255), "ember": (255, 150, 60), "fire": (255, 140, 50), "gold": (255, 210, 90), "golden": (255, 210, 90), "green": (120, 255, 150),
+              "blue": (110, 170, 255), "red": (255, 80, 70), "violet": (190, 130, 255), "purple": (190, 130, 255), "white": (240, 240, 255)}
+
+
+def relic_object(text):
+    """(noun, glow colour) when a sentence says the hero took or holds an object (the reason it is hunted), else None."""
+    x = (text or "").lower()
+    m = re.search(RELIC_RX, x)
+    if not m:
+        return None
+    col = next((c for w_, c in RELIC_GLOW.items() if re.search(r"\b" + w_ + r"\b", x)), (150, 225, 255))
+    return m.group(1), col
+
+
+def relic_scene(out, dur, world, sp, obj="pebble", glow=(150, 225, 255), cwd=None):
+    """Looking down into an open bag: rough cloth walls, a few small things lying in the bottom (a coin, a key, a dried leaf) and the object the creature wants,
+    glowing and pulsing, lighting the inside. Through the mouth of the bag, far off in the dusk, the creature comes closer with every beat of the glow."""
+    st = world.st
+    sky0 = _fly_col(st["sky"][0], (40, 36, 70))
+    sky1 = _fly_col(st["sky"][1], (150, 100, 90))
+    sky = _gradient(mix(sky0, (0, 0, 0), 0.2), mix(sky1, (0, 0, 0), 0.25), H)
+    world.push, world.shake = 0.10, 0.0
+    cloth, cloth_d = (74, 56, 40), (30, 22, 16)
+    rr_ = random.Random(11)
+    clutter = [("coin", -230, 120), ("key", 210, 60), ("leaf", -90, 250), ("coin", 250, 250), ("cord", 40, 330)]
+
+    def paint(im, d, t, u, cam):
+        im.paste(Image.new("RGB", (W, H), cloth_d), (0, 0))
+        d = ImageDraw.Draw(im, "RGBA")
+        sway = 10 * math.sin(t * 0.9)
+        pulse = 0.5 + 0.5 * math.sin(t * 3.2)
+        ox, oy, orx, ory = 540 + sway, 360, 360, 200                               # the mouth of the bag, high up
+        for k in range(12):                                                        # cloth folds running from the mouth down into the dark
+            x0 = ox + (k - 5.5) * orx * 0.36
+            x1 = 540 + (k - 5.5) * 130 + 12 * math.sin(k * 2.0)
+            d.polygon([(x0 - 26, oy + 40), (x0 + 26, oy + 40), (x1 + 70, 1960), (x1 - 70, 1960)], fill=mix(cloth, (0, 0, 0), 0.25 + 0.4 * ((k % 3) / 3)) + (110,))
+            d.line([(x0, oy + 40), (x1, 1960)], fill=(0, 0, 0, 70), width=4)
+        for k in range(8):                                                         # woven rows
+            y = 520 + k * 190
+            d.arc((70, y - 90, 1010, y + 160), 20, 160, fill=(0, 0, 0, 60), width=6)
+        d.ellipse((ox - orx, oy - ory, ox + orx, oy + ory), fill=(0, 0, 0, 255))   # the opening shows the world outside
+        im.paste(sky.crop((0, 0, W, H)).resize((W, H)), (0, 0), Image.new("L", (W, H), 0))
+        mouth = Image.new("L", (W, H), 0)
+        ImageDraw.Draw(mouth).ellipse((ox - orx + 18, oy - ory + 14, ox + orx - 18, oy + ory - 14), fill=255)
+        scene_ = sky.copy()
+        sd = ImageDraw.Draw(scene_, "RGBA")
+        hz = 520
+        sd.polygon([(0, hz), (300, hz - 30), (700, hz - 8), (W, hz - 40), (W, H), (0, H)], fill=mix(sky1, (0, 0, 0), 0.75) + (255,))
+        k2 = _smooth(u)
+        draw_creature(sd, dict(sp, veil=max(0.5, 0.9 - 0.4 * k2)), 560 + 30 * math.sin(t * 0.6), hz + 50 + 60 * k2, t * STEP * 0.5, -1, 0.14 + 0.30 * k2, {"t": t, "moving": True})
+        im.paste(scene_, (0, 0), mouth)
+        d = ImageDraw.Draw(im, "RGBA")
+        d.ellipse((ox - orx - 14, oy - ory - 10, ox + orx + 14, oy + ory + 10), outline=mix(cloth, (200, 170, 110), 0.35) + (255,), width=26)   # the rim and its drawstring
+        d.arc((ox - orx - 30, oy - ory - 24, ox + orx + 30, oy + ory + 26), 190, 350, fill=(196, 168, 112, 255), width=12)
+        d.line((ox + orx + 20, oy + 10, ox + orx + 80, oy + 160 + 20 * math.sin(t * 1.4)), fill=(196, 168, 112, 255), width=10)
+        for k in range(26):                                                        # stitching round the rim
+            a = k / 26 * math.pi * 2
+            d.line((ox + (orx + 4) * math.cos(a), oy + (ory + 2) * math.sin(a), ox + (orx + 20) * math.cos(a + 0.05), oy + (ory + 14) * math.sin(a + 0.05)), fill=(20, 14, 10, 200), width=3)
+        px, py = 540, 1440 + 8 * math.sin(t * 1.3)                                 # the bottom of the bag, lit by the object
+        for r_, a_ in ((900, 14), (640, 22), (430, 34), (270, 52), (170, 80)):
+            rr = r_ * (0.93 + 0.12 * pulse)
+            d.ellipse((px - rr, py - rr * 0.8, px + rr, py + rr * 0.8), fill=glow + (a_,))
+        for nm, cxo, cyo in clutter:
+            x, y = px + cxo, py + cyo * 0.7 - 40
+            if nm == "coin":
+                d.ellipse((x - 46, y - 36, x + 46, y + 36), fill=(160, 126, 64, 255)); d.ellipse((x - 34, y - 26, x + 34, y + 26), outline=(214, 182, 108, 255), width=5)
+            elif nm == "key":
+                d.ellipse((x - 30, y - 30, x + 30, y + 30), outline=(150, 150, 160, 255), width=12); d.rectangle((x + 24, y - 6, x + 130, y + 8), fill=(150, 150, 160, 255)); d.rectangle((x + 100, y + 8, x + 112, y + 34), fill=(150, 150, 160, 255))
+            elif nm == "leaf":
+                d.polygon([(x - 80, y), (x, y - 36), (x + 80, y + 6), (x, y + 38)], fill=(104, 86, 40, 255)); d.line((x - 80, y, x + 80, y + 6), fill=(60, 48, 20, 255), width=4)
+            else:
+                d.line([(x - 120, y), (x - 30, y + 30), (x + 60, y - 10), (x + 130, y + 24)], fill=(170, 140, 90, 255), width=10)
+        R = 120 + 8 * pulse                                                        # the object
+        pts = []
+        for q in range(11):
+            a = q / 11 * 2 * math.pi
+            rr = R * (0.86 + 0.14 * math.sin(q * 2.3 + 1.0))
+            pts.append((px + rr * math.cos(a), py - 20 + rr * 0.84 * math.sin(a)))
+        d.polygon(pts, fill=mix(glow, (20, 30, 50), 0.35) + (255,))
+        d.polygon([(px + (x - px) * 0.78, py - 20 + (y - py + 20) * 0.78) for x, y in pts], fill=mix(glow, (255, 255, 255), 0.25) + (255,))
+        d.ellipse((px - 52, py - 76, px + 52, py + 30), fill=mix(glow, (255, 255, 255), 0.75) + (int(190 + 60 * pulse),))
+        for q in range(3):
+            ang = t * 0.8 + q * 2.1
+            d.line((px + R * 0.5 * math.cos(ang), py - 20 - R * 0.4 * math.sin(ang), px + R * 0.72 * math.cos(ang + 0.6), py - 20 - R * 0.5 * math.sin(ang + 0.6)), fill=(255, 255, 255, 150), width=5)
+        for q in range(14):                                                        # motes of light rising toward the opening
+            mx = px + rr_.uniform(-240, 240)
+            my = py - 40 - ((t * rr_.uniform(40, 90) + q * 83) % 900)
+            d.ellipse((mx - 4, my - 4, mx + 4, my + 4), fill=glow + (int(190 * max(0.0, 1 - (py - 40 - my) / 900)),))
+        _BOXES.append((120, 1000, 960, 1800))
+        im.paste((0, 0, 0), (0, 0), _fly_vignette(0.6))
+    write_video(out, dur, paint, world, cwd, cam_dir=0)
+    return {"hits": []}
+
+
+def lookback_scene(out, dur, world, sp, cwd=None):
+    """A person runs for their life, glancing back at the creature that is gaining on them: three angles on the same place and light, joined by soft dissolves.
+    1 a side tracking shot, the runner ahead and the creature closing the gap; 2 over the runner's shoulder, the creature growing in the dusk behind; 3 a low angle, the
+    runner small at the bottom and the creature looming over them. No faces: the runner is a dark silhouette."""
+    world.push, world.shake = 0.0, 0.0
+    cuts = (0.0, 0.40, 0.72, 1.0)
+    X = 0.07
+
+    def shot(k, im, d, t, u):
+        ph = t * STEP * 1.25
+        jx, jy = 5 * math.sin(t * 47), 4 * math.cos(t * 41)
+        local = (u - cuts[k]) / (cuts[k + 1] - cuts[k])
+        if k == 0:                                                                # side tracking: the gap closes
+            gap = 720 - 380 * _smooth(local)
+            draw_creature(d, dict(sp, flying=bool(sp.get("flying"))), 700 - gap + jx, GROUND + 20 + jy, ph + 1.0, 1, 0.95, {"t": t, "moving": True, "roar": 0.35})
+            draw_human(d, 760 + jx, GROUND + 20 + jy, ph, 1, 1.0, lamp=None, cast=False)
+        elif k == 1:                                                              # over the shoulder: the runner's head and shoulder in front, the creature behind
+            s = 0.20 + 0.85 * _smooth(local) ** 1.1
+            cx_ = 560 + 30 * math.sin(t * 2.0)
+            if isinstance(sp.get("g"), dict):
+                dim_ = Image.new("RGB", im.size, (0, 0, 0))
+                _front_beast(d, cx_, GROUND + 330 + 280 * _smooth(local), s * 1.5, sp, t, 0.25 + 0.5 * local, 0.45 + 0.5 * local)
+            else:
+                draw_creature(d, dict(sp, veil=max(0.0, 0.6 - 0.6 * local)), cx_, GROUND + 100 + 220 * _smooth(local), ph, -1, s * 1.5, {"t": t, "moving": True, "roar": 0.4})
+            bob = 14 * math.sin(ph * 2.0)
+            d.ellipse((-140, 1330 + bob, 520, 2300 + bob), fill=(6, 8, 16, 255))                      # a shoulder
+            d.ellipse((90, 1120 + bob, 400, 1450 + bob), fill=(6, 8, 16, 255))                       # the back of a head, turned to look behind
+            d.arc((90, 1120 + bob, 400, 1450 + bob), 200, 340, fill=(90, 110, 160, 160), width=6)
+        else:                                                                     # low angle: the creature looms, the runner small
+            kk = _smooth(local)
+            draw_creature(d, sp, 380 + 40 * kk + jx, GROUND + 180 + jy, ph * 0.7, 1, 1.5 + 0.5 * kk, {"t": t, "moving": True, "roar": 0.4 + 0.6 * kk})
+            draw_human(d, 860 + 60 * kk + jx, GROUND + 150 + jy, ph, 1, 0.5, lamp=None, cast=False)
+
+    def paint(im, d, t, u, cam):
+        k = 0 if u < cuts[1] else (1 if u < cuts[2] else 2)
+        base = im.copy()
+        shot(k, im, d, t, u)
+        for kb in (1, 2):                                                          # a soft dissolve into the next angle
+            if k == kb - 1 and u > cuts[kb] - X:
+                imb = base.copy()
+                shot(kb, imb, ImageDraw.Draw(imb, "RGBA"), t, u)
+                return Image.blend(im, imb, _smooth((u - (cuts[kb] - X)) / X))
+        if k > 0 and u < cuts[k] + X * 0.0:
+            return im
+        return im
+    write_video(out, dur, paint, world, cwd, cam_dir=1.0)
     return {"hits": []}
 
 
