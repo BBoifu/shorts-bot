@@ -6223,10 +6223,11 @@ def build_folk_main(plan):
             beat = sh["beat"] = "stalk"
         _fly_kind = None                                           # camera variety for every series: a drone glide or a first-person run, at most two a story
         _ftx = sentences[i].get("text", "").lower()
-        if (beat in ("stalk", "walk", "aerial") and not sh["insert"] and i != 0 and not last and dur >= 3.0 and fly_used < 2
+        _empty_fly = bool(sh.get("repeat")) and beat in ("blight", "crack", "omen", "ridge") and modern
+        if ((beat in ("stalk", "walk", "aerial") or _empty_fly) and not sh["insert"] and i != 0 and not last and dur >= 3.0 and fly_used < 2
                 and not os.environ.get("NIGHTREEL_SAFE") and cur.get("kind") not in ("swim", "float")
                 and (re.search(r"forest|jungle|trees?|woods|canopy|approach|closer|toward|stalk|hunt|run|race|herd|plain|valley|land", _ftx) or j % 3 == 1)
-                and fly_prev != j - 1):
+                and fly_prev != j - 1) or (_empty_fly and not sh["insert"] and i != 0 and not last and dur >= 3.0 and fly_used < 2 and not os.environ.get("NIGHTREEL_SAFE")):
             _fly_kind = "drone" if fly_used == 0 else "pov"
             fly_used += 1
             fly_prev = j
@@ -6246,7 +6247,8 @@ def build_folk_main(plan):
         if _ai_done:
             hits[j] = []
         elif _fly_kind:
-            toon.fly_scene(out, dur, w, cur, cwd=WORK, mode=_fly_kind, front=(_fly_kind == "pov" and isinstance(cur.get("g"), dict)), seed=j + 3)
+            toon.fly_scene(out, dur, w, cur, cwd=WORK, mode=_fly_kind, target=(False if _empty_fly else None),
+                           front=(_fly_kind == "pov" and isinstance(cur.get("g"), dict) and not _empty_fly), seed=j + 3)
             hits[j] = []
         elif beat in RIVER_BEATS:                                    # the river episode: consecutive pieces of ONE continuous drone flight
             ph, a_, b_ = river_seg[j]

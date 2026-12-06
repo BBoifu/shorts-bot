@@ -19301,7 +19301,8 @@ def fly_scene(out, dur, world, sp, cwd=None, mode="drone", target=None, front=Fa
     t0 = _time.time()
     if P["mark"] is None:
         P["mark"] = t0
-    tgt = target or sp
+    tgt = sp if target is None else (target or sp)
+    no_tgt = target is False                                              # a glide with nobody in it (the creature has not appeared yet)
     st = world.st
     sky0, sky1 = _fly_col(st["sky"][0], (30, 40, 70)), _fly_col(st["sky"][1], (120, 130, 150))
     far, near, gnd = _fly_col(st["far"], (60, 70, 80)), _fly_col(st["near"], (30, 40, 40)), _fly_col(st["ground"], (30, 28, 26))
@@ -19374,7 +19375,9 @@ def fly_scene(out, dur, world, sp, cwd=None, mode="drone", target=None, front=Fa
             if 2.0 < dz < FLY["ZFAR"]:
                 items.append((dz, "tree", (x, ht, cr, sh_)))
         tz = None
-        if mode == "drone" and u > z_open / ztot - 0.12:                         # the creature, out on the open land ahead, crossing the plain
+        if no_tgt:
+            pass
+        elif mode == "drone" and u > z_open / ztot - 0.12:                         # the creature, out on the open land ahead, crossing the plain
             pr = _smooth((u - (z_open / ztot - 0.12)) / 0.5)
             tz = 52.0 - 26.0 * pr
             items.append((tz, "target", (camx + 8.0 - 17.0 * pr, 0.0)))
