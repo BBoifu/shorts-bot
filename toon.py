@@ -13091,6 +13091,19 @@ def _beast_form(sp):
 
 
 def _front_beast(d, cx, gy, s, sp, t, roar=0.0, lum=1.0, rim=(255, 236, 200)):
+    """Seen head-on. A body with no beast skeleton of its own (a smoke djinn, a hollow man, a swarm...) is drawn as ITSELF, the way every other scene draws it,
+    instead of being turned into a generic horned beast: the story has one monster, and it must look the same in every shot."""
+    if not isinstance(sp.get("g"), dict) and sp.get("kind") in KINDS and sp.get("kind") not in ("beast",):
+        try:
+            sp2 = dict(sp, veil=max(float(sp.get("veil", 0.0)), min(0.85, 1.0 - lum)))
+            draw_creature(d, sp2, cx, gy + 40, t * 1.2, 1, max(0.2, s * 0.5), {"t": t, "roar": max(roar, 0.25), "moving": False})
+            return
+        except Exception as e_:
+            print("front view of this body failed, drawing the beast:", e_)
+    return _front_beast_generic(d, cx, gy, s, sp, t, roar, lum, rim)
+
+
+def _front_beast_generic(d, cx, gy, s, sp, t, roar=0.0, lum=1.0, rim=(255, 236, 200)):
     """The beast seen HEAD-ON, walking at the camera, built to look frightening: a long skull with a heavy jaw and uneven fangs, deep-set glowing slit eyes under
     a hard slanted brow, a corded neck, V-shaped shoulders over a narrow waist, sinewy arms with long hooked claws, jagged spines and horns, drool,
     and a roar that tears the jaw open. Colours and eye colour come from the creature's own spec; lum darkens it in shadow."""

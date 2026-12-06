@@ -4860,6 +4860,9 @@ def assign_modern_beats(sentences, stype=None):
         for i in range(2, n - 1):
             if beats[i] in STORY_SCENES:
                 continue
+            if (any(w_ in sentences[i]["text"].lower() for w_ in words_of.get(beats[i], ())) and sentences[i].get("speaker", "narrator") == "narrator"
+                    and not (beats[i] == beats[i - 1] == beats[i - 2])):
+                continue                                   # the sentence SAYS this scene (the djinn rising from the lamp smoke): it keeps it, a sentence that does not say it is repaired instead
             if (beats[i] == beats[i - 1] == beats[i - 2]) or beats.count(beats[i]) > 2:
                 opts = [c for c in fill if c not in (beats[i - 1], beats[i + 1], final)] or [c for c in fill if c != final]
                 if opts:
