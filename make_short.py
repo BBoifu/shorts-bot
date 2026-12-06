@@ -662,13 +662,22 @@ def set_continuity(history, series, episode):
         CONTINUITY[0] = ""
 
 
+CRAFT = ("\n\nCRAFT (keep every other rule above; this only improves the telling): "
+         "1) Escalate: each sentence must be scarier or stranger than the one before, never a repeat of the same idea. "
+         "2) One concrete detail per sentence that can be SEEN or HEARD (a colour, a sound, a number, a body part), never abstract words like 'fate', 'power' or 'darkness'. "
+         "3) Put the biggest reveal or twist in the sentence BEFORE the last one, then let the last sentence land on one clear final image or a short unsettling line, followed by the viewer question only if the rules ask for one. "
+         "4) Vary the rhythm: mostly short sentences, with one very short punch (2 to 4 words) after a longer one. "
+         "5) Never end on a vague line such as 'bows to the new king' or 'nothing was ever the same'. Say what is actually left behind. "
+         "6) Stay within the word limit, so write tight: cut adjectives before cutting events.")
+
+
 def variety_hint():
     """A line for the story writer: events the latest videos were built around (so a legend that allows it gets a different event)."""
     skip = {"walktoward", "walkaway", "walkclimb", "walk", "stalk", "attack", "aftermath", "hosts", "omen", "jump", "hold", "frame", "reign"}
     names = [k for k, v in sorted(SCENE_RECENCY.items(), key=lambda kv: -kv[1]) if k not in skip][:6]
     if not names:
-        return CONTINUITY[0]
-    return CONTINUITY[0] + ("\n\nVARIETY: the latest videos were built around these scenes: " + ", ".join(names) +
+        return CONTINUITY[0] + CRAFT
+    return CONTINUITY[0] + CRAFT + ("\n\nVARIETY: the latest videos were built around these scenes: " + ", ".join(names) +
             ". Where this legend allows it, build the story around different events and places. Never change the legend to avoid them.")
 
 
