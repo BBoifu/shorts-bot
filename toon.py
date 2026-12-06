@@ -1735,10 +1735,30 @@ PRINT_OF["crawler"] = "dots"
 
 # ---------------------------------------------------------------- dinosaurs and dragons
 def _taper(pen, pts, w0, w1, col):
+    """A smooth limb that thins from width w0 to w1 along the points: one curved outline instead of a chain of round blobs."""
     n = len(pts) - 1
-    for i in range(n):
-        w = w0 + (w1 - w0) * i / max(n - 1, 1)
-        pen.line([pts[i], pts[i + 1]], w, col)
+    if n < 2:
+        for i in range(n):
+            pen.line([pts[i], pts[i + 1]], w0, col)
+        return
+    P_ = [pts[0]] + list(pts) + [pts[-1]]
+    sm, ws = [], []
+    for i in range(1, len(P_) - 2):
+        p0, p1, p2, p3 = P_[i - 1], P_[i], P_[i + 1], P_[i + 2]
+        for k in range(6):
+            u = k / 6.0
+            sm.append(tuple(0.5 * ((2 * p1[j]) + (-p0[j] + p2[j]) * u + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * u * u + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * u ** 3) for j in (0, 1)))
+            ws.append((w0 + (w1 - w0) * (i - 1 + u) / max(n - 1, 1)) * 0.5)
+    sm.append(tuple(pts[-1])); ws.append(w1 * 0.5)
+    L, R = [], []
+    for i, (x, y) in enumerate(sm):
+        a, b = sm[max(i - 1, 0)], sm[min(i + 1, len(sm) - 1)]
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        d_ = math.hypot(dx, dy) or 1.0
+        nx, ny = -dy / d_, dx / d_
+        L.append((x + nx * ws[i], y + ny * ws[i]))
+        R.append((x - nx * ws[i], y - ny * ws[i]))
+    pen.poly(L + R[::-1], col)
 
 
 def _veins(pen, segs, t, glow=(255, 130, 30)):
@@ -1748,6 +1768,119 @@ def _veins(pen, segs, t, glow=(255, 130, 30)):
         c = (int(glow[0] * f), int(glow[1] * f), int(glow[2] * f))
         pen.line(pts, 11, mix(c, (40, 10, 0), 0.5))
         pen.line(pts, 5, c)
+
+
+def _cr_closed(pts, n=6):
+    """Smooth closed outline through the points (Catmull-Rom)."""
+    out = []
+    m = len(pts)
+    for i in range(m):
+        p0, p1, p2, p3 = pts[(i - 1) % m], pts[i], pts[(i + 1) % m], pts[(i + 2) % m]
+        for k in range(n):
+            u = k / float(n)
+            out.append(tuple(0.5 * ((2 * p1[j]) + (-p0[j] + p2[j]) * u + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * u * u + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * u ** 3) for j in (0, 1)))
+    return out
+
+
+def _tooth(pen, x, y, L, w, back, up=False, enamel=(238, 232, 212), shade=(190, 174, 142)):
+    """One recurved tooth rooted in the gum at (x, y), pointing down (or up): a thick base, a curved crown and a darker back edge."""
+    d = -1.0 if up else 1.0
+    bl, br = (x - w * 0.5, y), (x + w * 0.5, y)
+    lm = (x - w * 0.42 - back * 0.25, y + d * L * 0.5)
+    rm = (x + w * 0.30 - back * 0.50, y + d * L * 0.55)
+    tp = (x - back, y + d * L)
+    pen.poly([bl, lm, tp, rm, br], enamel, rim=False)
+    pen.poly([(x + w * 0.1, y), br, rm, tp], shade, rim=False)
+
+
+def _lerp_y(pts, x):
+    """y of a polyline at x (the points run from high x to low x)."""
+    if x >= pts[0][0]:
+        return pts[0][1]
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        if x1 <= x <= x0:
+            return y0 + (y1 - y0) * (x0 - x) / max(x0 - x1, 1e-6)
+    return pts[-1][1]
+
+
+def _rex_head(pen, sp, st, col, dk, bone, open_, hb):
+    """A tyrannosaur head built the way the real skull works: a deep, arched skull with a heavy bony brow, a small deep-set eye and a nostril at the
+    tip of the snout; the upper teeth sit in a gum along the upper jaw (a few small ones in front, the big killing teeth beneath the eye socket, smaller ones
+    behind); the slimmer lower jaw hinges under the back of the skull and carries its own row of smaller teeth that pass inside the upper ones. The lip is
+    pulled up in a snarl, so the teeth show even when the mouth is shut."""
+    gum = (168, 78, 86)
+    deep = (60, 8, 16)
+    ang = 0.60 * open_ + 0.015
+    ca, sa = math.cos(ang), math.sin(ang)
+    hx, hy = 340.0, -498.0 + hb
+
+    def jaw(x, y):
+        dx, dy = x - hx, (y + hb) - hy
+        return (hx + dx * ca - dy * sa, hy + dx * sa + dy * ca)
+    lip = [(603, -549), (586, -543), (560, -535), (520, -524), (470, -515), (420, -507), (372, -502), (340, -500)]       # the upper lip / gum line, rising at the snout (the snarl)
+    jt = [(582, -516), (540, -513), (480, -510), (420, -508), (372, -506), (340, -503)]                                  # the top edge of the lower jaw
+    pen.ell(320, -528 + hb, 72, 80, col)                                                                                  # the back of the skull melts into the neck
+    # lower jaw: slim at the chin, deeper at the back where the jaw muscles and the hinge are
+    lj = [(300, -503), (345, -509), (440, -510), (540, -514), (582, -516), (590, -500), (574, -482), (520, -470), (450, -463), (390, -456), (338, -454), (298, -470)]
+    ljs = [jaw(x, y) for x, y in _cr_closed(lj, 4)]
+    if open_ > 0.04:                                                                                                      # the mouth lining
+        mo = [(340, -508 + hb)] + [(x, y + hb + 2) for x, y in lip[::-1][1:]][::-1][:0]
+        mo = [(342, -506 + hb), (420, -505 + hb), (500, -515 + hb), (572, -533 + hb)] + [jaw(x, y) for x, y in ((572, -514), (500, -511), (420, -508), (350, -507))]
+        pen.poly(mo, deep, rim=False)
+        pen.poly([(350, -506 + hb), (420, -505 + hb), (500, -515 + hb), (560, -531 + hb), (500, -503 + hb), (430, -498 + hb), (370, -498 + hb)], (150, 62, 72), rim=False)   # the palate, pink ridged roof
+        pen.poly([jaw(x, y) for x, y in ((370, -508), (440, -516), (520, -518), (560, -514), (520, -503), (440, -500), (380, -502))], (186, 82, 94), rim=False)               # the tongue lying in the jaw
+    pen.poly(ljs, mix(col, (222, 204, 168), 0.10))
+    pen.poly([jaw(x, y) for x, y in ((340, -472), (440, -470), (540, -488), (578, -500), (510, -480), (430, -472), (360, -462))], mix(col, (232, 216, 182), 0.36), rim=False)  # pale chin and throat
+    pen.line([jaw(342, -472), jaw(420, -480), jaw(500, -488)], 3, dark(col, 0.72))                                       # the line of the jaw bone
+    # the lower gum and teeth (the dentary: teeth only along its front two thirds, each smaller than the big upper ones)
+    gp = [jaw(582, -516), jaw(520, -512), jaw(450, -510), jaw(400, -508), jaw(400, -502), jaw(450, -504), jaw(520, -506), jaw(580, -508)]
+    pen.poly(gp, gum, rim=False)
+    for i in range(11):
+        tx = 570 - i * 15.5
+        L = (17 + 12 * math.sin(i * 0.8 + 0.5) ** 2) * (0.5 + 0.5 * min(1.0, open_ * 2.2))
+        a_ = jaw(tx, _lerp_y(jt, tx))
+        pen.poly([jaw(tx - 6, _lerp_y(jt, tx) + 1), jaw(tx + 6, _lerp_y(jt, tx) + 1), jaw(tx - 5 - 0.2 * L, _lerp_y(jt, tx) - L)], (226, 218, 196), rim=False)
+    # the skull
+    sk = [(262, -566), (284, -614), (340, -642), (408, -650), (462, -640), (506, -624), (552, -606), (592, -590), (606, -566), (604, -546), (586, -541), (560, -533), (520, -522), (470, -513), (420, -505), (372, -500), (338, -498), (292, -504), (258, -528)]
+    pen.poly([(x, y + hb) for x, y in _cr_closed(sk, 5)], col)
+    pen.poly([(x, y + hb) for x, y in _cr_closed([(300, -522), (360, -546), (440, -560), (520, -552), (586, -556), (604, -546), (586, -541), (520, -522), (440, -510), (360, -502), (320, -502)], 4)], mix(col, (224, 204, 166), 0.2), rim=False)   # the paler muzzle
+    pen.poly([(x, y + hb) for x, y in _cr_closed([(304, -600), (348, -626), (410, -634), (462, -624), (416, -616), (360, -610)], 4)], light(col, 0.12), rim=False)            # the sunlit roof of the skull
+    pen.ell(486, -584 + hb, 30, 17, dark(col, 0.78), rim=False)                                                           # the antorbital window, a hollow in front of the eye
+    pen.ell(540, -568 + hb, 16, 7, dark(col, 0.86), rim=False)
+    for k in range(5):                                                                                                    # snarl wrinkles above the lip
+        pen.line([(520 + k * 16, -552 + hb - k * 2), (534 + k * 16, -541 + hb - k * 2)], 3, dark(col, 0.68))
+    for bx_, by_, br in ((350, -620, 9), (448, -638, 7), (512, -612, 8), (548, -598, 6)):                                 # rough bony bumps on the skull
+        pen.dot(bx_, by_ + hb, br, dark(col, 0.8))
+    # the gum and the upper teeth: 4 small ones at the front (premaxilla), then the big ones under the eye socket, getting smaller behind
+    ug = [(x, y + hb) for x, y in lip] + [(x, y + hb + 7) for x, y in lip[::-1]]
+    pen.poly(ug, gum, rim=False)
+    sh = 0.72 + 0.28 * min(1.0, open_ * 1.8)
+    xs = [600, 590, 580, 570] + [548 - k * 18.5 for k in range(10)]
+    for i, tx in enumerate(xs):
+        ty = _lerp_y(lip, tx) + hb + 2
+        if i < 4:
+            L, w = 17 * sh, 9
+        else:
+            j = i - 4
+            L, w = (20 + 36 * math.exp(-((j - 2.2) / 3.0) ** 2)) * sh, 10 + 6 * math.exp(-((j - 2.5) / 3.0) ** 2)
+        _tooth(pen, tx, ty, L, w, 4 + 0.08 * L)
+    pen.line([(x, y + hb + 7) for x, y in lip], 3, (120, 52, 60))                                                         # the edge of the gum
+    if open_ > 0.35:                                                                                                      # strings of saliva
+        for fx_, fl in ((470, 0.8), (520, 0.65), (420, 0.9)):
+            top = (fx_, _lerp_y(lip, fx_) + hb + 12)
+            bot = jaw(fx_ - 8, _lerp_y(jt, fx_) - 8)
+            mid = ((top[0] + bot[0]) / 2 - 3, (top[1] + bot[1]) / 2 + 6)
+            pen.line([top, mid, bot], 2, (214, 226, 232))
+    # the nostril, and a small dark pit behind it
+    pen.ell(588, -572 + hb, 10, 6, dark(col, 0.26), rim=False)
+    # the eye: small, deep-set and amber, with a slit pupil, under a thick bony brow that slopes down toward the nose, so the look is a glare
+    pen.ell(436, -604 + hb, 25, 19, dark(col, 0.42), rim=False)
+    pen.ell(436, -604 + hb, 13, 11, (232, 176, 36))
+    pen.ell(437, -604 + hb, 3.5, 10, (14, 8, 6), rim=False)
+    pen.dot(431, -609 + hb, 2.4, (255, 250, 220))
+    pen.poly([(x, y + hb) for x, y in _cr_closed([(396, -640), (440, -626), (470, -604), (462, -594), (430, -606), (404, -618)], 3)], dark(col, 0.55), rim=False)          # the heavy brow lowering over the eye
+    pen.poly([(x, y + hb) for x, y in ((408, -628), (452, -626), (466, -602), (446, -610))], dark(col, 0.5), rim=False)
+    pen.line([(404, -586 + hb), (436, -582 + hb), (466, -592 + hb)], 3, dark(col, 0.6))                                   # the cheek crease under the eye
 
 
 def draw_theropod(pen, sp, ph, st):
@@ -1800,6 +1933,9 @@ def draw_theropod(pen, sp, ph, st):
     pen.line([(190, -480 + bob), (270, -545 + bob)], 150, col)
     o = 190 * open_ * 0.9
     hb = bob
+    if not sp["hybrid"]:
+        _rex_head(pen, sp, st, col, dk, bone, open_, hb)
+        return
     pen.poly([(x, y + hb) for x, y in [(270, -498 + o * 0.15), (440, -508 + o), (548, -514 + o * 1.05), (522, -470 + o * 1.1),
                                        (430, -452 + o * 0.95), (300, -452 + o * 0.5)]], dk)
     mouth(pen, 505, -515 + hb, 210, open_, sp)
@@ -1816,64 +1952,146 @@ def draw_theropod(pen, sp, ph, st):
         pen.ell(430, -520 + o * 0.55 + hb, 60, 14, (150, 40, 14), rim=False)
 
 
+def _calm_eye(pen, x, y, r, col):
+    """A soft, round, dark eye with a bright highlight and a gently drooping upper lid: the look of a calm plant eater."""
+    pen.ell(x, y, r * 1.45, r * 1.2, dark(col, 0.78), rim=False)                    # the fold of skin around it
+    pen.ell(x, y + 0.5, r, r * 0.92, (44, 30, 22))
+    pen.ell(x + 0.5, y + 0.8, r * 0.62, r * 0.6, (96, 62, 36), rim=False)
+    pen.dot(x + 0.5, y + 0.8, r * 0.36, (14, 10, 9))
+    pen.dot(x - r * 0.32, y - r * 0.3, max(1.6, r * 0.24), (255, 255, 255))
+    pen.poly([(x - r * 1.15, y - r * 0.2), (x - r * 0.5, y - r * 0.85), (x + r * 0.5, y - r * 0.9), (x + r * 1.15, y - r * 0.15), (x + r * 0.5, y - r * 0.45), (x - r * 0.5, y - r * 0.45)], dark(col, 0.82), rim=False)   # the lid
+    pen.line([(x - r * 1.2, y + r * 0.55), (x, y + r * 1.05), (x + r * 1.2, y + r * 0.5)], 2, dark(col, 0.68))
+
+
+def _pillar_leg(pen, hx, hy, ph, gy, w0, w1, col, amp=1.0, toes=4, lift=14.0, reach=42.0, bow=0.0):
+    """A heavy columnar leg (thick at the top, narrower at the ankle) ending in a broad round foot with blunt nails, swinging as it walks."""
+    sw = math.sin(ph) * reach * amp
+    up = max(0.0, math.cos(ph)) * lift * amp
+    fx, fy = hx + sw, gy - up
+    knee = (hx + sw * 0.35 + bow, hy + (fy - hy) * 0.5)
+    _taper(pen, [(hx, hy), knee, (fx, fy - 18)], w0, w1, col)
+    pen.ell(fx + 8, fy - 8, w1 * 0.72, 18, col)                                   # the broad padded foot
+    for k in range(toes):
+        nx = fx + 8 + (k - (toes - 1) / 2.0) * (w1 * 1.05 / max(toes - 1, 1))
+        pen.ell(nx + 10, fy - 2, 7, 5, (206, 196, 172), rim=False)
+
+
 def draw_sauropod(pen, sp, ph, st):
-    """A long-necked giant that eats leaves. Used as a herd in the background."""
+    """A big long-necked plant eater built like a Brachiosaurus / Camarasaurus: a deep barrel body that rises to the shoulders, four pillar legs on round
+    feet, a long neck that is thick at the base, a small head with a blunt snout and a high nostril arch, and a long tail that tapers to a whip."""
     col = sp["color"]
-    dk = dark(col, 0.62)
+    dk = dark(col, 0.66)
+    belly = mix(col, (232, 218, 182), 0.26)
     moving = st.get("moving", True)
     t = st.get("t", 0.0)
     amp = 1.0 if moving else 0.0
-    bob = (-abs(math.sin(ph)) * 8) if moving else math.sin(t * 1.4) * 4
-    limb(pen, 120, -300 + bob, ph + math.pi, 130, 130, 62, dk, 0.35 * amp + 0.02, 0.4)
-    limb(pen, -120, -300 + bob, ph, 130, 130, 62, dk, 0.35 * amp + 0.02, 0.4)
-    tp = [(-200 - i * 70, -330 + bob + 12 * i - 10 * math.sin(ph * 0.7) * i * 0.4) for i in range(7)]
-    _taper(pen, tp, 100, 16, col)
-    pen.ell(0, -340 + bob, 250, 130, col)
-    pen.ell(20, -310 + bob, 190, 70, mix(col, (230, 215, 180), 0.22), rim=False)
-    neck = [(170, -380 + bob), (250, -470 + bob), (310, -600 + bob), (360, -720 + bob + 8 * math.sin(t * 1.2)), (410, -770 + bob)]
-    _taper(pen, neck, 84, 40, col)
-    pen.ell(430, -776 + bob, 52, 30, col)
-    pen.dot(446, -786 + bob, 7, (240, 235, 220))
-    limb(pen, 120, -300 + bob, ph, 130, 130, 70, col, 0.35 * amp + 0.02, 0.4)
-    limb(pen, -120, -300 + bob, ph + math.pi, 130, 130, 70, col, 0.35 * amp + 0.02, 0.4)
+    bob = (-abs(math.sin(ph)) * 5) if moving else math.sin(t * 1.3) * 3
+    G = -26                                                                     # the ground line for the feet
+    # far legs
+    _pillar_leg(pen, 150, -330 + bob, ph, G, 92, 62, dk, amp, reach=34)
+    _pillar_leg(pen, -112, -330 + bob, ph + math.pi, G, 96, 64, dk, amp, reach=34)
+    # the long tail, thick at the hips and tapering to a thin whip
+    sway = math.sin(ph * 0.7) * 26 if moving else math.sin(t * 1.1) * 14
+    tp = [(-170, -380 + bob), (-300, -372 + bob), (-420, -340 + bob + sway * 0.2), (-540, -300 + bob + sway * 0.5), (-650, -262 + bob + sway * 0.8), (-760, -244 + bob + sway)]
+    _taper(pen, tp, 128, 8, col)
+    # the barrel body: high at the shoulders, a deep chest, a rounded belly
+    body = [(-190, -362), (-150, -442), (-60, -466), (50, -486), (150, -516), (222, -520), (268, -470), (270, -390), (236, -318), (150, -282), (30, -276), (-90, -290), (-170, -318)]
+    pen.poly([(x, y + bob) for x, y in _cr_closed(body, 5)], col)
+    pen.poly([(x, y + bob) for x, y in _cr_closed([(-150, -318), (-60, -296), (40, -290), (150, -296), (226, -330), (180, -352), (60, -350), (-70, -352)], 4)], belly, rim=False)
+    for k in range(6):                                                         # soft skin folds along the flank
+        pen.line([(-120 + k * 62, -420 + bob + 3 * k), (-104 + k * 62, -366 + bob + 3 * k)], 3, dark(col, 0.8))
+    # the neck: thick where it grows from the shoulders, curving up and forward
+    sway2 = math.sin(t * 1.2) * 6
+    nk = [(196, -470 + bob), (258, -560 + bob), (300, -676 + bob), (344, -770 + bob + sway2), (402, -836 + bob + sway2 * 1.4), (444, -858 + bob + sway2 * 1.5)]
+    _taper(pen, nk, 148, 42, col)
+    _taper(pen, [(x + 8, y + 10) for x, y in nk[1:-1]], 40, 14, mix(col, (232, 218, 182), 0.14))   # a slightly paler throat
+    hx_, hy_ = 452, -862 + bob + sway2 * 1.5
+    # the head: small, with a blunt, deep snout and the arch of the nostrils on top
+    hd = [(-34, -10), (-8, -26), (22, -34), (50, -28), (68, -10), (72, 6), (60, 18), (30, 24), (-8, 22), (-30, 10)]
+    pen.poly([(hx_ + x, hy_ + y) for x, y in _cr_closed(hd, 4)], col)
+    pen.ell(hx_ + 30, hy_ - 32, 20, 10, dk, rim=False)                         # the nasal arch
+    pen.ell(hx_ + 32, hy_ - 34, 5, 3, (24, 18, 16), rim=False)                 # the nostril
+    pen.line([(hx_ - 6, hy_ + 14), (hx_ + 34, hy_ + 16), (hx_ + 64, hy_ + 8)], 3, (66, 44, 40))      # a calm, gently curved mouth
+    _calm_eye(pen, hx_ + 2, hy_ - 8, 7, col)
+    # near legs
+    _pillar_leg(pen, 126, -330 + bob, ph + math.pi, G, 98, 66, col, amp, reach=34)
+    _pillar_leg(pen, -136, -330 + bob, ph, G, 102, 68, col, amp, reach=34)
 
 
 def draw_ceratops(pen, sp, ph, st):
-    """Triceratops: a heavy four-legged plant eater with a bony frill, two long brow horns, a nose horn and a beak."""
+    """Triceratops built like the real animal: a heavy barrel body, thick columnar legs, a short tapering tail, a huge head with a hooked beak, a short nose horn and
+    two long brow horns, and a great bony frill that grows from the back of the skull and sweeps up and back over the neck. Calm, with a soft round eye."""
     col = sp["color"]
-    dk = dark(col, 0.6)
-    bone = (226, 214, 184)
-    frill = mix(col, (190, 120, 90), 0.35)
+    dk = dark(col, 0.64)
+    bone = (230, 218, 190)
+    frill = mix(col, (176, 112, 84), 0.42)
+    belly = mix(col, (232, 218, 182), 0.26)
     moving = st.get("moving", True)
     t = st.get("t", 0.0)
     amp = 1.0 if moving else 0.0
     roar = st.get("roar", 0.0)
-    bob = (-abs(math.sin(ph)) * 6) if moving else math.sin(t * 1.4) * 3
-    limb(pen, 140, -190 + bob, ph + math.pi, 100, 100, 62, dk, 0.3 * amp + 0.02, 0.4)
-    limb(pen, -150, -190 + bob, ph, 100, 100, 64, dk, 0.3 * amp + 0.02, 0.4)
-    tp = [(-230 - i * 45, -250 + bob + 9 * i) for i in range(5)]
-    _taper(pen, tp, 70, 12, col)
-    pen.ell(-10, -260 + bob, 260, 120, col)
-    pen.ell(10, -215 + bob, 200, 56, mix(col, (230, 215, 180), 0.25), rim=False)
-    for i in range(7):                                                      # a row of small back ridges
-        x = -170 + i * 52
-        pen.poly([(x - 12, -362 + bob), (x + 12, -362 + bob), (x, -386 + bob)], dk, rim=False)
-    hb = bob + 3 * math.sin(t * 1.3) - 10 * roar
-    pen.poly([(200, -300 + hb), (290, -330 + hb), (330, -250 + hb), (240, -200 + hb)], col)     # thick neck
-    fr = [(280, -320), (262, -420), (290, -490), (340, -480), (372, -520), (404, -470), (418, -400), (390, -320)]
-    pen.poly([(x, y + hb) for x, y in fr], frill)                            # the great frill
-    for x, y in fr[1:-1]:
-        pen.dot(x + 3, y + hb + 2, 8, bone)                                  # bony knobs along its edge
-    pen.dot(340, -400 + hb, 30, mix(frill, bone, 0.4))
-    pen.poly([(x, y + hb) for x, y in [(300, -300), (380, -352), (500, -334), (560, -285), (545, -225), (470, -205), (340, -215)]], col)  # head
-    pen.poly([(x, y + hb) for x, y in [(525, -305), (592, -290), (600, -255), (555, -228), (520, -250)]], dark(bone, 0.9))                # beak
-    pen.poly([(x, y + hb) for x, y in [(340, -350), (385, -356), (500, -440 - 50 * roar), (480, -462 - 50 * roar)]], bone)               # brow horn far
-    pen.poly([(x, y + hb) for x, y in [(385, -350), (432, -346), (560, -420 - 50 * roar), (535, -446 - 50 * roar)]], bone)               # brow horn near
-    pen.poly([(x, y + hb) for x, y in [(505, -322), (550, -304), (588, -372), (566, -378)]], bone)                                       # nose horn
-    eye(pen, 440, -318 + hb, 11, sp, st)
-    pen.dot(575, -262 + hb, 5, dk)
-    limb(pen, 150, -190 + bob, ph, 100, 100, 70, col, 0.3 * amp + 0.02, 0.4)
-    limb(pen, -140, -190 + bob, ph + math.pi, 100, 100, 72, col, 0.3 * amp + 0.02, 0.4)
+    bob = (-abs(math.sin(ph)) * 4) if moving else math.sin(t * 1.4) * 2.5
+    hb = bob + 2.5 * math.sin(t * 1.3) - 6 * roar
+    G = -22
+    _pillar_leg(pen, 150, -200 + bob, ph + math.pi, G, 112, 80, dk, amp, reach=30, bow=-10)
+    _pillar_leg(pen, -146, -214 + bob, ph, G, 118, 84, dk, amp, reach=30)
+    _taper(pen, [(-220, -290 + bob), (-310, -270 + bob), (-400, -236 + bob + math.sin(ph * 0.9) * 8), (-470, -208 + bob)], 96, 10, col)
+    body = [(-250, -262), (-214, -346), (-110, -382), (10, -386), (120, -376), (210, -350), (262, -292), (252, -214), (186, -160), (60, -142), (-70, -150), (-190, -176)]
+    pen.poly([(x, y + bob) for x, y in _cr_closed(body, 5)], col)
+    pen.poly([(x, y + bob) for x, y in _cr_closed([(-190, -186), (-70, -158), (60, -150), (180, -166), (240, -222), (170, -226), (60, -214), (-80, -214)], 4)], belly, rim=False)
+    for k in range(8):                                                         # skin studs along the back and flanks
+        pen.dot(-190 + k * 54, -352 + bob - 6 * math.sin(k / 7.0 * 3.1) + (k % 2) * 8, 6, dark(col, 0.82), )
+    for k in range(5):
+        pen.line([(-120 + k * 66, -300 + bob), (-108 + k * 66, -246 + bob)], 3, dark(col, 0.8))
+    pen.ell(262, -300 + bob, 70, 70, col)                                       # the thick neck joins the shoulders
+    # the frill: a big plate on the back of the skull, leaning back over the neck, scalloped along its edge
+    fr = [(392, -346), (374, -420), (336, -492), (290, -532), (240, -520), (198, -470), (176, -400), (186, -332), (234, -296), (330, -300)]
+    pen.poly([(x, y + hb) for x, y in _cr_closed(fr, 4)], dark(frill, 0.62))
+    fi = [(380, -352), (362, -418), (330, -480), (292, -514), (250, -504), (216, -462), (200, -400), (208, -338), (244, -312), (330, -314)]
+    pen.poly([(x, y + hb) for x, y in _cr_closed(fi, 4)], frill, rim=False)
+    for k in range(7):                                                         # ridges fanning out from the skull
+        a_ = 0.15 + k * 0.30
+        pen.line([(350, -372 + hb), (350 - 190 * math.sin(a_) * 0.9, -372 + hb - 170 * math.cos(a_) * 0.62)], 3, dark(frill, 0.72))
+    pen.ell(272, -436 + hb, 20, 26, dark(frill, 0.8), rim=False)              # the windows in the frill
+    for kx, ky in ((392, -346), (376, -418), (338, -490), (292, -530), (242, -518), (200, -468), (178, -400), (188, -334)):   # the scalloped knobs of its rim
+        pen.dot(kx, ky + hb, 9, mix(bone, frill, 0.25))
+    # the head: long and deep, with a hooked beak
+    hd = [(322, -332), (366, -368), (430, -380), (500, -362), (552, -334), (592, -298), (606, -268), (592, -240), (560, -226), (506, -214), (440, -204), (372, -210), (322, -240), (304, -290)]
+    pen.poly([(x, y + hb) for x, y in _cr_closed(hd, 4)], col)
+    pen.poly([(x, y + hb) for x, y in _cr_closed([(340, -246), (420, -226), (500, -228), (560, -236), (592, -240), (560, -226), (506, -214), (440, -204), (372, -210)], 4)], belly, rim=False)
+    bk = [(548, -322), (590, -312), (622, -282), (620, -252), (592, -236), (560, -244), (542, -270)]
+    pen.poly([(x, y + hb) for x, y in _cr_closed(bk, 4)], mix(bone, (112, 88, 54), 0.38))   # the horny, hooked beak
+    pen.line([(552, -254 + hb), (584, -262 + hb), (604, -270 + hb)], 3, (60, 38, 30))
+    pen.line([(404, -246 + hb), (470, -244 + hb), (552, -254 + hb)], 3, (92, 56, 48))
+    pen.line([(404, -246 + hb), (386, -258 + hb)], 3, (92, 56, 48))                          # the corner of the mouth turns up: a calm face
+    for k in range(5):
+        pen.poly([(404 + k * 15, -245 + hb), (414 + k * 15, -245 + hb), (409 + k * 15, -234 + hb)], (226, 218, 196), rim=False)
+    def horn(base, tip, wid, bend):
+        (x0, y0), (x1, y1) = base, tip
+        mx_, my_ = (x0 + x1) / 2 + bend[0], (y0 + y1) / 2 + bend[1]
+        L, R = [], []
+        for i in range(11):
+            u = i / 10.0
+            px = (1 - u) ** 2 * x0 + 2 * (1 - u) * u * mx_ + u * u * x1
+            py = (1 - u) ** 2 * y0 + 2 * (1 - u) * u * my_ + u * u * y1
+            w = wid * (1 - u) ** 0.85 + 1.2
+            L.append((px - w * 0.35, py - w + hb)); R.append((px + w * 0.35, py + w + hb))
+        pen.poly(L + R[::-1], bone)
+        for i in (2, 4, 6, 8):
+            u = i / 10.0
+            px = (1 - u) ** 2 * x0 + 2 * (1 - u) * u * mx_ + u * u * x1
+            py = (1 - u) ** 2 * y0 + 2 * (1 - u) * u * my_ + u * u * y1
+            w = wid * (1 - u) ** 0.85
+            pen.line([(px - w * 0.3, py - w + hb), (px + w * 0.3, py + w + hb)], 2, dark(bone, 0.72))
+    horn((402, -368), (498, -470 - 30 * roar), 15, (-16, -24))                 # far brow horn
+    horn((446, -372), (580, -446 - 30 * roar), 18, (-10, -40))                 # near brow horn: long, forward and up
+    horn((546, -332), (574, -386), 12, (-6, -8))                               # the short nose horn
+    _calm_eye(pen, 444, -334 + hb, 10, col)                                     # a big soft eye below the horn
+    pen.ell(588, -296 + hb, 7, 5, dark(col, 0.3), rim=False)                    # nostril
+    for k in range(3):
+        pen.line([(350 + k * 24, -322 + hb), (360 + k * 24, -294 + hb)], 3, dark(col, 0.76))   # soft cheek folds
+    _pillar_leg(pen, 124, -200 + bob, ph, G, 116, 82, col, amp, reach=30, bow=-10)
+    _pillar_leg(pen, -170, -214 + bob, ph + math.pi, G, 122, 86, col, amp, reach=30)
 
 
 def draw_dragon(pen, sp, ph, st):
@@ -3043,8 +3261,8 @@ def _hr_world_on(world, rs):
 RENDER_BUDGET_S = float(os.environ.get("RENDER_BUDGET_MIN", "20")) * 60.0     # the most time all the scenes of one video may take
 RENDER_PLAN = {"total": None, "hr_wall": 0.0, "hr_vid": 0.0, "lo_wall": 0.0, "lo_vid": 0.0,
                "fast_wall": 0.0, "fast_vid": 0.0, "done": 0.0, "mark": None}
-HR_ONE_RATE, HR_ONE_MAX_S = 45.0, 200.0                                       # a single scene is drawn sharp only if dur x 45 s of work is under 300 s
-HR_TOTAL_MAX_VID = 14.0                                                          # at most this many seconds of one video are drawn sharp: on 4 Dec 7.7 s of sharp clips took 6.5 minutes before the scenes even began
+HR_ONE_RATE, HR_ONE_MAX_S = 45.0, 260.0                                       # a single scene is drawn sharp only if dur x 45 s of work is under 300 s
+HR_TOTAL_MAX_VID = 18.0                                                          # at most this many seconds of one video are drawn sharp: on 4 Dec 7.7 s of sharp clips took 6.5 minutes before the scenes even began
 HR_SLOWDOWN = 2.5                                                               # hi-res takes about this many times longer than normal
 FAST_SPEEDUP = 1.7                                                              # the emergency mode (every second frame drawn) is about this much quicker
 REF_HR_RATE = 32.0                                                              # work seconds per video second on the machine the numbers were made on
@@ -3100,7 +3318,7 @@ def _scene_mode(dur):
     cost_hr = (dur * hr + remaining * lo) * 1.1             # a safety margin: a heavy creature scene can take far longer than the average so far
     # one sharp scene may never be a gamble: on 3 Dec a 6 s scene took 380 s (63 s of work per video second) when 32 was expected
     measured = P["hr_vid"] > 1.5
-    rate1 = max(hr * 1.3, 40.0) if measured else 80.0         # no data yet: the first sharp scenes took 41 to 74 s of work per video second (74 on 4 Dec)
+    rate1 = max(hr * 1.3, 40.0) if measured else 55.0         # no data yet: sharp scenes took 22 to 49 s of work per video second on 5 and 6 Dec (74 on 4 Dec); the runs finished 4 to 7 minutes early with the old guess of 80
     one_ok = dur * rate1 <= HR_ONE_MAX_S
     if HR_SCALE > 1.0 and one_ok and P["hr_vid"] + dur <= HR_TOTAL_MAX_VID and spent + cost_hr <= RENDER_BUDGET_S and in_time(cost_hr):
         return "hr"

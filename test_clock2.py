@@ -13,12 +13,12 @@ def reset():
     P.update(total=55.0, hr_wall=0.0, hr_vid=0.0, lo_wall=0.0, lo_vid=0.0, fast_wall=0.0, fast_vid=0.0, done=0.0, mark=None)
 reset()
 check("a short first scene may be sharp", toon._scene_mode(2.0) == "hr")
-check("a 4.2 s first scene (310 s on 4 Dec) is no longer a gamble", toon._scene_mode(4.2) != "hr")
-check("a 4.5 s clip before any data is drawn normally", toon._scene_mode(4.5) == "lo")
+check("a 6 s first scene (about 330 s of work) is not a gamble", toon._scene_mode(6.0) != "hr")
+check("a 6.5 s clip before any data is drawn normally", toon._scene_mode(6.5) == "lo")
 reset(); P.update(hr_wall=100.0, hr_vid=2.5, done=2.5)
 check("sharp scenes are fine while the run has room", toon._scene_mode(2.0) == "hr")
-reset(); P.update(hr_wall=300.0, hr_vid=13.0, done=13.0)
-check("after 14 s of sharp video the rest is drawn normally", toon._scene_mode(2.0) == "lo")
+reset(); P.update(hr_wall=300.0, hr_vid=17.5, done=17.5)
+check("after 18 s of sharp video the rest is drawn normally", toon._scene_mode(2.0) == "lo")
 reset(); toon.RUN_END[0] = time.time() + 60
 check("with no time left the emergency mode is used", toon._scene_mode(3.0) == "fast")
 toon.RUN_END[0] = None
