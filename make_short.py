@@ -191,7 +191,7 @@ RUN_MARGIN_MIN = float(os.environ.get("RUN_MARGIN_MIN", "3"))      # kept free f
 FINAL_PASS_S = 10.0     # work seconds per video second for everything after the scenes up to the finished file (sound mix, opening hook, the
                         # 1440x2560 film pass), measured on a 2-core machine; a quick speed test replaces this guess with the real machine's number
 FINISH_S = 100.0        # the quality check and the upload
-BENCH_SHARE = 2.0       # the whole post-scene work takes this many times what the speed test (the film pass alone) takes
+BENCH_SHARE = 1.5       # the whole post-scene work takes this many times what the speed test (the film pass alone) takes
 CLOCK = {"total": 55.0, "per_s": None}
 
 
@@ -6187,6 +6187,7 @@ def build_folk_main(plan):
             w.env = story["pre_env"]
             w.kind = {"quake": "cave", "temple": "temple", "blight": "tree"}.get(story.get("story_type"), "cave")
             w.variant = sum(1 for x in shots[:j] if x["beat"] == beat)
+            w.habitat_rex = bool(re.search(r"\b(rex|tyrant|old king|king of)\b", " ".join(str(x.get('text', '')) for x in sentences).lower()))     # the old king only walks through when the story has one
             w.angle = {"temple": "low", "cave": "low", "blight": "low", "quake": "drift", "crack": "high", "duel": "wide", "newking": "low", "habitat": "drift"}.get(beat, "wide")
         if sh.get("repeat"):
             w.pull = 0.22
@@ -6832,8 +6833,8 @@ def build_main():
             loc = choose_scene_place(i, (sentences[sc["si"]].get("text", "") + " " + sentences[sc["si"]].get("image", "")), place_name, a, b, used_places)
         else:
             loc = place_name
-        if sc.get("ability") == "swim":
-            loc = "the deep ocean"
+        if sc.get("ability") == "swim" and re.search(r"ocean|\bsea\b|water|swim|dive|diving|reef|wave|river|lake|flood|rain", (sentences[sc["si"]].get("text", "") if sc.get("si") is not None and sc["si"] < len(sentences) else "").lower()):
+            loc = "the deep ocean"                  # only when the sentence is about water: a jelly over the clouds stays in the clouds
         used_places.append(loc)
         sc["place"] = loc
         w = toon.World(loc, i + 2)
@@ -6950,6 +6951,8 @@ def build_main():
                     shot_type = {"walk": "walkback", "walkback": "walk"}.get(shot_type, shot_type)
             elif needs_walk(stext):
                 shot_type = "walk" if shot_type != prev_shot else "walkback"
+            if shot_type == "face" and sc["dur"] > 6.5:               # an 11-second close-up of one face is too long: pull back to another angle
+                shot_type = "loom" if prev_shot != "loom" else "shoulder"
             if sc["dur"] < 3.6 and shot_type in ("feed", "turn"):
                 shot_type = "walk"
             if sc["dur"] < 2.4 and shot_type in ("pov", "loom", "shoulder", "chase", "footprints"):

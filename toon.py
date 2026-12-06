@@ -7,6 +7,7 @@ import math, zlib
 import os
 import random
 import subprocess
+from PIL import ImageOps
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance, ImageChops
 import numpy as np
 
@@ -2411,6 +2412,16 @@ def closeup(im, d, sp, t, dur, z0, z1, roar=0.6, shake=0.0, tt=0.0):
     k = min(1.0, t / max(dur, 0.01))
     k = k * k * (3 - 2 * k)
     z = z0 + (z1 - z0) * k
+    try:                                                         # a broad head (frog, turtle, croc) must still fit the frame: never zoom past its width
+        _g = sp.get("g") if isinstance(sp.get("g"), dict) else {}
+        _hd = _g.get("head") or {}
+        _sk = _hd.get("skull") or (60, 50)
+        _sn = _hd.get("snout")
+        _wide = (_sk[0] * 0.6 + (float(_sn[1]) if _sn else 60.0)) * 1.4 * sp.get("scale", 1.0) * KIND_SCALE.get(sp.get("kind"), 1.0) * 1.05
+        if _wide > 0:
+            z = max(0.9, min(z, 470.0 / _wide))
+    except Exception:
+        pass
     ox = shake * 0.5 * math.sin(tt * 90)
     oy = shake * 0.35 * math.cos(tt * 77)
     _nb = len(_BOXES)
@@ -11773,9 +11784,15 @@ def _sil_sprite(kind, t, speaking, ph):
     return im.resize((600, 900), Image.LANCZOS)
 
 
+HOSTS_N = [0]
+
+
 def hosts_scene(out, dur, world, sp, cwd=None):
+    """The two hosts by the fire. Each time it comes back the shot is different: mirrored, with a slower push-in, so it never looks like the same picture twice."""
     sky = _gradient((22, 28, 66), (120, 92, 138), 1400)
-    world.push, world.shake = 0.06, 0.0
+    vh = HOSTS_N[0]
+    HOSTS_N[0] += 1
+    world.push, world.shake = (0.06 if vh % 2 == 0 else 0.14), 0.0
 
     def paint(im, d, t, u, cam):
         im.paste(sky, (0, 0))
@@ -11807,7 +11824,9 @@ def hosts_scene(out, dur, world, sp, cwd=None):
             d.ellipse((xo - 380, y - 30, xo + 380, y + 30), fill=(150, 160, 200, 26))
         _BOXES.append((100, 900, 980, 1900))
         dim(im, 4)
-    write_video(out, dur, paint, world, cwd, cam_dir=0)
+        if vh % 2 == 1:
+            im.paste(ImageOps.mirror(im.copy()), (0, 0))
+    write_video(out, dur, paint, world, cwd, cam_dir=(0 if vh % 2 == 0 else -0.2))
     return {"hits": []}
 
 
@@ -12767,7 +12786,8 @@ def habitat_scene(out, dur, world, sp, cwd=None):
             draw_creature(d, trike_spec(), (x + 420) % 1300 - 80, GROUND + 14 + 9 * hi_, t * STEP * (0.2 + 0.03 * hi_) + hi_, 1, 0.55, {"t": t, "moving": True})
         x = (-260 + 1000 * u ** 0.9) if var == 0 else (1300 - 1050 * u ** 0.9)
         roar = 0.2 + 0.8 * _smooth((u - 0.4) / 0.1) * (1 - _smooth((u - 0.62) / 0.12))
-        draw_creature(d, rex, x, GROUND + 90, t * STEP * 0.3, 1 if var == 0 else -1, 1.0, {"t": t, "moving": True, "roar": roar})
+        if getattr(world, "habitat_rex", True):
+            draw_creature(d, rex, x, GROUND + 90, t * STEP * 0.3, 1 if var == 0 else -1, 1.0, {"t": t, "moving": True, "roar": roar})
         for i in range(7):
             _fern(d, 40 + i * 170 + 30 * math.sin(i * 7), GROUND + 190 + 18 * (i % 3), 1.2, (14, 26, 18), t, 40 + i)
         dim(im, 8)
@@ -13115,7 +13135,62 @@ def _beast_form(sp):
         return "quad"
 
 
+def _front_croc(d, cx, gy, s, sp, t, roar=0.0, lum=1.0, rim=(255, 236, 200)):
+    """A crocodile seen HEAD-ON, low and wide, crawling at the camera: a broad armoured body with splayed clawed forelegs, a flat wedge of a snout with nostril knobs,
+    two raised eye ridges on top of the skull, and a jaw that drops open on a pink throat lined with uneven teeth."""
+    col = tuple(int(c * (0.55 + 0.45 * lum)) for c in tuple(sp.get("color", (95, 122, 74)))[:3])
+    col = mix(col, (40, 52, 36), 0.25)
+    dk = dark(col, 0.55)
+    lt = mix(col, (225, 215, 170), 0.22)
+    eye = _pre_eye(sp)
+    sway = math.sin(t * 3.0) * 6 * s
+    bob = 5 * abs(math.sin(t * 3.0))
+    X = lambda x: cx + x * s + sway * 0.3
+    Y = lambda y: gy + (y - bob) * s
+    d.ellipse((X(-330), Y(-30), X(330), Y(38)), fill=(0, 0, 0, 90))
+    d.ellipse((X(-290), Y(-250), X(290), Y(-20)), fill=dk + (255,))                       # the broad body behind the head
+    for k in range(-5, 6):                                                                  # armoured plates across the back
+        d.polygon([(X(k * 46 - 20), Y(-200 + abs(k) * 7)), (X(k * 46), Y(-262 + abs(k) * 6)), (X(k * 46 + 20), Y(-200 + abs(k) * 7))], fill=mix(dk, lt, 0.2) + (255,))
+    for sg in (-1, 1):                                                                      # splayed forelegs with clawed feet
+        ph = math.sin(t * 3.0 + (0 if sg > 0 else math.pi))
+        fx, fy = sg * (250 + 12 * ph), -26 - 8 * max(0, ph)
+        d.polygon([(X(sg * 150), Y(-150)), (X(sg * 270), Y(-120)), (X(fx + sg * 40), Y(fy - 20)), (X(fx - sg * 20), Y(fy + 8)), (X(sg * 150), Y(-60))], fill=col + (255,))
+        for c_ in range(4):
+            cxx = fx + sg * (20 + 24 * c_ * 0.7) - sg * 30
+            d.polygon([(X(cxx - 9), Y(fy)), (X(cxx + 9), Y(fy)), (X(cxx + sg * 8), Y(fy + 34))], fill=(232, 224, 196, 255))
+    # the head: a wedge, broad at the skull, narrowing to the snout tip nearest the lens
+    op = 0.25 + 0.75 * roar
+    sk = [(-150, -172), (-110, -236), (0, -258), (110, -236), (150, -172), (126, -108), (84, -52), (0, -38), (-84, -52), (-126, -108)]
+    jaw = [(-118, -92 + 56 * op), (-80, -34 + 78 * op), (0, -20 + 90 * op), (80, -34 + 78 * op), (118, -92 + 56 * op), (84, -70 + 40 * op), (0, -62 + 38 * op), (-84, -70 + 40 * op)]
+    if roar > 0.05:
+        d.polygon([(X(x * 0.92), Y(y)) for x, y in [(-112, -100), (-76, -50), (0, -44), (76, -50), (112, -100), (80, -20 + 80 * op), (0, -8 + 86 * op), (-80, -20 + 80 * op)]], fill=(150, 52, 60, 255))
+        d.ellipse((X(-40), Y(-34 + 40 * op), X(40), Y(10 + 60 * op)), fill=(205, 110, 112, 255))
+        for k in range(8):                                                                  # lower teeth
+            tx = -96 + k * 27
+            d.polygon([(X(tx - 7), Y(-38 + 78 * op)), (X(tx + 7), Y(-38 + 78 * op)), (X(tx), Y(-70 + 70 * op))], fill=(236, 230, 205, 255))
+    d.polygon([(X(x), Y(y)) for x, y in jaw], fill=lt + (255,) if roar < 0.05 else dk + (255,))
+    d.polygon([(X(x), Y(y)) for x, y in sk], fill=col + (255,))
+    d.polygon([(X(x * 0.62), Y(y * 0.55 - 80)) for x, y in sk[:5]], fill=mix(col, lt, 0.18) + (255,))     # lit crown of the skull
+    if roar > 0.05:
+        for k in range(8):                                                                  # upper teeth hang over the open mouth
+            tx = -100 + k * 28
+            d.polygon([(X(tx - 8), Y(-100 + abs(tx) * 0.12)), (X(tx + 8), Y(-100 + abs(tx) * 0.12)), (X(tx + 1), Y(-62 + 34 * op * 0.3 + abs(tx) * 0.05))], fill=(240, 234, 210, 255))
+    for sg in (-1, 1):
+        d.ellipse((X(sg * 22 - 18), Y(-70), X(sg * 22 + 18), Y(-48)), fill=dk + (255,))     # nostril knobs on the snout tip
+        d.ellipse((X(sg * 22 - 7), Y(-64), X(sg * 22 + 7), Y(-54)), fill=(10, 8, 8, 255))
+        ex, ey = sg * 92, -216                                                              # raised eye ridges
+        d.ellipse((X(ex - 44), Y(ey - 30), X(ex + 44), Y(ey + 30)), fill=dk + (255,))
+        d.ellipse((X(ex - 32), Y(ey - 22), X(ex + 32), Y(ey + 22)), fill=mix(col, lt, 0.12) + (255,))
+        d.ellipse((X(ex - 26), Y(ey - 14), X(ex + 26), Y(ey + 14)), fill=eye + (255,))
+        d.ellipse((X(ex - 5), Y(ey - 14), X(ex + 5), Y(ey + 14)), fill=(8, 6, 6, 255))      # vertical slit pupil
+    for k in range(6):                                                                      # bumpy scales on the skull
+        d.ellipse((X(-80 + k * 32 - 7), Y(-184 + 5 * (k % 2) - 7), X(-80 + k * 32 + 7), Y(-184 + 5 * (k % 2) + 7)), fill=dark(col, 0.78) + (255,))
+
+
+
 def _front_beast(d, cx, gy, s, sp, t, roar=0.0, lum=1.0, rim=(255, 236, 200)):
+    if str(sp.get("name", "")) in ("crocodile", "alligator", "caiman", "gharial"):
+        return _front_croc(d, cx, gy, s, sp, t, roar, lum, rim)
     """Seen head-on. A body with no beast skeleton of its own (a smoke djinn, a hollow man, a swarm...) is drawn as ITSELF, the way every other scene draws it,
     instead of being turned into a generic horned beast: the story has one monster, and it must look the same in every shot."""
     if not isinstance(sp.get("g"), dict) and sp.get("kind") in KINDS and sp.get("kind") not in ("beast",):
