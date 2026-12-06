@@ -1,104 +1,305 @@
 {
- "series": "folklore",
- "key": "folk:crocodile:The Spore Weaver|beast|blight|charcoal|Late Cretaceous, 68 million years ago|",
- "episode": 50,
+ "series": "hybrid",
+ "key": "hummingbird+octopus@a planet with two suns",
+ "a": "hummingbird",
+ "b": "octopus",
+ "place": [
+  "a planet with two suns",
+  "an alien plain under two glowing suns",
+  "sci-fi ambience drone",
+  "warm light from two suns",
+  "warm"
+ ],
  "story": {
-  "legend_name": "The Spore Weaver",
-  "region": "Late Cretaceous, 68 million years ago",
-  "title": "What Walked Out of the Pale Tree?",
-  "narrator": {
-   "gender": "male",
-   "persona": "a calm, warm storyteller, like a nature documentary narrator who is quietly afraid"
-  },
-  "monster": {
-   "palette": "charcoal",
-   "eyes": "green",
-   "size": "huge",
-   "body": "beast",
-   "horn": null,
-   "cracks": false
-  },
+  "title": "What If a Hummingbird and an Octopus Hunted You?",
+  "creature_name": "Octofly",
+  "prey": "crimson-scaled dune hare",
+  "signature_move": "It beats its bird wings to burst from the sand, dropping eight boneless tentacles over the hare to drag it down into the dust.",
+  "hybrid_look": "Under a twilight sky, the creature glides forward with a soft bulbous body, octopus eyes, bird wings, a fan tail, and a back covered in hard osteoderm.",
   "sentences": [
    {
-    "text": "What walked out of the pale tree when the deep night fell across the ferns?",
-    "delivery": "awe",
+    "text": "It only follows someone who took something that was not theirs under two blazing suns.",
+    "image": "twin orange suns sinking below cracked rust-colored clay flats under a purple evening sky",
+    "action": "walk",
     "speaker": "narrator",
-    "voice": ""
+    "frame": false
    },
    {
-    "text": "A single starved tree stood in the dripping jungle, drinking thick black liquid from the dark soil.",
-    "delivery": "hushed",
+    "text": "Meet the Octofly, a fictional beast with a hummingbird head and an octopus's intelligent eyes.",
+    "image": "long purple shadows stretching across barren orange hills as the last daylight fades",
+    "action": "face",
     "speaker": "narrator",
-    "voice": ""
+    "frame": false
    },
    {
-    "text": "Twisting black veins crawled from the roots, making every passing herd twitch in unison.",
-    "delivery": "trembling",
+    "text": "You stole a glowing glass pebble, and now it stalks your heavy footsteps across the ridge.",
+    "image": "jagged obsidian cliffs cutting sharp black edges into the bruised twilight horizon",
+    "action": "footprints",
     "speaker": "narrator",
-    "voice": ""
+    "frame": false
    },
    {
-    "text": "The whole herd stopped!",
-    "delivery": "urgent",
+    "text": "We should have turned back before the air turned cold.",
+    "image": "deep blue shadows pooling inside a narrow wind-scoured canyon mouth",
+    "action": "turn",
+    "frame": true,
+    "speaker": "narrator"
+   },
+   {
+    "text": "It flows over the ground on eight rippling arms, closing the gap in absolute silence.",
+    "image": "steep banks of loose red shale sliding slowly down into a dry riverbed",
+    "action": "walkback",
+    "speaker": "narrator",
+    "frame": false
+   },
+   {
+    "text": "You hear a rapid hummingbird hum behind you as it hovers off the ground to strike.",
+    "image": "twisted ironwood stumps casting skeletal patterns across the dusty ground",
+    "action": "hunt",
+    "speaker": "narrator",
+    "frame": false
+   },
+   {
+    "text": "It beats its wings to lunge, but a sudden flash of its colour-changing skin hides it in the rocks.",
+    "image": "shimmering heat waves rising from flat grey salt pans under purple clouds",
+    "action": "feed",
+    "speaker": "narrator",
+    "frame": false
+   },
+   {
+    "text": "Wait, it lost you?!",
     "speaker": "host",
-    "voice": "host"
+    "image": "a dramatic view of a planet with two suns",
+    "action": "",
+    "frame": false
    },
    {
-    "text": "A strange hybrid sickness melted through their blood, turning peaceful grazers into weeping shadows.",
-    "delivery": "low",
+    "text": "Drop the stolen pebble, because it freezes helpless whenever you let go, and What should I combine next? Tell me in the comments.",
+    "image": "a tiny pile of grey gravel resting against a dark monolithic rock pillar",
+    "action": "turn",
     "speaker": "narrator",
-    "voice": ""
-   },
-   {
-    "text": "The bark split wide open with a wet tearing sound, and a long pale limb unfolded into the moonlight.",
-    "delivery": "sorrow",
-    "speaker": "narrator",
-    "voice": ""
-   },
-   {
-    "text": "It stepped forward as a breathtaking marvel of fused wood and wet muscle, dropping glowing green spores with every silent step.",
-    "delivery": "awe",
-    "speaker": "narrator",
-    "voice": ""
-   },
-   {
-    "text": "The old tyrant rex stepped forward to roar, but stopped dead as one quiet strike echoed through the dark.",
-    "delivery": "dread",
-    "speaker": "narrator",
-    "voice": ""
-   },
-   {
-    "text": "Now this silent forest bows to the new king, but what walked out of the pale tree?",
-    "delivery": "calm",
-    "speaker": "narrator",
-    "voice": ""
+    "frame": false
    }
   ],
-  "host_lines": [
-   {
-    "after": 3,
-    "text": "The whole herd stopped!"
-   }
+  "format": "The great escape"
+ },
+ "episode": 55,
+ "design": {
+  "hybrid": true,
+  "parents": [
+   "hummingbird",
+   "octopus"
   ],
-  "tracker": {
-   "main_dinosaur": "Tyrannosaurus rex",
-   "secondary_dinosaur": "Triceratops",
-   "monster": "The Spore Weaver",
-   "environment": "tropical forest",
-   "location": "deep jungle",
-   "conflict": "viral rot corrupts herd",
-   "monster_intro": "unfolding from split bark",
-   "reveal": "fused wood and muscle",
-   "ending": "question for viewers",
-   "camera": "tracking shot through trees"
+  "dominant": "octopus",
+  "secondary": "hummingbird",
+  "dom_weight": 0.62,
+  "torso": [
+   "round",
+   182.47879851211977,
+   144.9696881289871,
+   0.35
+  ],
+  "arch": 0.0,
+  "legs": [
+   "tentacle",
+   8,
+   112.42875062088059,
+   24.142338116022188
+  ],
+  "foot": "paw",
+  "gait": "hover",
+  "legs_from": "octopus",
+  "arms": null,
+  "head": {
+   "skull": [
+    37.503807463930286,
+    25.716896546695054
+   ],
+   "snout": [
+    "beak_needle",
+    156.25,
+    6,
+    3,
+    0.0
+   ],
+   "teeth": "fangs",
+   "ears": [
+    "none",
+    0
+   ],
+   "eyes": "slitbulge",
+   "brow": 0.0,
+   "extras": [],
+   "eyecol": [
+    240,
+    200,
+    60
+   ]
   },
-  "animal": "crocodile",
-  "pre_env": "jungle",
-  "story_type": "blight",
-  "format": "prehistoric",
-  "origin": "",
-  "time": "2:48",
-  "hero": "traveller",
-  "people": "alone"
- }
+  "neck": [
+   6.529542553635783,
+   0.195
+  ],
+  "neck_bow": 0.12,
+  "tail": "fan_short",
+  "tail_len": 1.1208799839269783,
+  "wings": [
+   "bird",
+   178.29461612958232
+  ],
+  "wingfly": true,
+  "shell": null,
+  "dorsal": [
+   "osteoderm"
+  ],
+  "skin": "smooth",
+  "skin2": "feathers",
+  "pal": [
+   [
+    84,
+    61,
+    63
+   ],
+   [
+    255,
+    110,
+    175
+   ],
+   [
+    75,
+    54,
+    56
+   ]
+  ],
+  "pat": "mottled",
+  "hover": 189.9164004997618,
+  "temper": "eerie",
+  "glow": true,
+  "ribs": false,
+  "cracks": true,
+  "strike": "stab",
+  "mutations": [
+   "glow"
+  ],
+  "sig": [
+   "snout",
+   "a beak needle snout"
+  ],
+  "sigscale": {
+   "snout": 1.3
+  },
+  "donors": {
+   "body": "octopus",
+   "legs": "octopus",
+   "head": "hummingbird",
+   "face": "octopus",
+   "mouth": "hummingbird",
+   "tail": "hummingbird",
+   "wings": "hummingbird",
+   "skin": "octopus",
+   "palette": [
+    "octopus",
+    "hummingbird"
+   ]
+  },
+  "flies": false,
+  "words": {},
+  "name": "hummingbird-octopus",
+  "fingerprint": {
+   "prof": "round",
+   "pitch": 1,
+   "L": 0,
+   "H": 2,
+   "legs": "tentacle",
+   "nlegs": 8,
+   "legh": 2,
+   "neck": 0,
+   "snout": "beak_needle",
+   "snoutl": 3,
+   "teeth": "fangs",
+   "ears": "none",
+   "eyes": "slitbulge",
+   "tail": "fan_short",
+   "wings": "bird",
+   "shell": "none",
+   "dorsal": "osteoderm",
+   "skin": "smooth",
+   "skin2": "feathers",
+   "pat": "mottled",
+   "hue": 11,
+   "light": 0,
+   "gait": "hover",
+   "hover": true,
+   "arms": "none",
+   "extras": ""
+  },
+  "fp_distance": 99.0,
+  "attempt": 0
+ },
+ "profile": {
+  "hybrid_name": "hummingbird-octopus",
+  "parent_a": "hummingbird",
+  "parent_b": "octopus",
+  "dominant_parent": "octopus",
+  "dominant": [
+   "octopus body structure"
+  ],
+  "secondary": [
+   "octopus eyes and face details",
+   "hummingbird tail",
+   "hummingbird wings"
+  ],
+  "proportions": "round torso, 182x144, horizontal posture, neck 6, legs tentacle x8",
+  "head": "a hummingbird-shaped head and the octopus's eyes",
+  "limbs": "tentacle x8",
+  "texture": "smooth body, feathers limbs and tail",
+  "colour": {
+   "main": [
+    84,
+    61,
+    63
+   ],
+   "accent": [
+    255,
+    110,
+    175
+   ],
+   "belly": [
+    75,
+    54,
+    56
+   ],
+   "pattern": "mottled"
+  },
+  "silhouette": "round-wings-fan_short-osteoderm",
+  "locomotion": "flows over the ground on eight rippling arms, hovers off the ground, beats its wings",
+  "gait": "hover",
+  "hovers": true,
+  "signature_ability": "stab",
+  "temperament": "eerie",
+  "signature_feature": "a beak needle snout",
+  "summary": [
+   "a soft bulb of a body (from the octopus)",
+   "a hummingbird-shaped head and the octopus's eyes",
+   "eight boneless tentacles (from the octopus)",
+   "bird wings (from the hummingbird)",
+   "a short fan tail (from the hummingbird)",
+   "a back with osteoderm",
+   "colour-changing skin mixed with feathers texture"
+  ]
+ },
+ "clips": [
+  {
+   "title": "Clip 1 - the reveal (plays when the hybrid first appears)",
+   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. A massive imaginary hybrid creature steps out and walks toward the camera in a planet with two suns: an alien plain under two glowing suns. Under a twilight sky, the creature glides forward with a soft bulbous body, octopus eyes, bird wings, a fan tail, and a back covered in hard osteoderm. It is menacing and dominant."
+  },
+  {
+   "title": "Clip 2 - the signature move on its prey (plays in the middle of the story)",
+   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. In an alien plain under two glowing suns, the same hybrid creature goes after crimson-scaled dune hare. It beats its bird wings to burst from the sand, dropping eight boneless tentacles over the hare to drag it down into the dust.. Fast, powerful movement, camera follows the action. Under a twilight sky, the creature glides forward with a soft bulbous body, octopus eyes, bird wings, a fan tail, and a back covered in hard osteoderm."
+  },
+  {
+   "title": "Clip 3 - the close-up (plays at the end)",
+   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. Extreme close-up of the same hybrid creature's face, glowing eyes, snarling and breathing heavily, wind and dust moving around it. Under a twilight sky, the creature glides forward with a soft bulbous body, octopus eyes, bird wings, a fan tail, and a back covered in hard osteoderm."
+  }
+ ]
 }
