@@ -3925,8 +3925,44 @@ def draw_companion(d, cx, gy, phase, facing=1, scale=1.0):
         d.line((cx + facing * 52 * s, gy, cx + facing * 70 * s, gy - 300 * s), fill=(40, 28, 20), width=max(4, int(8 * s)))
 
 
-def draw_human(d, cx, gy, phase, facing=1, scale=1.0, lamp="lantern", cast=True, role="auto"):
+def draw_runner(d, cx, gy, phase, facing=1, scale=1.0, look=0.0):
+    """A person running for their life, as a dark silhouette: a real stride (knees that bend, feet that land), the body leaning into it and dropping with each footfall,
+    arms pumping against the legs, dust kicked up by each landing, and the head turned back over the shoulder (look 0..1) at what is chasing them."""
+    s = 1.35 * scale
+    pen = Pen(d, cx, gy, s, facing, lambda c: (80, 100, 150))
+    col = (8, 10, 20)
+    shadow(d, cx, gy, 90 * s)
+    ph = phase * 1.0
+    bob = -abs(math.sin(ph)) * 12
+    lean = 62
+    land = (1.0 - abs(math.sin(ph))) ** 6
+    for q in range(3):                                            # dust thrown up behind the foot that lands
+        age = (ph / math.pi) % 1.0
+        r = (14 + 70 * age + q * 10) * s
+        a = int(90 * (1 - age) ** 1.6)
+        if a > 4:
+            x = pen.X(-70 - q * 46 - 90 * age)
+            d.ellipse((x - r, gy - r * 0.45 - 6 * q, x + r, gy + r * 0.2), fill=(210, 190, 160, a))
+    limb_ik(pen, -4, -170 + bob, ph + math.pi, 92, 92, 26, col, amp=1.0, lift=1.3, stride=190.0)
+    limb_ik(pen, 8, -170 + bob, ph, 92, 92, 28, col, amp=1.0, lift=1.3, stride=190.0)
+    pen.poly([(-38, -170 + bob), (40, -170 + bob), (30 + lean, -330 + bob), (-26 + lean, -330 + bob)], col)
+    sh_x, sh_y = lean + 4, -315 + bob
+    for sg, sp_ in ((1, 1.0), (-1, -1.0)):                         # elbows bent, the fists pumping against the legs
+        sw = math.sin(ph + (0 if sg > 0 else math.pi))
+        ex, ey = sh_x + 36 + 40 * sw, sh_y + 62
+        hx, hy = ex + 30 + 62 * sw, ey - 26 + 34 * abs(sw) * -1 + 40
+        pen.line([(sh_x, sh_y), (ex, ey), (hx, hy)], 17, col)
+    hx0 = lean + 24 - 36 * look                                    # the head swung back over the shoulder
+    pen.line([(lean - 4, -320 + bob), (hx0 + 4, -352 + bob)], 20, col)
+    pen.ell(hx0, -378 + bob, 36, 40, col)
+    if look > 0.15:
+        pen.poly([(hx0 - 30, -382 + bob), (hx0 - 54 * (0.5 + 0.5 * look), -370 + bob), (hx0 - 28, -360 + bob)], col, rim=False)     # the profile turned toward what is behind
+
+
+def draw_human(d, cx, gy, phase, facing=1, scale=1.0, lamp="lantern", cast=True, role="auto", run=False, look=0.0):
     """A flat silhouette of a person walking with a lantern. With cast=True, a companion walks just ahead."""
+    if run:
+        return draw_runner(d, cx, gy, phase, facing, scale, look)
     if cast and CAST["kind"] and lamp == "lantern":
         draw_companion(d, cx + facing * 170 * scale, gy, phase, facing, scale)
     s = 1.35 * scale
@@ -10632,6 +10668,21 @@ def _lit_draw_creature(img_draw, sp, cx, gy, phase, facing=1, scale=None, st=Non
         _hr_reg(body)
         _hr_reg(edge_)
     base.paste(body, (x0, y0), edge_)
+    try:                                                     # weight: every footfall of a big walker kicks up a puff of dust that rises and fades
+        if st.get("moving", True) and sp.get("kind") in ("quad", "beast", "theropod", "sauropod", "ceratops", "chimera", "stalker") and not sp.get("flying") \
+                and s * 1.0 >= 0.55 and not st.get("nobody") and st.get("t") is not None:
+            age = (phase / math.pi) % 1.0
+            for q in range(2):
+                r = (10 + 56 * age + 8 * q) * s
+                a = int(120 * (1 - age) ** 1.7 * min(1.0, s))
+                if a > 5:
+                    fx = cx - facing * (50 + 40 * q) * s
+                    pm = Image.new("L", (int(r * 3), int(r * 1.6)), 0)
+                    ImageDraw.Draw(pm).ellipse((int(r * 0.5), int(r * 0.4), int(r * 2.5), int(r * 1.4)), fill=a)
+                    pm = pm.filter(ImageFilter.GaussianBlur(max(2, r * 0.25)))
+                    base.paste(mix(_light_color(world), (120, 105, 85), 0.7) if world is not None else (150, 130, 105), (int(fx - r * 1.5), int(gy - r * 1.1 + 8 - 10 * q)), pm)
+    except Exception:
+        pass
     if st.get("xray"):
         _xray_overlay(base, solid, x0, y0, sp, cx, gy, s, facing, st["xray"])
 
@@ -19705,7 +19756,7 @@ def lookback_scene(out, dur, world, sp, cwd=None):
         if k == 0:                                                                # side tracking: the gap closes
             gap = 720 - 380 * _smooth(local)
             draw_creature(d, dict(sp, flying=bool(sp.get("flying"))), 700 - gap + jx, GROUND + 20 + jy, ph + 1.0, 1, 0.95, {"t": t, "moving": True, "roar": 0.35})
-            draw_human(d, 760 + jx, GROUND + 20 + jy, ph, 1, 1.0, lamp=None, cast=False)
+            draw_human(d, 760 + jx, GROUND + 20 + jy, ph, 1, 1.0, lamp=None, cast=False, run=True, look=0.2 + 0.8 * _smooth(local))
         elif k == 1:                                                              # over the shoulder: the runner's head and shoulder in front, the creature behind
             s = 0.20 + 0.85 * _smooth(local) ** 1.1
             cx_ = 560 + 30 * math.sin(t * 2.0)
@@ -19721,7 +19772,7 @@ def lookback_scene(out, dur, world, sp, cwd=None):
         else:                                                                     # low angle: the creature looms, the runner small
             kk = _smooth(local)
             draw_creature(d, sp, 380 + 40 * kk + jx, GROUND + 180 + jy, ph * 0.7, 1, 1.5 + 0.5 * kk, {"t": t, "moving": True, "roar": 0.4 + 0.6 * kk})
-            draw_human(d, 860 + 60 * kk + jx, GROUND + 150 + jy, ph, 1, 0.5, lamp=None, cast=False)
+            draw_human(d, 860 + 60 * kk + jx, GROUND + 150 + jy, ph, 1, 0.5, lamp=None, cast=False, run=True, look=1.0)
 
     def paint(im, d, t, u, cam):
         k = 0 if u < cuts[1] else (1 if u < cuts[2] else 2)
