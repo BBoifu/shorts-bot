@@ -4589,7 +4589,38 @@ SCENE_INFO = {
 }
 
 
+POV_KINDS = ("preypov", "monsterpov", "shadow", "sidepov")
+POV_WORDS = (("shadow", r"shadow|looms?|looming|overhead|above (you|them|it)|darken|towers? over|passes? over|blots?"),
+             ("preypov", r"flee|flees|fled|fleeing|\brun|\bran\b|escape|chas|behind (you|them|it)|panic|gaining|dart|hides?|trembl|freez|frozen|hear"),
+             ("sidepov", r"\bherd|grazer|sauropod|triceratops|stampede|scatter|bystander|watch(ed|es)? (it|the)|witness"),
+             ("monsterpov", r"hunt|stalk|track|scent|smell|watch|eyes|lock|gaze|\bsees?\b|spot|target|prey|closing|closer|approach|toward|crept|creep"))
+
+
+def pick_pov(text, j, used, prehist=False):
+    """Which point-of-view shot a sentence calls for (the prey's eyes, the monster's eyes, the shadow on the ground, a bystander's eyes), else the next in rotation."""
+    x = (text or "").lower()
+    for name, rx in POV_WORDS:
+        if name == "sidepov" and not prehist:
+            continue
+        if re.search(rx, x) and used.count(name) < 2:
+            return name
+    rot = [k for k in (("monsterpov", "shadow", "preypov", "sidepov") if prehist else ("monsterpov", "shadow", "preypov")) if used.count(k) < 2]
+    return rot[j % len(rot)] if rot else None
+
+
+def run_pov(kind, out, dur, w, sp, prey, prehist=False):
+    import toon
+    if kind == "preypov":
+        return toon.preypov_scene(out, dur, w, sp, prey=prey, cwd=WORK)
+    if kind == "monsterpov":
+        return toon.monsterpov_scene(out, dur, w, sp, prey=prey, cwd=WORK)
+    if kind == "shadow":
+        return toon.shadow_scene(out, dur, w, sp, prey=prey, cwd=WORK)
+    return toon.sidepov_scene(out, dur, w, sp, cwd=WORK)
+
+
 MATCH_ROWS = []
+POV_USED = []
 OBJ_WORDS = r"pebble|stone|gem|jewel|crystal|orb|egg|coin|amulet|relic|feather|shard|pearl|key|lantern|idol|ring|tooth|fang"
 PREY_WORDS = r"jelly|jellies|jellyfish|rabbit|hare|deer|fish|bird|lizard|frog|mouse|insect|beetle|sheep|goat"
 PLACE_WORDS = {"tree": r"\btrees?\b|forest|jungle", "cave": r"\bcave\b", "river": r"\briver\b|\bstream\b", "ocean": r"\bocean\b|\bsea\b|underwater", "door": r"\bdoor\b", "lamp": r"\blamp\b",
@@ -6204,6 +6235,7 @@ def build_folk_main(plan):
     fly_used, fly_prev = 0, -9
     toon.XF["last"] = None
     MATCH_ROWS.clear()
+    POV_USED.clear()
     river_seg = {}                      # river episode: which part of its phase each shot shows (shots of one phase share it in order)
     j0 = 0
     while j0 < len(shots):
@@ -6287,10 +6319,16 @@ def build_folk_main(plan):
                 and not os.environ.get("NIGHTREEL_SAFE") and cur.get("kind") not in ("swim", "float")
                 and (re.search(r"forest|jungle|trees?|woods|canopy|approach|closer|toward|stalk|hunt|run|race|herd|plain|valley|land", _ftx) or j % 3 == 1)
                 and fly_prev != j - 1) or ((_empty_fly or _rep_fly) and not sh["insert"] and i != 0 and not last and dur >= 3.0 and fly_used < 3 and not os.environ.get("NIGHTREEL_SAFE")):
-            _fly_kind = "drone" if fly_used == 0 else "pov"
+            _pk = pick_pov(sentences[i].get("text", ""), j, POV_USED, fmt == "prehistoric")
+            if _empty_fly or _pk is None:
+                _fly_kind = "drone" if fly_used == 0 else "pov"
+                sh["beat"] = beat = "drone" if _fly_kind == "drone" else "povrun"
+            else:
+                _fly_kind = _pk
+                POV_USED.append(_pk)
+                sh["beat"] = beat = _pk
             fly_used += 1
             fly_prev = j
-            sh["beat"] = beat = "drone" if _fly_kind == "drone" else "povrun"
         _ai_done = False                                           # AI-painted scene with cinematic motion (falls back to the drawn scene on any problem)
         if (not sh["insert"] and beat not in RIVER_BEATS and beat not in ("attack", "jump", "aftermath", "drone", "povrun")
                 and i != 0 and not last):
@@ -6304,6 +6342,10 @@ def build_folk_main(plan):
                 log(f"AI scene skipped ({e})")
                 _ai_done = False
         if _ai_done:
+            hits[j] = []
+        elif _fly_kind in POV_KINDS:
+            _pspec = (toon.trike_spec(), 0.4) if fmt == "prehistoric" else toon.prey_spec(sentences[i].get("text", "") + " " + str(story.get("prey", "")))
+            run_pov(_fly_kind, out, dur, w, cur, _pspec, fmt == "prehistoric")
             hits[j] = []
         elif _fly_kind:
             toon.fly_scene(out, dur, w, cur, cwd=WORK, mode=_fly_kind, target=(False if _empty_fly else _fly_tgt),
@@ -6859,6 +6901,7 @@ def build_main():
     fly_n = 0
     toon.XF["last"] = None
     MATCH_ROWS.clear()
+    POV_USED.clear()
     relic_at, relic_info = None, None                 # the first spoken sentence that says an object was taken or held (never the hunt shot or a host line)
     if not os.environ.get("NIGHTREEL_SAFE"):
         for i_, sc_ in enumerate(scenes):
@@ -7051,11 +7094,18 @@ def build_main():
                     WALK_LOG.append(("walk capped", i))
                 else:
                     walk_n += 1
-            if (sc["dur"] >= 3.0 and fly_n < 3 and not os.environ.get("NIGHTREEL_SAFE") and shot_type not in ("feed", "turn", "vista", "footprints")
-                    and (re.search(r"forest|jungle|trees?|woods|canopy|approach|closer|toward|stalk|hunt|run|race", stext.lower()) or k % 3 == 2) and prev_shot not in ("drone", "povrun")):
-                shot_type = "drone" if fly_n == 0 else "povrun"
+            if (sc["dur"] >= 2.8 and fly_n < 3 and not os.environ.get("NIGHTREEL_SAFE") and shot_type not in ("feed", "turn", "vista", "footprints")
+                    and prev_shot not in POV_KINDS and (re.search(r"hunt|stalk|track|scent|smell|watch|eyes|flee|run|chas|behind|shadow|loom|hear|closer|approach|toward|prey|panic|hide|trembl", stext.lower()) or k % 3 == 2)):
+                _pk = pick_pov(stext, k, POV_USED, False)
+                if _pk:
+                    shot_type = _pk
+                    POV_USED.append(_pk)
             prev_shot = shot_type
-            if shot_type == "drone":
+            if shot_type in POV_KINDS:
+                run_pov(shot_type, out, sc["dur"], w, sh, toon.prey_spec(stext + " " + str(story.get("prey", ""))))
+                sc["steps"] = []
+                fly_n += 1
+            elif shot_type == "drone":
                 toon.fly_scene(out, sc["dur"], w, sh, cwd=WORK, mode="drone", seed=i + 11)
                 sc["steps"] = []
                 fly_n += 1

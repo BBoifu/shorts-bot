@@ -3368,7 +3368,7 @@ def _use_hr(dur):
 
 
 XF = {"last": None}                                       # the last frame of the scene drawn just before: the next scene dissolves out of it for a moment (smooth angle changes)
-XF_LEN = 0.30
+XF_LEN = 0.20
 
 
 def _xf(im, i, n, fps=None):
@@ -3378,7 +3378,8 @@ def _xf(im, i, n, fps=None):
     try:
         if last is not None and i < nb:
             lf = last if last.size == im.size else last.resize(im.size)
-            im = Image.blend(lf, im, _smooth((i + 1) / (nb + 1)))
+            lf = Image.blend(lf.filter(ImageFilter.GaussianBlur(18)), Image.new("RGB", im.size, (0, 0, 0)), 0.55)       # only a soft, dark, blurred echo of the old picture: nothing of it can show through a creature
+            im = Image.blend(lf, im, _smooth((i + 1) / (nb + 1)) ** 0.7)
         if i == n - 1:
             XF["last"] = im.copy()
     except Exception:
@@ -19735,6 +19736,214 @@ def lookback_scene(out, dur, world, sp, cwd=None):
             return im
         return im
     write_video(out, dur, paint, world, cwd, cam_dir=1.0)
+    return {"hits": []}
+
+
+# ---------------------------------------------------------------- real points of view: through the eyes of the prey, the hunter, a bystander, and the shadow
+# Same place, light and colours as the rest of the story (they all start from the world's own frame); only WHO is looking changes.
+def _zoom_world(im, k, cx, y0, dx=0.0, dy=0.0):
+    """Crop the world frame to a window k times tighter, anchored at (cx, y0 = top), and blow it back up to full size."""
+    w_, h_ = W / k, H / k
+    x0 = max(0.0, min(W - w_, cx - w_ / 2 + dx))
+    y1 = max(0.0, min(H - h_, y0 + dy))
+    return im.crop((int(x0), int(y1), int(x0 + w_), int(y1 + h_))).resize((W, H), Image.BILINEAR)
+
+
+_POV_VIG = {}
+
+
+def _pov_tint(strength, col):
+    """A coloured edge (red for a pounding heart, black for tunnel vision), cached by strength."""
+    key = (round(strength, 1), tuple(col))
+    if key not in _POV_VIG:
+        m = _fly_vignette(max(0.05, min(1.0, strength)))
+        _POV_VIG[key] = (Image.new("RGB", (W, H), col), m)
+    return _POV_VIG[key]
+
+
+def _blades(d, t, n, base_col, ph=0.0, speed=0.9, reach=1.0):
+    """Grass that streams past the lens: every blade grows out of the centre and sweeps outward, bigger and faster as it nears the camera."""
+    for i in range(n):
+        a = (math.sin(i * 12.9898) * 43758.5453) % 1.0 * 2 - 1                      # a fixed side for each blade
+        z = ((t * speed + i / n + ph) % 1.0)
+        e = z ** 1.6
+        x = 540 + a * (120 + 700 * e) * reach
+        y = 1250 + 620 * e
+        hgt = 30 + 420 * e
+        wid = 10 + 60 * e
+        lean = a * 90 * e + 18 * math.sin(t * 5 + i)
+        c = mix(base_col, (0, 0, 0), 0.25 + 0.5 * (1 - e))
+        d.polygon([(x - wid, y), (x + wid, y), (x + lean, y - hgt)], fill=c + (255,))
+
+
+def preypov_scene(out, dur, world, sp, prey=None, cwd=None):
+    """Through the eyes of the prey: low in the grass, running, glancing back over its shoulder at the monster that is gaining. The heart pounds (the red edge beats faster),
+    the picture bobs with every stride, blades of grass whip past the lens, and the pursuer grows behind."""
+    st = world.st
+    near = _fly_col(st["near"], (30, 40, 40))
+    grass = mix(near, (84, 124, 56), 0.55)
+    world.push, world.shake = 0.0, 0.0
+
+    def paint(im, d, t, u, cam):
+        k = _smooth(u)
+        base = im.copy()
+        bob = 22 * abs(math.sin(t * 9.0))
+        z = _zoom_world(base, 1.8, 540 + 40 * math.sin(t * 1.5), GROUND - 1040, dy=bob * 0.4)
+        im.paste(z, (0, 0))
+        d = ImageDraw.Draw(im, "RGBA")
+        gy = (GROUND - (GROUND - 1040)) * 1.8 + 30 + 10 * k
+        sc_ = 0.30 + 1.25 * k ** 1.2
+        if isinstance(sp.get("g"), dict):
+            _front_beast(d, 540 + 70 * math.sin(t * 1.2), gy + 420 * k ** 1.4, sc_ * 1.2, sp, t, 0.15 + 0.7 * k, 0.35 + 0.65 * k)
+        else:
+            draw_creature(d, dict(sp, veil=max(0.0, 0.5 - 0.5 * k)), 540 + 70 * math.sin(t * 1.2), gy + 300 * k ** 1.4, t * STEP * 1.2, -1, sc_ * 1.35, {"t": t, "moving": True, "roar": 0.2 + 0.7 * k})
+        d = ImageDraw.Draw(im, "RGBA")
+        _blades(d, t, 110, grass, speed=0.5 + 0.7 * k)
+        beat = 0.5 + 0.5 * math.sin(t * (7.0 + 9.0 * k))                              # the heart beats faster as it nears
+        col_im, mask = _pov_tint(0.75 + 0.25 * beat * (0.4 + k), (170, 8, 12))
+        im.paste(col_im, (0, 0), mask)
+        _BOXES.append((120, 700, 960, 1500))
+        return ImageChops.offset(im, int(10 * math.sin(t * 4.5)), int(-bob * 0.6))
+    write_video(out, dur, paint, world, cwd, cam_dir=0)
+    return {"hits": []}
+
+
+def monsterpov_scene(out, dur, world, sp, prey=None, cwd=None):
+    """Through the monster's eyes: a hunter's vision. Colour drains out, the prey glows like body heat against the dark land, the edges close into a tunnel,
+    every stride lurches the camera, and the teeth at the bottom of the frame show as it closes in."""
+    pr_sp, pr_s = prey or ({"name": "hare", "kind": "quad", "color": (200, 170, 130), "traits": {"bigears", "low"}, "scale": 1.0, "hybrid": False}, 0.55)
+    world.push, world.shake = 0.0, 0.0
+
+    def paint(im, d, t, u, cam):
+        k = _smooth(u)
+        base = im.copy()
+        lurch = 26 * max(0.0, math.sin(t * 5.2)) ** 2
+        z = _zoom_world(base, 1.35, 540, GROUND - 1300, dy=lurch * 0.5)
+        z = ImageEnhance.Color(z).enhance(0.18)
+        z = Image.blend(z, Image.new("RGB", (W, H), (40, 8, 8)), 0.40)
+        im.paste(z, (0, 0))
+        gy = (GROUND - (GROUND - 1300)) * 1.35 + 30
+        px = 540 + (60 * math.sin(t * 3.1)) * (1 - k * 0.6)
+        layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        ld = ImageDraw.Draw(layer, "RGBA")
+        draw_creature(ld, pr_sp, px, gy + 160 * k, t * STEP * 1.8, 1, pr_s * (0.45 + 1.55 * k ** 1.3), {"t": t, "moving": True, "headup": 0.0})
+        a = layer.getchannel("A")
+        halo = a.filter(ImageFilter.GaussianBlur(26)).point(lambda v: min(255, int(v * 1.9)))
+        im.paste(Image.new("RGB", (W, H), (255, 130, 40)), (0, 0), halo.point(lambda v: int(v * 0.8)))
+        hot = Image.new("RGBA", (W, H), (255, 214, 120, 0))
+        hot.putalpha(a.point(lambda v: int(v * 0.95)))
+        im.paste(hot, (0, 0), hot)
+        d = ImageDraw.Draw(im, "RGBA")
+        for i in range(3):                                                           # a locking ring that tightens on the prey
+            rr = (330 - 190 * k) + i * 26 + 6 * math.sin(t * 6 + i)
+            d.ellipse((px - rr, gy - 160 - rr * 0.8, px + rr, gy - 160 + rr * 0.8), outline=(255, 90, 60, int(70 + 60 * k)), width=3)
+        jaw = max(0.0, (u - 0.62) / 0.38)                                            # its own jaws rise into the bottom of the frame
+        if jaw > 0:
+            dark = (10, 6, 8, 255)
+            d.ellipse((-200, 1760 - 160 * jaw, W + 200, 2200), fill=dark)
+            for q in range(9):
+                tx = 120 + q * 105
+                th = (70 + 55 * ((q * 5) % 3)) * jaw
+                d.polygon([(tx - 26, 1790 - 160 * jaw), (tx + 26, 1790 - 160 * jaw), (tx, 1790 - 160 * jaw - th)], fill=(232, 224, 200, 255))
+        col_im, mask = _pov_tint(0.55 + 0.45 * k, (0, 0, 0))
+        im.paste(col_im, (0, 0), mask)
+        _BOXES.append((120, 700, 960, 1500))
+        return ImageChops.offset(im, int(6 * math.sin(t * 2.6)), int(lurch))
+    write_video(out, dur, paint, world, cwd, cam_dir=0)
+    return {"hits": []}
+
+
+def shadow_scene(out, dur, world, sp, prey=None, cwd=None):
+    """The ground, close up. Something small stands in the dust, uneasy. A shadow much bigger than it slides in over the earth, the light dims, and the shadow covers it.
+    The monster itself is never shown: only its shape on the ground."""
+    st = world.st
+    gnd = _fly_col(st["ground"], (60, 50, 40))
+    sky1 = _fly_col(st["sky"][1], (200, 160, 120))
+    pr_sp, pr_s = prey or ({"name": "hare", "kind": "quad", "color": (200, 170, 130), "traits": {"bigears", "low"}, "scale": 1.0, "hybrid": False}, 0.55)
+    world.push, world.shake = 0.0, 0.0
+    lay, anc, s_ = _sprite(sp, 0.9, 0.5, facing=1, moving=True, roar=0.3, flying=bool(sp.get("flying")))
+    sil = lay.getchannel("A")
+    bb = sil.getbbox() or (0, 0, lay.width, lay.height)
+    sil = sil.crop(bb)
+    rnd = random.Random(5)
+    stones = [(rnd.uniform(0, W), rnd.uniform(H * 0.45, H), rnd.uniform(8, 34)) for _ in range(70)]
+    cracks = [[(rnd.uniform(0, W), rnd.uniform(H * 0.4, H))] for _ in range(14)]
+    for c_ in cracks:
+        for _ in range(4):
+            c_.append((c_[-1][0] + rnd.uniform(-140, 140), c_[-1][1] + rnd.uniform(20, 120)))
+
+    def paint(im, d, t, u, cam):
+        k = _smooth(u)
+        light = 1.0
+        g = Image.new("RGB", (W, H))
+        gd = ImageDraw.Draw(g, "RGBA")
+        gd.rectangle((0, 0, W, H), fill=mix(gnd, sky1, 0.22) + (255,))
+        for (x, y, r) in stones:
+            gd.ellipse((x - r, y - r * 0.6, x + r, y + r * 0.6), fill=mix(gnd, (0, 0, 0), 0.25) + (255,))
+            gd.ellipse((x - r * 0.8, y - r * 0.62, x + r * 0.6, y + r * 0.2), fill=mix(gnd, (255, 240, 210), 0.15) + (255,))
+        for c_ in cracks:
+            gd.line(c_, fill=(0, 0, 0, 120), width=4)
+        for i in range(22):                                                          # dry grass stalks
+            x = (i * 53 + 20) % W
+            gd.line((x, H, x + 24 * math.sin(t * 1.4 + i), H - 190 - (i % 5) * 36), fill=mix(gnd, (120, 120, 60), 0.4) + (230,), width=7)
+        im.paste(g, (0, 0))
+        d = ImageDraw.Draw(im, "RGBA")
+        tw = 4 * math.sin(t * 13) * (0.3 + k)                                       # it trembles more as the shadow nears
+        draw_creature(d, pr_sp, 560 + tw, 1180, t * STEP * 0.3, 1, pr_s * 1.3, {"t": t, "moving": False, "headup": 0.6 + 0.4 * k})
+        sw = int(2300 + 300 * k)                                                     # the shadow: the creature's own outline, vast, blurred, crossing the ground
+        sh_ = max(2, int(sw * sil.height / max(sil.width, 1) * 0.55))
+        shp = sil.resize((sw, sh_), Image.BILINEAR).filter(ImageFilter.GaussianBlur(16))
+        cx = -sw * 0.55 + (W + sw * 1.05) * (0.12 + 0.88 * k) * 0.72
+        shx, shy = int(cx - sw / 2 + 560 - 540), int(1150 - sh_ * 0.6)
+        mask = Image.new("L", (W, H), 0)
+        mask.paste(shp.point(lambda v: int(min(255, v * 1.0))), (shx, shy))
+        im.paste(Image.new("RGB", (W, H), (4, 2, 6)), (0, 0), mask)
+        dim(im, int(60 * k))
+        d = ImageDraw.Draw(im, "RGBA")
+        for i in range(16):                                                          # dust shaken loose
+            x = (i * 97 + t * 30) % W
+            y = (t * (60 + i * 6) + i * 131) % H
+            d.ellipse((x - 3, y - 3, x + 3, y + 3), fill=(230, 210, 170, 90))
+        _BOXES.append((120, 800, 960, 1400))
+    write_video(out, dur, paint, world, cwd, cam_dir=0)
+    return {"hits": []}
+
+
+def sidepov_scene(out, dur, world, sp, cwd=None):
+    """Through the eyes of a bystander: a horned plant-eater with its head down in the grass. Its own horns frame the view. It lifts its head at a sound, the camera
+    swings up and follows the monster crossing the land behind the herd, and small flying reptiles burst out of the trees."""
+    world.push, world.shake = 0.0, 0.0
+    horn = (206, 196, 168)
+
+    def paint(im, d, t, u, cam):
+        base = im.copy()
+        up = _smooth((u - 0.18) / 0.22)                                              # the head comes up
+        pan = _smooth((u - 0.35) / 0.55)                                             # then follows the monster
+        z = _zoom_world(base, 1.45, 540 + 300 - 520 * pan, GROUND - 1330 - 120 * (1 - up), dy=6 * math.sin(t * 2.2))
+        im.paste(z, (0, 0))
+        d = ImageDraw.Draw(im, "RGBA")
+        mx = 1250 - 1500 * pan                                                       # the monster crosses, behind the herd
+        gy = (GROUND - (GROUND - 1330)) * 1.45 + 60
+        draw_creature(d, dict(sp, veil=0.0), mx, gy + 20, t * STEP * 0.6, -1, 1.3, {"t": t, "moving": True, "roar": 0.4 * pan})
+        if u > 0.4:
+            for q in range(6):
+                bx = (q * 197 + 900 * (u - 0.4) * (1 if q % 2 else -1)) % W
+                _ptero(d, bx, 420 - 260 * min(1.0, (u - 0.4) * 2) + 40 * math.sin(t * 5 + q), 0.45, t * 3, (30, 34, 30), ph=q)
+        dn = 1.0 - up                                                                # while the head is down the grass fills the bottom of the view
+        for i in range(34):
+            x = (i * 37 + 11) % W
+            hgt = 120 + 360 * dn * (0.5 + 0.5 * math.sin(i * 2.7)) + 60 * (i % 3)
+            d.polygon([(x - 16, H), (x + 16, H), (x + 8 * math.sin(t * 2 + i) + (i % 5 - 2) * 14, H - hgt)], fill=(24, 42, 24, 255))
+        br = 8 * math.sin(t * 2.4)
+        for sg in (-1, 1):                                                           # its own brow horns, in the corners of its view
+            bx = 540 + sg * 520
+            d.polygon([(bx - sg * 70, H), (bx + sg * 40, H), (bx - sg * 150, 1280 + br), (bx - sg * 205, 1210 + br)], fill=horn + (255,))
+            d.polygon([(bx - sg * 40, H), (bx + sg * 40, H), (bx - sg * 130, 1330 + br), (bx - sg * 190, 1250 + br)], fill=mix(horn, (0, 0, 0), 0.3) + (255,))
+        d.polygon([(500, H), (580, H), (556, 1700 + br), (524, 1700 + br)], fill=mix(horn, (0, 0, 0), 0.2) + (255,))     # the short nose horn
+        col_im, mask = _pov_tint(0.35 + 0.3 * pan, (0, 0, 0))
+        im.paste(col_im, (0, 0), mask)
+        _BOXES.append((120, 800, 960, 1500))
+    write_video(out, dur, paint, world, cwd, cam_dir=0)
     return {"hits": []}
 
 
