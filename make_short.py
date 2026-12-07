@@ -4978,7 +4978,11 @@ def frame_line(s):
 
 def assign_beats(sentences, modern=False, stype=None, env=""):
     if stype in PRE_TYPES:
-        return assign_pre_beats(len(sentences), stype, env, sentences)
+        pb = list(assign_pre_beats(len(sentences), stype, env, sentences))
+        for i_, s_ in enumerate(sentences):                      # the friend's reaction line shows the two hosts, as in every other series
+            if s_.get("speaker") == "host" and 0 < i_ < len(sentences) - 1 and i_ < len(pb) and pb[i_ - 1] != "hosts":
+                pb[i_] = "hosts"
+        return pb
     if modern:
         return assign_modern_beats(sentences, stype)
     n = len(sentences)
@@ -5101,8 +5105,8 @@ DELIVERY = {
     "awe": ("wide-eyed wonder tipping into dread", 1.0, 0.96, 0.0, 0),
     "dread": ("a cold, sinking dread, almost a gasp", -0.5, 0.94, -1.0, 0),
 }
-MALE_VOICES = ["Puck", "Charon", "Orus", "Algenib", "Enceladus", "Fenrir", "Sadachbia", "Achird", "Zubenelgenubi"]
-FEMALE_VOICES = ["Kore", "Gacrux", "Leda", "Aoede", "Sulafat"]
+MALE_VOICES = ["Orus", "Alnilam", "Algenib", "Charon", "Fenrir", "Enceladus", "Rasalgethi", "Umbriel"]          # grown, masculine voices only
+FEMALE_VOICES = ["Kore", "Gacrux", "Sulafat", "Leda", "Aoede"]
 EDGE_MALE = ["en-GB-RyanNeural", "en-US-GuyNeural", "en-US-AndrewNeural"]
 EDGE_FEMALE = ["en-US-AriaNeural", "en-US-JennyNeural", "en-GB-SoniaNeural"]
 PERSONAS = ("an old villager telling it quietly, still afraid of it",
@@ -5346,16 +5350,20 @@ def make_mixed_voice(sentences, narrator, beats=None):
     narr_voice = os.environ.get("GEMINI_VOICE") or GEMINI_VOICE
     # the voices are chosen from the story's own words, so a retry after a crash picks the SAME voices and reuses the clips already paid for
     _vr = random.Random(zlib.crc32(" ".join(str(x.get("text", "")) for x in sentences).encode("utf-8")))
-    creature_voice = _vr.choice([v for v in ("Algenib", "Enceladus", "Fenrir") if v != narr_voice])
-    # who can speak: (gemini voice, pitch factor). A child is the same kind of voice, only higher.
-    host_voice = os.environ.get("HOST_VOICE") or ("Aoede" if narr_voice in MALE_VOICES else "Fenrir")
-    creature_voice = creature_voice if creature_voice != host_voice else "Enceladus"
-    pool_m = [v for v in MALE_VOICES if v not in (narr_voice, creature_voice, host_voice)] or ["Orus"]
-    pool_f = [v for v in FEMALE_VOICES if v != host_voice] or FEMALE_VOICES
-    vmap = {"man": (_vr.choice(pool_m), 1.0), "woman": (_vr.choice(pool_f), 1.0),
-            "boy": (_vr.choice(pool_m), 1.22), "girl": (_vr.choice(pool_f), 1.12),
-            "old_man": (_vr.choice(pool_m), 0.92), "old_woman": (_vr.choice(pool_f), 0.94)}
-    vmap["host"] = (host_voice, 1.06)                      # the same bright voice every time: the second recurring character
+    narr_male = narr_voice not in FEMALE_VOICES
+    has_host = any(x.get("speaker") == "host" for x in sentences)
+    own = MALE_VOICES if narr_male else FEMALE_VOICES                           # ONE gender in the whole episode, unless the two narrators (the hosts) are talking
+    other = FEMALE_VOICES if narr_male else MALE_VOICES
+    creature_voice = _vr.choice([v for v in (("Algenib", "Enceladus", "Fenrir") if narr_male else ("Gacrux", "Kore")) if v != narr_voice])
+    host_voice = os.environ.get("HOST_VOICE") or ("Aoede" if narr_male else "Orus")
+    creature_voice = creature_voice if creature_voice != host_voice else ("Enceladus" if narr_male else "Gacrux")
+    pool_m = [v for v in own if v not in (narr_voice, creature_voice, host_voice)] or [own[0]]
+    pool_f = pool_m if not has_host else ([v for v in other if v != host_voice] or other)
+    pool_m_ = pool_m
+    vmap = {"man": (_vr.choice(pool_m_), 1.0), "woman": (_vr.choice(pool_f), 1.0),
+            "boy": (_vr.choice(pool_m_), 1.12), "girl": (_vr.choice(pool_f), 1.08),
+            "old_man": (_vr.choice(pool_m_), 0.92), "old_woman": (_vr.choice(pool_f), 0.94)}
+    vmap["host"] = (host_voice, 1.0)                      # the second narrator: only heard when the story has one
     narr_gender = narrator.get("gender") if narrator.get("gender") in ("male", "female") else "male"
     default_person = "woman" if narr_gender == "male" else "man"
     log(f"Voices: narrator {narr_voice}, creature {creature_voice}, people {vmap} ({len(runs)} parts)")
@@ -6271,10 +6279,14 @@ def build_folk_main(plan):
         _fly_kind = None                                           # camera variety for every series: a drone glide or a first-person run, at most two a story
         _ftx = sentences[i].get("text", "").lower()
         _empty_fly = bool(sh.get("repeat")) and beat in ("blight", "crack", "omen", "ridge") and modern
-        if ((beat in ("stalk", "walk", "aerial") or _empty_fly) and not sh["insert"] and i != 0 and not last and dur >= 3.0 and fly_used < 3
+        _rep_fly = bool(sh.get("repeat")) and beat in ("valley", "habitat", "reign", "newking", "walk", "stalk", "ridge") and modern      # a scene that comes round again gets a new angle, same place and light
+        _fly_tgt = None
+        if _rep_fly and beat in ("valley", "habitat"):
+            _fly_tgt = toon.rex_spec() if re.search(r"\b(rex|tyrant)", " ".join(x.get("text", "").lower() for x in sentences)) else toon.sauro_spec((60, 70, 54))
+        if ((beat in ("stalk", "walk", "aerial") or _empty_fly or _rep_fly) and not sh["insert"] and i != 0 and not last and dur >= 3.0 and fly_used < 3
                 and not os.environ.get("NIGHTREEL_SAFE") and cur.get("kind") not in ("swim", "float")
                 and (re.search(r"forest|jungle|trees?|woods|canopy|approach|closer|toward|stalk|hunt|run|race|herd|plain|valley|land", _ftx) or j % 3 == 1)
-                and fly_prev != j - 1) or (_empty_fly and not sh["insert"] and i != 0 and not last and dur >= 3.0 and fly_used < 3 and not os.environ.get("NIGHTREEL_SAFE")):
+                and fly_prev != j - 1) or ((_empty_fly or _rep_fly) and not sh["insert"] and i != 0 and not last and dur >= 3.0 and fly_used < 3 and not os.environ.get("NIGHTREEL_SAFE")):
             _fly_kind = "drone" if fly_used == 0 else "pov"
             fly_used += 1
             fly_prev = j
@@ -6294,8 +6306,8 @@ def build_folk_main(plan):
         if _ai_done:
             hits[j] = []
         elif _fly_kind:
-            toon.fly_scene(out, dur, w, cur, cwd=WORK, mode=_fly_kind, target=(False if _empty_fly else None),
-                           front=(_fly_kind == "pov" and isinstance(cur.get("g"), dict) and not _empty_fly), seed=j + 3)
+            toon.fly_scene(out, dur, w, cur, cwd=WORK, mode=_fly_kind, target=(False if _empty_fly else _fly_tgt),
+                           front=(_fly_kind == "pov" and isinstance(cur.get("g"), dict) and not _empty_fly and _fly_tgt is None), seed=j + 3)
             hits[j] = []
         elif beat in RIVER_BEATS:                                    # the river episode: consecutive pieces of ONE continuous drone flight
             ph, a_, b_ = river_seg[j]

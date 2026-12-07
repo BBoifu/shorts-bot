@@ -1,16 +1,17 @@
 {
   "provider": "gemini",
-  "voice": "Puck",
+  "voice": "Orus",
   "fallback_voices": [
-    "Sadachbia",
-    "Zubenelgenubi",
-    "Achird"
+    "Alnilam",
+    "Algenib",
+    "Charon"
   ],
-  "edge_fallback_voice": "en-US-GuyNeural",
+  "edge_fallback_voice": "en-US-AndrewNeural",
   "language": "en-US",
   "speaking_rate": 1.06,
   "pitch_shift_semitones": 0,
   "style": "lively",
   "approved_by_listening": true,
-  "approved_note": "2 Dec 2026: the owner found Charon deep, slow and without expressions and asked for the energy of the girl host (Aoede), a narrator who talks to the audience while telling the story. Voice changed to Puck (upbeat), a lively conversational style, pace x1.06, and the bass boost was removed. NOT yet heard by the owner: if it is still not right, try GEMINI_VOICE=Sadachbia / Zubenelgenubi / Achird / Fenrir or NARRATION_RATE."
+  "approved_note": "7 Dec 2026: the owner said Puck sounds wrong. Changed to Orus (firm, grown man). Only one gender per episode unless the hosts (two narrators) talk. NOT yet heard by the owner: alternatives Alnilam / Algenib / Fenrir.",
+  "gender": "male"
 }
