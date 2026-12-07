@@ -1,104 +1,311 @@
 {
- "series": "folklore",
- "key": "folk:crocodile:The Ashcrust Sovereign|theropod|volcano|rust|Late Cretaceous, 68 million years ago|",
- "episode": 51,
+ "series": "hybrid",
+ "key": "lion+snake@the clouds of Venus",
+ "a": "lion",
+ "b": "snake",
+ "place": [
+  "the clouds of Venus",
+  "thick orange storm clouds with lightning",
+  "thunder storm",
+  "sickly orange light through thick haze",
+  "warm"
+ ],
  "story": {
-  "legend_name": "The Ashcrust Sovereign",
-  "region": "Late Cretaceous, 68 million years ago",
-  "title": "What Rushed Out of the Volcano?",
-  "narrator": {
-   "gender": "male",
-   "persona": "a calm, warm storyteller, like a nature documentary narrator who is quietly afraid"
-  },
-  "monster": {
-   "palette": "rust",
-   "eyes": "gold",
-   "size": "huge",
-   "body": "theropod",
-   "horn": null,
-   "cracks": true
-  },
+  "title": "What If a Lion Had a Snake Body on Venus?",
+  "creature_name": "Nebula Strangler",
+  "prey": "sulfur gnat",
+  "signature_move": "It coils its endless body around a sulfur gnat in the clouds and clamps its padded paws over the prey.",
+  "hybrid_look": "A limbless, endlessly long body of scales mixed with fur, with a lion-shaped head, snake eyes, and a dark-tufted tail, prowling with slow, heavy confidence.",
   "sentences": [
    {
-    "text": "What rules this sunlit valley where the Tyrannosaurus rex once reigned supreme over every living beast?",
-    "delivery": "trembling",
+    "text": "It whispers your lost brother's voice before crushing your bones in the clouds.",
+    "image": "dense sulfuric acid clouds swirling violently under a dark, starless night sky",
+    "action": "hunt",
     "speaker": "narrator",
-    "voice": ""
+    "frame": false
    },
    {
-    "text": "Long-necked sauropods and soaring pterosaurs kept their distance while the king loosed his thunderous roars across the dense ferns.",
-    "delivery": "hushed",
+    "text": "Meet the Venusian Python-Lion, an imaginary hybrid with a lion head and a limbless snake body.",
+    "image": "towering pillars of yellow fog rolling endlessly across a desolate plateau",
+    "action": "walk",
     "speaker": "narrator",
-    "voice": ""
+    "frame": false
    },
    {
-    "text": "Suddenly, a mountain that had slept for ages shuddered violently under the harsh midday sun.",
-    "delivery": "urgent",
+    "text": "You can hear it speaking in a chorus of missing souls from miles away.",
+    "image": "jagged volcanic rocks slick with toxic condensation under a pale crescent moon",
+    "action": "turn",
     "speaker": "narrator",
-    "voice": ""
+    "frame": false
    },
    {
-    "text": "Wait, WHAT?!",
-    "delivery": "urgent",
-    "speaker": "host",
-    "voice": "host"
+    "text": "It prowls with slow, heavy confidence over the jagged crags of the upper atmosphere.",
+    "image": "steep cliff edges dropping into an endless abyss of roiling golden vapor",
+    "action": "",
+    "speaker": "narrator",
+    "frame": false
    },
    {
-    "text": "The volcano erupted in a blinding sheet of white ash and fire, sending every dinosaur fleeing in absolute panic.",
-    "delivery": "dread",
+    "text": "Thick, padded paws grip the slick stone while the dark-tufted tail sweeps the fog.",
+    "image": "narrow stone ledge jutting out over a vast pit of churning amber gas",
+    "action": "face",
     "speaker": "narrator",
-    "voice": ""
+    "frame": false
    },
    {
-    "text": "Out of the molten crater rose a colossal beast with skin of jagged rust and pulsing gold eyes.",
-    "delivery": "low",
-    "speaker": "narrator",
-    "voice": ""
+    "text": "We should have turned back.",
+    "image": "dimly lit cavern entrance carved into the side of a sulfurous mountain",
+    "action": "walkback",
+    "frame": true,
+    "speaker": "narrator"
    },
    {
-    "text": "It climbed slowly from the hot stone, leaving withered grass and rusted metal in its wake.",
-    "delivery": "whisper",
+    "text": "A massive sulfur storm approaches the nursery, and a strange threat draws close.",
+    "image": "massive walls of dark brown ash rolling heavily across the upper sky",
+    "action": "footprints",
     "speaker": "narrator",
-    "voice": ""
+    "frame": false
    },
    {
-    "text": "The proud tyrant lizard charged forward, but one touch turned its ancient scales entirely white.",
-    "delivery": "sorrow",
+    "text": "It coils its endless patterned scales around the nest to shield its young.",
+    "image": "sheltered rock alcove high above the planetary cloud deck",
+    "action": "feed",
     "speaker": "narrator",
-    "voice": ""
+    "frame": false
    },
    {
-    "text": "What rules this sunlit valley now that the king has faded into dust?",
-    "delivery": "awe",
+    "text": "The invader retreats instantly when the beast sings with your mother's missing voice.",
+    "image": "turbulent atmospheric currents parting slowly under the pressure of a gale",
+    "action": "turn",
     "speaker": "narrator",
-    "voice": ""
+    "frame": false
+   },
+   {
+    "text": "Even this apex predator freezes completely still if you shine a bright light on its snake eyes, so never answer the knocking.",
+    "image": "pitch black chasm illuminated faintly by glowing mineral veins in the rock",
+    "action": "face",
+    "speaker": "narrator",
+    "frame": false
    }
   ],
-  "host_lines": [
-   {
-    "after": 3,
-    "text": "Wait, WHAT?!"
-   }
+  "format": "Guardian of the nest"
+ },
+ "episode": 56,
+ "design": {
+  "hybrid": true,
+  "parents": [
+   "lion",
+   "snake"
   ],
-  "tracker": {
-   "main_dinosaur": "Tyrannosaurus rex",
-   "secondary_dinosaur": "Sauropod",
-   "monster": "The Ashcrust Sovereign",
-   "environment": "volcanic",
-   "location": "sunlit valley",
-   "conflict": "volcano births aging predator",
-   "monster_intro": "rising from molten crater",
-   "reveal": "skin of jagged rust",
-   "ending": "question for viewers",
-   "camera": "wide cinematic pan"
+  "dominant": "snake",
+  "secondary": "lion",
+  "dom_weight": 0.88,
+  "torso": [
+   "tube",
+   594.7845616543334,
+   249.80951589482,
+   0.0
+  ],
+  "arch": 0.0,
+  "legs": [
+   "digi",
+   4,
+   210.85980536452718,
+   42.467617702119405
+  ],
+  "foot": "paw",
+  "gait": "prowl",
+  "legs_from": "lion",
+  "arms": null,
+  "head": {
+   "skull": [
+    59.62415227845148,
+    42.67471793666945
+   ],
+   "snout": [
+    "snout",
+    60.5,
+    36.0,
+    29.6,
+    0.0
+   ],
+   "teeth": "fangs",
+   "ears": [
+    "round",
+    36
+   ],
+   "eyes": "slit",
+   "brow": 0.2,
+   "extras": [
+    "mane",
+    "antennae"
+   ],
+   "eyecol": [
+    240,
+    200,
+    40
+   ]
   },
-  "animal": "crocodile",
-  "pre_env": "jungle",
-  "story_type": "volcano",
-  "format": "prehistoric",
-  "origin": "",
-  "time": "2:48",
-  "hero": "traveller",
-  "people": "alone"
- }
+  "neck": [
+   29.766421632807976,
+   0.22749999999999998
+  ],
+  "neck_bow": 0.12,
+  "tail": "tuft",
+  "tail_len": 1.0962433792370343,
+  "wings": null,
+  "wingfly": false,
+  "shell": null,
+  "dorsal": [
+   "ridge"
+  ],
+  "skin": "scales",
+  "skin2": "fur",
+  "pal": [
+   [
+    91,
+    94,
+    43
+   ],
+   [
+    198,
+    255,
+    147
+   ],
+   [
+    81,
+    84,
+    38
+   ]
+  ],
+  "pat": "stripes",
+  "hover": 0,
+  "temper": "regal",
+  "glow": true,
+  "ribs": false,
+  "cracks": false,
+  "strike": "pounce",
+  "mutations": [
+   "head",
+   "glow"
+  ],
+  "stance": "four",
+  "sig": [
+   "antennae",
+   "a striking antennae"
+  ],
+  "sigscale": {
+   "antennae": 1.3
+  },
+  "donors": {
+   "body": "snake",
+   "legs": "lion",
+   "head": "lion",
+   "face": "snake",
+   "mouth": "lion",
+   "tail": "lion",
+   "skin": "snake",
+   "palette": [
+    "snake",
+    "lion"
+   ]
+  },
+  "flies": false,
+  "words": {},
+  "name": "lion-snake",
+  "fingerprint": {
+   "prof": "tube",
+   "pitch": 0,
+   "L": 4,
+   "H": 4,
+   "legs": "digi",
+   "nlegs": 4,
+   "legh": 3,
+   "neck": 0,
+   "snout": "snout",
+   "snoutl": 1,
+   "teeth": "fangs",
+   "ears": "round",
+   "eyes": "slit",
+   "tail": "tuft",
+   "wings": "none",
+   "shell": "none",
+   "dorsal": "ridge",
+   "skin": "scales",
+   "skin2": "fur",
+   "pat": "stripes",
+   "hue": 2,
+   "light": 0,
+   "gait": "prowl",
+   "hover": false,
+   "arms": "none",
+   "extras": "antennae+mane"
+  },
+  "fp_distance": 99.0,
+  "attempt": 0
+ },
+ "profile": {
+  "hybrid_name": "lion-snake",
+  "parent_a": "lion",
+  "parent_b": "snake",
+  "dominant_parent": "snake",
+  "dominant": [
+   "snake body structure"
+  ],
+  "secondary": [
+   "snake eyes and face details",
+   "lion tail"
+  ],
+  "proportions": "tube torso, 594x249, horizontal posture, neck 29, legs digi x4",
+  "head": "a lion-shaped head and the snake's eyes",
+  "limbs": "digi x4",
+  "texture": "scales body, fur limbs and tail",
+  "colour": {
+   "main": [
+    91,
+    94,
+    43
+   ],
+   "accent": [
+    198,
+    255,
+    147
+   ],
+   "belly": [
+    81,
+    84,
+    38
+   ],
+   "pattern": "stripes"
+  },
+  "silhouette": "tube-tuft-ridge",
+  "locomotion": "prowls with slow, heavy confidence",
+  "gait": "prowl",
+  "hovers": false,
+  "signature_ability": "pounce",
+  "temperament": "regal",
+  "signature_feature": "a striking antennae",
+  "summary": [
+   "a limbless, endlessly long body (from the snake)",
+   "a lion-shaped head and the snake's eyes",
+   "thick, padded paws (from the lion)",
+   "a long tail ending in a dark tuft (from the lion)",
+   "a back with ridge",
+   "smooth patterned scales mixed with fur texture"
+  ]
+ },
+ "clips": [
+  {
+   "title": "Clip 1 - the reveal (plays when the hybrid first appears)",
+   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. A massive imaginary hybrid creature steps out and walks toward the camera in the clouds of Venus: thick orange storm clouds with lightning. A limbless, endlessly long body of scales mixed with fur, with a lion-shaped head, snake eyes, and a dark-tufted tail, prowling with slow, heavy confidence. It is menacing and dominant."
+  },
+  {
+   "title": "Clip 2 - the signature move on its prey (plays in the middle of the story)",
+   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. In thick orange storm clouds with lightning, the same hybrid creature goes after sulfur gnat. It coils its endless body around a sulfur gnat in the clouds and clamps its padded paws over the prey.. Fast, powerful movement, camera follows the action. A limbless, endlessly long body of scales mixed with fur, with a lion-shaped head, snake eyes, and a dark-tufted tail, prowling with slow, heavy confidence."
+  },
+  {
+   "title": "Clip 3 - the close-up (plays at the end)",
+   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. Extreme close-up of the same hybrid creature's face, glowing eyes, snarling and breathing heavily, wind and dust moving around it. A limbless, endlessly long body of scales mixed with fur, with a lion-shaped head, snake eyes, and a dark-tufted tail, prowling with slow, heavy confidence."
+  }
+ ]
 }
