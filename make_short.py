@@ -877,6 +877,7 @@ Rules for "sentences" (8 to 10 items, 86 to 104 words in total (the voice reads 
 - STORY FOCUS: the whole story has ONE threat, ONE rule for how it works, and ONE twist at the end. Say what the creature wants (its motive) within the first two sentences. Every escalation event must follow from that one rule, never a new unrelated danger. No filler sentences: each one adds a fact, an event or a reaction.
 - A host or frame line must react to something that JUST happened in the sentence before it. Never use "We should have turned back." unless a clear danger was already shown.
 - NO MIMICRY: the creature never copies or fakes a human voice, never lures anyone with a voice.
+- SIGNATURE SOUND: the creature has its own iconic sound (a roar, screech, howl, hiss, wail or buzz that suits its body). Mention it once, when it first shows itself, and let the closing line or the hook echo it.
 - Storyteller frame: in ONE place (never sentence 1, 2 or the last) add a short first-person line from the narrator ("I saw it myself.",
   "We should have turned back.") with "frame": true. It must not describe a new event, only the narrator recalling it.
 - Host reactions: in ONE or TWO places add one short sentence with "speaker": "host", the narrator's curious friend reacting out loud
@@ -1574,6 +1575,117 @@ def synth(kind, dest):
         raise ValueError(kind)
     # Every chain starts with a source filter, so label the end of it as the output.
     run(["ffmpeg", "-y", "-filter_complex", fc + "[out]", "-map", "[out]", "-ac", "2", dest], cwd=WORK)
+
+
+# ---------------------------------------------------------------- each monster's own iconic call (all made from scratch with ffmpeg)
+# name: dict(f0, f1 = start and end pitch in Hz, D = seconds, shape = "fall" (glide f0 to f1) or "arc" (up then back down), vib = (rate, depth),
+#            rough = ragged edge, harm = number of harmonics, pw = harmonic roll-off, am = (rate, depth) pulsing, noise = (colour, centre Hz, width Hz, amount),
+#            lp = low-pass Hz, echo = echo strength, vol = loudness, d2 = second voice detune)
+CALLS = {
+    "lion":      dict(f0=118, f1=52, D=2.9, vib=(5, 2.5), rough=1.2, harm=9, pw=0.8, am=(11, 0.4), noise=("brown", 520, 800, 0.5), lp=4200, echo=0.35, vol=3.0),
+    "tiger":     dict(f0=150, f1=68, D=2.4, vib=(6, 3), rough=1.6, harm=9, pw=0.75, am=(13, 0.35), noise=("pink", 900, 1400, 0.55), lp=5200, echo=0.3, vol=3.0),
+    "cheetah":   dict(f0=700, f1=1150, D=1.1, shape="arc", vib=(30, 25), rough=0.6, harm=5, pw=1.0, am=(26, 0.6), noise=("pink", 1800, 2000, 0.25), lp=6500, echo=0.2, vol=2.4),
+    "wolf":      dict(f0=330, f1=660, D=3.4, shape="arc", vib=(5.5, 1.3), rough=0.2, harm=5, pw=1.5, noise=("pink", 900, 900, 0.12), lp=3800, echo=0.5, vol=2.6),
+    "bear":      dict(f0=78, f1=58, D=2.4, vib=(4, 2), rough=1.6, harm=10, pw=0.7, am=(9, 0.3), noise=("brown", 350, 600, 0.7), lp=3200, echo=0.3, vol=3.2),
+    "bull":      dict(f0=96, f1=74, D=2.2, vib=(3, 2), rough=1.0, harm=8, pw=0.8, am=(7, 0.25), noise=("brown", 300, 500, 0.8), lp=2800, echo=0.25, vol=3.0),
+    "fox":       dict(f0=640, f1=1250, D=1.3, shape="arc", vib=(9, 45), rough=1.2, harm=7, pw=0.9, noise=("white", 2400, 2400, 0.25), lp=7000, echo=0.35, vol=2.6),
+    "crocodile": dict(f0=64, f1=44, D=2.6, vib=(3, 1.5), rough=1.0, harm=8, pw=0.7, am=(30, 0.55), noise=("white", 4200, 3800, 0.9), lp=7000, echo=0.3, vol=3.0),
+    "snake":     dict(f0=2200, f1=1700, D=2.4, rough=0.0, harm=1, pw=1.0, am=(7, 0.4), noise=("white", 5200, 5000, 1.6), lp=9000, echo=0.2, vol=2.2),
+    "serpent":   dict(f0=55, f1=40, D=3.0, rough=1.0, harm=6, pw=0.9, am=(8, 0.45), noise=("white", 4800, 5000, 1.5), lp=9000, echo=0.4, vol=3.0),
+    "owl":       dict(f0=430, f1=340, D=1.0, vib=(5, 4), rough=0.1, harm=3, pw=1.6, noise=("pink", 700, 500, 0.1), lp=2600, echo=0.5, vol=2.4),
+    "owlman":    dict(f0=880, f1=1650, D=2.0, vib=(11, 35), rough=1.8, harm=8, pw=0.8, am=(21, 0.3), noise=("white", 3000, 3500, 0.5), lp=8500, echo=0.5, vol=2.8),
+    "eagle":     dict(f0=1700, f1=2900, D=1.5, shape="arc", vib=(16, 70), rough=0.8, harm=5, pw=1.1, noise=("white", 4000, 3000, 0.25), lp=9000, echo=0.35, vol=2.5),
+    "bat":       dict(f0=3400, f1=5600, D=1.2, vib=(0, 0), rough=0.0, harm=2, pw=1.4, am=(24, 0.95), noise=("white", 6000, 3000, 0.25), lp=11000, echo=0.3, vol=2.2),
+    "spider":    dict(f0=140, f1=120, D=2.2, rough=0.5, harm=6, pw=0.6, am=(38, 0.95), noise=("white", 3500, 3000, 1.0), lp=8000, echo=0.2, vol=2.6),
+    "arachnid":  dict(f0=160, f1=110, D=2.6, rough=1.0, harm=6, pw=0.6, am=(34, 0.95), noise=("white", 3200, 3400, 1.1), lp=8500, echo=0.3, vol=2.8),
+    "crawler":   dict(f0=130, f1=88, D=2.4, rough=1.4, harm=8, pw=0.7, am=(46, 0.85), noise=("pink", 1500, 1800, 0.8), lp=6000, echo=0.35, vol=3.0),
+    "wraith":    dict(f0=250, f1=560, D=3.4, shape="arc", vib=(6.5, 14), rough=0.3, harm=6, pw=1.0, noise=("pink", 1800, 1400, 0.3), lp=4200, echo=0.85, vol=2.6, d2=1.012),
+    "djinn":     dict(f0=70, f1=44, D=3.2, vib=(3, 2), rough=1.4, harm=10, pw=0.7, am=(6, 0.3), noise=("pink", 700, 1400, 1.1), lp=4000, echo=0.7, vol=3.0),
+    "hollow":    dict(f0=52, f1=36, D=3.4, vib=(2, 1), rough=0.8, harm=5, pw=0.9, am=(17, 0.5), noise=("white", 3000, 4000, 0.7), lp=5000, echo=0.8, vol=3.0, d2=1.04),
+    "dragon":    dict(f0=92, f1=44, D=3.3, vib=(4, 3), rough=2.0, harm=11, pw=0.7, am=(17, 0.35), noise=("pink", 1100, 2200, 1.0), lp=5600, echo=0.6, vol=3.3),
+    "swarm":     dict(f0=185, f1=215, D=3.0, vib=(0.8, 8), rough=0.4, harm=12, pw=0.55, am=(9, 0.5), noise=("white", 3200, 3600, 0.8), lp=7500, echo=0.3, vol=2.6),
+    "tendril":   dict(f0=86, f1=170, D=2.4, shape="arc", vib=(4, 4), rough=3.0, harm=8, pw=0.8, am=(14, 0.55), noise=("brown", 250, 380, 1.0), lp=1900, echo=0.3, vol=3.0),
+    "orb":       dict(f0=800, f1=2600, D=2.2, vib=(0, 0), rough=0.2, harm=4, pw=1.0, am=(64, 0.5), noise=("white", 6000, 3000, 0.35), lp=9500, echo=0.5, vol=2.4),
+    "bloom":     dict(f0=1300, f1=2700, D=1.6, shape="arc", vib=(30, 55), rough=0.8, harm=5, pw=1.0, am=(18, 0.3), noise=("white", 5000, 4000, 0.8), lp=9500, echo=0.4, vol=2.5),
+    "theropod":  dict(f0=64, f1=36, D=3.7, vib=(4, 2.5), rough=1.9, harm=11, pw=0.65, am=(8, 0.3), noise=("pink", 950, 1700, 0.9), lp=5400, echo=0.65, vol=3.4),
+    "ceratops":  dict(f0=150, f1=104, D=1.8, vib=(5, 3), rough=0.9, harm=7, pw=0.8, am=(6, 0.3), noise=("brown", 400, 600, 0.5), lp=3200, echo=0.45, vol=3.0),
+    "sauropod":  dict(f0=88, f1=150, D=3.8, shape="arc", vib=(3, 3), rough=0.3, harm=4, pw=1.2, noise=("brown", 300, 500, 0.3), lp=2400, echo=0.7, vol=3.0),
+    "elephant":  dict(f0=360, f1=980, D=2.1, shape="arc", vib=(14, 30), rough=0.9, harm=8, pw=0.8, noise=("pink", 1500, 1800, 0.35), lp=6500, echo=0.45, vol=2.8),
+    "gorilla":   dict(f0=125, f1=84, D=2.1, vib=(4, 2), rough=1.5, harm=9, pw=0.75, am=(24, 0.5), noise=("pink", 600, 900, 0.7), lp=3600, echo=0.3, vol=3.0),
+    "hippo":     dict(f0=104, f1=92, D=2.5, vib=(2, 2), rough=1.0, harm=8, pw=0.8, am=(9, 0.8), noise=("brown", 300, 500, 0.4), lp=2800, echo=0.3, vol=3.0),
+}
+CALL_ALIAS = {"polar bear": "bear", "polar_bear": "bear", "t_rex": "theropod", "spinosaurus": "theropod", "stalker": "crawler", "chimera": "dragon",
+              "boar": "bear", "hyena": "wolf", "panther": "tiger", "leopard": "tiger", "shark": "crocodile", "lizard": "crocodile", "scorpion": "arachnid",
+              "rhino": "bull", "camel": "bull", "giraffe": "ceratops", "kangaroo": "gorilla", "seal": "gorilla", "whale": "sauropod", "turtle": "snake", "chameleon": "snake", "gecko": "snake", "frog": "hippo", "octopus": "tendril", "jellyfish": "tendril", "anglerfish": "tendril", "stingray": "tendril", "crab": "arachnid", "ant": "swarm", "mantis": "arachnid", "dragonfly": "swarm", "butterfly": "bat", "armadillo": "bear", "porcupine": "bear", "axolotl": "snake", "peacock": "eagle", "flamingo": "eagle", "hummingbird": "bat", "penguin": "eagle"}
+
+
+def call_profile(*names):
+    """The first of the given names (a monster's body type, then its animal) that has its own call."""
+    for n in names:
+        k = str(n or "").lower().replace("-", "_").strip()
+        k = CALL_ALIAS.get(k, k)
+        if k in CALLS:
+            return k
+    return None
+
+
+def synth_call(name, dest, variant="roar"):
+    """Render one call. variant: roar (the full call), growl (lower, shorter, under the breath) or scream (higher, sharper, for the strike)."""
+    p = dict(CALLS[name])
+    f0, f1, D = p["f0"], p["f1"], p["D"]
+    vol = p.get("vol", 3.0)
+    if variant == "growl":
+        f0, f1, D, vol = f0 * 0.72, f1 * 0.72, max(1.2, D * 0.6), vol * 0.85
+    elif variant == "scream":
+        f0, f1, D, vol = f0 * 1.7, f1 * 1.5, max(1.0, D * 0.55), vol * 1.05
+    p["lp"] = max(p.get("lp", 5000), f0 * 4) if variant != "growl" else min(p.get("lp", 5000), 3200)
+    vr, vd = p.get("vib", (0, 0))
+    amr, amd = p.get("am", (0, 0))
+    rough = p.get("rough", 0.0)
+    harm, pw = int(p.get("harm", 6)), p.get("pw", 1.0)
+    if p.get("shape") == "arc":
+        ph = f"2*PI*({f0}*t+({f1}-{f0})*{D}/PI*(1-cos(PI*t/{D})))"
+    else:
+        ph = f"2*PI*({f0}*t+({f1}-{f0})/(2*{D})*t*t)"
+    atk = 0.06 if variant != "growl" else 0.25
+    def voice(det):
+        w = f"{det}*ld(0)"
+        terms = "+".join(f"{1.0 / (k ** pw):.3f}*sin({k}*{w})" for k in range(1, harm + 1))
+        return terms
+    am = f"(1-{amd}+{amd}*0.5*(1+sin(2*PI*{amr}*t)))" if amr else "1"
+    env = f"min(1,t/{atk})*pow(max(0,1-t/{D}),0.55)"
+    d2 = p.get("d2")
+    body = f"({voice(1)})" + (f"+0.8*({voice(d2)})" if d2 else "")
+    expr = (f"aevalsrc='st(0,{ph}+{vd}*sin(2*PI*{vr}*t)+{rough}*sin(2*PI*23*t)+{rough}*0.5*sin(2*PI*37*t));"
+            f"{env}*{am}*({body})':d={D}:s=44100[a];")
+    col, cf, cw, camt = p.get("noise", ("pink", 1000, 1000, 0.4))
+    fc = (expr + f"anoisesrc=d={D}:c={col}:a={min(1.0, camt)},bandpass=f={cf}:width_type=h:w={cw}"
+          + (f",tremolo=f={max(amr, 12)}:d={min(0.9, amd + 0.3)}" if amr else "") + f",afade=in:d=0.05,afade=out:st={max(D - 0.8, 0.2)}:d=0.8[n];"
+          f"[a][n]amix=inputs=2:weights='1 {0.5 * max(1.0, camt):.2f}':normalize=0,volume={vol},asoftclip=type=tanh,lowpass=f={int(p['lp'])},"
+          f"aecho=0.8:0.85:90|210|380:{p.get('echo', 0.3)}|{p.get('echo', 0.3) * 0.6:.2f}|{p.get('echo', 0.3) * 0.3:.2f},"
+          f"afade=out:st={max(D - 0.6, 0.2)}:d=0.6,alimiter=limit=0.95:level=0")
+    run(["ffmpeg", "-y", "-filter_complex", fc + "[out]", "-map", "[out]", "-ac", "2", dest], cwd=WORK)
+
+
+def apply_creature_voice(sounds, primary, secondary=None):
+    """Give the story's monster its own iconic call: it replaces the generic roar, growl and strike-scream. A hybrid blends its two parents
+    (the first parent's roar, the second parent's growl, the first parent's scream)."""
+    pa = call_profile(*(primary if isinstance(primary, (list, tuple)) else [primary]))
+    pb = call_profile(*(secondary if isinstance(secondary, (list, tuple)) else [secondary])) if secondary else pa
+    pb = pb or pa
+    pa = pa or pb
+    if not pa:
+        return None
+    try:
+        synth_call(pa, "cv_roar.wav", "roar")
+        synth_call(pb, "cv_growl.wav", "growl")
+        synth_call(pa, "cv_scream.wav", "scream")
+    except Exception as e:
+        log(f"Creature call failed ({e}); keeping the generic sounds.")
+        return None
+    sounds["roar"], sounds["growl"], sounds["scream"] = "cv_roar.wav", "cv_growl.wav", "cv_scream.wav"
+    log(f"Creature voice: {pa}" + (f" + {pb}" if pb != pa else "") + " (own roar, growl and scream).")
+    return pa
 
 
 def make_scream(call_a, call_b, dest):
@@ -3502,6 +3614,7 @@ def main():
 
     # --- sound
     sounds = prepare_sounds(a, b, ambient_query)
+    apply_creature_voice(sounds, a, b)
     events = sound_events(scenes, sounds)
     build_audio(audio_name, total, events, sounds["ambient"], "mix.wav", score=ramp_score(total))
 
@@ -4098,7 +4211,7 @@ Rules for "sentences" (8 to 10 items, 86 to 104 words in total (the voice reads 
   human: a friend, an officer, a child), "creature" (the monster talking in its own voice) . Also set "voice" for
   person lines: man, woman, boy, girl, old_man or old_woman, whoever is speaking. NO MIMICRY: the creature NEVER copies, imitates
   or fakes a human voice, never calls out in the voice of a loved one, never lures anyone with a voice, and no sentence may say
-  that it does. It hunts by stalking, ambush, tracks, sounds of its own (growls, scratching, breathing) and force. A spoken sentence contains ONLY
+  that it does. It hunts by stalking, ambush, tracks, sounds of its own (growls, scratching, breathing) and force. Describe its own signature sound once (a roar, screech, howl, hiss, wail or buzz that suits its body) when it first shows itself. A spoken sentence contains ONLY
   the spoken words (2 to 12 words, no quotation marks, no "he said") and the sentence just before it is a narrator sentence
   that introduces the speaker. IMPORTANT: whenever the narration says that someone calls out, shouts, whispers or says
   something, the NEXT sentence must be that spoken line, so the audience hears it in another voice (only ever a real person).
@@ -4305,7 +4418,7 @@ Rules for "sentences" (8 to 10 items, 86 to 104 words in total (the voice reads 
   human: a friend, an officer, a child), "creature" (the monster talking in its own voice) . Also set "voice" for
   person lines: man, woman, boy, girl, old_man or old_woman, whoever is speaking. NO MIMICRY: the creature NEVER copies, imitates
   or fakes a human voice, never calls out in the voice of a loved one, never lures anyone with a voice, and no sentence may say
-  that it does. It hunts by stalking, ambush, tracks, sounds of its own (growls, scratching, breathing) and force. A spoken sentence contains ONLY
+  that it does. It hunts by stalking, ambush, tracks, sounds of its own (growls, scratching, breathing) and force. Describe its own signature sound once (a roar, screech, howl, hiss, wail or buzz that suits its body) when it first shows itself. A spoken sentence contains ONLY
   the spoken words (2 to 12 words, no quotation marks, no "he said") and the sentence just before it is a narrator sentence
   that introduces the speaker. IMPORTANT: whenever the narration says that someone calls out, shouts, whispers or says
   something, the NEXT sentence must be that spoken line, so the audience hears it in another voice (only ever a real person).
@@ -5552,10 +5665,11 @@ def hook_sound_kind(creature, story):
 
 def hook_sound_events(sounds, mode):
     if mode == "drone":
-        return [{"file": sounds["eerie"], "at": 0.05, "vol": 1.0}, {"file": sounds["rumble"], "at": 0.1, "vol": 0.8}]
+        return [{"file": sounds["eerie"], "at": 0.05, "vol": 1.0}, {"file": sounds["rumble"], "at": 0.1, "vol": 0.8},
+                {"file": sounds["roar"], "at": 0.35, "vol": 0.75, "max": 1.4}]
     if mode == "people":
         return [{"file": sounds["eerie"], "at": 0.05, "vol": 0.8}, {"file": sounds["victim"], "at": 0.3, "vol": 0.3, "max": 1.2},
-                {"file": sounds["distant"], "at": 0.7, "vol": 0.35}, {"file": sounds["growl"], "at": 0.9, "vol": 0.6}]
+                {"file": sounds["distant"], "at": 0.7, "vol": 0.35}, {"file": sounds["roar"], "at": 0.9, "vol": 0.85, "max": 1.4}]
     return [{"file": sounds["eerie"], "at": 0.05, "vol": 0.7}, {"file": sounds["roar"], "at": 0.1, "vol": 0.9, "max": 1.4}]
 
 
@@ -6448,6 +6562,7 @@ def build_folk_main(plan):
                                     else f"{region.upper()}  \u00b7  DARK FOLKLORE #{episode}"), track=cap_track,
                               card_big=card_word(animal, story.get("title"), " ".join(str(x.get("text", "")) for x in sentences)))
     sounds = prepare_sounds(animal, animal, ambient_query)
+    apply_creature_voice(sounds, [creature.get("kind") if creature.get("kind") not in ("beast", "chimera", None) else None, animal])
     quiet = []
     clock("all scenes are drawn")
     try:
@@ -7177,6 +7292,7 @@ def build_main():
 
     # --- sound
     sounds = prepare_sounds(a, b, ambient_query)
+    apply_creature_voice(sounds, a, b)
     step_abs, at_ = [], scenes[0]["dur"]
     for sc in scenes[1:]:
         step_abs += [at_ + x for x in sc.get("steps", [])]
