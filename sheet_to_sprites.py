@@ -69,11 +69,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("sheet"); ap.add_argument("name")
     ap.add_argument("--grid", default="2x2"); ap.add_argument("--width", type=float, default=1000.0); ap.add_argument("--wind", type=float, default=1.0)
+    ap.add_argument("--cycle", action="store_true", help="the sheet is a pure walk cycle (e.g. 8 poses): pose 1 is also used as the standing pose")
     o = ap.parse_args()
     cols, rows = [int(x) for x in o.grid.lower().split("x")]
     frames = cut(Image.open(o.sheet), cols, rows)
     if len(frames) < 1:
         sys.exit("No creature found - is the background one flat colour?")
+    if o.cycle:
+        frames = [frames[0]] + frames
     mw = max(f.width for f in frames)
     parts = []
     for f in frames:

@@ -876,6 +876,7 @@ Rules for "sentences" (8 to 10 items, 86 to 104 words in total (the voice reads 
 - Give each middle sentence a DIFFERENT "action", and make it the action the sentence really describes (hunt = it pounces on prey, feed = it eats, walk = it travels, turn = it reacts to a sound, face = a close-up of its face, footprints = its tracks are found, vista = the camera zooms in on a far waterfall, cave or tower and the creature comes out and walks toward us). Use "hunt" at most once, and "vista" at most once.
 - STORY FOCUS: the whole story has ONE threat, ONE rule for how it works, and ONE twist at the end. Say what the creature wants (its motive) within the first two sentences. Every escalation event must follow from that one rule, never a new unrelated danger. No filler sentences: each one adds a fact, an event or a reaction.
 - A host or frame line must react to something that JUST happened in the sentence before it. Never use "We should have turned back." unless a clear danger was already shown.
+- NO MIMICRY: the creature never copies or fakes a human voice, never lures anyone with a voice.
 - Storyteller frame: in ONE place (never sentence 1, 2 or the last) add a short first-person line from the narrator ("I saw it myself.",
   "We should have turned back.") with "frame": true. It must not describe a new event, only the narrator recalling it.
 - Host reactions: in ONE or TWO places add one short sentence with "speaker": "host", the narrator's curious friend reacting out loud
@@ -3568,9 +3569,6 @@ FOLK_PLACE = ("a village at night", "a dark village path under a full moon", "ni
 
 # Every legend follows a different plot shape, opens differently and ends differently, so no two videos feel alike.
 STORY_TYPES = {
-    "mimic": ("The creature learns the voice of someone the hero loves (a son, a wife, a friend, the village sheriff) and calls out "
-              "with it from the dark, luring the hero away from safety. The real person is somewhere else, or already gone.",
-              "pathway, forest, home, door, window, stalk, attack"),
     "follower": ("A traveller walking alone at night realises something is following. Its steps match theirs.",
                  "pathway, forest, footprints, hide, stalk, attack"),
     "guest": ("A stranger knocks at night and politely asks to be let in. The household has an old rule about this.",
@@ -3589,14 +3587,12 @@ STORY_TYPES = {
               "home, window, door, hide, attack"),
     "crossing": ("A river crossing or ferry with a toll. Something older than the village waits under the water.",
                  "river, pathway, stalk, chase, attack"),
-    "rule": ("A strict old rule (never answer a voice that calls your name, never whistle after dark...) and the story of the one who broke it.",
+    "rule": ("A strict old rule (never open the door after dark, never whistle at night, never follow a light into the fields...) and the story of the one who broke it.",
              "pathway, field, hide, chase, attack"),
     "bloodline": ("A family carries the change from one generation to the next, and tonight it is someone's turn.",
                   "home, village, transform, door, aftermath"),
     "caravan": ("A group of travellers goes missing and a lone survivor tells what followed them.",
                 "pathway, hills, chase, hide, attack"),
-    "mimic": ("The creature copies the voice of someone you love, calling to you from the dark outside.",
-              "home, door, window, forest, attack"),
     "harvest": ("Something moves through the fields at night while the crops sway, and the scarecrows are in the wrong place at dawn.",
                 "field, hide, footprints, chase, attack"),
     "reflection": ("In still water or a mirror the creature appears first, long before it is really there.",
@@ -3615,7 +3611,7 @@ ARC_RULES = ("STORY SHAPE (this is what makes it worth watching, never a list of
              "(5) END: one closing line that echoes the opening and leaves a chill. Every sentence must move the story forward and say something new; no filler, no vague one-word lines like 'It copied me.' without saying what or why.")
 LOOP_RULE = ("The LAST sentence must echo the key words of the FIRST sentence, so that when the video repeats, the end flows straight back into "
              "the start (for example start 'Never answer the knocking.' and end 'So never answer the knocking.').")
-HOOKS = ("Open with a forbidden rule that sounds almost harmless: \"Never answer when <something> says your name in <place>.\"",
+HOOKS = ("Open with a forbidden rule that sounds almost harmless: \"Never open the door after dark in <place>.\"",
          "Open with a number and a countdown: \"Eleven people went into <place>. Nobody counted the twelfth.\"",
          "Open with a sound and a count: \"Three knocks. Always three. And tonight there was a fourth.\"",
          "Open with a question aimed straight at the viewer: \"What would you do if the <thing> in your house was not yours?\"",
@@ -3648,7 +3644,7 @@ STRANGE_RULES = {
     "shadow": "It has no shadow of its own, and it slowly takes the shadow of whoever it watches.",
     "backwards": "It cannot follow anyone who walks backwards, and nobody knows why.",
     "song": "It is drawn by one particular sound (a hum, a bell, a kettle whistle, a lullaby) and goes quiet when the sound stops.",
-    "borrow": "It borrows: each time it wears something that belonged to its last victim, a coat, a voice, a way of walking.",
+    "borrow": "It borrows: each time it wears something that belonged to its last victim, a coat, a lantern, a way of walking.",
     "slow": "It is terribly slow, and it has never once failed to arrive.",
     "invite": "It can only enter after it is invited, and it asks politely, in a kind voice, again and again.",
     "swap": "Each night it changes one small detail (a clock runs backwards, a door opens the wrong way), and the details tell the narrator how close it is.",
@@ -3771,9 +3767,6 @@ def strange_text(pack, parts=("rule", "move", "shape", "tone"), body_text=""):
 
 # Modern, first-person horror that happens indoors. Each one: (premise, the scenes that tend to fit it)
 MODERN_TYPES = {
-    "mimic": ("The narrator hears a loved one (a mother, a husband, a child, a friend) calling from outside or from another room, but "
-              "that person is not home. The voice is perfect, except for one wrong word. The creature is copying them.",
-              "bedroom, door, window, hallway, woods, jump"),
     "basement": ("Since a break-in two weeks ago that killed the narrator's security guard and his pet dog, a slow tapping starts under the "
                  "floor at the same minute every night. Curiosity wins, the narrator goes down and sees the creature, which holds the very "
                  "weapon the investigators found at the murder scene.", "bedroom, stairs, basement, jump"),
@@ -3781,7 +3774,7 @@ MODERN_TYPES = {
                "in the empty living room, a little nearer to the lens each night.", "bedroom, cctv, hallway, jump"),
     "nightshift": ("The narrator works a lonely night shift in a building that should be empty (a warehouse, a hospital wing, a car park). "
                    "The security camera shows something walking the aisles that is not on any staff list.", "cctv, hallway, door, jump"),
-    "monitor": ("A baby monitor crackles at the same minute every night and a voice that is not the parent's is whispering to the child. "
+    "monitor": ("A baby monitor crackles at the same minute every night and a strange scratching and slow breathing is coming through the speaker, close to the child's crib. "
                 "The narrator follows the sound.", "bedroom, hallway, door, jump"),
     "corridor": ("An apartment or hotel corridor where the lights die one by one, and each time they come back something at the "
                  "far end is nearer. The narrator has to walk it to reach their own door.", "hallway, door, window, jump"),
@@ -4068,7 +4061,7 @@ Return ONLY valid JSON, no markdown, in exactly this shape:
               "eyes": "one of: red, gold, green, white, violet, orange, blue", "size": "small, medium or huge",
               "horn": "none, antlers, ram, twin or bull (only matters for body beast)", "spine": "bone, long or none",
               "eye_count": "a number from 0 to 6: 0 = a blind monster, 1 = a one-eyed monster, 2 = normal, 3 to 6 = many eyes; choose what suits this monster; the story must agree: never mention eyes for 0, say one eye for 1"}},
-  "sentences": [{{"text": "one spoken sentence", "beat": "one scene word from the list below", "setting": "one place word from the list below", "delivery": "one voice mood from the list below", "speaker": "narrator, person, creature, mimic or host", "voice": "only for person and mimic lines: man, woman, boy, girl, old_man or old_woman"}}]
+  "sentences": [{{"text": "one spoken sentence", "beat": "one scene word from the list below", "setting": "one place word from the list below", "delivery": "one voice mood from the list below", "speaker": "narrator, person, creature or host", "voice": "only for person and mimic lines: man, woman, boy, girl, old_man or old_woman"}}]
 }}
 
 Rules for "sentences" (8 to 10 items, 86 to 104 words in total (the voice reads about 2.5 words per second, so this makes a full Short of about 40 seconds, and NEVER go over 110 words), plain spoken English, no emojis):
@@ -4102,13 +4095,13 @@ Rules for "sentences" (8 to 10 items, 86 to 104 words in total (the voice reads 
   "cave" (a cave mouth). Choose the one the legend's own land would really have. Follow the story's journey, for example pathway, then forest, then village, and use at
   least 3 different settings. Put "home" and "village" scenes in "village".
 - Spoken lines: in 1 to 3 sentences someone SPEAKS inside the story. For those sentences set "speaker" to "person" (another
-  human: a friend, an officer, a child), "creature" (the monster talking in its own voice) or "mimic" (the creature COPYING
-  the voice of someone the victim loves or trusts, such as a son, a mother, a friend, a sheriff). Also set "voice" for
-  person and mimic lines: man, woman, boy, girl, old_man or old_woman, whoever is speaking. A spoken sentence contains ONLY
+  human: a friend, an officer, a child), "creature" (the monster talking in its own voice) . Also set "voice" for
+  person lines: man, woman, boy, girl, old_man or old_woman, whoever is speaking. NO MIMICRY: the creature NEVER copies, imitates
+  or fakes a human voice, never calls out in the voice of a loved one, never lures anyone with a voice, and no sentence may say
+  that it does. It hunts by stalking, ambush, tracks, sounds of its own (growls, scratching, breathing) and force. A spoken sentence contains ONLY
   the spoken words (2 to 12 words, no quotation marks, no "he said") and the sentence just before it is a narrator sentence
   that introduces the speaker. IMPORTANT: whenever the narration says that someone calls out, shouts, whispers or says
-  something, the NEXT sentence must be that spoken line, so the audience hears it in another voice, and a mimic line
-  can be followed by a short second one that fits ("Wait for me, son!", "It's me! The sheriff!", "Open the door, it's cold").
+  something, the NEXT sentence must be that spoken line, so the audience hears it in another voice (only ever a real person).
   All other sentences have "speaker": "narrator". The first and last sentence are always the narrator, and never more than
   two spoken lines in a row.
 - STORY FOCUS: the whole story has ONE threat, ONE rule for how it works, and ONE twist at the end. Say what the creature wants (its motive) within the first two sentences. Every escalation event must follow from that one rule, never a new unrelated danger. No filler sentences: each one adds a fact, an event or a reaction.
@@ -4118,7 +4111,7 @@ Rules for "sentences" (8 to 10 items, 86 to 104 words in total (the voice reads 
   turned back.", "I still hear it.") with "frame": true. Those lines must not describe a new event, only the narrator recalling it.
 - Host reactions: in 1 or 2 places add one short sentence with "speaker": "host" and "voice": "host", the narrator's curious
   friend reacting out loud in 2 to 6 words to the sentence just before it ("Wait, WHAT?!", "It did what?!", "Who was that?").
-  A host line is never the first or last sentence and never sits next to a person, mimic or creature line.
+  A host line is never the first or last sentence and never sits next to a person or creature line.
 - Every sentence also gets a "delivery", how the narrator's VOICE should sound on that line. Pick from: calm, hushed,
   whisper, urgent (fast and frightened), trembling, shout (a sudden terrified high shout, for the attack), low (slow and
   deep, ominous), sorrow, awe, dread. Vary them so the voice swings between quiet and sudden, high and deep.
@@ -4147,7 +4140,7 @@ Rules for "sentences" (8 to 10 items, 86 to 104 words in total (the voice reads 
             for k, x in enumerate(data["sentences"]):
                 sp_ = str(x.get("speaker", "narrator")).lower()
                 x["frame"] = bool(x.get("frame"))
-                x["speaker"] = sp_ if sp_ in ("person", "creature", "mimic", "host") else "narrator"
+                x["speaker"] = sp_ if sp_ in ("person", "creature", "host") else "narrator"
                 vv = str(x.get("voice", "")).lower().replace(" ", "_")
                 x["voice"] = vv if vv in ("man", "woman", "boy", "girl", "old_man", "old_woman", "host") else ""
                 if x["speaker"] == "host":
@@ -4155,7 +4148,7 @@ Rules for "sentences" (8 to 10 items, 86 to 104 words in total (the voice reads 
                 prev2 = [data["sentences"][j]["speaker"] for j in (k - 1, k - 2) if j >= 0]
                 if k in (0, len(data["sentences"]) - 1) or (len(prev2) == 2 and all(p != "narrator" for p in prev2)):
                     x["speaker"] = "narrator"
-            data["sentences"] = _enforce_voices(data["sentences"])
+            data["sentences"] = _enforce_voices(_strip_mimicry(data["sentences"]))
             if data.get("animal") not in FOLK_ANIMALS:
                 data["animal"] = "wolf"
             data["region"] = str(data.get("region") or region).strip()
@@ -4185,17 +4178,35 @@ Rules for "sentences" (8 to 10 items, 86 to 104 words in total (the voice reads 
     raise RuntimeError(f"Gemini failed 3 times: {last}")
 
 
-_CALL_RE = re.compile(r"\b(call(?:ed|s|ing)?|shout(?:ed|s|ing)?|yell(?:ed|s|ing)?|whisper(?:ed|s|ing)?|cr(?:ied|ies)|hear(?:d|s)?)\b[^.]{0,30}\b(name|voice|out)\b", re.I)
-_MIMIC_FOLLOW = {"boy": ["Mommy, wait for me!", "Daddy, I'm scared out here!"], "girl": ["Wait for me! Please!", "Mama, open the door!"],
-                 "woman": ["It's me. Please, open the door.", "Come here, it's cold out here."],
-                 "man": ["It's me! Open the door!", "Wait for me, son!"],
-                 "old_man": ["Wait for me, I can't walk fast.", "It's me. It's your father."],
-                 "old_woman": ["Wait for me, dear.", "It's me, child. Open up."]}
+_MIMIC_RE = re.compile(r"(mimic|imitat|impersonat|\bcopy(?:ing|ies)?\b[^.]{0,25}\bvoice|\bcopied\b[^.]{0,25}\bvoice|\bfake[sd]?\b[^.]{0,20}\bvoice|"
+                       r"\bvoice\b[^.]{0,30}\b(?:of|like)\b[^.]{0,20}\b(?:mother|mama|father|papa|dad|mom|son|daughter|wife|husband|brother|sister|friend|child|neighbou?r|sheriff|grandmother|grandfather)\b|"
+                       r"sounded?\s+(?:exactly\s+|just\s+)?like\s+(?:my|his|her|their|your)\s+(?:mother|mama|father|papa|dad|mom|son|daughter|wife|husband|brother|sister|friend|child|neighbou?r)|"
+                       r"\b(?:lure[sd]?|lur(?:ing)|call(?:ed|s|ing)?)\b[^.]{0,30}\b(?:with|in)\b[^.]{0,12}\b(?:a |the |his |her |their )?voice\b|"
+                       r"\ba voice\b[^.]{0,25}\b(?:calling|called|calls)\b)", re.I)
 
 
+def has_mimicry(text):
+    return bool(_MIMIC_RE.search(str(text or "")))
+
+
+def _strip_mimicry(sents):
+    """The creature never copies a human voice. Drops any 'mimic' line and any sentence that says a creature copies, fakes or lures with a voice.
+    If the hook or the closing line itself describes mimicry, the story is rejected (so a new one is written)."""
+    out = []
+    for k, x in enumerate(sents):
+        bad = x.get("speaker") == "mimic" or has_mimicry(x.get("text"))
+        if bad and k in (0, len(sents) - 1):
+            raise ValueError("story uses voice mimicry in its first or last sentence")
+        if bad:
+            continue
+        out.append(x)
+    return out
+
+
+_CALL_RE = re.compile(r"\b(call(?:ed|s|ing)?|shout(?:ed|s|ing)?|yell(?:ed|s|ing)?|cr(?:ied|ies))\b[^.]{0,30}\b(name|out)\b", re.I)
 def _enforce_voices(sents):
     """Guarantee what the story promised: when the narration says somebody called out, a DIFFERENT voice is heard calling;
-    when a creature copies a loved one's voice, it follows up with a second line."""
+    (a creature never copies a human voice: see _strip_mimicry)."""
     out = []
     for idx, x in enumerate(sents):
         out.append(x)
@@ -4211,10 +4222,6 @@ def _enforce_voices(sents):
             who = "old_man" if re.search(r"grand|old man|elder", x["text"], re.I) else ("woman" if re.search(r"\b(wife|mother|mama|woman)\b", x["text"], re.I) else "man")
             out.append({"text": txt, "beat": nxt.get("beat", x.get("beat")), "setting": nxt.get("setting", x.get("setting")),
                         "delivery": "urgent", "speaker": "person", "voice": who})
-        elif x.get("speaker") == "mimic" and not last and gap and len(out) < 12:
-            vo = x.get("voice") or "man"
-            out.append({"text": random.choice(_MIMIC_FOLLOW.get(vo, _MIMIC_FOLLOW["man"])), "beat": x.get("beat"),
-                        "setting": x.get("setting"), "delivery": "hushed", "speaker": "mimic", "voice": vo})
     return out
 
 
@@ -4257,7 +4264,7 @@ Return ONLY valid JSON, no markdown, in exactly this shape:
   "monster": {{"body": "ONE of: {", ".join(var["bodies"])}", "palette": "ONE of: {", ".join(var["palettes"])}",
               "eyes": "one of: red, gold, green, white, violet, orange, blue", "size": "small, medium or huge",
               "horn": "none", "spine": "bone, long or none", "eye_count": "a number from 0 to 6: 0 = a blind monster, 1 = a one-eyed monster, 2 = normal, 3 to 6 = many eyes; choose what suits this monster; the story must agree: never mention eyes for 0, say one eye for 1"}},
-  "sentences": [{{"text": "one spoken sentence", "beat": "one scene word from the list below", "delivery": "one voice mood from the list below", "speaker": "narrator, person, creature, mimic or host", "voice": "only for person and mimic lines: man, woman, boy, girl, old_man or old_woman"}}]
+  "sentences": [{{"text": "one spoken sentence", "beat": "one scene word from the list below", "delivery": "one voice mood from the list below", "speaker": "narrator, person, creature or host", "voice": "only for person and mimic lines: man, woman, boy, girl, old_man or old_woman"}}]
 }}
 
 Rules for "sentences" (8 to 10 items, 86 to 104 words in total (the voice reads about 2.5 words per second, so this makes a full Short of about 40 seconds, and NEVER go over 110 words), plain spoken English, first person "I", no emojis):
@@ -4295,13 +4302,13 @@ Rules for "sentences" (8 to 10 items, 86 to 104 words in total (the voice reads 
   The LAST sentence should be "{last_scene}". The first sentence should open in the story's main place (for example "woods", "road", "neighbour", "lamp",
   "mirror", "bedroom", "cctv" or "door"), whichever fits.
 - Spoken lines: in 1 to 3 sentences someone SPEAKS inside the story. For those sentences set "speaker" to "person" (another
-  human: a friend, an officer, a child), "creature" (the monster talking in its own voice) or "mimic" (the creature COPYING
-  the voice of someone the victim loves or trusts, such as a son, a mother, a friend, a sheriff). Also set "voice" for
-  person and mimic lines: man, woman, boy, girl, old_man or old_woman, whoever is speaking. A spoken sentence contains ONLY
+  human: a friend, an officer, a child), "creature" (the monster talking in its own voice) . Also set "voice" for
+  person lines: man, woman, boy, girl, old_man or old_woman, whoever is speaking. NO MIMICRY: the creature NEVER copies, imitates
+  or fakes a human voice, never calls out in the voice of a loved one, never lures anyone with a voice, and no sentence may say
+  that it does. It hunts by stalking, ambush, tracks, sounds of its own (growls, scratching, breathing) and force. A spoken sentence contains ONLY
   the spoken words (2 to 12 words, no quotation marks, no "he said") and the sentence just before it is a narrator sentence
   that introduces the speaker. IMPORTANT: whenever the narration says that someone calls out, shouts, whispers or says
-  something, the NEXT sentence must be that spoken line, so the audience hears it in another voice, and a mimic line
-  can be followed by a short second one that fits ("Wait for me, son!", "It's me! The sheriff!", "Open the door, it's cold").
+  something, the NEXT sentence must be that spoken line, so the audience hears it in another voice (only ever a real person).
   All other sentences have "speaker": "narrator". The first and last sentence are always the narrator, and never more than
   two spoken lines in a row.
 - STORY FOCUS: the whole story has ONE threat, ONE rule for how it works, and ONE twist at the end. Say what the creature wants (its motive) within the first two sentences. Every escalation event must follow from that one rule, never a new unrelated danger. No filler sentences: each one adds a fact, an event or a reaction.
@@ -4311,7 +4318,7 @@ Rules for "sentences" (8 to 10 items, 86 to 104 words in total (the voice reads 
   turned back.", "I still hear it.") with "frame": true. Those lines must not describe a new event, only the narrator recalling it.
 - Host reactions: in 1 or 2 places add one short sentence with "speaker": "host" and "voice": "host", the narrator's curious
   friend reacting out loud in 2 to 6 words to the sentence just before it ("Wait, WHAT?!", "It did what?!", "Who was that?").
-  A host line is never the first or last sentence and never sits next to a person, mimic or creature line.
+  A host line is never the first or last sentence and never sits next to a person or creature line.
 - Every sentence also gets a "delivery": calm, hushed, whisper, urgent, trembling, shout, low, sorrow, awe or dread.
 - The second to last sentence builds to the moment of seeing it.
 - Last sentence: a question for viewers that fits THIS story (for example "Would you have gone down there?").
@@ -4339,7 +4346,7 @@ Rules for "sentences" (8 to 10 items, 86 to 104 words in total (the voice reads 
             for k, x in enumerate(data["sentences"]):
                 sp_ = str(x.get("speaker", "narrator")).lower()
                 x["frame"] = bool(x.get("frame"))
-                x["speaker"] = sp_ if sp_ in ("person", "creature", "mimic", "host") else "narrator"
+                x["speaker"] = sp_ if sp_ in ("person", "creature", "host") else "narrator"
                 vv = str(x.get("voice", "")).lower().replace(" ", "_")
                 x["voice"] = vv if vv in ("man", "woman", "boy", "girl", "old_man", "old_woman", "host") else ""
                 if x["speaker"] == "host":
@@ -4347,7 +4354,7 @@ Rules for "sentences" (8 to 10 items, 86 to 104 words in total (the voice reads 
                 prev2 = [data["sentences"][j]["speaker"] for j in (k - 1, k - 2) if j >= 0]
                 if k in (0, len(data["sentences"]) - 1) or (len(prev2) == 2 and all(p != "narrator" for p in prev2)):
                     x["speaker"] = "narrator"
-            data["sentences"] = _enforce_voices(data["sentences"])
+            data["sentences"] = _enforce_voices(_strip_mimicry(data["sentences"]))
             if data.get("animal") not in FOLK_ANIMALS:
                 data["animal"] = "wolf"
             data["region"] = str(data.get("region") or "A house at night").strip()
@@ -5426,12 +5433,6 @@ def make_mixed_voice(sentences, narrator, beats=None):
                 ok = gemini_tts(text, raw, style="a bright, quick, curious young voice, startled and a little thrilled, "
                                 "as if reacting to something unbelievable", voice=gv)
                 chain = (f"aresample=44100,asetrate={int(44100 * pf)},aresample=44100,loudnorm=I=-18:TP=-2:LRA=9,"
-                         "aformat=sample_fmts=s16:channel_layouts=mono")
-            elif spk == "mimic":  # the creature copying a loved one: right voice, wrong in a way you feel more than hear
-                ok = gemini_tts(text, raw, style="a warm, loving, familiar voice calling out gently, but strangely flat and "
-                                "slightly too calm, as if copied", voice=gv)
-                chain = (f"aresample=44100,asetrate={int(44100 * pf)},aresample=44100,vibrato=f=6.5:d=0.06,"
-                         "aecho=0.75:0.7:130|260|420:0.26|0.16|0.09,lowpass=f=7500,loudnorm=I=-19:TP=-2:LRA=9,"
                          "aformat=sample_fmts=s16:channel_layouts=mono")
             else:
                 ok = gemini_tts(text, raw, style="a frightened, human, quick and alive voice, breathless and emotionally charged, with real "
