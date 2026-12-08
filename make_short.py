@@ -874,6 +874,8 @@ Rules for "sentences" (8 to 10 items, 86 to 104 words in total (the voice reads 
 - One middle sentence describes the signature move on its prey.
 - Middle sentences: {middle}
 - Give each middle sentence a DIFFERENT "action", and make it the action the sentence really describes (hunt = it pounces on prey, feed = it eats, walk = it travels, turn = it reacts to a sound, face = a close-up of its face, footprints = its tracks are found, vista = the camera zooms in on a far waterfall, cave or tower and the creature comes out and walks toward us). Use "hunt" at most once, and "vista" at most once.
+- STORY FOCUS: the whole story has ONE threat, ONE rule for how it works, and ONE twist at the end. Say what the creature wants (its motive) within the first two sentences. Every escalation event must follow from that one rule, never a new unrelated danger. No filler sentences: each one adds a fact, an event or a reaction.
+- A host or frame line must react to something that JUST happened in the sentence before it. Never use "We should have turned back." unless a clear danger was already shown.
 - Storyteller frame: in ONE place (never sentence 1, 2 or the last) add a short first-person line from the narrator ("I saw it myself.",
   "We should have turned back.") with "frame": true. It must not describe a new event, only the narrator recalling it.
 - Host reactions: in ONE or TWO places add one short sentence with "speaker": "host", the narrator's curious friend reacting out loud
@@ -4109,6 +4111,8 @@ Rules for "sentences" (8 to 10 items, 86 to 104 words in total (the voice reads 
   can be followed by a short second one that fits ("Wait for me, son!", "It's me! The sheriff!", "Open the door, it's cold").
   All other sentences have "speaker": "narrator". The first and last sentence are always the narrator, and never more than
   two spoken lines in a row.
+- STORY FOCUS: the whole story has ONE threat, ONE rule for how it works, and ONE twist at the end. Say what the creature wants (its motive) within the first two sentences. Every escalation event must follow from that one rule, never a new unrelated danger. No filler sentences: each one adds a fact, an event or a reaction.
+- A host or frame line must react to something that JUST happened in the sentence before it. Never use "We should have turned back." unless a clear danger was already shown.
 - Storyteller frame: tell the story as something that happened to the narrator and a friend ("my cousin and I"). In 2 or 3 places
   (never the first or last sentence) add a short first-person line from the narrator ("I was there that night.", "We should have
   turned back.", "I still hear it.") with "frame": true. Those lines must not describe a new event, only the narrator recalling it.
@@ -4300,6 +4304,8 @@ Rules for "sentences" (8 to 10 items, 86 to 104 words in total (the voice reads 
   can be followed by a short second one that fits ("Wait for me, son!", "It's me! The sheriff!", "Open the door, it's cold").
   All other sentences have "speaker": "narrator". The first and last sentence are always the narrator, and never more than
   two spoken lines in a row.
+- STORY FOCUS: the whole story has ONE threat, ONE rule for how it works, and ONE twist at the end. Say what the creature wants (its motive) within the first two sentences. Every escalation event must follow from that one rule, never a new unrelated danger. No filler sentences: each one adds a fact, an event or a reaction.
+- A host or frame line must react to something that JUST happened in the sentence before it. Never use "We should have turned back." unless a clear danger was already shown.
 - Storyteller frame: tell the story as something that happened to the narrator and a friend ("my cousin and I"). In 2 or 3 places
   (never the first or last sentence) add a short first-person line from the narrator ("I was there that night.", "We should have
   turned back.", "I still hear it.") with "frame": true. Those lines must not describe a new event, only the narrator recalling it.
@@ -6964,7 +6970,20 @@ def build_main():
         except Exception as e_:        # a log line must never stop a video
             print("Scene", i, "(log line failed:", e_, ")")
         out = str(WORK / f"toon_s{i}.mp4")
-        if sc["kind"] == "hold":
+        if sc["kind"] == "hold" and sc["dur"] > 6.5:
+            # a long closing line must not sit on one unmoving shot: two shots, the second from the other side and closer, joined by a short dissolve
+            d1 = sc["dur"] * 0.5
+            d2 = sc["dur"] - d1 + 0.25
+            pa, pb = str(WORK / f"toon_s{i}_a.mp4"), str(WORK / f"toon_s{i}_b.mp4")
+            toon.walk_scene(pa, d1, w, sh, 1, (1.0, 1.12), cwd=WORK)
+            toon.walk_scene(pb, d2, w, sh, -1, (1.3, 1.05), cwd=WORK, outro=(sh, min(1.5, d2 * 0.6)))
+            try:
+                run(["ffmpeg", "-y", "-i", pa, "-i", pb, "-filter_complex", f"[0:v][1:v]xfade=transition=fade:duration=0.25:offset={d1 - 0.25:.3f}[v]",
+                     "-map", "[v]", "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", out], cwd=WORK)
+            except Exception as e_:
+                print("Long closing shot: joining failed, using one shot:", e_)
+                toon.walk_scene(out, sc["dur"], w, sh, 1, (1.0, 1.15), cwd=WORK, outro=(sh, min(1.5, sc["dur"] * 0.6)))
+        elif sc["kind"] == "hold":
             toon.walk_scene(out, sc["dur"], w, sh, 1, (1.0, 1.15), cwd=WORK, outro=(sh, min(1.5, sc["dur"] * 0.6)))
         elif sentences[sc["si"]].get("action") == "hunt" and i != hunt_at:     # a second kill sentence: the close-up of claws and jaws
             if os.environ.get("HYBRID_GORE", "1") == "1":
