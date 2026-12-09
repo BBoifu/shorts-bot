@@ -1,309 +1,111 @@
 {
- "series": "hybrid",
- "key": "cheetah+jellyfish@the Sahara desert",
- "a": "cheetah",
- "b": "jellyfish",
- "place": [
-  "the Sahara desert",
-  "endless sand dunes under a blazing sun",
-  "desert wind",
-  "harsh golden afternoon sunlight with long shadows",
-  "warm"
- ],
+ "series": "folklore",
+ "key": "folk:bat:Enxame da Lua|swarm|return|green|Minas Gerais, Brazil|eclipse",
+ "episode": 53,
  "story": {
-  "title": "What If a Cheetah Met a Jellyfish in the Sahara?",
-  "creature_name": "Jelly-Sprint",
-  "prey": "dorcas gazelle",
-  "signature_move": "It vaults over the dorcas gazelle on very long sprinting legs, dropping a glowing, see-through bell directly over its head.",
-  "hybrid_look": "A cheetah-shaped head with the jellyfish's eyes sits atop a back with osteoderm, glassy translucent flesh mixed with fur texture, very long sprinting legs, and a long ringed tail for balance.",
+  "legend_name": "Enxame da Lua",
+  "region": "Minas Gerais, Brazil",
+  "animal": "bat",
+  "title": "Enxame da Lua: The Insect Cloud That Stalks at Dawn",
+  "narrator": {
+   "gender": "male",
+   "persona": "an old villager"
+  },
+  "hero": "farmer",
+  "people": "alone",
+  "monster": {
+   "body": "swarm",
+   "palette": "green",
+   "eyes": "gold",
+   "size": "medium",
+   "horn": null,
+   "spine": "none",
+   "eye_count": 2
+  },
   "sentences": [
    {
-    "text": "Every ordinary sound in the Sahara simply vanishes before it strikes.",
-    "image": "golden dunes under a pale rose sky with cold morning mist swirling",
-    "action": "walk",
+    "text": "What would you do if the relative in your house was not yours?",
+    "beat": "walk",
+    "setting": "village",
+    "delivery": "hushed",
     "speaker": "narrator",
+    "voice": "man",
     "frame": false
    },
    {
-    "text": "You are looking at Jelly-Sprint, an imaginary hybrid born from a cheetah and a jellyfish.",
-    "image": "cracked clay pans of the desert floor glowing in early dawn light",
-    "action": "face",
+    "text": "During a blood red lunar eclipse, my cousin returned home to Minas Gerais after seven years away.",
+    "beat": "omen",
+    "setting": "field",
+    "delivery": "low",
     "speaker": "narrator",
+    "voice": "man",
     "frame": false
    },
    {
-    "text": "When a searing drought bakes the dunes, birdsong stops first.",
-    "image": "arid salt flats baking under the first pale gold rays of the sun",
-    "action": "turn",
+    "text": "We sat by the kitchen window as dawn painted the rose sky with cold mist.",
+    "beat": "window",
+    "setting": "village",
+    "delivery": "calm",
     "speaker": "narrator",
+    "voice": "man",
     "frame": false
    },
    {
-    "text": "Wind howling through acacia trees dies out into total, heavy silence.",
-    "image": "sparse dry thornbushes trembling in a freezing desert breeze",
-    "action": "hunt",
+    "text": "He smiled warmly, pouring steaming coffee into my cup with shaking hands.",
+    "beat": "home",
+    "setting": "village",
+    "delivery": "calm",
     "speaker": "narrator",
+    "voice": "man",
     "frame": false
    },
    {
-    "text": "I saw it myself when the final desert cricket went quiet.",
-    "image": "distant rocky escarpments catching the sharp rose light of dawn",
-    "action": "walkback",
-    "frame": true,
-    "speaker": "narrator"
-   },
-   {
-    "text": "Wait, WHAT?!",
-    "speaker": "host",
-    "image": "a dramatic view of the Sahara desert",
-    "action": "",
+    "text": "Then I watched his boots on the floorboards spread outward like a dark stain of dirt.",
+    "beat": "footprints",
+    "setting": "village",
+    "delivery": "urgent",
+    "speaker": "narrator",
+    "voice": "man",
     "frame": false
    },
    {
-    "text": "It bounds in great loping leaps across the sand without making a single sound.",
-    "image": "rolling orange sand dunes stretching toward a cold horizon",
-    "action": "footprints",
+    "text": "He froze entirely into a dead statue the exact second my eyes met his.",
+    "beat": "stalk",
+    "setting": "village",
+    "delivery": "trembling",
     "speaker": "narrator",
+    "voice": "man",
     "frame": false
    },
    {
-    "text": "It vaults over a dorcas gazelle on very long sprinting legs, dropping a glowing, see-through bell directly over its head.",
-    "image": "sunlit desert valley surrounded by jagged sandstone pillars",
-    "action": "feed",
+    "text": "A human-shaped cloud of thousands of insects with a hollow face and glowing gold eyes stood before me.",
+    "beat": "loom",
+    "setting": "village",
+    "delivery": "dread",
     "speaker": "narrator",
+    "voice": "man",
     "frame": false
    },
    {
-    "text": "Even though its glassy translucent flesh mixed with fur texture traps precious water, a single drop of rain dissolves it completely.",
-    "image": "dark gathering storm clouds rolling over cold desert peaks",
-    "action": "",
+    "text": "The kind relative was gone, replaced by a buzzing mass that never moved while watched.",
+    "beat": "aftermath",
+    "setting": "village",
+    "delivery": "sorrow",
     "speaker": "narrator",
+    "voice": "man",
     "frame": false
    },
    {
-    "text": "Every ordinary sound in the Sahara simply vanishes before it strikes. What should I combine next? Tell me in the comments.",
-    "image": "empty sunlit desert basin with mist fading into the morning sky",
-    "action": "turn",
+    "text": "What would you do if the relative in your house was not yours?",
+    "beat": "stalk",
+    "setting": "village",
+    "delivery": "hushed",
     "speaker": "narrator",
+    "voice": "man",
     "frame": false
    }
   ],
-  "format": "When the habitat changes"
- },
- "episode": 57,
- "design": {
-  "hybrid": true,
-  "parents": [
-   "cheetah",
-   "jellyfish"
-  ],
-  "dominant": "cheetah",
-  "secondary": "jellyfish",
-  "dom_weight": 0.75,
-  "torso": [
-   "bell",
-   313.32162258040495,
-   139.12060384109526,
-   0.0
-  ],
-  "arch": 0.0,
-  "legs": [
-   "digi",
-   6,
-   196.67029239468695,
-   23.650502652986194
-  ],
-  "foot": "paw",
-  "gait": "bound",
-  "legs_from": "cheetah",
-  "arms": null,
-  "head": {
-   "skull": [
-    61.704415049132294,
-    43.09514701844161
-   ],
-   "snout": [
-    "snout",
-    50.0,
-    34,
-    28,
-    0.0
-   ],
-   "teeth": "fangs",
-   "ears": [
-    "round",
-    38
-   ],
-   "eyes": "round",
-   "brow": 0.1,
-   "extras": [
-    "tearmarks"
-   ],
-   "eyecol": [
-    220,
-    160,
-    40
-   ]
-  },
-  "neck": [
-   44.159027260557565,
-   0.195
-  ],
-  "neck_bow": 0.12,
-  "tail": "whip",
-  "tail_len": 1.04673835849442,
-  "wings": null,
-  "wingfly": false,
-  "shell": null,
-  "dorsal": [
-   "osteoderm"
-  ],
-  "skin": "translucent",
-  "skin2": "fur",
-  "pal": [
-   [
-    119,
-    115,
-    88
-   ],
-   [
-    232,
-    192,
-    255
-   ],
-   [
-    107,
-    103,
-    79
-   ]
-  ],
-  "pat": "bands",
-  "hover": 0,
-  "temper": "alert",
-  "glow": true,
-  "ribs": false,
-  "cracks": false,
-  "strike": "sting",
-  "mutations": [
-   "glow"
-  ],
-  "stance": "six",
-  "sig": [
-   "osteoderm",
-   "a prominent osteoderm"
-  ],
-  "sigscale": {
-   "osteoderm": 1.3
-  },
-  "donors": {
-   "body": "jellyfish",
-   "legs": "cheetah",
-   "head": "cheetah",
-   "face": "jellyfish",
-   "mouth": "cheetah",
-   "tail": "cheetah",
-   "skin": "jellyfish",
-   "palette": [
-    "cheetah",
-    "jellyfish"
-   ]
-  },
-  "flies": false,
-  "words": {},
-  "name": "cheetah-jellyfish",
-  "fingerprint": {
-   "prof": "bell",
-   "pitch": 0,
-   "L": 2,
-   "H": 2,
-   "legs": "digi",
-   "nlegs": 6,
-   "legh": 3,
-   "neck": 1,
-   "snout": "snout",
-   "snoutl": 1,
-   "teeth": "fangs",
-   "ears": "round",
-   "eyes": "round",
-   "tail": "whip",
-   "wings": "none",
-   "shell": "none",
-   "dorsal": "osteoderm",
-   "skin": "translucent",
-   "skin2": "fur",
-   "pat": "bands",
-   "hue": 1,
-   "light": 1,
-   "gait": "bound",
-   "hover": false,
-   "arms": "none",
-   "extras": "tearmarks"
-  },
-  "fp_distance": 99.0,
-  "attempt": 0
- },
- "profile": {
-  "hybrid_name": "cheetah-jellyfish",
-  "parent_a": "cheetah",
-  "parent_b": "jellyfish",
-  "dominant_parent": "cheetah",
-  "dominant": [
-   "jellyfish body structure"
-  ],
-  "secondary": [
-   "jellyfish eyes and face details",
-   "cheetah tail"
-  ],
-  "proportions": "bell torso, 313x139, horizontal posture, neck 44, legs digi x6",
-  "head": "a cheetah-shaped head and the jellyfish's eyes",
-  "limbs": "digi x6",
-  "texture": "translucent body, fur limbs and tail",
-  "colour": {
-   "main": [
-    119,
-    115,
-    88
-   ],
-   "accent": [
-    232,
-    192,
-    255
-   ],
-   "belly": [
-    107,
-    103,
-    79
-   ],
-   "pattern": "bands"
-  },
-  "silhouette": "bell-whip-osteoderm",
-  "locomotion": "bounds in great loping leaps",
-  "gait": "bound",
-  "hovers": false,
-  "signature_ability": "sting",
-  "temperament": "alert",
-  "signature_feature": "a prominent osteoderm",
-  "summary": [
-   "a glowing, see-through bell (from the jellyfish)",
-   "a cheetah-shaped head and the jellyfish's eyes",
-   "very long sprinting legs (from the cheetah)",
-   "a long ringed tail for balance (from the cheetah)",
-   "a back with osteoderm",
-   "glassy translucent flesh mixed with fur texture"
-  ]
- },
- "clips": [
-  {
-   "title": "Clip 1 - the reveal (plays when the hybrid first appears)",
-   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. A massive imaginary hybrid creature steps out and walks toward the camera in the Sahara desert: endless sand dunes under a blazing sun. A cheetah-shaped head with the jellyfish's eyes sits atop a back with osteoderm, glassy translucent flesh mixed with fur texture, very long sprinting legs, and a long ringed tail for balance. It is menacing and dominant."
-  },
-  {
-   "title": "Clip 2 - the signature move on its prey (plays in the middle of the story)",
-   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. In endless sand dunes under a blazing sun, the same hybrid creature goes after dorcas gazelle. It vaults over the dorcas gazelle on very long sprinting legs, dropping a glowing, see-through bell directly over its head.. Fast, powerful movement, camera follows the action. A cheetah-shaped head with the jellyfish's eyes sits atop a back with osteoderm, glassy translucent flesh mixed with fur texture, very long sprinting legs, and a long ringed tail for balance."
-  },
-  {
-   "title": "Clip 3 - the close-up (plays at the end)",
-   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. Extreme close-up of the same hybrid creature's face, glowing eyes, snarling and breathing heavily, wind and dust moving around it. A cheetah-shaped head with the jellyfish's eyes sits atop a back with osteoderm, glassy translucent flesh mixed with fur texture, very long sprinting legs, and a long ringed tail for balance."
-  }
- ]
+  "story_type": "return",
+  "origin": "eclipse"
+ }
 }
