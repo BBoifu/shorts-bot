@@ -874,9 +874,11 @@ Rules for "sentences" (8 to 10 items, 86 to 104 words in total (the voice reads 
 - One middle sentence describes the signature move on its prey.
 - Middle sentences: {middle}
 - Give each middle sentence a DIFFERENT "action", and make it the action the sentence really describes (hunt = it pounces on prey, feed = it eats, walk = it travels, turn = it reacts to a sound, face = a close-up of its face, footprints = its tracks are found, vista = the camera zooms in on a far waterfall, cave or tower and the creature comes out and walks toward us). Use "hunt" at most once, and "vista" at most once.
+- Every sentence is the story itself. Never mention the video, the picture, the background, the camera or the viewer watching.
 - STORY FOCUS: the whole story has ONE threat, ONE rule for how it works, and ONE twist at the end. Say what the creature wants (its motive) within the first two sentences. Every escalation event must follow from that one rule, never a new unrelated danger. No filler sentences: each one adds a fact, an event or a reaction.
 - A host or frame line must react to something that JUST happened in the sentence before it. Never use "We should have turned back." unless a clear danger was already shown.
 - NO MIMICRY: the creature never copies or fakes a human voice, never lures anyone with a voice.
+- Every sentence is the story itself. Never mention the video, the picture, the background, the camera or the viewer watching.
 - SIGNATURE SOUND: the creature has its own iconic sound (a roar, screech, howl, hiss, wail or buzz that suits its body). Mention it once, when it first shows itself, and let the closing line or the hook echo it.
 - Storyteller frame: in ONE place (never sentence 1, 2 or the last) add a short first-person line from the narrator ("I saw it myself.",
   "We should have turned back.") with "frame": true. It must not describe a new event, only the narrator recalling it.
@@ -4217,6 +4219,7 @@ Rules for "sentences" (8 to 10 items, 86 to 104 words in total (the voice reads 
   something, the NEXT sentence must be that spoken line, so the audience hears it in another voice (only ever a real person).
   All other sentences have "speaker": "narrator". The first and last sentence are always the narrator, and never more than
   two spoken lines in a row.
+- Every sentence is the story itself. Never mention the video, the picture, the background, the camera or the viewer watching.
 - STORY FOCUS: the whole story has ONE threat, ONE rule for how it works, and ONE twist at the end. Say what the creature wants (its motive) within the first two sentences. Every escalation event must follow from that one rule, never a new unrelated danger. No filler sentences: each one adds a fact, an event or a reaction.
 - A host or frame line must react to something that JUST happened in the sentence before it. Never use "We should have turned back." unless a clear danger was already shown.
 - Storyteller frame: tell the story as something that happened to the narrator and a friend ("my cousin and I"). In 2 or 3 places
@@ -4298,6 +4301,15 @@ _MIMIC_RE = re.compile(r"(mimic|imitat|impersonat|\bcopy(?:ing|ies)?\b[^.]{0,25}
                        r"\ba voice\b[^.]{0,25}\b(?:calling|called|calls)\b)", re.I)
 
 
+_META_RE = re.compile(r"\b(this video|the video|in the background|background of|on screen|on the screen|the camera|footage|watch the|watch this|subscribe|the viewer|in this scene|image of)\b", re.I)
+
+
+def has_meta(text):
+    """A spoken sentence must be the story itself, never talk about the video, the picture or the background (the writer once opened with
+    'Watch the jungle path in the background of this video')."""
+    return bool(_META_RE.search(str(text or "")))
+
+
 def has_mimicry(text):
     return bool(_MIMIC_RE.search(str(text or "")))
 
@@ -4307,9 +4319,9 @@ def _strip_mimicry(sents):
     If the hook or the closing line itself describes mimicry, the story is rejected (so a new one is written)."""
     out = []
     for k, x in enumerate(sents):
-        bad = x.get("speaker") == "mimic" or has_mimicry(x.get("text"))
+        bad = x.get("speaker") == "mimic" or has_mimicry(x.get("text")) or has_meta(x.get("text"))
         if bad and k in (0, len(sents) - 1):
-            raise ValueError("story uses voice mimicry in its first or last sentence")
+            raise ValueError("story uses voice mimicry or talks about the video in its first or last sentence")
         if bad:
             continue
         out.append(x)
@@ -4424,6 +4436,7 @@ Rules for "sentences" (8 to 10 items, 86 to 104 words in total (the voice reads 
   something, the NEXT sentence must be that spoken line, so the audience hears it in another voice (only ever a real person).
   All other sentences have "speaker": "narrator". The first and last sentence are always the narrator, and never more than
   two spoken lines in a row.
+- Every sentence is the story itself. Never mention the video, the picture, the background, the camera or the viewer watching.
 - STORY FOCUS: the whole story has ONE threat, ONE rule for how it works, and ONE twist at the end. Say what the creature wants (its motive) within the first two sentences. Every escalation event must follow from that one rule, never a new unrelated danger. No filler sentences: each one adds a fact, an event or a reaction.
 - A host or frame line must react to something that JUST happened in the sentence before it. Never use "We should have turned back." unless a clear danger was already shown.
 - Storyteller frame: tell the story as something that happened to the narrator and a friend ("my cousin and I"). In 2 or 3 places
@@ -6401,6 +6414,7 @@ def build_folk_main(plan):
         w.push = PUSH.get(beats[i], 0.0) if not sh["insert"] else 0.0
         w.shake = SHAKE.get(beats[i], 0.0) if not sh["insert"] else 0.0
         w.angle = shot_angle(j, beats[i], sh, modern, n, i)
+        toon.OPEN_PUSH["push"] = 0.24 if (j == 0 and not sh["insert"] and not os.environ.get("NIGHTREEL_SAFE")) else 0.0     # the opening shot pushes in fast
         ANGLES_USED.append(w.angle)
         try:
             log(f"Scene {j + 1}/{len(shots)}: {dur:.1f}s {'cutaway ' if sh['insert'] else ''}{beat}{' (new camera)' if sh.get('repeat') else ''} angle={w.angle} eyes={HOOK_EYES} | {str(sentences[i].get('text', ''))[:70]}")
@@ -6560,7 +6574,7 @@ def build_folk_main(plan):
     has_caps = write_captions(words, total, WORK / "captions.ass",
                               card=(f"{region.upper()}  \u00b7  LOST WORLD #{episode}" if fmt == "prehistoric"
                                     else f"{region.upper()}  \u00b7  DARK FOLKLORE #{episode}"), track=cap_track,
-                              card_big=card_word(animal, story.get("title"), " ".join(str(x.get("text", "")) for x in sentences)))
+                              card_big=(str(story.get("legend_name") or "").strip() or card_word(animal, story.get("title"), " ".join(str(x.get("text", "")) for x in sentences))))
     sounds = prepare_sounds(animal, animal, ambient_query)
     apply_creature_voice(sounds, [creature.get("kind") if creature.get("kind") not in ("beast", "chimera", None) else None, animal])
     quiet = []

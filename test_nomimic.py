@@ -27,4 +27,7 @@ for d in (m.STORY_TYPES, m.MODERN_TYPES):
     if "mimic" in d: fail += 1; print("mimic story type still present")
 for h in m.HOOKS:
     if m.has_mimicry(h): fail += 1; print("hook mentions mimicry:", h[:60])
+for t_ in ("Watch the jungle path in the background of this video, for the Tiyanak waits.", "The camera shakes as it nears."):
+    if not m.has_meta(t_): fail += 1; print("META MISSED", t_)
+if m.has_meta("The jungle path was empty and the Tiyanak waited."): fail += 1; print("META FALSE ALARM")
 print("ALL NO-MIMICRY CHECKS PASSED" if not fail else "SOME CHECKS FAILED")

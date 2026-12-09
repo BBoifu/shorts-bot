@@ -611,6 +611,9 @@ def rimfn(c):
 
 
 # ---------------------------------------------------------------- limbs and parts
+_limb_last = [None]
+
+
 def limb(pen, hx, hy, phase, l1, l2, w, col, amp=0.55, lift=0.7, claws=False):
     a1 = math.sin(phase) * amp
     kx, ky = hx + math.sin(a1) * l1, hy + math.cos(a1) * l1
@@ -618,6 +621,7 @@ def limb(pen, hx, hy, phase, l1, l2, w, col, amp=0.55, lift=0.7, claws=False):
     fx, fy = kx + math.sin(a2) * l2, ky + math.cos(a2) * l2
     pen.line([(hx, hy), (kx, ky), (fx, fy)], w, col)
     pen.ell(fx + 6, fy, w * 0.75, w * 0.4, dark(col, 0.8), rim=False)
+    _limb_last[0] = (kx, ky, fx, fy)
     if claws:
         for k in range(3):
             pen.poly([(fx + 14 + k * 15, fy - 4), (fx + 40 + k * 17, fy + 10), (fx + 10 + k * 15, fy + 12)], (235, 230, 215), rim=False)
@@ -1055,6 +1059,21 @@ def draw_quad(pen, sp, ph, st):
         pen.dot(hx + hr * 0.85 + hr * 0.75 * sl, hy + hr * 0.12, hr * 0.17, (25, 20, 24))
         pen.line([(hx + hr * 0.05, hy - hr * 0.42), (hx + hr * 0.62, hy - hr * 0.32)], 7, dark(col, 0.6))
         pen.ell(bx + bl * 0.36, by + bh * 0.3, bl * 0.1, bh * 0.2, mix(col, (255, 255, 255), 0.05), rim=False)
+    if real:      # a face you can read: a pale chin and cheek, an eye socket, a nostril, whisker dots, a mouth line with a fang, cheek fur
+        mz_ = hr * 1.75 * prof.get("muz", 1.0) * (1.0 + 0.25 * (sl - 1.0))
+        pale = mix(col, (245, 236, 220), 0.55)
+        pen.poly(_curve([(hx + hr * 0.25, hy + hr * 0.5), (hx + mz_ * 0.95, hy + hr * 0.22), (hx + mz_ - hr * 0.08, hy + hr * 0.34),
+                         (hx + hr * 0.9, hy + hr * 0.66), (hx + hr * 0.25, hy + hr * 0.7)], 4), pale, rim=False)                 # pale lower jaw and chin
+        pen.ell(hx + hr * 0.38, hy - hr * 0.14, hr * 0.36, hr * 0.26, dark(col, 0.62), rim=False)                                 # the shadowed eye socket
+        pen.line([(hx + hr * 0.62, hy - hr * 0.05), (hx + mz_ - hr * 0.2, hy + hr * 0.02)], 4, dark(col, 0.55))                  # the bridge of the nose
+        pen.dot(hx + mz_ - hr * 0.22, hy + hr * 0.03, hr * 0.06, (30, 24, 26))                                                    # the nostril
+        for q in range(4):
+            pen.dot(hx + hr * (0.82 + 0.17 * q), hy + hr * (0.18 + 0.03 * (q % 2)), hr * 0.025, dark(col, 0.5))                   # whisker dots
+        my = hy + hr * 0.36
+        pen.line([(hx + mz_ - hr * 0.12, my - hr * 0.02), (hx + hr * 0.62, my + hr * 0.04), (hx + hr * 0.3, my - hr * 0.06)], 4, (40, 24, 26))   # the mouth line
+        pen.poly([(hx + hr * 0.95, my - hr * 0.02), (hx + hr * 1.02, my + hr * 0.2), (hx + hr * 1.08, my - hr * 0.02)], (248, 244, 232), rim=False)   # a fang
+        for q in range(3):                                                                                                       # cheek fur tufts
+            pen.poly([(hx - hr * 0.1, hy + hr * (0.2 + 0.16 * q)), (hx + hr * 0.3, hy + hr * (0.22 + 0.16 * q)), (hx - hr * 0.42, hy + hr * (0.5 + 0.17 * q))], mix(col, (255, 255, 255), 0.12), rim=False)
     eye(pen, hx + hr * 0.38, hy - hr * 0.16, hr * (0.28 if "bigeyes" not in tr else 0.4), sp, st)
     if real:
         mouth(pen, hx + hr * (0.8 + 0.75 * prof.get("muz", 1.0)) + (hr * 0.3 if "longsnout" in tr else 0), hy + hr * 0.4, hr * 0.9 * min(1.0, 0.45 + 0.55 * prof.get("muz", 1.0)), roar, sp)
@@ -2851,6 +2870,9 @@ def tod_grade(im):
     return ImageEnhance.Color(out).enhance(sat) if sat != 1.0 else out
 
 
+GROUND_DETAIL = {"on": True}
+
+
 class World:
     PW = 2160  # the repeating width of the scrolling layers
 
@@ -3023,6 +3045,17 @@ class World:
         col = rgb_ * (tex * light_)[..., None]
         fog = (haze + 0.30 * (1 - depth) ** 2 * (0.35 if tag != "near" else 0.2) + 0.22 * depth ** 3 * (0.5 if tag != "near" else 0.7))
         col = col * (1 - fog[..., None]) + sky_lo * fog[..., None]
+        if tag in ("mid", "near") and GROUND_DETAIL["on"]:        # near rocks and plants are not black cut-outs: each shape is lit from its top edge down and has a thin pale rim, like the creatures
+            m_ = alpha > 8
+            rows = np.arange(hh, dtype=np.int32)[:, None]
+            last_gap = np.maximum.accumulate(np.where(~m_, rows, -1), axis=0)       # the last empty row above, column by column, so every separate shape is measured from its own top
+            dist = (rows - last_gap).astype(np.float32)
+            k_ = 1.0 if tag == "near" else 0.5
+            lift = 1.0 + k_ * 0.9 * np.exp(-dist / 46.0)
+            col = col * lift[..., None] + k_ * 14.0 * np.exp(-dist / 120.0)[..., None]
+            edge = (m_ & (dist <= 3.0)).astype(np.float32)[..., None]
+            rimc = np.array(mix(rgb(st["sky"][1]), (238, 232, 214), 0.45), dtype=np.float32)
+            col = col * (1 - 0.55 * k_ * edge) + rimc * (0.55 * k_ * edge)
         sil = st["sil"]
         rnd = random.Random(seed)
         if tag in ("far", "mid", "near"):
@@ -3068,6 +3101,70 @@ class World:
         img = Image.fromarray(out, "RGBA")
         img.top = layer.top
         return img
+
+    def _ground_detail(self, d, rnd, PW, gh, base, part, sil):
+        """Soil patches, a worn trail, clusters of lit pebbles, three rows of layered grass, twigs and fallen leaves. Everything is scaled by depth
+        (small and dim far away, larger and lighter near) and has a lit edge and a dark side, like the creatures."""
+        snow = part == "snow" or tuple(base) in ((227, 237, 245), (244, 247, 251))
+        lit = tuple(int(min(255, c * 1.55 + 16)) for c in base)
+        dk = tuple(int(c * 0.5) for c in base)
+        grass_dk = (int(dk[0] * 0.9), int(dk[1] * 1.15 + 6), int(dk[2] * 0.85))                          # the ground's own colour, nudged toward green
+        grass_lt = (int(lit[0] * 0.8), min(255, int(lit[1] * 1.0 + 12)), int(lit[2] * 0.72))
+        if snow:
+            grass_dk, grass_lt = lit, (255, 255, 255)
+        for _ in range(46):                                                                  # patches of lighter and darker soil
+            y = rnd.uniform(16, gh - 10)
+            k = 0.4 + 1.3 * (y / gh)
+            x, w_, h_ = rnd.uniform(0, PW), rnd.uniform(90, 260) * k, rnd.uniform(12, 34) * k
+            col = (lit if rnd.random() < 0.5 else dk) + (34,)
+            for off in (0, -PW):
+                d.ellipse((x + off, y, x + off + w_, y + h_), fill=col)
+        trail = []                                                                           # a worn trail winding across the middle of the ground
+        for i in range(0, PW + 1, 120):
+            trail.append((i, gh * 0.46 + 26 * math.sin(i / PW * 6.283 * 2 + 1.0)))
+        upper = [(x, y - gh * 0.07) for x, y in trail]
+        lower = [(x, y + gh * 0.08) for x, y in reversed(trail)]
+        d.polygon(upper + lower, fill=tuple(int(min(255, c * 1.22 + 6)) for c in base) + (46,))
+        d.line(upper, fill=lit + (40,), width=3)
+        d.line([(x, y) for x, y in reversed(lower)], fill=dk + (60,), width=3)
+        for _ in range(70):                                                                  # pebble clusters
+            y = rnd.uniform(18, gh - 8)
+            k = 0.4 + 1.4 * (y / gh)
+            cx = rnd.uniform(0, PW)
+            for _p in range(rnd.randint(2, 5)):
+                px, py = cx + rnd.uniform(-22, 22) * k, y + rnd.uniform(-5, 5) * k
+                w_, h_ = max(5.0, rnd.uniform(6, 16) * k), max(3.0, rnd.uniform(3, 8) * k)
+                for off in (0, -PW):
+                    d.ellipse((px + off - 1, py + h_ * 0.5, px + off + w_ + 4, py + h_ * 1.25), fill=(0, 0, 0, 70))
+                    d.ellipse((px + off, py, px + off + w_, py + h_), fill=dk + (230,))
+                    d.ellipse((px + off + 1, py, px + off + w_ - 2, py + h_ * 0.5), fill=lit + (170,))
+                    d.arc((px + off, py, px + off + w_, py + h_), 200, 340, fill=(238, 232, 214, 150), width=1)    # a thin off-white lit edge
+        for row, (n, big_) in enumerate(((120, 0.55), (90, 0.8), (60, 1.05))):               # three rows of grass, far to near
+            for _ in range(n):
+                y = rnd.uniform(gh * (0.15 + 0.28 * row), min(gh - 6, gh * (0.45 + 0.28 * row)))
+                k = (0.4 + 1.3 * (y / gh)) * big_
+                x = rnd.uniform(0, PW)
+                for off in (0, -PW):
+                    for b in range(rnd.randint(4, 7)):
+                        h_ = rnd.uniform(12, 30) * k
+                        bx = x + off + (b - 3) * 4 * k
+                        lean = rnd.uniform(-9, 9) * k
+                        col = (grass_lt if b % 2 else grass_dk) + (200,)
+                        d.line([(bx, y), (bx + lean * 0.4, y - h_ * 0.55), (bx + lean, y - h_)], fill=col, width=max(1, int(2.2 * k)))
+        for _ in range(46):                                                                  # twigs
+            y = rnd.uniform(24, gh - 10)
+            k = 0.4 + 1.3 * (y / gh)
+            x, a_ = rnd.uniform(0, PW), rnd.uniform(-0.5, 0.5)
+            L_ = rnd.uniform(20, 56) * k
+            for off in (0, -PW):
+                d.line([(x + off, y), (x + off + L_ * math.cos(a_), y + L_ * math.sin(a_) * 0.35)], fill=tuple(int(c * 0.55 + t * 0.45) for c, t in zip(base, (60, 44, 30))) + (210,), width=max(1, int(2.2 * k)))
+        for _ in range(60):                                                                  # fallen leaves in muted autumn colours
+            y = rnd.uniform(20, gh - 8)
+            k = 0.4 + 1.3 * (y / gh)
+            x = rnd.uniform(0, PW)
+            lc = tuple(int(c * 0.5 + b * 0.5) for c, b in zip(rnd.choice(((150, 96, 52), (128, 84, 44), (170, 132, 70), (104, 78, 46))), base))
+            for off in (0, -PW):
+                d.ellipse((x + off, y, x + off + 11 * k, y + 5 * k), fill=lc + (170,))
 
     def _ground_tile(self, gh=None):
         """The ground: a gradient with soil texture, scattered stones, tufts, cracks, and a haze at the horizon.
@@ -3129,6 +3226,8 @@ class World:
                 L_ = rnd.uniform(90, 260) * (0.4 + y / gh)
                 for off in (0, -PW):
                     d.arc((x + off, y, x + off + L_, y + 26), 200, 340, fill=lightc + (70,), width=2)
+        if GROUND_DETAIL["on"] and not st.get("water"):                      # layered ground to match the layered characters
+            self._ground_detail(d, rnd, PW, gh, base, part, sil)
         res_img = big.reduce(SS).convert("RGB")
         if st.get("water"):                                                       # a real river: a band of water between the far bank and the path in front
             arr_ = np.asarray(res_img, dtype=np.float32)
@@ -3522,6 +3621,9 @@ def _xf(im, i, n, fps=None):
 LAST_FN = {"name": ""}
 
 
+OPEN_PUSH = {"push": 0.0}      # set by make_short for the first story scene only
+
+
 def write_video(out, dur, painter, world, cwd=None, cam_dir=1, cam_fn=None):
     try:
         LAST_FN["name"] = sys._getframe(1).f_code.co_name
@@ -3643,6 +3745,7 @@ def _write_video(out, dur, painter, world, cwd, cam_dir, cam_fn, rs, fast=False)
                 box.parts = tuple(tuple(b) for b in _BOXES)
             zoom_now = 1.0
             push, shake = getattr(world, "push", 0.0), getattr(world, "shake", 0.0)
+            push = max(push, OPEN_PUSH["push"])        # the first story scene: a quick push-in so the picture is moving from the first frame
             pull = getattr(world, "pull", 0.0)  # a pull-back: the camera starts close and drifts away
             ang = _ANGLES.get(getattr(world, "angle", None) or "wide", _ANGLES["wide"])   # (zoom, look height, tilt, drift, follows the creature)
             if push or shake or pull or ang[0] != 1.0:
@@ -4074,20 +4177,115 @@ def draw_runner(d, cx, gy, phase, facing=1, scale=1.0, look=0.0):
         if a > 4:
             x = pen.X(-70 - q * 46 - 90 * age)
             d.ellipse((x - r, gy - r * 0.45 - 6 * q, x + r, gy + r * 0.2), fill=(210, 190, 160, a))
-    limb_ik(pen, -4, -170 + bob, ph + math.pi, 92, 92, 26, col, amp=1.0, lift=1.3, stride=190.0)
-    limb_ik(pen, 8, -170 + bob, ph, 92, 92, 28, col, amp=1.0, lift=1.3, stride=190.0)
-    pen.poly([(-38, -170 + bob), (40, -170 + bob), (30 + lean, -330 + bob), (-26 + lean, -330 + bob)], col)
+    dressed = CLOTHES["on"]
+    pal = _pal(None)
+    lc = pal["trouser"] if dressed else col
+    limb_ik(pen, -4, -170 + bob, ph + math.pi, 92, 92, 26, lc, amp=1.0, lift=1.3, stride=190.0)
+    limb_ik(pen, 8, -170 + bob, ph, 92, 92, 28, lc, amp=1.0, lift=1.3, stride=190.0)
     sh_x, sh_y = lean + 4, -315 + bob
+    arms = []
     for sg, sp_ in ((1, 1.0), (-1, -1.0)):                         # elbows bent, the fists pumping against the legs
         sw = math.sin(ph + (0 if sg > 0 else math.pi))
         ex, ey = sh_x + 36 + 40 * sw, sh_y + 62
         hx, hy = ex + 30 + 62 * sw, ey - 26 + 34 * abs(sw) * -1 + 40
-        pen.line([(sh_x, sh_y), (ex, ey), (hx, hy)], 17, col)
+        arms.append([(sh_x, sh_y), (ex, ey), (hx, hy)])
+    if dressed:
+        _cloth_arm(pen, arms[1], 17, pal)
+        _cloth_torso(pen, bob, ph, pal, lean=lean, hem=-150)
+        _cloth_arm(pen, arms[0], 17, pal)
+    else:
+        pen.poly([(-38, -170 + bob), (40, -170 + bob), (30 + lean, -330 + bob), (-26 + lean, -330 + bob)], col)
+        for ar in arms:
+            pen.line(ar, 17, col)
     hx0 = lean + 24 - 36 * look                                    # the head swung back over the shoulder
     pen.line([(lean - 4, -320 + bob), (hx0 + 4, -352 + bob)], 20, col)
     pen.ell(hx0, -378 + bob, 36, 40, col)
     if look > 0.15:
         pen.poly([(hx0 - 30, -382 + bob), (hx0 - 54 * (0.5 + 0.5 * look), -370 + bob), (hx0 - 28, -360 + bob)], col, rim=False)     # the profile turned toward what is behind
+
+
+
+# ---------------------------------------------------------------- people keep a black face and head, but wear detailed, layered clothes
+CLOTHES = {"on": True}
+_PAL = {"traveller": dict(coat=(104, 76, 52), trouser=(58, 52, 46), scarf=(146, 58, 48), trim=(196, 164, 84), boot=(44, 32, 26)),
+        "farmer":    dict(coat=(112, 104, 62), trouser=(74, 64, 48), scarf=(186, 164, 112), trim=(176, 150, 80), boot=(52, 38, 28)),
+        "hunter":    dict(coat=(64, 80, 60), trouser=(56, 50, 42), scarf=(112, 86, 54), trim=(168, 140, 76), boot=(40, 30, 24)),
+        "priest":    dict(coat=(30, 30, 40), trouser=(24, 24, 32), scarf=(232, 232, 224), trim=(190, 170, 96), boot=(24, 22, 24)),
+        "shepherd":  dict(coat=(104, 82, 66), trouser=(66, 58, 50), scarf=(130, 60, 56), trim=(176, 150, 90), boot=(50, 36, 28)),
+        "doctor":    dict(coat=(190, 196, 206), trouser=(66, 72, 84), scarf=(150, 160, 176), trim=(120, 130, 146), boot=(40, 36, 36)),
+        "soldier":   dict(coat=(76, 86, 64), trouser=(66, 70, 56), scarf=(150, 130, 90), trim=(190, 168, 90), boot=(34, 28, 24)),
+        "worker":    dict(coat=(66, 88, 112), trouser=(60, 76, 98), scarf=(190, 150, 60), trim=(200, 170, 80), boot=(48, 38, 30)),
+        "girl":      dict(coat=(150, 56, 62), trouser=(70, 54, 52), scarf=(226, 214, 190), trim=(214, 188, 120), boot=(44, 34, 30))}
+
+
+def _pal(role):
+    return _PAL.get(role) or _PAL["traveller"]
+
+
+def _cloth_legs(pen, bob, phase, pal, hips=(-6, 6), hy=-165, l1=85, l2=85, ws=(24, 26), runner=None):
+    """Trousers over both legs, with a knee patch, a crease, and a boot with a cuff and a sole at each foot."""
+    for hx, ph_, w in ((hips[0], phase + math.pi, ws[0]), (hips[1], phase, ws[1])):
+        if runner:
+            continue
+        limb(pen, hx, hy + bob, ph_, l1, l2, w + 4, pal["trouser"], 0.5)
+        kx, ky, fx, fy = _limb_last[0]
+        pen.dot(kx, ky, w * 0.45, dark(pal["trouser"], 0.82))                              # a patch at the knee
+        pen.line([(hx, hy + bob + 14), (kx, ky - 6)], 3, dark(pal["trouser"], 0.78))     # a crease down the thigh
+        pen.line([(kx, ky + 8), (fx, fy - 26)], 3, light(pal["trouser"], 0.12))
+        pen.line([(fx, fy - 30), (fx + 2, fy - 6)], w + 2, pal["boot"])                  # the boot shaft
+        pen.line([(fx - w * 0.4, fy - 34), (fx + w * 0.4, fy - 34)], 5, light(pal["boot"], 0.25))   # its cuff
+        pen.ell(fx + 10, fy - 3, w * 0.85, w * 0.42, pal["boot"], rim=False)               # the toe
+        pen.line([(fx - w * 0.3, fy + 2), (fx + w * 1.1, fy + 2)], 4, (22, 18, 16))      # the sole
+
+
+def _cloth_torso(pen, bob, phase, pal, lean=0.0, hem=-136, runner=False):
+    """A wool coat: shoulders, flared skirt, seams, stitched lines, wool flecks, lapels, buttons, belt and buckle, pockets, a collar and a scarf."""
+    c, tr, sc = pal["coat"], pal["trim"], pal["scarf"]
+    L = lean
+    def at(x, y):
+        k = max(0.0, min(1.0, (-170 - y) / 160.0))
+        return (x + L * k, y + bob)
+    body = [(-38, -326), (38, -326), (46, -240), (50, hem + 4), (-50, hem + 4), (-46, -240)]
+    pen.poly([at(x, y) for x, y in body], c, rim=False)
+    pen.poly([at(-50, hem - 6), at(50, hem - 6), at(52, hem + 8), at(-52, hem + 8)], dark(c, 0.78), rim=False)        # a darker hem
+    for xx in (-22, 22):                                                                                                  # seams
+        pen.line([at(xx, -318), at(xx * 1.15, hem)], 3, dark(c, 0.74))
+    for k in range(26):                                                                                                   # wool flecks
+        x = -40 + 80 * _hash01(k, 1)
+        yy = -318 + 196 * _hash01(k, 3)
+        a = at(x, yy)
+        pen.line([a, (a[0] + 5, a[1] + 9)], 3, light(c, 0.13) if k % 2 else dark(c, 0.84))
+    pen.poly([at(-30, -326), at(0, -250), at(-12, -326)], dark(c, 0.7), rim=False)                                        # lapels
+    pen.poly([at(30, -326), at(0, -250), at(12, -326)], light(c, 0.1), rim=False)
+    pen.line([at(0, -250), at(0, hem + 20)], 3, dark(c, 0.6))                                                             # the opening
+    for k in range(4):
+        b = at(8, -236 + 30 * k)
+        pen.dot(b[0], b[1], 5, tr)                                                                                        # brass buttons
+    pen.poly([at(-48, -214), at(48, -214), at(48, -198), at(-48, -198)], (44, 32, 24), rim=False)                         # the belt
+    bk = at(2, -206)
+    pen.poly([(bk[0] - 11, bk[1] - 11), (bk[0] + 11, bk[1] - 11), (bk[0] + 11, bk[1] + 11), (bk[0] - 11, bk[1] + 11)], tr, rim=False)
+    pen.poly([(bk[0] - 5, bk[1] - 5), (bk[0] + 5, bk[1] - 5), (bk[0] + 5, bk[1] + 5), (bk[0] - 5, bk[1] + 5)], (44, 32, 24), rim=False)
+    for sx_ in (-1, 1):                                                                                                   # pocket flaps with stitching
+        p0, p1 = at(sx_ * 14, -176), at(sx_ * 40, -176)
+        pen.poly([p0, p1, (p1[0], p1[1] + 26), (p0[0], p0[1] + 26)], dark(c, 0.86), rim=False)
+        pen.line([(p0[0], p0[1] + 26), (p1[0], p1[1] + 26)], 3, light(c, 0.2))
+    pen.poly([at(-30, -334), at(30, -334), at(24, -322), at(-24, -322)], dark(c, 0.66), rim=False)                        # the collar
+    pen.ell(*(at(0, -328)), 30, 11, sc, rim=False)                                                                        # the scarf round the neck ...
+    t0 = at(-18, -322)
+    sw = math.sin(phase * 1.3)
+    pen.poly([t0, (t0[0] - 22, t0[1] + 8), (t0[0] - 52 - 12 * sw, t0[1] + 66), (t0[0] - 30 - 12 * sw, t0[1] + 72)], sc, rim=False)   # ... and its end blowing behind
+    pen.line([(t0[0] - 20, t0[1] + 10), (t0[0] - 42 - 10 * sw, t0[1] + 58)], 3, dark(sc, 0.7))
+
+
+def _cloth_arm(pen, pts, w, pal):
+    """A sleeve with a cuff and a leather glove at the end."""
+    pen.line(pts, w + 9, dark(pal["coat"], 0.55))                                  # a dark edge so the arm reads against the coat
+    pen.line(pts, w + 4, light(pal["coat"], 0.06))
+    pen.line(pts, 3, dark(pal["coat"], 0.74))
+    ex, ey = pts[-1]
+    px, py = pts[-2]
+    pen.line([(px + (ex - px) * 0.72, py + (ey - py) * 0.72), (ex, ey)], w + 9, dark(pal["coat"], 0.8))                  # the cuff
+    pen.ell(ex, ey + 8, w * 0.62, w * 0.55, pal["boot"], rim=False)                                                    # the glove
 
 
 def draw_human(d, cx, gy, phase, facing=1, scale=1.0, lamp="lantern", cast=True, role="auto", run=False, look=0.0):
@@ -4101,24 +4299,32 @@ def draw_human(d, cx, gy, phase, facing=1, scale=1.0, lamp="lantern", cast=True,
     col = (8, 10, 20)
     shadow(d, cx, gy, 90 * s)
     bob = -abs(math.sin(phase)) * 6
-    limb(pen, -6, -165 + bob, phase + math.pi, 85, 85, 24, col, 0.5)
-    limb(pen, 6, -165 + bob, phase, 85, 85, 26, col, 0.5)
-    pen.poly([(-38, -170 + bob), (38, -170 + bob), (30, -330 + bob), (-30, -330 + bob)], col)
+    if role == "auto":
+        role = CAST.get("role") if lamp == "lantern" else None
+    pal = _pal(role if role in _PAL else None)
+    dressed = CLOTHES["on"]
     sw = math.sin(phase)
-    pen.line([(0, -315 + bob), (30 * sw, -240 + bob), (45 * sw, -175 + bob)], 18, col)
     ax, ay = 20 + 30 * -sw, -245 + bob
-    pen.line([(0, -315 + bob), (ax, ay), (ax + 22, ay + 70)], 18, col)
+    if dressed:
+        _cloth_legs(pen, bob, phase, pal)
+        _cloth_arm(pen, [(0, -315 + bob), (30 * sw, -240 + bob), (45 * sw, -175 + bob)], 18, pal)                  # the far arm, behind the coat
+        _cloth_torso(pen, bob, phase, pal)
+        _cloth_arm(pen, [(0, -315 + bob), (ax, ay), (ax + 22, ay + 70)], 18, pal)
+    else:
+        limb(pen, -6, -165 + bob, phase + math.pi, 85, 85, 24, col, 0.5)
+        limb(pen, 6, -165 + bob, phase, 85, 85, 26, col, 0.5)
+        pen.poly([(-38, -170 + bob), (38, -170 + bob), (30, -330 + bob), (-30, -330 + bob)], col)
+        pen.line([(0, -315 + bob), (30 * sw, -240 + bob), (45 * sw, -175 + bob)], 18, col)
+        pen.line([(0, -315 + bob), (ax, ay), (ax + 22, ay + 70)], 18, col)
     if lamp:
         big = 1.9 if lamp == "torch" else 1.0
-        for k, a in ((3.2, 26), (2.2, 40), (1.4, 70)):
+        for k, a_ in ((3.2, 26), (2.2, 40), (1.4, 70)):
             r = 22 * k * s * big
-            d.ellipse((pen.X(ax + 22) - r, pen.Y(ay + 78) - r, pen.X(ax + 22) + r, pen.Y(ay + 78) + r), fill=(255, 170, 70, a))
+            d.ellipse((pen.X(ax + 22) - r, pen.Y(ay + 78) - r, pen.X(ax + 22) + r, pen.Y(ay + 78) + r), fill=(255, 170, 70, a_))
         pen.ell(ax + 22, ay + 78, 12 * big, 15 * big, (255, 215, 130), rim=False)
         if lamp == "torch":
             pen.line([(ax + 22, ay + 90), (ax + 24, ay + 150)], 8, (60, 40, 25))
-    pen.ell(0, -372 + bob, 36, 40, col)
-    if role == "auto":
-        role = CAST.get("role") if lamp == "lantern" else None
+    pen.ell(0, -372 + bob, 36, 40, col)                                  # the head stays a plain black shape
     if role and role != "traveller":
         role_gear(pen, role, bob, phase)
 
@@ -10690,28 +10896,42 @@ def _cin_assets(self):
     # foreground silhouettes: grass blades along the bottom, fronds hanging in from the top corners, boulders
     A["fg"] = None
     if CINEMA.get("fg"):
-        dark_ = tuple(int(c * 0.10) for c in mix(rgb(st["ground"]), rgb(st["far"]), 0.4)) + (255,)
+        gcol = mix(rgb(st["ground"]), rgb(st["far"]), 0.4)
+        dark_ = tuple(int(c * 0.16) for c in gcol) + (255,)                          # the dark body of a blade or rock: the ground's own colour, very deep
+        mid_ = tuple(int(c * 0.34) for c in gcol) + (255,)
+        lit_ = tuple(int(min(255, c * 0.9 + 26)) for c in gcol) + (150,)             # a thin lit edge, as on the creatures
         fh = 560
         im = Image.new("RGBA", (PW, fh), (0, 0, 0, 0))
         d = ImageDraw.Draw(im)
         base = fh - 20
-        for i in range(int(PW / 14)):                         # blades
-            x = i * 14 + rnd.uniform(-6, 6)
-            h = rnd.uniform(40, 150) * (1.5 if rnd.random() < 0.08 else 1.0)
-            lean = rnd.uniform(-28, 28)
+        for i in range(int(PW / 16)):                         # curved blades, two tones, each with a lit tip side
+            x = i * 16 + rnd.uniform(-7, 7)
+            h = rnd.uniform(34, 118) * (1.45 if rnd.random() < 0.08 else 1.0)
+            lean = rnd.uniform(-30, 30)
+            tone = dark_ if i % 3 else mid_
             for off in (0, PW):
-                d.polygon([(x - 6 + off, base + 60), (x + lean + off, base - h), (x + 7 + off, base + 60)], fill=dark_)
+                pts = [(x - 5 + off, base + 60), (x + lean * 0.45 - 3 + off, base - h * 0.55), (x + lean + off, base - h),
+                       (x + lean * 0.45 + 3 + off, base - h * 0.55), (x + 6 + off, base + 60)]
+                d.polygon(pts, fill=tone)
+                d.line([(x + lean * 0.45 + 3 + off, base - h * 0.55), (x + lean + off, base - h)], fill=lit_, width=2)
         for _ in range(5):                                    # a few big out-of-focus plants / rocks between the viewer and the creature
             x = rnd.uniform(0, PW)
             if st["sil"] in ("rocks", "peaks", "spikes", "cones", "graves", "clouds"):
                 w, h = rnd.uniform(90, 200), rnd.uniform(60, 130)
                 for off in (0, PW):
-                    d.ellipse((x - w + off, base - h, x + w + off, base + 90), fill=dark_)
+                    rk = _rockblob(x + off, base - h * 0.2, w, h, rnd, n=22, rough=0.12, flat_y=base + 90)
+                    d.polygon(rk, fill=dark_)
+                    top = [(px, py) for px, py in rk if py < base - h * 0.2]
+                    if len(top) > 2:
+                        d.polygon([(px, py + h * 0.12) for px, py in top], fill=mid_)                     # a lighter upper facet
+                        d.line(top, fill=lit_, width=3)                                                       # the lit rim
             else:
                 for off in (0, PW):
                     for k in range(7):
                         a_ = -0.2 + k * 0.28
-                        d.line((x + off, base + 30, x + off + math.sin(a_) * 170, base - math.cos(a_) * 230), fill=dark_, width=10)
+                        ex_, ey_ = x + off + math.sin(a_) * 170, base - math.cos(a_) * 230
+                        d.line((x + off, base + 30, ex_, ey_), fill=dark_, width=10)
+                        d.line((x + off + 4, base + 30, ex_ + 3, ey_), fill=lit_, width=2)
         A["fg"] = im.filter(ImageFilter.GaussianBlur(1.4))
         # fronds hanging from the top-left / top-right corners
         top = Image.new("RGBA", (W, 640), (0, 0, 0, 0))
@@ -15071,29 +15291,47 @@ def _draw_scatter_obj(d, o, x, t, pal=None):
                     bx0 = x + bend * (0.55 + 0.14 * j) ** 2
                     ex = bx0 + s_ * (70 - 14 * j) * sc + sway * 26 * sc * s_
                     d.line((bx0, by, ex, by - 55 * sc), fill=col + (255,), width=max(2, int(5 * sc - j)))
-    elif kind == "grass":
-        for b in range(11):
-            bx = x + (b - 5) * 9 * sc
-            hh = rnd.uniform(60, 130) * sc
-            tipx = bx + rnd.uniform(-10, 10) * sc + (sway * 34 + wind * 7) * sc * (hh / (130 * sc))
-            d.polygon([(bx - 3 * sc, y), (tipx, y - hh), (bx + 3 * sc, y)], fill=col + (255,))
-    elif kind == "grave":
+    elif kind == "grass":                                                # curved two-tone blades with a pale lit edge
+        lt_g = tuple(min(255, int(c * 1.7 + 14)) for c in col)
+        d.ellipse((x - 62 * sc, y - 9 * sc, x + 62 * sc, y + 9 * sc), fill=col + (255,))                    # a mound of earth hides the flat cut at the foot of the clump
+        d.arc((x - 62 * sc, y - 9 * sc, x + 62 * sc, y + 9 * sc), 195, 345, fill=(226, 220, 200, 110), width=max(1, int(1.6 * sc)))
+        for b in range(15):
+            bx = x + (b - 7) * 7 * sc
+            hh = rnd.uniform(46, 130) * sc
+            lean = rnd.uniform(-10, 10) * sc + (sway * 34 + wind * 7) * sc * (hh / (130 * sc))
+            tone = lt_g if b % 3 == 0 else col
+            mx, my = bx + lean * 0.4, y - hh * 0.55
+            d.polygon([(bx - 3.5 * sc, y), (mx - 2.2 * sc, my), (bx + lean, y - hh), (mx + 2.2 * sc, my), (bx + 3.5 * sc, y)], fill=tone + (255,))
+            d.line([(mx + 2.2 * sc, my), (bx + lean, y - hh)], fill=(220, 214, 190, 120), width=max(1, int(1.6 * sc)))
+    elif kind == "grave":                                                # a weathered stone: lit edge, a crack, moss at the foot
         gx = x + sway * 3
         hh = rnd.uniform(70, 110) * sc
         d.rounded_rectangle((gx - 24 * sc, y - hh, gx + 24 * sc, y + 4), radius=int(22 * sc), fill=col + (255,))
-    else:                                                                # rock with a lit facet and a few stones around it
+        lt_s = tuple(min(255, int(c * 1.5 + 12)) for c in col)
+        d.rounded_rectangle((gx - 24 * sc, y - hh, gx - 8 * sc, y + 4), radius=int(14 * sc), fill=lt_s + (255,))
+        d.rounded_rectangle((gx - 6 * sc, y - hh + 4 * sc, gx + 24 * sc, y + 4), radius=int(16 * sc), fill=col + (255,))
+        d.arc((gx - 24 * sc, y - hh, gx + 24 * sc, y - hh + 44 * sc), 190, 350, fill=(226, 220, 200, 150), width=max(1, int(2 * sc)))
+        d.line([(gx + 4 * sc, y - hh * 0.8), (gx + 10 * sc, y - hh * 0.62), (gx + 3 * sc, y - hh * 0.45)], fill=tuple(int(c * 0.5) for c in col) + (255,), width=max(1, int(2 * sc)))
+        d.ellipse((gx - 24 * sc, y - 14 * sc, gx + 20 * sc, y + 5 * sc), fill=(46, 66, 40, 150))
+    else:                                                                # a faceted rock: lit top, mid facet, dark side, pale rim, a crack and a few stones around it
         shift = sway * 5 * sc
         w, h = 64 * sc, 46 * sc
         rr = [rnd.uniform(0.75, 1.1) for _ in range(6)]
         pts = [(x + shift - w * rr[0], y + 4), (x + shift - w * 0.62 * rr[1], y - h * rr[2]), (x + shift + w * 0.1, y - h * 1.12 * rr[3]),
                (x + shift + w * 0.7 * rr[4], y - h * 0.7 * rr[5]), (x + shift + w * rr[0], y + 4)]
         d.polygon(pts, fill=col + (255,))
-        lt = tuple(min(255, int(c * 1.35 + 10)) for c in col)
+        lt = tuple(min(255, int(c * 1.5 + 12)) for c in col)
+        mid = tuple(min(255, int(c * 1.22 + 6)) for c in col)
         d.polygon([pts[1], pts[2], (pts[2][0] - 8 * sc, pts[2][1] + 24 * sc), (pts[1][0] + 10 * sc, pts[1][1] + 22 * sc)], fill=lt + (255,))
+        d.polygon([pts[2], pts[3], (pts[3][0] - 10 * sc, pts[3][1] + 26 * sc), (pts[2][0] - 8 * sc, pts[2][1] + 24 * sc)], fill=mid + (255,))
+        d.polygon([pts[3], pts[4], (pts[4][0] - 6 * sc, pts[4][1]), (pts[3][0] - 10 * sc, pts[3][1] + 26 * sc)], fill=tuple(int(c * 0.7) for c in col) + (255,))
+        d.line([pts[1], pts[2], pts[3]], fill=(226, 220, 200, 150), width=max(1, int(2 * sc)))
+        d.line([(pts[2][0] - 4 * sc, pts[2][1] + 14 * sc), (pts[2][0] + 3 * sc, pts[2][1] + 26 * sc), (pts[2][0] - 2 * sc, pts[2][1] + 36 * sc)], fill=tuple(int(c * 0.45) for c in col) + (255,), width=max(1, int(2 * sc)))
         for j in range(3):
             px = x + (j - 1) * 46 * sc + rnd.uniform(-8, 8)
             ph = hop * 30 * (0.6 + 0.4 * j) * sc
-            d.ellipse((px - 6 * sc, y - 6 * sc - ph, px + 6 * sc, y - ph), fill=col + (255,))
+            d.ellipse((px - 6 * sc, y - 6 * sc - ph, px + 6 * sc, y - ph), fill=mid + (255,))
+            d.arc((px - 6 * sc, y - 6 * sc - ph, px + 6 * sc, y - ph), 200, 340, fill=(226, 220, 200, 140), width=1)
         if hop > 0.05:                                                   # dust shaken off the rock
             d.ellipse((x - w * 0.8, y - h * 0.6 - hop * 14, x + w * 0.8, y + 6), fill=(150, 135, 115, int(70 * min(1, hop))))
 
@@ -20176,7 +20414,22 @@ def lookback_scene(out, dur, world, sp, cwd=None):
             else:
                 draw_creature(d, dict(sp, veil=max(0.0, 0.6 - 0.6 * local)), cx_, GROUND + 100 + 220 * _smooth(local), ph, -1, s * 1.5, {"t": t, "moving": True, "roar": 0.4})
             bob = 14 * math.sin(ph * 2.0)
-            d.ellipse((-140, 1330 + bob, 520, 2300 + bob), fill=(6, 8, 16, 255))                      # a shoulder
+            if CLOTHES["on"]:                                                                          # the back of a wool coat: shoulder, seams, wool flecks, a turned-up collar and a scarf
+                pl_ = _pal(None)
+                c_ = pl_["coat"]
+                d.ellipse((-140, 1330 + bob, 520, 2300 + bob), fill=c_ + (255,))
+                d.ellipse((-140, 1330 + bob, 520, 2300 + bob), outline=dark(c_, 0.5) + (255,), width=8)
+                d.chord((-140, 1330 + bob, 520, 1700 + bob), 190, 350, fill=light(c_, 0.12) + (255,))     # light falling on the top of the shoulder
+                for xx_ in (120, 250):
+                    d.line([(xx_, 1520 + bob), (xx_ + (xx_ - 190) * 0.5, 2300)], fill=dark(c_, 0.7) + (255,), width=5)      # back seams
+                for k_ in range(70):
+                    fx_, fy_ = -100 + 580 * _hash01(k_, 5), 1420 + 800 * _hash01(k_, 9)
+                    d.line([(fx_, fy_ + bob), (fx_ + 8, fy_ + 16 + bob)], fill=(light(c_, 0.14) if k_ % 2 else dark(c_, 0.82)) + (255,), width=4)
+                d.polygon([(70, 1400 + bob), (430, 1400 + bob), (400, 1500 + bob), (100, 1500 + bob)], fill=dark(c_, 0.62) + (255,))   # the collar
+                d.ellipse((60, 1380 + bob, 440, 1480 + bob), fill=pl_["scarf"] + (255,))                   # the scarf
+                d.polygon([(110, 1450 + bob), (180, 1470 + bob), (150, 1700 + bob), (80, 1690 + bob)], fill=pl_["scarf"] + (255,))
+            else:
+                d.ellipse((-140, 1330 + bob, 520, 2300 + bob), fill=(6, 8, 16, 255))                  # a shoulder
             d.ellipse((90, 1120 + bob, 400, 1450 + bob), fill=(6, 8, 16, 255))                       # the back of a head, turned to look behind
             d.arc((90, 1120 + bob, 400, 1450 + bob), 200, 340, fill=(90, 110, 160, 160), width=6)
         else:                                                                     # low angle: the creature looms, the runner small
