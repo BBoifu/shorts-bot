@@ -1,111 +1,317 @@
 {
- "series": "folklore",
- "key": "folk:bat:Enxame da Lua|swarm|return|green|Minas Gerais, Brazil|eclipse",
- "episode": 53,
+ "series": "hybrid",
+ "key": "axolotl+elephant@Antarctica",
+ "a": "axolotl",
+ "b": "elephant",
+ "place": [
+  "Antarctica",
+  "a frozen white ice plain under a stormy sky",
+  "arctic wind blizzard",
+  "flat cold blue overcast light",
+  "cool"
+ ],
  "story": {
-  "legend_name": "Enxame da Lua",
-  "region": "Minas Gerais, Brazil",
-  "animal": "bat",
-  "title": "Enxame da Lua: The Insect Cloud That Stalks at Dawn",
-  "narrator": {
-   "gender": "male",
-   "persona": "an old villager"
-  },
-  "hero": "farmer",
-  "people": "alone",
-  "monster": {
-   "body": "swarm",
-   "palette": "green",
-   "eyes": "gold",
-   "size": "medium",
-   "horn": null,
-   "spine": "none",
-   "eye_count": 2
-  },
+  "title": "What If an Axolotl and an Elephant Met in Antarctica?",
+  "creature_name": "Glaciphant",
+  "prey": "Antarctic krill",
+  "signature_move": "The hybrid sweeps its spiked forelegs through the icy water, pinning swarms of krill against its elephant-shaped head.",
+  "hybrid_look": "With a soft, slim, tadpole-like body, an elephant-shaped head, axolotl eyes, tiny four-fingered legs, spiked grasping forelegs, a thin tufted tail, and a back with osteoderm, its smooth, pale pink skin is mixed with wrinkled texture as it paddles and crawls across the ice.",
   "sentences": [
    {
-    "text": "What would you do if the relative in your house was not yours?",
-    "beat": "walk",
-    "setting": "village",
-    "delivery": "hushed",
+    "text": "Watch your step when the smell of burnt hair hits the frozen wind.",
+    "image": "bright blinding white glaciers under a harsh noon sun with no clouds in sight",
+    "action": "walk",
     "speaker": "narrator",
-    "voice": "man",
     "frame": false
    },
    {
-    "text": "During a blood red lunar eclipse, my cousin returned home to Minas Gerais after seven years away.",
-    "beat": "omen",
-    "setting": "field",
-    "delivery": "low",
+    "text": "Meet the Glaciphant, an imaginary beast combining axolotl limbs and an elephant skull to guard its fragile nest.",
+    "image": "a wide expanse of blue ice reflecting glaring rays of midday light",
+    "action": "turn",
     "speaker": "narrator",
-    "voice": "man",
     "frame": false
    },
    {
-    "text": "We sat by the kitchen window as dawn painted the rose sky with cold mist.",
-    "beat": "window",
-    "setting": "village",
-    "delivery": "calm",
+    "text": "You smell the smoke first, rolling across the snowfields in broad daylight.",
+    "image": "steaming meltwater pools bubbling brightly under an open blue sky",
+    "action": "footprints",
     "speaker": "narrator",
-    "voice": "man",
     "frame": false
    },
    {
-    "text": "He smiled warmly, pouring steaming coffee into my cup with shaking hands.",
-    "beat": "home",
-    "setting": "village",
-    "delivery": "calm",
+    "text": "A low trumpet blast echoes as it pads closer on tiny four-fingered legs.",
+    "image": "shimmering ice crystals blowing gently across flat white plains",
+    "action": "face",
     "speaker": "narrator",
-    "voice": "man",
     "frame": false
    },
    {
-    "text": "Then I watched his boots on the floorboards spread outward like a dark stain of dirt.",
-    "beat": "footprints",
-    "setting": "village",
-    "delivery": "urgent",
-    "speaker": "narrator",
-    "voice": "man",
+    "text": "I saw it myself.",
+    "image": "a solitary frozen ridge cutting sharply across an empty white horizon",
+    "action": "walkback",
+    "frame": true,
+    "speaker": "narrator"
+   },
+   {
+    "text": "Wait, WHAT?!",
+    "speaker": "host",
+    "image": "a dramatic view of Antarctica",
+    "action": "",
     "frame": false
    },
    {
-    "text": "He froze entirely into a dead statue the exact second my eyes met his.",
-    "beat": "stalk",
-    "setting": "village",
-    "delivery": "trembling",
+    "text": "It sweeps its spiked forelegs through the water, trapping frantic prey against its wrinkled pink head.",
+    "image": "an icy blue melt stream rushing through bright white snowbanks",
+    "action": "hunt",
     "speaker": "narrator",
-    "voice": "man",
     "frame": false
    },
    {
-    "text": "A human-shaped cloud of thousands of insects with a hollow face and glowing gold eyes stood before me.",
-    "beat": "loom",
-    "setting": "village",
-    "delivery": "dread",
+    "text": "Then a leopard seal lunges toward the hidden eggs, triggering its fierce parental fury.",
+    "image": "a cracked expanse of frozen shelf gleaming under the afternoon sun",
+    "action": "feed",
     "speaker": "narrator",
-    "voice": "man",
     "frame": false
    },
    {
-    "text": "The kind relative was gone, replaced by a buzzing mass that never moved while watched.",
-    "beat": "aftermath",
-    "setting": "village",
-    "delivery": "sorrow",
+    "text": "It slams its heavy bony back plates down, scaring the massive predator away into the deep blue sea.",
+    "image": "steep towering walls of ancient blue ice standing silent in the midday glare",
+    "action": "walk",
     "speaker": "narrator",
-    "voice": "man",
     "frame": false
    },
    {
-    "text": "What would you do if the relative in your house was not yours?",
-    "beat": "stalk",
-    "setting": "village",
-    "delivery": "hushed",
+    "text": "Yet a single splash of warm fresh water instantly paralyzes its skin, and What should I combine next? Tell me in the comments.",
+    "image": "a brilliant turquoise melt pool sparkling under a cloudless polar sky",
+    "action": "turn",
     "speaker": "narrator",
-    "voice": "man",
     "frame": false
    }
   ],
-  "story_type": "return",
-  "origin": "eclipse"
- }
+  "format": "Guardian of the nest"
+ },
+ "episode": 58,
+ "design": {
+  "hybrid": true,
+  "parents": [
+   "axolotl",
+   "elephant"
+  ],
+  "dominant": "axolotl",
+  "secondary": "elephant",
+  "dom_weight": 0.62,
+  "torso": [
+   "tube",
+   318.87251938753093,
+   178.56861085701735,
+   1.0
+  ],
+  "arch": 0.0,
+  "legs": [
+   "bigdigi",
+   2,
+   142.85488868561387,
+   32.44916100610307
+  ],
+  "foot": "toed",
+  "gait": "trot",
+  "legs_from": "axolotl",
+  "arms": [
+   "raptor",
+   150.0
+  ],
+  "head": {
+   "skull": [
+    76.59593050668356,
+    55.512033259199235
+   ],
+   "snout": [
+    "trunk",
+    170,
+    34,
+    18,
+    0.0
+   ],
+   "teeth": "fangs",
+   "ears": [
+    "flap",
+    150
+   ],
+   "eyes": "beady",
+   "brow": 0.0,
+   "extras": [
+    "gills_frill",
+    "tusks",
+    "chelicerae",
+    "pedipalps"
+   ],
+   "eyecol": [
+    30,
+    20,
+    30
+   ]
+  },
+  "neck": [
+   18.825780436294526,
+   0.0
+  ],
+  "neck_bow": 0.12,
+  "tail": "whip",
+  "tail_len": 0.9924056478931556,
+  "wings": null,
+  "wingfly": false,
+  "shell": null,
+  "dorsal": [
+   "osteoderm"
+  ],
+  "skin": "smooth",
+  "skin2": "wrinkled",
+  "pal": [
+   [
+    127,
+    96,
+    107
+   ],
+   [
+    255,
+    70,
+    150
+   ],
+   [
+    114,
+    86,
+    96
+   ]
+  ],
+  "pat": "bands",
+  "hover": 0,
+  "temper": "gentle",
+  "glow": true,
+  "ribs": false,
+  "cracks": true,
+  "strike": "snap",
+  "mutations": [
+   "head",
+   "glow"
+  ],
+  "stance": "upright",
+  "sig": [
+   "snout",
+   "a trunk snout"
+  ],
+  "sigscale": {
+   "snout": 1.3
+  },
+  "donors": {
+   "body": "axolotl",
+   "legs": "axolotl",
+   "head": "elephant",
+   "face": "axolotl",
+   "mouth": "elephant",
+   "tail": "elephant",
+   "skin": "axolotl",
+   "palette": [
+    "axolotl",
+    "elephant"
+   ]
+  },
+  "flies": false,
+  "words": {},
+  "name": "axolotl-elephant",
+  "fingerprint": {
+   "prof": "tube",
+   "pitch": 3,
+   "L": 2,
+   "H": 3,
+   "legs": "bigdigi",
+   "nlegs": 2,
+   "legh": 2,
+   "neck": 0,
+   "snout": "trunk",
+   "snoutl": 3,
+   "teeth": "fangs",
+   "ears": "flap",
+   "eyes": "beady",
+   "tail": "whip",
+   "wings": "none",
+   "shell": "none",
+   "dorsal": "osteoderm",
+   "skin": "smooth",
+   "skin2": "wrinkled",
+   "pat": "bands",
+   "hue": 11,
+   "light": 1,
+   "gait": "trot",
+   "hover": false,
+   "arms": "raptor",
+   "extras": "chelicerae+gills_frill+pedipalps+tusks"
+  },
+  "fp_distance": 99.0,
+  "attempt": 0
+ },
+ "profile": {
+  "hybrid_name": "axolotl-elephant",
+  "parent_a": "axolotl",
+  "parent_b": "elephant",
+  "dominant_parent": "axolotl",
+  "dominant": [
+   "axolotl body structure"
+  ],
+  "secondary": [
+   "axolotl eyes and face details",
+   "elephant tail"
+  ],
+  "proportions": "tube torso, 318x178, upright posture, neck 18, legs bigdigi x2",
+  "head": "a elephant-shaped head and the axolotl's eyes",
+  "limbs": "bigdigi x2, raptor arms",
+  "texture": "smooth body, wrinkled limbs and tail",
+  "colour": {
+   "main": [
+    127,
+    96,
+    107
+   ],
+   "accent": [
+    255,
+    70,
+    150
+   ],
+   "belly": [
+    114,
+    86,
+    96
+   ],
+   "pattern": "bands"
+  },
+  "silhouette": "tube-whip-osteoderm",
+  "locomotion": "paddles and crawls",
+  "gait": "trot",
+  "hovers": false,
+  "signature_ability": "snap",
+  "temperament": "gentle",
+  "signature_feature": "a trunk snout",
+  "summary": [
+   "a soft, slim, tadpole-like body (from the axolotl)",
+   "a elephant-shaped head and the axolotl's eyes",
+   "tiny four-fingered legs (from the axolotl)",
+   "spiked grasping forelegs",
+   "a thin tufted tail (from the elephant)",
+   "a back with osteoderm",
+   "smooth, pale pink skin mixed with wrinkled texture"
+  ]
+ },
+ "clips": [
+  {
+   "title": "Clip 1 - the reveal (plays when the hybrid first appears)",
+   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. A massive imaginary hybrid creature steps out and walks toward the camera in Antarctica: a frozen white ice plain under a stormy sky. With a soft, slim, tadpole-like body, an elephant-shaped head, axolotl eyes, tiny four-fingered legs, spiked grasping forelegs, a thin tufted tail, and a back with osteoderm, its smooth, pale pink skin is mixed with wrinkled texture as it paddles and crawls across the ice. It is menacing and dominant."
+  },
+  {
+   "title": "Clip 2 - the signature move on its prey (plays in the middle of the story)",
+   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. In a frozen white ice plain under a stormy sky, the same hybrid creature goes after Antarctic krill. The hybrid sweeps its spiked forelegs through the icy water, pinning swarms of krill against its elephant-shaped head.. Fast, powerful movement, camera follows the action. With a soft, slim, tadpole-like body, an elephant-shaped head, axolotl eyes, tiny four-fingered legs, spiked grasping forelegs, a thin tufted tail, and a back with osteoderm, its smooth, pale pink skin is mixed with wrinkled texture as it paddles and crawls across the ice."
+  },
+  {
+   "title": "Clip 3 - the close-up (plays at the end)",
+   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. Extreme close-up of the same hybrid creature's face, glowing eyes, snarling and breathing heavily, wind and dust moving around it. With a soft, slim, tadpole-like body, an elephant-shaped head, axolotl eyes, tiny four-fingered legs, spiked grasping forelegs, a thin tufted tail, and a back with osteoderm, its smooth, pale pink skin is mixed with wrinkled texture as it paddles and crawls across the ice."
+  }
+ ]
 }
