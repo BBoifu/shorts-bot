@@ -1,0 +1,266 @@
+"""rigwalk.py - walk a PAINTED animal from the owner's design sheet.
+
+The animal is cut out of the design sheet (so every shade, fur tuft, face and outline stays exactly as the owner's artist drew it),
+then 'skinned': each of the four legs is a bone chain (hip/shoulder -> knee/elbow -> wrist/hock -> toe) and the picture is bent
+around those bones with linear-blend skinning, driven by a real diagonal-walk foot path.  Writes <name>sprites.py in the same
+format as sheet_to_sprites.py, so the bot uses it like any painted sheet.
+
+    python rigwalk.py cheetah            (specs live in RIGS below, joint coordinates are in the cut-out crop)
+"""
+import base64, io, math, sys
+import numpy as np
+from PIL import Image, ImageFilter
+from scipy import ndimage as ndi
+
+SHEET = None
+BG = np.array([48, 60, 86], float)
+
+# crop box on the design sheet and leg bones (x, y in crop pixels): near = the leg on the viewer's side
+RIGS = {
+    "fox": dict(box=(380, 20, 760, 250),
+                legs={"HN": [(150, 100), (130, 148), (120, 172), (138, 187)], "HF": [(178, 100), (184, 120), (176, 160), (200, 187)],
+                      "FN": [(240, 105), (236, 145), (234, 172), (250, 187)], "FF": [(262, 105), (272, 140), (294, 172), (308, 187)]},
+                width=[22, 16, 11, 11]),
+    "leopard": dict(box=(1130, 270, 1500, 500),
+                    legs={"HN": [(130, 95), (105, 140), (92, 155), (110, 206)], "HF": [(168, 100), (176, 118), (143, 160), (172, 204)],
+                          "FN": [(250, 108), (243, 138), (244, 182), (262, 206)], "FF": [(290, 108), (300, 140), (320, 180), (340, 205)]},
+                    width=[26, 19, 12, 11]),
+    "tiger": dict(box=(380, 530, 760, 760),
+                  legs={"HN": [(115, 100), (95, 150), (84, 175), (100, 208)], "HF": [(168, 100), (176, 120), (148, 170), (185, 203)],
+                        "FN": [(240, 112), (236, 142), (232, 185), (252, 207)], "FF": [(288, 112), (300, 145), (318, 185), (334, 206)]},
+                  width=[30, 22, 14, 13]),
+    "hyena": dict(box=(1130, 520, 1500, 760),
+                  legs={"HN": [(118, 105), (100, 152), (74, 172), (70, 222)], "HF": [(150, 108), (160, 128), (130, 185), (160, 222)],
+                        "FN": [(235, 110), (232, 150), (245, 190), (268, 222)], "FF": [(255, 115), (255, 150), (222, 195), (222, 222)]},
+                  width=[28, 20, 14, 13]),
+    "panther": dict(box=(760, 520, 1130, 750), mode="outline",
+                    legs={"HN": [(118, 105), (100, 150), (72, 170), (84, 215)], "HF": [(165, 112), (172, 128), (130, 175), (175, 215)],
+                          "FN": [(235, 110), (228, 140), (230, 180), (250, 215)], "FF": [(290, 115), (298, 145), (312, 188), (335, 215)]},
+                    width=[30, 22, 14, 13]),
+    "cheetah": dict(
+        box=(1500, 270, 1900, 500),
+        legs={"HN": [(150, 98), (140, 138), (114, 160), (124, 203)],
+              "HF": [(184, 100), (196, 134), (156, 162), (188, 202)],
+              "FN": [(264, 118), (262, 140), (271, 185), (283, 204)],
+              "FF": [(288, 108), (306, 148), (322, 172), (336, 200)]},
+        width=[26, 20, 14, 13],
+    ),
+}
+
+
+def load_sheet():
+    global SHEET
+    if SHEET is None:
+        import os
+        for p in ("refsheet.png", "../refsheet.png"):
+            if os.path.exists(p):
+                SHEET = Image.open(p).convert("RGB")
+                break
+        else:
+            raise SystemExit("put the design sheet next to this script as refsheet.png")
+    return SHEET
+
+
+def cutout(crop, mode=None):
+    a = np.asarray(crop).astype(float)
+    if mode == 'outline':
+        return cutout_outline(crop)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    d = np.sqrt(((a - BG) ** 2).sum(2))
+    chroma = b - r
+    animal = ((chroma < 14) & (d > 40)) | (d > 120)
+    animal = ndi.binary_opening(animal, iterations=1)
+    lab, n = ndi.label(animal)
+    if n:
+        sizes = ndi.sum(animal, lab, range(1, n + 1))
+        keep = np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s > 0.04 * sizes.max()])
+        animal = keep
+    animal = ndi.binary_fill_holes(animal)
+    soft = ndi.gaussian_filter(animal.astype(float), 0.8)
+    out = np.dstack([a, np.clip(soft * 255 * 1.15, 0, 255)]).astype(np.uint8)
+    return Image.fromarray(out, "RGBA")
+
+
+def cutout_outline(crop):
+    """dark animals (panther): fur is nearly the background colour, so use 'less blue than the sky' plus the bright outline, and fill."""
+    a = np.asarray(crop).astype(float)
+    r, g, bl = a[..., 0], a[..., 1], a[..., 2]
+    lum = a.mean(2)
+    fur = ((bl - r) < 27) & (lum > 38) & (lum < 125)
+    rim = (lum > 150) & ((bl - r) < 40)
+    m = fur | rim
+    m = ndi.binary_closing(m, iterations=2)
+    holes = ndi.binary_fill_holes(m) & ~m
+    hl, hn = ndi.label(holes)
+    for i in range(1, hn + 1):                       # fill small holes (spots, eyes); keep the big gap between the legs open
+        if (hl == i).sum() < 350:
+            m |= hl == i
+    m = ndi.binary_opening(m, iterations=2)
+    lab, n = ndi.label(m)
+    if n:
+        sizes = ndi.sum(m, lab, range(1, n + 1))
+        m = lab == (1 + int(np.argmax(sizes)))
+    soft = ndi.gaussian_filter(m.astype(float), 0.8)
+    return Image.fromarray(np.dstack([a, np.clip(soft * 255 * 1.15, 0, 255)]).astype(np.uint8), "RGBA")
+
+
+def _seg_dist(P, A, B):
+    """distance from points P (h,w,2) to segment AB and the parameter t along it."""
+    AB = np.array(B, float) - np.array(A, float)
+    L2 = max(1e-6, float((AB ** 2).sum()))
+    t = np.clip(((P[..., 0] - A[0]) * AB[0] + (P[..., 1] - A[1]) * AB[1]) / L2, 0, 1)
+    cx, cy = A[0] + AB[0] * t, A[1] + AB[1] * t
+    return np.hypot(P[..., 0] - cx, P[..., 1] - cy), t
+
+
+def _ik(hip, tgt, a, b, bend):
+    dx, dy = tgt[0] - hip[0], tgt[1] - hip[1]
+    d = min(max(math.hypot(dx, dy), abs(a - b) + 1e-3), a + b - 1e-3)
+    ang = math.atan2(dy, dx)
+    A = math.acos(max(-1, min(1, (a * a + d * d - b * b) / (2 * a * d))))
+    j = ang + bend * A
+    return (hip[0] + math.cos(j) * a, hip[1] + math.sin(j) * a)
+
+
+def _rot(v, ang):
+    c, s = math.cos(ang), math.sin(ang)
+    return (v[0] * c - v[1] * s, v[0] * s + v[1] * c)
+
+
+def pose_leg(rest, phase, stride, lift, bend):
+    """posed joints of one leg for a gait phase p in [0,1): stance 0..0.62 slides the foot back, swing lifts it forward."""
+    hip, knee, hock, toe = [np.array(j, float) for j in rest]
+    L1 = np.hypot(*(knee - hip)); L2 = np.hypot(*(hock - knee)); L3 = np.hypot(*(toe - hock))
+    p = phase % 1.0
+    st = 0.62
+    if p < st:
+        dx = stride * (0.5 - p / st); dy = 0.0
+    else:
+        u = (p - st) / (1 - st)
+        dx = stride * (-0.5 + u); dy = lift * math.sin(u * math.pi) ** 0.8
+    ptoe = toe + np.array([dx, -dy])
+    # metatarsus flexes a bit: toes trail behind during swing, lean forward at touch-down
+    flex = (0.0 if p < st else -0.5 * math.sin((p - st) / (1 - st) * math.pi)) + 0.25 * (p / st - 0.5 if p < st else 0)
+    mt = _rot(toe - hock, flex)
+    phock = ptoe - np.array(mt)
+    pknee = np.array(_ik(hip, phock, L1, L2, bend))
+    return [hip, pknee, phock, ptoe]
+
+
+def render_frame(src, rig, phase, stride=28, lift=15, tail=None):
+    H, W = src.height, src.width
+    arr = np.asarray(src).astype(np.float32)
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    P = np.dstack([xx, yy])
+    D = np.zeros((H, W, 2), np.float32)
+    offs = {"HN": 0.5, "HF": 0.0, "FN": 0.75, "FF": 0.25}
+    wd = rig["width"]
+    # per-leg weights
+    leg_w = {}
+    for name, rest in rig["legs"].items():
+        ds = []
+        for j in range(3):
+            d, t = _seg_dist(P, rest[j], rest[j + 1])
+            r = wd[j] + (wd[j + 1] - wd[j]) * t
+            ds.append((d / r))
+        dd = np.min(ds, axis=0)
+        hipd = np.hypot(P[..., 0] - rest[0][0], P[..., 1] - rest[0][1])
+        L1 = math.hypot(rest[1][0] - rest[0][0], rest[1][1] - rest[0][1])
+        gate = np.clip(0.15 + 0.85 * (hipd / (L1 * (1.9 if name[1] == 'F' else 1.1))), 0.15, 1.0)
+        ygate = np.clip((P[..., 1] - (rest[0][1] - 10)) / 28.0, 0.0, 1.0)
+        leg_w[name] = np.exp(-(dd ** 2) * 1.6) * gate * ygate
+    ssum = sum(leg_w.values()) + 0.18
+    for name, rest in rig["legs"].items():
+        wleg = leg_w[name] / ssum
+        hind = name[0] == "H"
+        amp = (0.42 if hind else 0.6) if name[1] == 'F' else 1.0
+        posed = pose_leg(rest, phase + offs[name], stride * amp, lift * amp, bend=(1 if hind else -1))
+        # bone weights inside the leg
+        bw = []
+        for j in range(3):
+            d, t = _seg_dist(P, rest[j], rest[j + 1])
+            bw.append(np.exp(-(d / 10.0) ** 2))
+        bsum = sum(bw) + 1e-6
+        disp = np.zeros((H, W, 2), np.float32)
+        for j in range(3):
+            a0 = np.array(rest[j + 1], float) - np.array(rest[j], float)
+            a1 = np.array(posed[j + 1], float) - np.array(posed[j], float)
+            ang = math.atan2(a1[1], a1[0]) - math.atan2(a0[1], a0[0])
+            c, s = math.cos(ang), math.sin(ang)
+            rx = P[..., 0] - rest[j][0]; ry = P[..., 1] - rest[j][1]
+            nx = c * rx - s * ry + posed[j][0]; ny = s * rx + c * ry + posed[j][1]
+            disp += (bw[j] / bsum)[..., None] * np.dstack([nx - P[..., 0], ny - P[..., 1]])
+        D += wleg[..., None] * disp
+    D[..., 0] = ndi.gaussian_filter(D[..., 0], 2.2); D[..., 1] = ndi.gaussian_filter(D[..., 1], 2.2)
+    # inverse warp: output pixel p takes the source at x = p - D(x)
+    X = P.copy()
+    for _ in range(4):
+        dx = ndi.map_coordinates(D[..., 0], [X[..., 1], X[..., 0]], order=1, mode="nearest")
+        dy = ndi.map_coordinates(D[..., 1], [X[..., 1], X[..., 0]], order=1, mode="nearest")
+        X = P - np.dstack([dx, dy])
+    out = np.zeros_like(arr)
+    for ch in range(4):
+        out[..., ch] = ndi.map_coordinates(arr[..., ch], [X[..., 1], X[..., 0]], order=1, mode="constant", cval=0)
+    # fill whatever the moving thighs uncover with the original body above the knees (it is the same fur colour)
+    gy = min(j[0][1] for j in rig["legs"].values()) + rig.get("fill", -8)
+    gate = np.clip((gy - yy) / 6.0, 0, 1)[..., None]
+    base = arr * gate
+    a_o = out[..., 3:4] / 255.0
+    a_b = base[..., 3:4] / 255.0
+    outrgb = out[..., :3] * a_o + base[..., :3] * a_b * (1 - a_o)
+    outa = a_o + a_b * (1 - a_o)
+    res = np.dstack([outrgb / np.maximum(outa, 1e-4), outa * 255])
+    solid = res[..., 3] > 90
+    lab, n = ndi.label(solid)
+    if n > 1:
+        sizes = ndi.sum(solid, lab, range(1, n + 1))
+        keep = np.isin(lab, [i + 1 for i, z in enumerate(sizes) if z > 0.06 * sizes.max()])
+        keep = ndi.binary_dilation(keep, iterations=2)
+        res[..., 3] = np.where(keep, res[..., 3], 0)
+    return Image.fromarray(np.clip(res, 0, 255).astype(np.uint8), "RGBA")
+
+
+def make_frames(name, n=8, scale=2):
+    rig = RIGS[name]
+    sheet = load_sheet()
+    crop = sheet.crop(rig["box"])
+    src = cutout(crop, rig.get('mode'))
+    frames = [src] + [render_frame(src, rig, i / n) for i in range(n)]
+    bb = None
+    for f in frames:
+        b = f.getchannel("A").point(lambda v: 255 if v > 40 else 0).getbbox()
+        bb = b if bb is None else (min(bb[0], b[0]), min(bb[1], b[1]), max(bb[2], b[2]), max(bb[3], b[3]))
+    frames = [f.crop(bb) for f in frames]
+    if scale != 1:
+        frames = [f.resize((f.width * scale, f.height * scale), Image.LANCZOS) for f in frames]
+    return frames
+
+
+def write_sprites(name, frames, width=1000.0, wind=1.0):
+    parts = []
+    for f in frames:
+        b = io.BytesIO(); f.save(b, "WEBP", lossless=True, quality=100, method=6)
+        parts.append(base64.b64encode(b.getvalue()).decode())
+    fn = f"{name}sprites.py"
+    with open(fn, "w") as fh:
+        fh.write(f'"""Painted-sheet walk for {name}: {len(frames)} poses (first = standing), facing right. Made by rigwalk.py from the design sheet."""\n')
+        fh.write(f"WIDTH = {width}\nWIND = {wind}\nFRAMES_B64 = [\n" + ",\n".join('"' + p + '"' for p in parts) + "\n]\n")
+    return fn
+
+
+def preview(name, frames, path=None):
+    pick = [0, 1, 3, 5, 7]
+    pick = [k for k in pick if k < len(frames)]
+    w = frames[0].width
+    bg = Image.new("RGBA", (w * len(pick), frames[0].height), (48, 60, 86, 255))
+    for i, k in enumerate(pick):
+        bg.alpha_composite(frames[k], (i * w, 0))
+    bg.save(path or f"{name}_rig_preview.png")
+
+
+if __name__ == "__main__":
+    nm = sys.argv[1]
+    fr = make_frames(nm, scale=1 if "--fast" in sys.argv else 2)
+    preview(nm, fr)
+    if "--nowrite" not in sys.argv:
+        print(write_sprites(nm, fr))
