@@ -37,6 +37,30 @@ RIGS = {
                     legs={"HN": [(118, 105), (100, 150), (72, 170), (84, 215)], "HF": [(165, 112), (172, 128), (130, 175), (175, 215)],
                           "FN": [(235, 110), (228, 140), (230, 180), (250, 215)], "FF": [(290, 115), (298, 145), (312, 188), (335, 215)]},
                     width=[30, 22, 14, 13]),
+    "bear": dict(stride=20, lift=9, box=(870, 130, 1100, 290), sheet="refsheet2.png", scale=3,
+                 legs={"HN": [(48, 80), (33, 103), (28, 120), (40, 134)], "HF": [(70, 88), (72, 102), (82, 122), (92, 132)],
+                       "FN": [(122, 70), (113, 102), (122, 125), (134, 135)], "FF": [(152, 72), (160, 102), (168, 126), (178, 134)]},
+                 width=[16, 12, 9, 9]),
+    "rhino": dict(stride=16, lift=8, box=(640, 130, 860, 290), sheet="refsheet2.png", scale=3, mode="outline", chroma=27, lum_hi=170,
+                  legs={"HN": [(45, 75), (40, 105), (35, 122), (38, 133)], "HF": [(70, 85), (68, 105), (80, 125), (88, 133)],
+                        "FN": [(115, 72), (118, 100), (126, 122), (140, 134)], "FF": [(130, 80), (122, 105), (112, 122), (115, 132)]},
+                  width=[16, 12, 9, 9]),
+    "elephant": dict(stride=16, lift=8, mode="outline", chroma=27, lum_hi=170, box=(760, 250, 1130, 500),
+                     legs={"HN": [(85, 140), (82, 175), (80, 215), (88, 243)], "HF": [(125, 185), (125, 205), (122, 225), (130, 243)],
+                           "FN": [(180, 140), (178, 185), (178, 220), (185, 243)], "FF": [(215, 180), (222, 205), (228, 225), (235, 243)]},
+                     width=[34, 24, 20, 20]),
+    "deer": dict(stride=22, lift=12, bsig=6.0, flex=0.35, box=(0, 250, 380, 500),
+                 legs={"HN": [(128, 150), (120, 178), (112, 200), (112, 240)], "HF": [(148, 152), (160, 172), (138, 205), (156, 242)],
+                       "FN": [(205, 150), (202, 180), (203, 215), (207, 242)], "FF": [(218, 155), (215, 185), (217, 215), (222, 242)]},
+                 width=[18, 11, 8, 8]),
+    "porcupine": dict(box=(760, 10, 1130, 250),
+                      legs={"HN": [(100, 165), (88, 188), (80, 202), (98, 214)], "HF": [(140, 175), (142, 192), (150, 202), (165, 213)],
+                            "FN": [(260, 170), (275, 190), (290, 205), (303, 215)], "FF": [(235, 172), (232, 190), (228, 203), (240, 213)]},
+                      width=[22, 15, 11, 11]),
+    "zebra": dict(mode="outline", chroma=30, lum_hi=250, box=(1500, 520, 1900, 760),
+                  legs={"HN": [(130, 140), (118, 160), (97, 178), (88, 224)], "HF": [(150, 145), (158, 165), (145, 188), (162, 226)],
+                        "FN": [(245, 150), (243, 175), (243, 205), (250, 230)], "FF": [(258, 150), (260, 180), (262, 205), (268, 230)]},
+                  width=[18, 12, 9, 9]),
     "cheetah": dict(
         box=(1500, 270, 1900, 500),
         legs={"HN": [(150, 98), (140, 138), (114, 160), (124, 203)],
@@ -48,8 +72,14 @@ RIGS = {
 }
 
 
-def load_sheet():
+def load_sheet(name="refsheet.png"):
     global SHEET
+    if name != "refsheet.png":
+        import os
+        for p in (name, "../" + name):
+            if os.path.exists(p):
+                return Image.open(p).convert("RGB")
+        raise SystemExit("put " + name + " next to this script")
     if SHEET is None:
         import os
         for p in ("refsheet.png", "../refsheet.png"):
@@ -61,14 +91,14 @@ def load_sheet():
     return SHEET
 
 
-def cutout(crop, mode=None):
+def cutout(crop, mode=None, chroma_max=14, lum_hi=125):
     a = np.asarray(crop).astype(float)
     if mode == 'outline':
-        return cutout_outline(crop)
+        return cutout_outline(crop, lum_hi, chroma_max)
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     d = np.sqrt(((a - BG) ** 2).sum(2))
     chroma = b - r
-    animal = ((chroma < 14) & (d > 40)) | (d > 120)
+    animal = ((chroma < chroma_max) & (d > 40)) | (d > 120)
     animal = ndi.binary_opening(animal, iterations=1)
     lab, n = ndi.label(animal)
     if n:
@@ -81,12 +111,12 @@ def cutout(crop, mode=None):
     return Image.fromarray(out, "RGBA")
 
 
-def cutout_outline(crop):
+def cutout_outline(crop, lum_hi=125, chroma_max=27):
     """dark animals (panther): fur is nearly the background colour, so use 'less blue than the sky' plus the bright outline, and fill."""
     a = np.asarray(crop).astype(float)
     r, g, bl = a[..., 0], a[..., 1], a[..., 2]
     lum = a.mean(2)
-    fur = ((bl - r) < 27) & (lum > 38) & (lum < 125)
+    fur = ((bl - r) < chroma_max) & (lum > 38) & (lum < lum_hi)
     rim = (lum > 150) & ((bl - r) < 40)
     m = fur | rim
     m = ndi.binary_closing(m, iterations=2)
@@ -127,7 +157,7 @@ def _rot(v, ang):
     return (v[0] * c - v[1] * s, v[0] * s + v[1] * c)
 
 
-def pose_leg(rest, phase, stride, lift, bend):
+def pose_leg(rest, phase, stride, lift, bend, flexk=1.0):
     """posed joints of one leg for a gait phase p in [0,1): stance 0..0.62 slides the foot back, swing lifts it forward."""
     hip, knee, hock, toe = [np.array(j, float) for j in rest]
     L1 = np.hypot(*(knee - hip)); L2 = np.hypot(*(hock - knee)); L3 = np.hypot(*(toe - hock))
@@ -141,7 +171,7 @@ def pose_leg(rest, phase, stride, lift, bend):
     ptoe = toe + np.array([dx, -dy])
     # metatarsus flexes a bit: toes trail behind during swing, lean forward at touch-down
     flex = (0.0 if p < st else -0.5 * math.sin((p - st) / (1 - st) * math.pi)) + 0.25 * (p / st - 0.5 if p < st else 0)
-    mt = _rot(toe - hock, flex)
+    mt = _rot(toe - hock, flex * flexk)
     phock = ptoe - np.array(mt)
     pknee = np.array(_ik(hip, phock, L1, L2, bend))
     return [hip, pknee, phock, ptoe]
@@ -174,12 +204,12 @@ def render_frame(src, rig, phase, stride=28, lift=15, tail=None):
         wleg = leg_w[name] / ssum
         hind = name[0] == "H"
         amp = (0.42 if hind else 0.6) if name[1] == 'F' else 1.0
-        posed = pose_leg(rest, phase + offs[name], stride * amp, lift * amp, bend=(1 if hind else -1))
+        posed = pose_leg(rest, phase + offs[name], stride * amp, lift * amp, bend=(1 if hind else -1), flexk=rig.get('flex', 1.0))
         # bone weights inside the leg
         bw = []
         for j in range(3):
             d, t = _seg_dist(P, rest[j], rest[j + 1])
-            bw.append(np.exp(-(d / 10.0) ** 2))
+            bw.append(np.exp(-(d / (rig.get('bsig', 10.0))) ** 2))
         bsum = sum(bw) + 1e-6
         disp = np.zeros((H, W, 2), np.float32)
         for j in range(3):
@@ -220,12 +250,13 @@ def render_frame(src, rig, phase, stride=28, lift=15, tail=None):
     return Image.fromarray(np.clip(res, 0, 255).astype(np.uint8), "RGBA")
 
 
-def make_frames(name, n=8, scale=2):
+def make_frames(name, n=8, scale=None):
     rig = RIGS[name]
-    sheet = load_sheet()
+    scale = scale or rig.get('scale', 2)
+    sheet = load_sheet(rig.get('sheet', 'refsheet.png'))
     crop = sheet.crop(rig["box"])
-    src = cutout(crop, rig.get('mode'))
-    frames = [src] + [render_frame(src, rig, i / n) for i in range(n)]
+    src = cutout(crop, rig.get('mode'), rig.get('chroma', 14), rig.get('lum_hi', 125))
+    frames = [src] + [render_frame(src, rig, i / n, stride=rig.get('stride', 28), lift=rig.get('lift', 15)) for i in range(n)]
     bb = None
     for f in frames:
         b = f.getchannel("A").point(lambda v: 255 if v > 40 else 0).getbbox()
@@ -260,7 +291,7 @@ def preview(name, frames, path=None):
 
 if __name__ == "__main__":
     nm = sys.argv[1]
-    fr = make_frames(nm, scale=1 if "--fast" in sys.argv else 2)
+    fr = make_frames(nm, scale=1 if "--fast" in sys.argv else None)
     preview(nm, fr)
     if "--nowrite" not in sys.argv:
         print(write_sprites(nm, fr))
