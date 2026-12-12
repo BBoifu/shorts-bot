@@ -690,14 +690,48 @@ def load_designs():
     return []
 
 
+def painted_pair(history):
+    """A pair that exists as a painting (the owner's hybrid concept pictures): the one used least so far, or None."""
+    try:
+        import toon
+        pairs = [tuple(sorted(v)) for v in toon.painted_pairs().values()]
+    except Exception:
+        return None
+    if not pairs:
+        return None
+    used = lambda p: sum(1 for k in history if str(k).startswith(f"{p[0]}+{p[1]}@"))
+    return min(pairs, key=lambda p: (used(p), random.random()))
+
+
 def pick_idea(history):
     for _ in range(500):
         a, b = sorted(random.sample(ANIMALS, 2))
+        _pp = painted_pair(history)
+        if _pp:
+            a, b = _pp
         place = random.choice(PLACES)
         key = f"{a}+{b}@{place[0]}"
         if key not in history:
             return key, a, b, place
     raise RuntimeError("Ran out of unused ideas. Add more animals/places.")
+
+
+def painted_hybrid_for(a, b, episode):
+    """The painted hybrid for this pair (if one exists). Every 3rd hybrid episode it has a birth defect: a second head, or a smaller twin trailing it."""
+    try:
+        import toon
+        for name, par in toon.painted_pairs().items():
+            if sorted(par) == sorted([a, b]):
+                try:
+                    ep = int(episode)
+                except Exception:
+                    ep = 1
+                if ep % 3 == 0:
+                    return f"{name}#{toon.DEFECTS[(ep // 3) % len(toon.DEFECTS)]}"
+                return name
+    except Exception:
+        pass
+    return None
 
 
 def pick_key(animals):
@@ -818,6 +852,30 @@ def grab_method(text):
     return None
 
 
+HUNT_SAID_RX = re.compile(r"\b(pounc\w+|strik\w+|struck|attack\w*|bit|bites?|biting|kill\w*|devour\w*|lung\w+|leap\w* (?:on|onto|at|over)|vault\w*|snap\w*|seiz\w+|catch\w*|caught|grab\w*|slam\w*|tackl\w+|ambush\w*|prey|hunts?|hunted|swallow\w*|crush\w*|drops? \w+ (?:over|on))\b", re.I)
+QUIET_SAID_RX = re.compile(r"\b(silence|silent|quiet|still(?:ness)?|hush\w*|wind|dies? out|fades?|stops?|stopped|calm|dark|dim|cricket|birdsong|breeze|howl\w*)\b", re.I)
+
+
+def fix_hybrid_actions(sents):
+    """The story model sometimes labels a quiet sentence as the 'hunt' (a bloody claw close-up) or repeats one action twice in a row.
+    Fix the labels from the sentence's own words so the picture can follow the sentence."""
+    out = 0
+    prev = ""
+    for s in sents:
+        act, txt = s.get("action", ""), str(s.get("text", ""))
+        if act == "hunt" and not HUNT_SAID_RX.search(txt):
+            s["action"] = act = "turn" if QUIET_SAID_RX.search(txt) else "walk"
+            out += 1
+        elif act == "feed" and not re.search(r"\b(eat\w*|feed\w*|devour\w*|drink\w*|swallow\w*|graz\w*|consum\w*|dissolv\w*|gulp\w*|bell|prey|gazelle)\b", txt, re.I):
+            s["action"] = act = "walk"
+            out += 1
+        if act and act == prev and act not in ("", "hunt"):         # never the same kind of shot twice in a row
+            s["action"] = act = "face" if act != "face" else "walk"
+            out += 1
+        prev = act
+    return out
+
+
 HYB_ACTIONS_WILD = ("walk", "walkback", "feed", "turn", "face", "hunt", "footprints")
 HYB_ACTIONS_ENC = ("footprints", "pov", "loom", "shoulder", "chase", "face", "walk", "hunt", "vista")
 HYB_FORMATS = (
@@ -913,6 +971,12 @@ Rules for "sentences" (8 to 10 items, 86 to 104 words in total (the voice reads 
                 s["action"] = str(s.get("action") or "").strip().lower() if str(s.get("action") or "").strip().lower() in acts else ""
                 s["speaker"] = "host" if str(s.get("speaker") or "").lower() == "host" else "narrator"
                 s["frame"] = bool(s.get("frame")) and s["speaker"] == "narrator"
+            try:
+                _fx = fix_hybrid_actions(sents)
+                if _fx:
+                    log(f"Action check: {_fx} shot label(s) did not fit the sentence and were corrected.")
+            except Exception:
+                pass
             # the hosts appear only where they make sense: not in the first two or the last sentence, never side by side, at most two
             sents = sents[:11]
             hosts_seen = 0
@@ -3366,6 +3430,60 @@ def _force_seg_size(seg, size):
     (WORK / tmp).replace(path)
 
 
+HUD = {"kind": None, "a": "", "b": ""}       # the on-screen counter for this episode (set by each series before the final video is built)
+_HUD_OK = {}
+
+
+def hud_kind_for(story, fmt, modern):
+    """Each series has its own counter: a distance that closes, a camera that records, a countdown to impact, a herd that shrinks, a DNA bar."""
+    st = str((story or {}).get("story_type") or "")
+    if fmt == "prehistoric":
+        return "herd"
+    if st in NATURE_TYPES:
+        return "impact"
+    if modern:
+        return "rec"
+    return "distance"
+
+
+def hud_filter(K, T_end, t_on):
+    """ffmpeg drawtext chain for the counter. Returns "" if the machine has no usable font or drawtext (the video is then made without it)."""
+    kind = HUD.get("kind")
+    if not kind or os.environ.get("HUD", "1") == "0":
+        return ""
+    font = next((f for f in ("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", "/usr/share/fonts/truetype/liberation/LiberationMono-Bold.ttf",
+                             "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf") if os.path.exists(f)), None)
+    if not font:
+        return ""
+    T = f"{max(T_end, 10.0):.1f}"
+    if kind == "distance":
+        txt, col = f"IT IS %{{eif\\:max(3\\,round(95-88*t/{T}))\\:d}} M AWAY", "0xFF4030"
+    elif kind == "rec":
+        txt, col = "REC  CAM 03  %{pts\\:hms}", "0xFF4030"
+    elif kind == "impact":
+        txt, col = f"IMPACT IN 00\\:%{{eif\\:max(0\\,floor({T}-t))\\:d\\:2}}", "0xFFB020"
+    elif kind == "herd":
+        txt, col = f"HERD  %{{eif\\:14-min(5\\,floor(t/{T}*6))\\:d}} ALIVE", "0xFFB020"
+    elif kind == "dna":
+        A, B = (HUD.get("a") or "A").upper()[:9], (HUD.get("b") or "B").upper()[:9]
+        txt, col = f"{A} %{{eif\\:50+30*sin(t*0.45)\\:d}}  {B} %{{eif\\:50-30*sin(t*0.45)\\:d}}", "0x60E0FF"
+    else:
+        return ""
+    fs = max(18, round(40 * K))
+    flt = (f"drawtext=fontfile={font}:text='{txt}':fontsize={fs}:fontcolor={col}:box=1:boxcolor=0x000000@0.55:boxborderw={max(6, round(12 * K))}:"
+           f"x={round(48 * K)}:y={round(210 * K)}:enable='between(t,{t_on:.2f},{max(t_on + 2, T_end - 1.4):.2f})'")
+    if kind not in _HUD_OK:                     # try it once on a tiny frame: a failing filter must never cost the whole video
+        try:
+            r = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "color=c=black:s=270x480:d=1:r=5", "-vf", flt, "-frames:v", "3", "-f", "null", "-"],
+                               capture_output=True, timeout=60)
+            _HUD_OK[kind] = r.returncode == 0
+        except Exception:
+            _HUD_OK[kind] = False
+        if not _HUD_OK[kind]:
+            log(f"On-screen counter skipped (drawtext test failed): {r.stderr.decode(errors='ignore')[:150] if 'r' in dir() else ''}")
+    return flt if _HUD_OK.get(kind) else ""
+
+
 def build_video(scenes, assets, audio_name, captions_name, out_path):
     OW_, OH_ = out_size()
     K = OW_ / 1080.0
@@ -3436,6 +3554,15 @@ def build_video(scenes, assets, audio_name, captions_name, out_path):
             LOOP_INFO.update({"fog_png": "loop_fog.png", "from": round(t0_, 2), "to": round(T_end, 2)})
         except Exception as e:
             log(f"Loop ending skipped ({e}).")
+    try:         # the series counter in the corner (distance, REC, countdown, herd, DNA mix)
+        import toon as _tn
+        _hf = hud_filter(K, T_end, _tn.HOOK_LEN)
+        if _hf:
+            graph.append(f"[{cur}]{_hf}[h8]")
+            cur = "h8"
+            log(f"On-screen counter: {HUD.get('kind')}")
+    except Exception as e:
+        log(f"On-screen counter skipped ({e}).")
     if len(graph) > 1:
         hook_fc = ";".join(graph) + f";[{cur}]{FILM}{tail}[vout]"
     vmap = ["-map", "0:v"] if not hook_fc else ["-filter_complex", hook_fc, "-map", "[vout]"]
@@ -3739,7 +3866,9 @@ ENDINGS = ("a tragic ending: the victim is simply never seen again",
            "a narrow escape: someone survives, but is changed by what they saw",
            "a twist: it turns out the narrator, or the one who was saved, is the creature",
            "an unresolved ending: the sound at the door is still there tonight",
-           "a warning ending: the rule that would have saved them")
+           "a warning ending: the rule that would have saved them",
+           "a choice ending: the last line gives the viewer two options (A or B) about what THEY would do next, and asks them to comment which",
+           "a rules ending: the last lines name the survival rules that would have saved them, and the last rule is the one nobody could follow")
 PALETTE_NAMES = ("ash", "bone", "rust", "green", "blue", "violet", "charcoal", "yellow", "crimson", "teal")
 # ---------------------------------------------------------------- strangeness picker
 # Every episode gets its own strange rule, way of moving, way of telling the story and tone. They are dealt out like shuffled cards:
@@ -5677,13 +5806,16 @@ def hook_sound_kind(creature, story):
 
 
 def hook_sound_events(sounds, mode):
+    import toon as _t
+    F = _t.HOOK_CALM                  # the scare lands after the uneasy calm: the roar, the boom and the torn picture all start here
+    calm = [{"file": sounds["heart"], "at": 0.35, "vol": 0.45}, {"file": sounds["heart"], "at": 0.85, "vol": 0.6}]       # a heartbeat that quickens while nothing happens yet
     if mode == "drone":
-        return [{"file": sounds["eerie"], "at": 0.05, "vol": 1.0}, {"file": sounds["rumble"], "at": 0.1, "vol": 0.8},
-                {"file": sounds["roar"], "at": 0.35, "vol": 0.75, "max": 1.4}]
+        return calm + [{"file": sounds["eerie"], "at": 0.05, "vol": 1.0}, {"file": sounds["rumble"], "at": 0.1, "vol": 0.8},
+                {"file": sounds["roar"], "at": F + 0.25, "vol": 0.75, "max": 1.4}]
     if mode == "people":
-        return [{"file": sounds["eerie"], "at": 0.05, "vol": 0.8}, {"file": sounds["victim"], "at": 0.3, "vol": 0.3, "max": 1.2},
-                {"file": sounds["distant"], "at": 0.7, "vol": 0.35}, {"file": sounds["roar"], "at": 0.9, "vol": 0.85, "max": 1.4}]
-    return [{"file": sounds["eerie"], "at": 0.05, "vol": 0.7}, {"file": sounds["roar"], "at": 0.1, "vol": 0.9, "max": 1.4}]
+        return calm + [{"file": sounds["eerie"], "at": 0.05, "vol": 0.8}, {"file": sounds["victim"], "at": 0.3, "vol": 0.3, "max": 1.2},
+                {"file": sounds["distant"], "at": 0.7, "vol": 0.35}, {"file": sounds["roar"], "at": F + 0.02, "vol": 0.85, "max": 1.4}]
+    return calm + [{"file": sounds["eerie"], "at": 0.05, "vol": 0.7}, {"file": sounds["roar"], "at": F + 0.02, "vol": 0.9, "max": 1.4}]
 
 
 def folk_sound_events(durs, beats, impacts, sounds, hits=None, quiet=None, origin=None):
@@ -5694,9 +5826,9 @@ def folk_sound_events(durs, beats, impacts, sounds, hits=None, quiet=None, origi
     hits = {k: (list(v) + [durs[k] * f for f in _pad][len(v):] if isinstance(v, (list, tuple)) and 0 < len(v) < 3 and k < len(durs) else v)
             for k, v in hits.items()}
     ev = hook_sound_events(sounds, HOOK_SOUND) + [
-          {"file": sounds["boom"], "at": 0.08, "vol": 0.8},
-          {"file": sounds["boom"], "at": 0.08, "vol": 0.8},                    # the jump-scare hit lands with the torn picture
-          {"file": sounds["heart"], "at": 0.7, "vol": 0.4}, {"file": sounds["heart"], "at": 1.2, "vol": 0.45}]
+          {"file": sounds["boom"], "at": __import__("toon").HOOK_CALM, "vol": 0.8},
+          {"file": sounds["boom"], "at": __import__("toon").HOOK_CALM, "vol": 0.8},                    # the jump-scare hit lands with the torn picture
+          {"file": sounds["heart"], "at": __import__("toon").HOOK_CALM + 0.7, "vol": 0.4}, {"file": sounds["heart"], "at": __import__("toon").HOOK_CALM + 1.2, "vol": 0.45}]
     at = 0.0
     for i, d in enumerate(durs):
         if i:
@@ -6604,6 +6736,7 @@ def build_folk_main(plan):
         except Exception as e_:
             log(f"Charcoal sound skipped ({type(e_).__name__}: {e_}).")
     out_path = OUT / "short.mp4"
+    HUD.update(kind=hud_kind_for(story, fmt, modern), a="", b="")
     build_video(scenes, {"h": {"plate": None, "sprite": None, "clip": None}}, "mix.wav",
                 "captions.ass" if has_caps else None, out_path)
     log(f"Video ready: {out_path} ({total:.1f}s of speech)")
@@ -6992,10 +7125,11 @@ def build_main():
     import toon
     toon.CINEMA["fg"] = True      # dark foreground plants pass in front of the action (hybrid series)
     sa, sb = toon.pure_spec(a), toon.pure_spec(b)
+    _painted = painted_hybrid_for(a, b, plan.get("episode", 1))
     if plan.get("design"):
-        sh = toon.hybrid_spec_from(plan["design"])  # the saved identity profile: same body in every scene
+        sh = toon.hybrid_spec_from(plan["design"], painted=_painted)  # the saved identity profile: same body in every scene
     else:
-        sh = toon.hybrid_spec_from(toon.design_hybrid(a, b))
+        sh = toon.hybrid_spec_from(toon.design_hybrid(a, b), painted=_painted)
     scenes = plan_scenes(sentences, total, sent_durs)
     END_TAIL_S = HYBRID_TAIL_S          # a proper ending: after the last word the picture and the sound get time to land (and the loop begins)
     try:
@@ -7318,6 +7452,7 @@ def build_main():
     if EXTRA_LOG and not os.environ.get("NIGHTREEL_SAFE"):
         explainer_sound("mix.wav", scenes, list(EXTRA_LOG))
 
+    HUD.update(kind="dna", a=str(a), b=str(b))                 # the DNA bar: both parents' shares drift as their traits show
     out_path = OUT / "short.mp4"
     build_video(scenes, assets, "mix.wav", "captions.ass" if has_caps else None, out_path)
     log(f"Video ready: {out_path} ({total:.1f}s of speech, AI video clips used: {len(clips)}/3, "

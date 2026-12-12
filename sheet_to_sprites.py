@@ -57,7 +57,17 @@ def cut(sheet, cols, rows):
             if n2:
                 s2 = ndi.sum(np.ones_like(lab2), lab2, range(1, n2 + 1))
                 al = al * np.isin(lab2, [i for i, s in enumerate(s2, 1) if s > 2000])
-            rgba = np.dstack([a[y0:y0 + ch, x0:x0 + cw].astype("uint8"), al.astype("uint8")])
+            rgb = a[y0:y0 + ch, x0:x0 + cw].astype(float)
+            k = int(np.argmax(bg))                                   # the background's strongest colour channel (green for a green screen)
+            if bg[k] - np.sort(bg)[1] > 40:                          # a strongly coloured screen: remove its colour spill from the edges
+                other = [i for i in (0, 1, 2) if i != k]
+                cap = rgb[..., other].max(axis=2) + 6
+                rgb[..., k] = np.minimum(rgb[..., k], cap)
+                near_edge = ndi.binary_dilation(al < 250, iterations=3) & (al > 0)       # the soft rim of the cut-out
+                gone = near_edge & ((a[y0:y0 + ch, x0:x0 + cw][..., k] - a[y0:y0 + ch, x0:x0 + cw][..., other].max(axis=2)) > 35)
+                al = np.where(gone, 0, al)
+            al = ndi.minimum_filter(al, size=3) * 0.0 + np.minimum(al, ndi.minimum_filter(al, size=3) * 0.5 + al * 0.5)   # shave the half-pixel fringe
+            rgba = np.dstack([rgb.clip(0, 255).astype("uint8"), al.clip(0, 255).astype("uint8")])
             q = Image.fromarray(rgba, "RGBA")
             bb = q.getchannel("A").point(lambda v: 255 if v > 40 else 0).getbbox()
             if bb:

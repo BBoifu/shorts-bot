@@ -13,7 +13,7 @@ def check(name, cond):
     print(("PASS " if cond else "FAIL ") + name); ok &= bool(cond)
 
 TD = pathlib.Path(tempfile.mkdtemp())
-sp = dict(toon.folk_creature("wolf", {"body": "beast", "palette": "ash", "eyes": "amber"}), veil=0.0)
+sp = dict(toon.folk_creature("snake", {"body": "beast", "palette": "ash", "eyes": "amber"}), veil=0.0)
 
 # ---- 1. when it is off, PIL behaves exactly as before
 toon.RSF[0] = 1.0

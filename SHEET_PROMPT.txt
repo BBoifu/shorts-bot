@@ -1,0 +1,29 @@
+HOW TO ADD A NEW PAINTED CREATURE (same detail as the lion)
+
+1. Make a reference sheet with an image generator. Copy this prompt, change the part in [BRACKETS]:
+
+   CHARACTER DESIGN SHEET - [CREATURE, e.g. grey wolf / T-rex / giant crocodile].
+   One single character shown FOUR times in a 2x2 grid on a perfectly flat plain brown background (one solid colour, no scenery, no gradient).
+   Strict SIDE VIEW, ALL FOUR FACING RIGHT, full body from nose to tail, feet visible, same size in every box, same design and colours.
+   Top-left: standing relaxed. Top-right, bottom-left, bottom-right: three different phases of a walking cycle.
+   [Describe the look: powerful, realistic anatomy, detailed layered fur/scales, a sharp intelligent face, rich colours, any armour or markings.]
+   Anime-inspired fantasy concept art, clean sharp outlines, detailed cel shading, rich highlights, deep shadows, premium fantasy-game character. A soft ground shadow under the feet is fine.
+
+   Tips: keep the 4 drawings the same size and not touching each other or the edge. If the generator draws them facing left, flip the picture horizontally first.
+
+2. Save the picture, for example wolf_sheet.png, in the folder with toon.py.
+
+3. Open a terminal in that folder and run (first time only: pip install pillow numpy scipy):
+      python sheet_to_sprites.py wolf_sheet.png wolf
+   It writes wolfsprites.py and wolf_preview.png. Open the preview and check the four cut-outs look clean.
+   - Bigger or smaller on screen: add  --width 1300  (the lion is 1000).
+   - Less wind sway on the mane or crest: add  --wind 0.3
+
+4. Put wolfsprites.py next to toon.py in the repo. The name before "sprites" is the creature's name in lowercase with _ for spaces or dashes.
+   Names the bot already uses for animals: anglerfish, ant, armadillo, axolotl, bat, bear, bull, butterfly, camel, chameleon, cheetah, crab, crocodile,
+   dragonfly, eagle, elephant, flamingo, fox, frog, gecko, giraffe, gorilla, hippo, hummingbird, jellyfish, kangaroo, lion (done), lizard, mantis, octopus, owl,
+   peacock, penguin, polar_bear, porcupine, rhino, scorpion, seal, shark, snake, spider, stingray, turtle, whale, wolf.
+   Dinosaurs and monsters use the name in the story (for example t_rex). Tell me the ones you want and I will list the exact names.
+   From then on every pure animal of that name, in every series, uses that painted character. Hybrids keep the drawn look.
+
+5. Plain 4-pose sheets only give a side view. Head-on, roar and turning scenes use the standing pose.

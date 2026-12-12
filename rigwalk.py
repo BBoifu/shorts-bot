@@ -17,6 +17,28 @@ BG = np.array([48, 60, 86], float)
 
 # crop box on the design sheet and leg bones (x, y in crop pixels): near = the leg on the viewer's side
 RIGS = {
+    "wendigo": dict(sheet="folklore_sheet.png", scale=2, mode="outline", chroma=26, lum_hi=235, holes=500, stride=24, lift=13, bsig=6.0, box=(30, 60, 540, 440),
+                legs={"HN": [(140, 230), (60, 255), (20, 300), (40, 352)], "HF": [(170, 240), (150, 295), (125, 320), (150, 352)], "FN": [(250, 215), (270, 255), (310, 310), (330, 352)], "FF": [(300, 210), (340, 260), (365, 300), (370, 335)]}, width=[26, 18, 12, 10]),
+    "blackshuck": dict(sheet="folklore_sheet.png", scale=2, mode="outline", chroma=27, lum_lo=12, lum_hi=235, holes=500, stride=24, lift=13, bsig=6.0, box=(430, 170, 870, 440),
+                legs={"HN": [(140, 130), (90, 185), (60, 225), (55, 245)], "HF": [(180, 130), (160, 190), (175, 225), (200, 245)], "FN": [(265, 130), (275, 185), (297, 225), (312, 247)], "FF": [(330, 135), (355, 200), (380, 230), (395, 245)]}, width=[26, 18, 12, 10]),
+    "nuckelavee": dict(sheet="folklore_sheet.png", scale=2, mode="outline", chroma=26, lum_hi=235, holes=500, stride=24, lift=13, bsig=6.0, box=(860, 60, 1290, 440),
+                legs={"HN": [(115, 225), (50, 265), (35, 310), (50, 352)], "HF": [(150, 245), (105, 290), (115, 320), (145, 352)], "FN": [(255, 230), (305, 275), (330, 310), (355, 352)], "FF": [(240, 240), (280, 290), (265, 325), (250, 340)]}, width=[26, 18, 12, 10]),
+    "chupacabra": dict(sheet="folklore_sheet.png", scale=2, mode="outline", chroma=26, lum_hi=235, holes=500, stride=24, lift=13, bsig=6.0, box=(1245, 195, 1665, 440),
+                legs={"HN": [(125, 115), (95, 165), (85, 200), (100, 222)], "HF": [(150, 120), (150, 170), (160, 205), (172, 222)], "FN": [(240, 120), (270, 170), (300, 200), (325, 215)], "FF": [(245, 125), (255, 170), (265, 205), (272, 218)]}, width=[26, 18, 12, 10]),
+    "kitsune": dict(sheet="folklore_sheet.png", scale=2, mode="outline", chroma=26, lum_hi=235, holes=500, stride=24, lift=13, bsig=6.0, box=(10, 500, 560, 820),
+                legs={"HN": [(255, 185), (200, 250), (185, 285), (185, 300)], "HF": [(300, 175), (295, 235), (300, 265), (330, 288)], "FN": [(415, 175), (430, 230), (460, 275), (490, 300)], "FF": [(395, 180), (370, 240), (345, 275), (350, 297)]}, width=[26, 18, 12, 10]),
+    "babayaga": dict(sheet="folklore_sheet.png", scale=2, mode="outline", chroma=26, lum_hi=235, holes=500, stride=24, lift=13, bsig=6.0, box=(530, 510, 1080, 825),
+                legs={"HN": [(180, 150), (105, 215), (90, 255), (110, 285)], "HF": [(215, 165), (225, 225), (235, 260), (260, 287)], "FN": [(345, 160), (385, 220), (420, 260), (452, 287)], "FF": [(360, 165), (370, 225), (385, 260), (415, 288)]}, width=[26, 18, 12, 10]),
+    "ammit": dict(sheet="folklore_sheet.png", scale=2, mode="outline", chroma=26, lum_hi=235, holes=500, stride=24, lift=13, bsig=6.0, box=(1030, 535, 1665, 825),
+                legs={"HN": [(210, 150), (150, 205), (150, 235), (175, 262)], "HF": [(285, 160), (245, 210), (255, 240), (305, 260)], "FN": [(410, 160), (430, 215), (450, 245), (478, 263)], "FF": [(470, 165), (505, 215), (535, 245), (562, 260)]}, width=[26, 18, 12, 10]),
+    "nightstalker": dict(sheet="nightstalker_sheet.png", scale=1, mode="outline", chroma=24, lum_hi=240, holes=6000, stride=60, lift=34, box=(70, 250, 1350, 960), bsig=14.0,
+                         legs={"HN": [(340, 450), (270, 540), (220, 610), (280, 675)], "HF": [(600, 450), (570, 550), (620, 630), (680, 665)],
+                               "FN": [(930, 440), (950, 540), (1000, 620), (1055, 680)], "FF": [(1040, 440), (1110, 540), (1170, 620), (1240, 675)]},
+                         width=[60, 44, 30, 28]),
+    "dreadmane": dict(sheet="dreadmane_sheet.png", scale=1, stride=60, lift=34, box=(170, 120, 1350, 940), bsig=14.0,
+                      legs={"HN": [(250, 500), (130, 600), (60, 690), (100, 765)], "HF": [(430, 520), (350, 650), (450, 720), (520, 765)],
+                            "FN": [(930, 560), (990, 650), (1050, 720), (1130, 770)], "FF": [(770, 560), (760, 640), (810, 720), (890, 770)]},
+                      width=[60, 44, 30, 28]),
     "fox": dict(box=(380, 20, 760, 250),
                 legs={"HN": [(150, 100), (130, 148), (120, 172), (138, 187)], "HF": [(178, 100), (184, 120), (176, 160), (200, 187)],
                       "FN": [(240, 105), (236, 145), (234, 172), (250, 187)], "FF": [(262, 105), (272, 140), (294, 172), (308, 187)]},
@@ -61,6 +83,32 @@ RIGS = {
                   legs={"HN": [(130, 140), (118, 160), (97, 178), (88, 224)], "HF": [(150, 145), (158, 165), (145, 188), (162, 226)],
                         "FN": [(245, 150), (243, 175), (243, 205), (250, 230)], "FF": [(258, 150), (260, 180), (262, 205), (268, 230)]},
                   width=[18, 12, 9, 9]),
+    "trex": dict(mode="outline", chroma=27, lum_hi=170, box=(0, 780, 400, 1000), stride=26, lift=14,
+                 legs={"HN": [(165, 125), (130, 160), (107, 180), (120, 212)], "HF": [(200, 130), (200, 158), (195, 182), (230, 212)]},
+                 width=[30, 22, 14, 14]),
+    "spinosaurus": dict(mode="outline", chroma=27, lum_hi=170, box=(380, 780, 760, 1000), stride=22, lift=12,
+                        legs={"HN": [(180, 135), (172, 162), (175, 182), (188, 192)], "HF": [(215, 140), (212, 162), (222, 180), (235, 192)]},
+                        width=[24, 18, 12, 12]),
+    "triceratops": dict(mode="outline", chroma=27, lum_hi=170, box=(760, 780, 1130, 1000), stride=16, lift=9, flex=0.5,
+                        legs={"HN": [(112, 150), (105, 175), (100, 195), (112, 208)], "HF": [(150, 155), (152, 178), (152, 196), (172, 208)],
+                              "FN": [(212, 140), (222, 172), (226, 195), (240, 208)], "FF": [(238, 150), (250, 175), (262, 195), (272, 208)]},
+                        width=[30, 24, 18, 16]),
+    "stegosaurus": dict(mode="outline", chroma=27, lum_hi=170, box=(1130, 830, 1318, 1000), stride=10, lift=6, flex=0.4,
+                        legs={"HN": [(95, 110), (88, 125), (85, 133), (100, 140)], "HF": [(138, 112), (140, 125), (142, 133), (150, 140)],
+                              "FN": [(158, 112), (155, 127), (158, 135), (168, 141)], "FF": [(172, 118), (172, 130), (176, 136), (182, 141)]},
+                        width=[14, 10, 8, 8]),
+    "brachiosaurus": dict(mode="outline", chroma=27, lum_hi=170, box=(1280, 800, 1500, 1000), stride=14, lift=8, flex=0.4,
+                          legs={"HN": [(88, 125), (86, 148), (84, 165), (92, 173)], "HF": [(110, 142), (110, 158), (112, 168), (118, 173)],
+                                "FN": [(125, 125), (124, 148), (124, 165), (130, 173)], "FF": [(155, 135), (158, 152), (160, 166), (168, 173)]},
+                          width=[22, 16, 12, 12]),
+    "crocodile": dict(mode="outline", chroma=27, lum_hi=170, box=(0, 1130, 380, 1230), stride=9, lift=5, flex=0.4,
+                      legs={"HN": [(150, 40), (140, 56), (135, 64), (148, 70)], "HF": [(165, 45), (170, 57), (172, 64), (190, 70)],
+                            "FN": [(255, 40), (260, 58), (268, 66), (280, 71)], "FF": [(235, 48), (235, 60), (240, 66), (250, 69)]},
+                      width=[14, 10, 8, 8]),
+    "alligator": dict(box=(380, 1105, 760, 1230), stride=9, lift=5, flex=0.4, mode="outline", chroma=27, lum_hi=140,
+                      legs={"HN": [(120, 55), (100, 77), (98, 91), (115, 101)], "HF": [(150, 75), (140, 87), (145, 97), (165, 100)],
+                            "FN": [(225, 60), (232, 80), (240, 94), (256, 102)], "FF": [(255, 70), (260, 82), (268, 92), (275, 100)]},
+                      width=[18, 13, 10, 10]),
     "cheetah": dict(
         box=(1500, 270, 1900, 500),
         legs={"HN": [(150, 98), (140, 138), (114, 160), (124, 203)],
@@ -91,10 +139,10 @@ def load_sheet(name="refsheet.png"):
     return SHEET
 
 
-def cutout(crop, mode=None, chroma_max=14, lum_hi=125):
+def cutout(crop, mode=None, chroma_max=14, lum_hi=125, holes=350, lum_lo=38):
     a = np.asarray(crop).astype(float)
     if mode == 'outline':
-        return cutout_outline(crop, lum_hi, chroma_max)
+        return cutout_outline(crop, lum_hi, chroma_max, holes, lum_lo)
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     d = np.sqrt(((a - BG) ** 2).sum(2))
     chroma = b - r
@@ -111,19 +159,19 @@ def cutout(crop, mode=None, chroma_max=14, lum_hi=125):
     return Image.fromarray(out, "RGBA")
 
 
-def cutout_outline(crop, lum_hi=125, chroma_max=27):
+def cutout_outline(crop, lum_hi=125, chroma_max=27, holes_max=350, lum_lo=38):
     """dark animals (panther): fur is nearly the background colour, so use 'less blue than the sky' plus the bright outline, and fill."""
     a = np.asarray(crop).astype(float)
     r, g, bl = a[..., 0], a[..., 1], a[..., 2]
     lum = a.mean(2)
-    fur = ((bl - r) < chroma_max) & (lum > 38) & (lum < lum_hi)
+    fur = ((bl - r) < chroma_max) & (lum > lum_lo) & (lum < lum_hi)
     rim = (lum > 150) & ((bl - r) < 40)
     m = fur | rim
     m = ndi.binary_closing(m, iterations=2)
     holes = ndi.binary_fill_holes(m) & ~m
     hl, hn = ndi.label(holes)
     for i in range(1, hn + 1):                       # fill small holes (spots, eyes); keep the big gap between the legs open
-        if (hl == i).sum() < 350:
+        if (hl == i).sum() < holes_max:
             m |= hl == i
     m = ndi.binary_opening(m, iterations=2)
     lab, n = ndi.label(m)
@@ -255,7 +303,7 @@ def make_frames(name, n=8, scale=None):
     scale = scale or rig.get('scale', 2)
     sheet = load_sheet(rig.get('sheet', 'refsheet.png'))
     crop = sheet.crop(rig["box"])
-    src = cutout(crop, rig.get('mode'), rig.get('chroma', 14), rig.get('lum_hi', 125))
+    src = cutout(crop, rig.get('mode'), rig.get('chroma', 14), rig.get('lum_hi', 125), rig.get('holes', 350), rig.get('lum_lo', 38))
     frames = [src] + [render_frame(src, rig, i / n, stride=rig.get('stride', 28), lift=rig.get('lift', 15)) for i in range(n)]
     bb = None
     for f in frames:

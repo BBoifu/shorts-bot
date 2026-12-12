@@ -15,13 +15,13 @@ for ti in (1.0, 1.6, 2.4):
     check(f"ramp ti={ti}: time only moves forward, the impact lands exactly on time, slow part under 0.5x, fast part under 1.3x",
           all(b > a for a, b in zip(ys, ys[1:])) and abs(toon.warp_time(ti, ti) - ti) < 1e-6 and min(sp) < 0.5 and max(sp) < 1.3)
 check("a scene too short to ramp is left alone", toon.warp_time(0.3, 0.8) == 0.3)
-a = np.asarray(toon.hook_frame(0.1, (255, 170, 40))).astype(int)
+a = np.asarray(toon.hook_frame(toon.HOOK_CALM + 0.02, (255, 170, 40))).astype(int)
 toon.HOOK_GLITCH["on"] = False
-b = np.asarray(toon.hook_frame(0.1, (255, 170, 40))).astype(int)
+b = np.asarray(toon.hook_frame(toon.HOOK_CALM + 0.02, (255, 170, 40))).astype(int)
 toon.HOOK_GLITCH["on"] = True
 check("the first moment is torn and split (it differs from the plain frame)", np.abs(a - b).mean() > 3)
-c = np.asarray(toon.hook_frame(0.9, (255, 170, 40))).astype(int)
-toon.HOOK_GLITCH["on"] = False; d = np.asarray(toon.hook_frame(0.9, (255, 170, 40))).astype(int); toon.HOOK_GLITCH["on"] = True
+c = np.asarray(toon.hook_frame(toon.HOOK_CALM + 0.9, (255, 170, 40))).astype(int)
+toon.HOOK_GLITCH["on"] = False; d = np.asarray(toon.hook_frame(toon.HOOK_CALM + 0.9, (255, 170, 40))).astype(int); toon.HOOK_GLITCH["on"] = True
 check("after 0.4 s the eyes are shown cleanly", (c == d).all())
 rex, bird = toon.rex_spec(), {"kind": "bird", "scale": 1.0}
 check("a rex is heavy, a bird is not", toon.weight_of(rex) > 0.5 and toon.weight_of(bird) == 0)

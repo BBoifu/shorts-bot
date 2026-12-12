@@ -1,0 +1,21 @@
+HOW TO USE YOUR "INDIVIDUAL CHARACTER ASSET" PROMPT WITH THE BOT
+
+You do not need the model sheet, expression sheet or back view for the bot. Only the WALK CYCLE sheet is turned into the painted character.
+(Front, three-quarter and expression sheets are good as a look reference; I can use them later for head-on scenes if you send them.)
+
+Add these lines to the walk-cycle part of your prompt so the cut-out works:
+  - ONE flat plain background colour (not a scene, no gradient, no ground line).
+  - Side view, ALL 8 POSES FACING RIGHT, in a 4 x 2 grid (4 across, 2 rows), same size, none touching each other or the edge.
+  - A soft shadow under the feet is fine.
+
+Then, for each creature (example: wolf):
+  1. Save the 8-pose picture as wolf_walk.png in the folder with toon.py.
+  2. First time only: pip install pillow numpy scipy
+  3. Run:   python sheet_to_sprites.py wolf_walk.png wolf --grid 4x2 --cycle
+  4. Open wolf_preview.png and check the cut-outs look clean.
+  5. Put wolfsprites.py next to toon.py in the repo.
+  Add --width 1300 for bigger creatures, --wind 0 for stiff ones (dinosaurs, crocodile).
+  If the generator draws them facing left, flip the picture horizontally first.
+
+Names: same as the labels on the sheet, lowercase (wolf, fox, bear, lion, elephant ...). Dinosaurs: theropod (T-rex), ceratops (triceratops), sauropod (brachiosaurus).
+Send me the preview picture of the first one and I will check it before you do the rest.

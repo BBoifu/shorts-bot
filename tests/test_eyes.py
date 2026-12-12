@@ -20,10 +20,10 @@ def blobs(im):
     bright = (a[..., 0] > 200) & (a[..., 1] > 120) & (a[..., 2] < 140)      # the amber eyes
     lab, n = ndimage.label(ndimage.binary_dilation(bright, iterations=6))
     return n
-res = {n: blobs(toon.hook_frame(1.0, (255, 170, 40), neyes=n)) for n in (1, 2, 3, 4)}
+res = {n: blobs(toon.hook_frame(toon.HOOK_CALM + 1.0, (255, 170, 40), neyes=n)) for n in (1, 2, 3, 4)}
 check(f"the opening hook shows 1, 2, 3 and 4 eyes ({res})", res == {1: 1, 2: 2, 3: 3, 4: 4})
-none = np.asarray(toon.hook_frame(1.0, (255, 170, 40), neyes=0)).astype(int)
-check("an eyeless creature has no eye-shaped glow in the hook (it has a mouth of teeth instead)", blobs(toon.hook_frame(1.0, (255, 170, 40), neyes=0)) <= 1 and none.max() > 150)
+none = np.asarray(toon.hook_frame(toon.HOOK_CALM + 1.0, (255, 170, 40), neyes=0)).astype(int)
+check("an eyeless creature has no eye-shaped glow in the hook (it has a mouth of teeth instead)", blobs(toon.hook_frame(toon.HOOK_CALM + 1.0, (255, 170, 40), neyes=0)) <= 1 and none.max() > 150)
 for n in (0, 1, 2, 5):
     im = Image.new("RGB", (toon.W, toon.H), (6, 4, 8)); d = toon.ImageDraw.Draw(im, "RGBA")
     toon._eye_pair(d, 540, 900, 1.2, 0.5, (255, 170, 40), 1.0, False, n=n)

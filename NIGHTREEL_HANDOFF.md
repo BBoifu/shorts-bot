@@ -1,0 +1,190 @@
+# NIGHTREEL HANDOFF
+Last updated: 9 Dec 2026 (IST). Written so a new session can carry on without the old chat.
+
+---------------------------------------------------------------
+## 0. RULES THE OWNER KEEPS REPEATING (read these first, obey them always)
+**Story and pictures**
+1. Every scene must follow the story sentence by sentence, NO MATTER what the story says. The picture shows what the sentence says. Run `tests/test_match.py` after every change. (A passing test is not proof: see section 5, the 9 Dec video passed the test and still mismatched.)
+2. If a sentence has an action (a bell drops, rain falls, it dissolves), that action is shown on screen, not a generic walk.
+3. Never show the same shot twice in a row to fill time.
+4. No gore on quiet or unrelated sentences.
+
+**Movement and look**
+5. All movement must be very realistic. NO FLOATING characters or props: feet touch the ground, with a shadow.
+6. Creatures need detail and a clearly visible face. No human-like traits on creatures (no hands). No mimicry of human voices by monsters, ever.
+7. Humans: highly detailed clothing, the face/head stays black as it is.
+8. The ground, props and background must suit the characters and animals (same detail level).
+9. Real POV and camera angles. No cartoon hosts.
+10. Only men OR only women voices in one episode, unless the two narrator hosts are present.
+11. Every monster has its own loud, iconic roar/screech (own synthesized sounds).
+
+**Process**
+12. Universal upgrades apply to ALL series (Dark Folklore and Impossible Animals).
+13. Never delete earlier changes.
+14. Every delivered file must be a COMPLETE current copy, and say only which files to replace.
+15. Obey stop and pause immediately.
+16. BEFORE ANY HUGE CHANGE: read this handoff file, check the current files (working copy vs delivered copy), and continue from the next step in section 6.
+17. Videos are 30 fps. Review every video at frame level: movement, lighting, shadows, effects, close-ups, spotlight, story match.
+
+**How to talk to the owner**
+18. Be straight forward. Say plainly what looks good and what does not. Say whether the owner's ideas are good or not, and why. No flattery.
+19. Short, plain, honest answers. The owner is a beginner on Windows (IST time zone) on the free Claude plan.
+20. Remind the owner about pending items.
+
+---------------------------------------------------------------
+## 1. THE GOAL
+"Nightreel": a free, fully automated daily YouTube Shorts generator that runs on GitHub Actions (repo BBoifu/shorts-bot).
+- Series 1, Dark Folklore: legends, modern horror, nature disasters, prehistoric.
+- Series 2, Impossible Animals: hybrids ("What if a cheetah met a jellyfish?").
+- Everything is drawn by code (no stock footage), voiced by Gemini TTS, with original music and sound.
+- Quality target: a captivating first 3 seconds, a story that is matched to the pictures, detailed designed creatures, realistic movement, and a finished upload inside the 40-minute run limit.
+
+## 2. WHERE THINGS STARTED
+- Working pipeline: story written, voice made, scenes drawn by a ~21,000-line code-drawn 2D engine, mixed with sound, uploaded.
+- Animals were code-drawn shapes. Humans were plain black silhouettes. Grounds were flat. Only the lion had a painted sprite (lionsprites.py).
+- Monsters could mimic human voices to lure victims (owner wanted that removed).
+- The owner then redesigned the creatures on a sheet image and wants every monster to look like that, with the humans and grounds matching.
+
+## 3. FILES INVOLVED
+Repo files (upload to GitHub):
+- `toon.py` (engine) and `make_short.py` (pipeline), main folder, replace both every time.
+- `lionsprites.py` (painted lion, unchanged).
+- `tests/test_nomimic.py`, `tests/test_calls.py`, `tests/test_lampstory.py`, `tests/test_actionfix.py` (new or changed tests).
+- Others in the repo and unchanged: `aiscenes.py`, `refs.py`, `narrator.json`, `sheet_to_sprites.py`, `lionsprites.py`, the rest of `tests/`.
+Optional, not for the daily run: `sheet_to_sprites.py` (tool for the owner's PC), `NIGHTREEL_WORKFLOW.txt` (instructions), `SHEET_PROMPT.txt`, `START_WITH_THESE.txt`.
+Never upload scratch files: toon.new.py, toon.orig.py, *_part.py, work/, output/, plan.
+Working copy used by Claude: `scratchpad/bot`. Delivery folder: `scratchpad/deliver_final43`.
+
+## 4. WHAT CHANGED (all delivered, all tests below passed)
+- Birds: real wings and tail, eagle body shape.
+- Faces: richer face block (whole face visible, like the lion).
+- Mimicry removed: `has_mimicry`, `_strip_mimicry`, prompt rule "NO MIMICRY"; mimic story types removed; test_nomimic.
+- Story focus: every sentence is the story itself (no meta/host chatter); `has_meta` filter; host-line rule.
+- Signature sounds: `CALLS` profile per monster, `synth_call`, `apply_creature_voice` (hybrid uses first parent's roar and scream, second parent's growl); test_calls.
+- Legend name on the title card.
+- Humans: clothed with role palettes (traveller, farmer, hunter, priest, shepherd, doctor, soldier, worker, girl); head stays black. Lookback scene shoulder wears a coat and scarf.
+- Ground: `GROUND_DETAIL` / `_ground_detail` (pebbles, grass, cracks) applied to all scenes that draw their own ground.
+- Props: grass, rock, grave and the foreground / near layers now two-tone with lit edge, cracks, moss; grass clumps stand on an earth mound.
+- Hook: first story scene gets a quick push-in (`toon.OPEN_PUSH`, set in make_short for scene 0). The old 1.7 s hook (fang flash, glitch, glowing eyes) already existed.
+- 9 Dec (step 1, partly done): `fix_hybrid_actions` in make_short.py. A quiet sentence can no longer get the 'hunt' (bloody claw) shot, and the same shot type is never used twice in a row. New test: tests/test_actionfix.py. NOT YET SEEN in a real video. The 'bell drops' and 'rain dissolves' moments still have no dedicated scene.
+- 10 Dec: first painted creature besides the lion: WOLF (wolfsprites.py, from the owner's 8-pose green-screen sheet). sheet_to_sprites.py now removes green-screen spill at the edges. Shadow of a painted creature now starts at its real feet (sprite creatures only). tests/test_fur.py now uses fox (a painted wolf ignores fur recolouring).
+- FAIL / open: the painted wolf's shadow still sits ~20px (screen) below its feet in my test render; foreground grass clumps are still near-black (lightening them made test_hires fail, so it was reverted). Painted creatures have a thick white halo outline from the sheet's off-white outline plus our rim.
+- 10 Dec, from the owner's reference video (a hallway-dancer horror short): (1) NEW HOOK: 1.2 s uneasy calm (small eyes creep closer, heartbeat, one blink) THEN the fang flash, torn picture and a lunge. toon.HOOK_CALM, HOOK_LEN=2.82, `_HC` overrides; hook sounds (roar, boom) now land at HOOK_CALM. (2) SERIES COUNTER in the corner via ffmpeg drawtext, tested once before use so a failure never costs the video: folklore legends 'IT IS xx M AWAY', modern horror 'REC CAM 03 + time', nature disasters 'IMPACT IN 00:xx', prehistoric 'HERD xx ALIVE', hybrids DNA bar. (3) Two new story endings: choice (A or B in the comments) and rules. Tests updated for the new hook timing (cinema2, eyes, features, aerial) and new tests/test_hud.py. NOT YET SEEN in a real video.
+- NOT DONE from the reference list: the 'rule card' scene (paper note with a crossed-out rule), extreme close-up cutaway shots, door-sliver / feet-POV / floor-plan / window-across-the-street camera views, and character acting. These are the next items.
+- Tests that passed on the final files: match, look, rig, features, hires, eyes, fur, water, timeofday, cutaways, quality, nomimic, calls.
+
+## 5. WHAT FAILED, AND WHY
+Marked FAIL means it did not work, or it worked in tests but not in the real video.
+
+- **FAIL: Cut-out of the owner's redesign poster.** A generic "remove the background" cut lost grey and brown bodies. Why: the poster has a busy background. Real workflow needs one flat contrasting background colour (documented in NIGHTREEL_WORKFLOW.txt).
+- **FAIL: "Redesigned animals appear in the daily video".** The 9 Dec cheetah + jellyfish video has NO redesigned animal. Why: only the lion has a painted sprite. Every other creature is still the old code-drawn shape until the owner makes walk-cycle sheets (flat plain background, 8 poses facing right, 4x2 grid) and they are converted. Claude did not say this clearly enough earlier.
+- **FAIL: Hybrid looks like a cheetah + jellyfish.** In the video it is a thick pale body with stegosaurus-style spikes, four pillar legs, tiny head. The jellyfish bell is not on the body. It blends into the orange dune with only a thin white outline. Why: the old code-drawn "chimera" body.
+- **FAIL: Story-to-picture match in the 9 Dec video** (test_match passed anyway, because it checks keywords, not what is truly on screen):
+  - "dies out into total, heavy silence" (16 to 19 s) showed a bloody claw and a giant fanged mouth, repeated side by side (looks glitched, gore on a quiet line).
+  - "drops a glowing, see-through bell over its head" and "a single drop of rain dissolves it" (30 to 47 s): the creature just walks. No bell, no rain, no dissolving. The gazelle looks like a pale fish on the ground. The two sentences are the same shot played twice with a cut between.
+  - "through acacia trees" shows no acacia trees.
+  - Footprints scene: prints are big bear-like pads, not cheetah.
+- **FAIL: Lighting and shadow polish.** Shadow under the feet is very faint, there is no spotlight or rim-light moment, and close-ups appear only in the glitchy mouth shot.
+- **FAIL (still open): First scene too slow.** 136 to 205 s for scene 1, which pushes later scenes into half-quality ("lo") mode. Last logged run: 23.8 min total, so it still fits the limit.
+- **FAIL: Black grass clumps in the lookback frame** still looked almost solid black when last checked. Not re-checked after the earth-mound fix.
+- **Pre-existing test failures** (they also fail on older code, not caused by recent edits): pace, skin (dino), river, vista, scene_memory.
+- **Not checked at all:** indoor scenes (bedroom, hallway, stairs, basement, cctv) and ocean, lava, tornado scenes for flat floors. Aftermath line "only dropped wooden toys remained" shows the creature, not toys.
+- **Process failures, fixed:** pebble ellipse crash (negative size, fixed with max()); first ground version too bright and lime (colours now derived from the base); two scene images overwriting each other in the test harness (names now include the place); running tests in parallel on 2 CPUs got processes killed (137): run tests one at a time.
+- **Not done, on purpose:** a silent beat before the roar in the opening hook (needs re-timing all hook sounds; risk of out-of-sync roar).
+- **Not verified:** the owner said no short was posted at 9:00 on 9 Dec. Claude could not see GitHub (no access). The later log showed a run that finished and uploaded as private.
+
+## 6. NEXT STEP
+Owner chose: fix the 9 Dec video problems. Order:
+1. (PARTLY DONE, see section 4) Stop gore, claws and mouth close-ups from being used on quiet sentences. The picture must follow the sentence. Check by LOOKING at frames, not only by test_match.
+2. Redraw the hybrid properly: cheetah-shaped body, see-through glowing bell on top, tendrils, spots, strong contrast against the background, real shadow, rim light.
+3. Turn "bell drops over the gazelle" and "rain dissolves it" into real scenes. Never repeat one shot back to back.
+4. Make the first scene cheaper (target under about 60 s).
+5. Add shadows, spotlight and close-ups; keep movement grounded (no floating).
+6. Re-run all tests one at a time, then render sample frames and LOOK at them before delivering.
+Owner's pending items: make walk-cycle sheets for painted creatures (existing animals only), upload the delivered files, then send the next video plus the log.
+Remaining reminders: reptile, dinosaur and bird faces; snake, gorilla, frog, turtle, seal and camel reshaping; hybrids using the new buff body; indoor and ocean floors; aftermath toys.
+
+## 11 Dec - hook face close-up + hi-res squeeze bug
+- Calm part of the hook (first 1.2 s) now shows a close-up of the real creature's face (hook_face_frame), creeping closer, then flash + lunge. Painted creatures centre on the head (sprite_head_anchor).
+- BUG FOUND (old, every video): Image.fromarray under hi-res put the old jump-scare flash frames into the top-left quarter. FIXED with _raw(Image.fromarray, ...) in _hook_glitch and hook_face_frame.
+- Tests run sequentially: cinema2, eyes, features, aerial, hud, hires, match, nomimic, calls, look, rig, quality all PASS.
+- STILL OPEN: rule-card scene, extreme close-up cutaways, varied camera views, one-character story shape for all series, hybrid body redraw, wolf shadow gap, dark grass, slow first scene.
+
+## 11 Dec - paintanimals.py (code-drawn painted-look animals)
+- NEW paintanimals.py: draws animals from a skeleton (leg IK, diagonal walk), cel shading, fur strokes, markings, detailed face, off-white outline. Writes <name>sprites.py like sheet_to_sprites.py. `python paintanimals.py cheetah` (~5 min). Species: wolf fox cheetah leopard tiger hyena. Only cheetah generated+delivered so far (cheetahsprites.py).
+- Status: readable and much better than old code-drawn cheetah, but STILL STIFF vs painted refs: neck is a sausage, legs tube-like, tail tip blobby. FAIL: not painted-quality yet.
+- Hook close-up on this cheetah is framed wrong (face cut off at right): sprite_head_anchor was tuned on the wolf. TODO.
+
+## 11 Dec (later) - painter vs owner's design sheet
+- paintanimals.py improved: neck flows into body, new face (almond eye, nose, mouth, ears), tapered tail curves, deeper chest + belly tuck, legs melt into body, standing stance, mottled shading, irregular tiger stripes. Compare tool: cmp.py (scratch) renders painter next to the sheet crop.
+- Checked twice against the sheet (cheetah, wolf, tiger): right animal and proportions, but only ~55-60% match. FAIL: still smooth cartoon, thigh/shoulder circles visible, no angular hock, tail tuft/ruff not ragged like the painted ones. NOT approved by owner. cheetahsprites.py delivered earlier is OUTDATED (needs regenerating: python paintanimals.py cheetah).
+- Painter only covers felines/canids/hyena. Not covered: bear, deer, elephant, rhino, zebra, dinosaurs, reptiles, sea, insects, monsters.
+
+## 11 Dec (latest) - NEW METHOD: rigwalk.py (walk the owner's painted design-sheet animals)
+- The code-drawn painter (paintanimals.py) only reached ~40-60% match: FAIL as a way to copy the sheet's look. Kept as a fallback only.
+- rigwalk.py cuts the animal out of the owner's design sheet (refsheet.png, 1900x2080) and bends the 4 legs with linear-blend skinning on a real diagonal-walk foot path. Same face/fur/shading as the sheet. `python rigwalk.py cheetah` writes cheetahsprites.py (frame 0 = standing, then 8 walk frames).
+- Leg joint coordinates per animal are in RIGS (crop pixels). Only cheetah done. To add an animal: add box + 4 leg chains (HN near hind, HF far hind, FN near fore, FF far fore), run, check preview.
+- toon.sprite_head_anchor: now pulls the head centre toward the nose (long-necked painted animals).
+- Tests passing: look hires fur match features cinema2 eyes calls rig quality.
+- Known flaws: walk is a 'puppet bend' (small distortion at near hind thigh); sheet art is low-res so it looks soft when zoomed; upload refsheet.png next to rigwalk.py to run it.
+
+## 11 Dec (evening) - rigwalk: cats + wolf-likes done
+- Cheetah approved by owner. Added fox, leopard, tiger, hyena, panther to RIGS in rigwalk.py and generated foxsprites.py, leopardsprites.py, tigersprites.py, hyenasprites.py, panthersprites.py (+ cheetahsprites.py regenerated). Wolf and lion already painted by owner (wolfsprites.py, lionsprites.py).
+- Fixes: far-hind knee joint placed high in the body (else a floating 'stub' under the belly); y-gate so body stripes don't ripple; dark animals use cutout_outline (fur is nearly the sky colour).
+- tests/test_fur.py now uses "bear" (painted sprites ignore fur recolouring). All other tests pass.
+- Known flaws: panther has a small dark chunk under the belly on some frames; walk is a puppet-bend (slight distortion at thigh); sheet art is low-res.
+- NEXT: bear, rhino, deer, zebra, elephant, porcupine (4-legged, same method); dinosaurs; then hybrids built from cut-out parts; non-legged animals need other motion.
+
+## 11 Dec (night) - rigwalk: bear, rhino, elephant, deer, porcupine, zebra
+- Added to RIGS and generated bearsprites.py, rhinosprites.py, elephantsprites.py, deersprites.py, porcupinesprites.py, zebrasprites.py.
+- Bear + rhino bodies are MISSING in refsheet.png (the first sheet), so they are cut from refsheet2.png (the 1536x1024 sheet, lower resolution). refsheet2.png must sit next to rigwalk.py to regenerate them.
+- Dark / low-contrast animals (rhino, elephant, zebra, panther) use mode="outline" cutout; deer uses small bone sigma + less foot flex; heavy animals use short stride.
+- test_fur.py now uses "bison" (bear is painted now). All other tests pass.
+- Flaws: bear/rhino softer (small source); porcupine spikes and elephant trunk do not move; zebra legs slightly puppet-like.
+- NEXT: dinosaurs (T-Rex, spinosaurus, triceratops, stegosaurus, brachiosaurus), crocodile/alligator, then hybrids from cut parts; flying/legless animals need other motion.
+
+## 12 Dec - rigwalk: dinosaurs + crocodilians
+- Added/generated trexsprites, spinosaurussprites, triceratopssprites, stegosaurussprites, brachiosaurussprites, crocodilesprites, alligatorsprites. T-Rex and Spinosaurus are two-legged (arms/sail static).
+- toon._sprite_set now has an alias table (t-rex/tyrannosaurus->trex, croc, gator, mammoth->elephant, grizzly->bear, stag->deer, black panther->panther, ...). Add new aliases there.
+- All tests pass (fur look hires match rig quality features calls eyes cinema2 aerial hud nomimic).
+- Painted so far: wolf lion cheetah fox leopard tiger hyena panther bear rhino elephant deer porcupine zebra trex spinosaurus triceratops stegosaurus brachiosaurus crocodile alligator.
+- NEXT: hybrids built from cut-out parts; non-legged / flying animals (snake, frog, turtle, crab, jellyfish, shark, dolphin, bat, wasp, pteranodon, spider, scorpion, dragon, wraith, monsters) need other motion.
+
+## 12 Dec - hybrids from painted parts: tested, NOT good enough, NOT in the bot
+- Owner sent two concept hybrids (Dreadmane = lion+scorpion, Nightstalker = wolf+owl) as the quality target: one painted body, features blended in. Owner wants every hybrid to look DIFFERENT (no repeated pattern).
+- Tried (scratch only, not delivered): `hybridparts.py` (cut head/tail of painted animal B onto painted animal A) = ~35-40% of the target, visible neck seams.
+  `hybridfx.py` (code-painted plates / wing / ruff / quills / sting tail on a walking painted body) = ~25-30%, looks like stuck-on cardboard.
+- Conclusion: code cannot paint the concept-picture look. Plan: owner makes many hybrid concept pictures (same format as the two sent: side view, legs apart, plain dark background); rigwalk.py rigs each; the bot picks a different one each episode. Rigging cost is small. Prompt template to be written for the owner.
+- Dreadmane (sheet: dreadmane_sheet.png) and Nightstalker (nightstalker_sheet.png) are ready to rig as the first two; leg joints not yet marked.
+
+## 12 Dec (later) - PAINTED HYBRIDS are now in the bot
+- Decision: hybrids are the owner's concept pictures (ChatGPT) rigged with rigwalk.py. Code-drawn / head-swap hybrids were tried and rejected (25-40% match).
+- Done: `dreadmanesprites.py` (lion+scorpion) and `nightstalkersprites.py` (wolf+owl). Sheets kept as dreadmane_sheet.png, nightstalker_sheet.png (rigs in rigwalk.py RIGS; nightstalker uses mode=outline, holes=6000).
+- toon.py: `PAINTED_HYBRIDS` table (name -> parents + head box), `painted_pairs()`, `hybrid_spec_from(g, painted=name)`, `_spr_name(sp)`; the 4 sprite guards now also accept `sp["painted"]`; `_sprite_set("name#two")` / `("name#twin")` build the BIRTH DEFECTS from the painting itself (second head / smaller twin trailing it).
+- make_short.py: `painted_pair(history)` makes pick_idea prefer a pair that exists as a painting (least used first); `painted_hybrid_for(a,b,episode)` gives the painting, and EVERY 3RD hybrid episode (episode % 3 == 0) the defect version (alternating two heads / twin). Owner asked "every 3 episodes".
+- Adding a new painted hybrid: cut it with rigwalk (add RIGS entry), add one line to PAINTED_HYBRIDS (name: (parent a, parent b, head box fractions)). Parents must be in make_short ANIMALS.
+- Owner's prompt for new sheets: HYBRID_SHEET_PROMPT.txt (7 hybrids per sheet + one birth-defect sheet).
+- Limits: tail/wings/spikes do not move; sprite files are ~7-8 MB each; 2 hybrids only so far (pairs repeat until more sheets arrive).
+- 13 tests pass (fur look hires match rig quality features calls eyes cinema2 aerial hud nomimic). Rendered walk_scene with dreadmane, nightstalker#twin: fine.
+- NEXT (owner asked): redesign the Dark Folklore creatures (legends) in the same painted style - owner has not seen them yet.
+
+## 12 Dec (evening) - Dark Folklore monsters now use the paintings
+- toon.folk_creature wraps `_folk_creature_base`: when the folklore animal exists as a painting (wolf, lion, cheetah, bear, fox, crocodile, plus the rig animals) the monster is drawn as `<name>#dark` = painted sprite drained of colour, darkened, red glow ring (`_dark_frames`). Bull, snake, owl, bat (no painting) still use the old code-drawn monster.
+- Honest status: looks like a real dark animal, NOT yet frightening (no glowing eyes, no horns/extra eyes). Real monsters need the owner's folklore sheet (FOLKLORE_SHEET_PROMPT.txt) -> rig -> add like painted hybrids.
+- NEXT: red glowing eyes on `#dark` sprites (use sprite_head_anchor); folklore sheet from owner; replace bull/snake/owl/bat.
+
+## 12 Dec (night) - red glowing eyes on the cursed folklore paintings
+- `_dark_frames(frames, name)` now also burns a red glowing eye (`_eye_glow`) at the painting's eye (`EYE_AT` table; fractions of the frame; lion has one per frame). Checked by eye on lion, wolf, cheetah, fox, crocodile, tiger, bear, panther, leopard, hyena. A new painted animal used for folklore needs an `EYE_AT` entry (wolf and bear are auto-detected).
+- 13 tests pass. Still open: horns / extra eyes / bone for real monsters (needs the folklore sheet), bull/snake/owl/bat still code-drawn.
+
+## 12 Dec (late) - the owner's FOLKLORE SHEET is rigged and in the bot
+- 7 painted legends: wendigo, blackshuck, nuckelavee, chupacabra, kitsune, babayaga, ammit (`<name>sprites.py`, scale 2, rigs in rigwalk.py from `folklore_sheet.png`; outline mode; holes=500; blackshuck lum_lo=12).
+- toon.py `FOLK_MONSTERS` maps the animal a story names -> which legends it can be (wolf: blackshuck/babayaga, fox: kitsune/chupacabra, bull: wendigo/nuckelavee, bear, lion, cheetah, crocodile, hyena, deer); the legend is picked from the monster's design (crc32), so it is stable within an episode. They carry their own glowing eyes (no `#dark`). Snake/owl/bat and the theropod/dragon bodies are still code-drawn.
+- test_hires.py now uses folk_creature("snake") because bull/wolf etc. are paintings now.
+- Limits: tails/antlers/fox tails don't move; blackshuck has a thin ground-shadow strip kept at the feet; small blue slivers between some legs. Each sprite file is ~3.5-5.8 MB.
+- NEXT: more folklore sheets (snake, owl, bat, dragon-like, flying/swimming legends need other motion); upload + run the bot, send video + logs.
+
+## 12 Dec (night 2) - owner's ENVIRONMENT-INTEGRATED CREATURE PROMPT (master prompt, in the owner's chat)
+- Key rules from it: animals must NOT be crushed black (keep base colours), no reddish halo / glow ring, no thick white sticker outline, no baked ground shadow, transparent background, scene adds contact shadows, ambient occlusion, directional + reflected light (e.g. teal in forests), dust, grass displacement, splashes.
+- Done now: `#dark` folklore grade is lighter (colours stay readable) and the red halo ring is gone (red glowing eye stays).
+- NOT done yet: scene-lighting tint on painted sprites (teal reflected light on edges, warm/cool grade by scene), contact shadow + ambient occlusion under painted feet, dust/grass/splash on walking, thinner cream rim, the ground-shadow strip on blackshuck. Do these next.

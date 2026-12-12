@@ -2485,9 +2485,9 @@ def draw_creature(img_draw, sp, cx, gy, phase, facing=1, scale=None, st=None, fo
         r = chim_rate(sp, st.get("ground"))   # step rate follows the ground speed: planted feet do not slide
         if r:
             phase = phase / (STEP * 0.5) * r
-    if LION_SPRITE["on"] and not sp["hybrid"] and hasattr(img_draw, "_image") and _sprite_set(sp.get("name")):
+    if LION_SPRITE["on"] and (not sp["hybrid"] or sp.get("painted")) and hasattr(img_draw, "_image") and _sprite_set(_spr_name(sp)):
         try:
-            if _lion_paste(img_draw, cx, gy, s, phase, facing, st, sp.get("name")):
+            if _lion_paste(img_draw, cx, gy, s, phase, facing, st, _spr_name(sp)):
                 return
         except Exception as e_:
             print(f"[toon] lion sprite skipped: {e_}")
@@ -2555,10 +2555,36 @@ def dim(im, amount=110):
     im.paste(Image.new("RGB", im.size, (0, 0, 0)), mask=Image.new("L", im.size, amount))
 
 
+_SPR_HEAD = {}
+
+
+def sprite_head_anchor(sp):
+    """Where the head of a PAINTED creature is, in the same units head_anchor() uses (so a close-up can centre on it). None for drawn creatures."""
+    name = _spr_name(sp)
+    if (sp.get("hybrid") and not sp.get("painted")) or not LION_SPRITE["on"] or not name or not _sprite_set(name):
+        return None
+    if name not in _SPR_HEAD:
+        try:
+            spr = _sprite_set(name)
+            fr = spr["frames"][0]
+            hx, hy, nx, ny = _head_of(fr, 1)
+            fw, fh = fr.size
+            hx = max(hx, nx - 0.14 * fw)                              # a long neck drags the average back: keep it near the nose
+            hx = 0.5 * (hx + nx)                                      # between the skull and the nose
+            _SPR_HEAD[name] = ((hx - fw / 2) / fw * spr["width"] / 1.4, (hy - fh) / fw * spr["width"] / 1.4 + 16.0)
+        except Exception:
+            _SPR_HEAD[name] = None
+    return _SPR_HEAD[name]
+
+
 def closeup(im, d, sp, t, dur, z0, z1, roar=0.6, shake=0.0, tt=0.0):
     """The camera is right up in the creature's face."""
     dim(im, 120)
     ax, ay = head_anchor(sp)
+    _sa = sprite_head_anchor(sp)
+    if _sa:                                                          # a painted creature: centre on ITS head, and go in further (its head is small on the sheet)
+        ax, ay = _sa
+        z0, z1 = z0 * 1.9, z1 * 1.9
     k = min(1.0, t / max(dur, 0.01))
     k = k * k * (3 - 2 * k)
     z = z0 + (z1 - z0) * k
@@ -4047,7 +4073,34 @@ HORNS = (None, "antlers", "ram", "twin", "bull")
 BANNED_BODIES = ("stalker",)      # designs that are never used any more (the drawing code stays, but a banned body is drawn as a beast)
 
 
+# the painted folklore monsters (the owner's folklore sheet), by the animal the story names; the legend is picked from the monster's design
+FOLK_MONSTERS = {"wolf": ("blackshuck", "babayaga"), "fox": ("kitsune", "chupacabra"), "bull": ("wendigo", "nuckelavee"),
+                 "bear": ("nuckelavee", "wendigo"), "lion": ("ammit", "blackshuck"), "cheetah": ("chupacabra", "ammit"),
+                 "crocodile": ("ammit", "chupacabra"), "hyena": ("babayaga", "chupacabra"), "deer": ("wendigo",)}
+
+
 def folk_creature(name, design=None):
+    """A folklore monster. Where the animal exists as one of the owner's paintings it is drawn as that painting, made dark and cursed."""
+    sp = _folk_creature_base(name, design)
+    d = design or {}
+    try:
+        _mons = [m for m in FOLK_MONSTERS.get(name, ()) if _sprite_set(m)]
+        if _mons and d.get("body", "beast") in ("beast", None) and LION_SPRITE.get("on"):
+            import zlib
+            _m = _mons[zlib.crc32(repr(sorted((k, str(v)) for k, v in d.items())).encode()) % len(_mons)]
+            return dict(sp, painted=_m, scale=0.95 if d.get("size") != "huge" else 1.1)      # one of the owner's painted legends
+    except Exception as e:
+        print("painted legend failed:", e)
+    try:
+        if d.get("body", "beast") in ("beast", None) and LION_SPRITE.get("on") and sp.get("kind") in ("chimera", "beast") \
+                and _sprite_set(name) and _sprite_set(name + "#dark"):
+            sp = dict(sp, painted=name + "#dark", scale=0.9 if d.get("size") != "huge" else 1.05)
+    except Exception as e:
+        print("painted folk failed:", e)
+    return sp
+
+
+def _folk_creature_base(name, design=None):
     """A folklore monster. `design` picks its body shape, colour, eyes and features so that every legend
     gets its own unique monster: {"body", "palette", "eyes", "size", "horn", "spine", "eye_count"}."""
     design = design or {}
@@ -6603,14 +6656,128 @@ _SPR_SETS = {}
 LION_SPRITE = {"on": True}                                 # one switch for all painted-sheet creatures
 
 
+# the painted hybrids (made from the owner's hybrid concept pictures by rigwalk.py): name -> (parent a, parent b, head box x0,y0,x1,y1 as fractions)
+PAINTED_HYBRIDS = {"dreadmane": ("lion", "scorpion", (0.80, 0.18, 1.0, 0.60)), "nightstalker": ("wolf", "owl", (0.68, 0.0, 1.0, 0.50))}
+DEFECTS = ("two", "twin")        # the rare birth defects: a second head, or a smaller twin trailing it
+
+
+# where the eye is in each painting (fraction of the frame, x then y), so the cursed version can glow red there
+EYE_AT = {"lion": [(.917, .17), (.921, .19), (.926, .205), (.921, .19)], "cheetah": (.914, .08), "fox": (.852, .248), "crocodile": (.839, .11), "tiger": (.903, .165),
+          "leopard": (.91, .14), "hyena": (.88, .18), "panther": (.883, .15)}
+
+
+def _dark_frames(frames, name=None):
+    """The folklore look for a painted animal: slightly colder and darker (colours still readable, no halo), with a red glowing eye."""
+    out = []
+    for _fi, f in enumerate(frames):
+        a = np.array(f).astype(np.float32)
+        rgb, al = a[:, :, :3], a[:, :, 3:4]
+        lum = (rgb * np.array([0.3, 0.59, 0.11], np.float32)).sum(2, keepdims=True)
+        rgb = (rgb * 0.72 + lum * 0.28) * 0.84 + np.array([2, 4, 9], np.float32)      # keep the animal's own colours readable: only a little colder and darker
+        body = Image.fromarray(np.dstack([np.clip(rgb, 0, 255), al]).astype(np.uint8), "RGBA")
+        cv = body
+        _at = EYE_AT.get(name)
+        if isinstance(_at, list):
+            _at = _at[min(_fi, len(_at) - 1)]
+        _eye_glow(f, cv, _at)
+        out.append(cv)
+    return out
+
+
+def _eye_glow(orig, cv, at=None):
+    """Find the animal's (amber/yellow) eye in the original painting and burn a red glowing eye there."""
+    a = np.array(orig.convert("RGBA")).astype(np.int32)
+    h, w = a.shape[:2]
+    r, g, b, al = a[:, :, 0], a[:, :, 1], a[:, :, 2], a[:, :, 3]
+    m = (al > 200) & (r > 170) & (g > 110) & (b < 110) & (r - b > 90)
+    m[:, : int(0.55 * w)] = False
+    m[int(0.6 * h):, :] = False
+    ys, xs = np.where(m)
+    if at:
+        cx, cy = at[0] * w, at[1] * h
+    elif len(xs) >= 3:
+        cx, cy = float(np.median(xs)), float(np.median(ys))
+    else:
+        return False
+    rad = max(3.0, 0.011 * w)
+    layer = Image.new("RGBA", orig.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    for k, al_ in ((5.0, 40), (3.2, 70), (2.0, 120)):
+        d.ellipse((cx - rad * k, cy - rad * k * 0.8, cx + rad * k, cy + rad * k * 0.8), fill=(255, 20, 10, al_))
+    layer = layer.filter(ImageFilter.GaussianBlur(rad * 1.2))
+    core = Image.new("RGBA", orig.size, (0, 0, 0, 0))
+    ImageDraw.Draw(core).ellipse((cx - rad * 1.15, cy - rad * 0.8, cx + rad * 1.15, cy + rad * 0.8), fill=(255, 70, 40, 255))
+    ImageDraw.Draw(core).ellipse((cx - rad * 0.45, cy - rad * 0.45, cx + rad * 0.45, cy + rad * 0.45), fill=(255, 235, 200, 255))
+    cv.alpha_composite(layer)
+    cv.alpha_composite(core)
+    return True
+
+
+def _spr_name(sp):
+    """The sprite set a creature is drawn from: a painted hybrid (maybe with a birth defect) or the animal's own."""
+    return sp.get("painted") or sp.get("name")
+
+
+def _defect_frames(frames, kind, box):
+    """Birth defects made from the painting itself (so the texture and edges stay the owner's): 'two' = a second head behind the first,
+    'twin' = a smaller twin of the whole creature trailing behind, half a stride out of step."""
+    out = []
+    n = len(frames)
+    for i, f in enumerate(frames):
+        w, h = f.size
+        if kind == "two":
+            x0, y0, x1, y1 = int(box[0] * w) - int(0.08 * w), int(box[1] * h), int(box[2] * w), min(h, int(box[3] * h) + (0 if box[1] <= 0.02 else int(0.22 * h)))
+            hd = f.crop((x0, y0, x1, y1))
+            ma = Image.new("L", hd.size, 255)
+            ImageDraw.Draw(ma).rectangle((0, 0, int(hd.width * 0.12), hd.height), fill=0)
+            ma = ImageChops.multiply(ma.filter(ImageFilter.GaussianBlur(8)), hd.getchannel("A"))
+            hd.putalpha(ma)
+            k = 0.9
+            hd = hd.resize((int(hd.width * k), int(hd.height * k)), Image.LANCZOS)
+            padt = int(0.2 * h)
+            cv = Image.new("RGBA", (w, h + padt), (0, 0, 0, 0))
+            _pos = (max(0, x0 - int(0.25 * w)), max(0, y0 + padt - int(0.11 * h)))
+            if box[1] <= 0.02:                                    # the head sits above a wing: the second head rides in front of it
+                cv.alpha_composite(f, (0, padt))
+                cv.alpha_composite(hd, (max(0, x0 - int(0.17 * w)), padt - int(0.02 * h)))
+            else:
+                cv.alpha_composite(hd, _pos)
+                cv.alpha_composite(f, (0, padt))
+            out.append(cv)
+        else:
+            j = frames[(i + max(n - 1, 1) // 2) % n] if n > 1 else f
+            if n > 1 and i == 0:
+                j = f
+            tw = j.resize((int(w * 0.52), int(h * 0.52)), Image.LANCZOS)
+            gap = int(0.46 * w)
+            cv = Image.new("RGBA", (w + gap, h), (0, 0, 0, 0))
+            cv.alpha_composite(tw, (0, h - tw.height))
+            cv.alpha_composite(f, (gap, 0))
+            out.append(cv)
+    return out
+
+
 def _sprite_set(name):
     """The painted character for a species, if a `<name>sprites.py` file (made by sheet_to_sprites.py) sits next to this script: {"frames": [...], "width": n}."""
     if name in _SPR_SETS:
         return _SPR_SETS[name]
     got = None
+    if isinstance(name, str) and "#" in name:                               # a painted hybrid with a birth defect
+        _b, _d = name.split("#", 1)
+        _bs = _sprite_set(_b)
+        if _bs and _d == "dark":                                            # a folklore monster: the painted animal, drained of colour and ringed in red
+            got = dict(_bs, frames=_dark_frames(_bs["frames"], _b))
+        elif _bs and _d in DEFECTS and _b in PAINTED_HYBRIDS:
+            got = dict(_bs, frames=_defect_frames(_bs["frames"], _d, PAINTED_HYBRIDS[_b][2]))
+        _SPR_SETS[name] = got
+        return got
     try:
         import base64, importlib, io, re
-        mod = importlib.import_module(re.sub(r"[^a-z0-9]+", "_", str(name).lower()).strip("_") + "sprites")
+        _alias = {"t_rex": "trex", "tyrannosaurus": "trex", "tyrannosaurus_rex": "trex", "spino": "spinosaurus", "trike": "triceratops",
+                  "stego": "stegosaurus", "brachio": "brachiosaurus", "croc": "crocodile", "gator": "alligator", "black_panther": "panther",
+                  "mammoth": "elephant", "grizzly": "bear", "grizzly_bear": "bear", "brown_bear": "bear", "stag": "deer", "hyaena": "hyena"}
+        _key = re.sub(r"[^a-z0-9]+", "_", str(name).lower()).strip("_")
+        mod = importlib.import_module(_alias.get(_key, _key) + "sprites")
         fr = [_sprite_blend(Image.open(io.BytesIO(base64.b64decode(b))).convert("RGBA")) for b in mod.FRAMES_B64]
         if fr:
             got = {"frames": fr, "width": float(getattr(mod, "WIDTH", 1000.0)), "wind": float(getattr(mod, "WIND", 1.0))}
@@ -6732,9 +6899,9 @@ def _sprite(sp, scale, t, facing=1, moving=False, roar=0.2, wings=0.0, flying=Fa
             ld.polygon(pts, fill=(18, 12, 22, 235))
             for p in pts[1:-1]:
                 ld.line([sh, p], fill=(70, 48, 76, 255), width=max(2, int(6 * s)))
-    if LION_SPRITE["on"] and not sp.get("hybrid") and wings <= 0 and not flying and _sprite_set(sp.get("name")):
+    if LION_SPRITE["on"] and (not sp.get("hybrid") or sp.get("painted")) and wings <= 0 and not flying and _sprite_set(_spr_name(sp)):
         try:
-            return _lion_layer(layer, fx, fy, s, t, facing, moving, roar, sp.get("name")), (fx, fy), s
+            return _lion_layer(layer, fx, fy, s, t, facing, moving, roar, _spr_name(sp)), (fx, fy), s
         except Exception as e_:
             print(f"[toon] lion sprite skipped: {e_}")
     st = {"t": t, "moving": moving, "roar": roar, "noshadow": bool(wings > 0 or flying)}
@@ -10476,8 +10643,17 @@ def pure_spec(name):
     return chimera_spec(pure_design(name))
 
 
-def hybrid_spec_from(g):
-    return chimera_spec(g)
+def hybrid_spec_from(g, painted=None):
+    """The creature record for a hybrid. `painted` = the name of a painted hybrid (maybe 'dreadmane#two') to draw it as the owner's painting."""
+    sp = chimera_spec(g)
+    if painted and _sprite_set(painted):
+        sp = dict(sp, painted=painted, scale=0.8 if "#twin" not in painted else 0.74)
+    return sp
+
+
+def painted_pairs():
+    """The hybrids that exist as paintings: name -> (parent a, parent b), only those whose sprite file is really there."""
+    return {k: (v[0], v[1]) for k, v in PAINTED_HYBRIDS.items() if _sprite_set(k)}
 
 
 def designs_to_json(g):
@@ -11214,6 +11390,10 @@ def _lit_draw_creature(img_draw, sp, cx, gy, phase, facing=1, scale=None, st=Non
     h, w = solid.shape
     # --- soft cast shadow (drawn first, under the creature) ---
     ground = int(gy + 18)
+    if LION_SPRITE["on"] and (not sp.get("hybrid") or sp.get("painted")) and _sprite_set(_spr_name(sp)) and not st.get("fly"):
+        rows_on = np.nonzero(solid.max(axis=1) > 0.5)[0]                # a walking creature's shadow starts at its real feet, never below them (that looks like floating)
+        if len(rows_on) and y0 + int(rows_on.max()) + 8 < ground - 6:
+            ground = y0 + int(rows_on.max()) + 2
     if ground > y0 + 8:
         top = max(y0, 0)
         rows = max(int(round((ground - y0) * R)), 1)                 # (pixel work below is in real pixels: R per 1080-based unit)
@@ -12988,7 +13168,9 @@ INSERT_FUNCS["maul"] = maul_scene
 
 # ================================================================ the opening hook (first 1.7 seconds of every video)
 # A flash of fangs on the scream, then glowing eyes pushing in out of the dark, then the story's first picture dissolves in.
-HOOK_LEN = 1.7
+HOOK_CALM = 1.2                 # seconds of uneasy calm (small eyes in the dark, a slow push, one blink) BEFORE the scare
+HOOK_LEN = HOOK_CALM + 1.62     # calm + the old 1.62 s scare (fang flash, torn picture, eyes lunging in)
+_HC = {"k": 1.0, "a": None}      # calm-phase overrides read by the hook frame: eye size factor and brightness
 
 
 def eye_layout(n):
@@ -13057,9 +13239,11 @@ def hook_frame(t, eye=(255, 170, 40), seed=3, neyes=2):
         im = Image.blend(im, Image.new("RGB", im.size, (255, 236, 220)), 0.45 * f ** 1.5)
         return im
     a = _sm((t - 0.30) / 0.25) * (1 - _sm((t - 1.45) / 0.25))
+    if _HC["a"] is not None:
+        a = _HC["a"]
     im = _hook_silhouette(im, t, eye, a)
     d = ImageDraw.Draw(im, "RGBA")
-    s = 1.0 + 1.2 * _sm((t - 0.45) / 1.1)                             # the eyes push in
+    s = (1.0 + 1.2 * _sm((t - 0.45) / 1.1)) * _HC["k"]                # the eyes push in
     cx, cy = W / 2, 900 - 40 * _sm((t - 0.45) / 1.1)
     spread = 190 * s
     r = 15 * s
@@ -13176,12 +13360,76 @@ def _hook_glitch(im, t):
         h_ = rs.randint(12, 120)
         out[y0:y0 + h_] = np.roll(out[y0:y0 + h_], rs.randint(-90, 90) * (1 if k > 0.3 else 0), axis=1)
     out = np.roll(out, (int(26 * k * math.sin(t * 90)), int(18 * k * math.cos(t * 70))), axis=(0, 1))   # the jolt
-    return Image.fromarray(out)
+    return _raw(Image.fromarray, out)             # (not the hi-res version: that one pads a small picture into the corner of a big one)
 
 
-def hook_frame(*a, **k):
-    im = _raw(_hook_frame_impl, *a, **k)
-    return _hook_glitch(im, a[0]) if a else im
+def hook_frame(t, *a, **k):
+    """Calm first (small eyes in the dark that creep closer, a flicker, one blink), THEN the scare: a flash of fangs, a torn picture and the eyes lunging in."""
+    if t < HOOK_CALM:
+        u = max(0.0, t / HOOK_CALM)
+        _HC["k"] = 0.40 + 0.30 * u
+        _HC["a"] = min(1.0, 0.30 + 0.9 * u) * (0.82 + 0.18 * math.sin(t * 23.0) * math.sin(t * 7.0))
+        try:
+            im = _raw(_hook_frame_impl, 0.31 + 0.45 * u, *a, **k)
+        finally:
+            _HC["k"], _HC["a"] = 1.0, None
+        return im
+    tt = t - HOOK_CALM + 0.08                                      # the old timeline, which starts with the flash at 0.08 s
+    _HC["k"] = 1.0 + 0.55 * (1.0 - _sm((tt - 0.30) / 0.55))        # the lunge: the eyes snap in close right after the flash, then settle into the slow push
+    _HC["a"] = _sm((tt - 0.30) / 0.05) * (1 - _sm((tt - 1.45) / 0.25))
+    try:
+        im = _raw(_hook_frame_impl, tt, *a, **k)
+    finally:
+        _HC["k"], _HC["a"] = 1.0, None
+    return _hook_glitch(im, tt)
+
+
+HOOK_FACE = {"on": True}
+
+
+def _hook_big(im):
+    """Hand the hook frame back at exactly the size the renderer is working at (the hi-res frame), so nothing has to be enlarged afterwards."""
+    if RSF[0] != 1.0 and _psize(im) != _big():
+        return _raw(im.resize, _big(), Image.BICUBIC)
+    return im
+
+
+_HFACE = {"img": None}
+
+
+def hook_face_frame(t, sp, eye):
+    """The calm part of the opening: a big close-up of the creature's own face, almost black, with only a pool of light and glowing eyes, creeping
+    closer, breathing, trembling, one flicker. The face is drawn ONCE at normal size (the first frame) and then moved with cheap image operations, so it
+    costs about the same as the old opening. Returns a 1080 x 1920 picture."""
+    u = max(0.0, min(1.0, t / HOOK_CALM))
+    if _HFACE["img"] is None or t < 0.02:
+        _old, _lw = RSF[0], _LIGHT_WORLD[0]
+        RSF[0] = 1.0
+        _LIGHT_WORLD[0] = None                                          # no scene lighting for this one drawing: it is lit by the pool of light below
+        try:
+            small = Image.new("RGB", (W, H), (6, 5, 9))
+            closeup(small, ImageDraw.Draw(small, "RGBA"), sp, 0.0, 1.0, 2.1, 2.1, roar=0.0, shake=0.0, tt=0.37)
+        finally:
+            RSF[0], _LIGHT_WORLD[0] = _old, _lw
+        _HFACE["img"] = small
+    base = _HFACE["img"]
+    k = 1.06 + 0.30 * u * u + 0.012 * math.sin(t * 9.0)                  # it creeps closer and breathes
+    shk = 2.0 + 10.0 * u * u                                            # and trembles more as the scare gets close
+    cw, ch = W / k, H / k
+    cx = W * 0.5 + shk * math.sin(t * 61.0)
+    cy = H * 0.43 + shk * math.cos(t * 53.0)
+    cx, cy = min(max(cx, cw / 2), W - cw / 2), min(max(cy, ch / 2), H - ch / 2)       # stay inside the picture
+    fr = _raw(base.resize, (W, H), Image.BILINEAR, (cx - cw / 2, cy - ch / 2, cx + cw / 2, cy + ch / 2))
+    a = np.asarray(fr, dtype=np.float32)
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    r2 = ((xx - W / 2) / (W * 0.62)) ** 2 + ((yy - H * 0.42) / (H * 0.45)) ** 2
+    vig = np.clip(1.15 - r2, 0.0, 1.0) ** 1.2                           # a pool of light round the face, black everywhere else
+    flick = 0.85 + 0.15 * math.sin(t * 31.0) * math.sin(t * 5.0) - (0.6 if 0.55 < t < 0.68 else 0.0)     # a flicker, and a short blackout near 0.6 s
+    gain = (0.62 + 0.38 * u) * max(0.12, flick)
+    a = a * (vig * gain)[..., None]
+    tint = np.array(eye, dtype=np.float32)[None, None, :] / 255.0
+    a += (np.exp(-r2 * 2.2) * 22 * u)[..., None] * tint                 # a faint wash of the eye colour near the face
+    return _raw(Image.fromarray, np.clip(a, 0, 255).astype(np.uint8))
 
 
 def hook_clip(out, eye=(255, 170, 40), cwd=None, n=2):
@@ -13192,7 +13440,13 @@ def hook_clip(out, eye=(255, 170, 40), cwd=None, n=2):
 
     def paint(im, d, t, u, cam):
         _CLOSEUP[0] = True
-        return hook_frame(t, eye, neyes=n)
+        sp_ = HOOK_SIL.get("sp")
+        if t < HOOK_CALM and sp_ and not HOOK_SIL.get("mon") and HOOK_FACE["on"]:
+            try:                      # the calm: the creature's real face, big, in the dark, creeping closer and breathing, lit only by its eyes
+                return _hook_big(hook_face_frame(t, sp_, eye))
+            except Exception as e:
+                print(f"[toon] hook face skipped: {e}")
+        return _hook_big(hook_frame(t, eye, neyes=n))
     write_video(out, HOOK_LEN, paint, w, cwd, cam_dir=0)
 
 
@@ -15293,7 +15547,7 @@ def _draw_scatter_obj(d, o, x, t, pal=None):
                     d.line((bx0, by, ex, by - 55 * sc), fill=col + (255,), width=max(2, int(5 * sc - j)))
     elif kind == "grass":                                                # curved two-tone blades with a pale lit edge
         lt_g = tuple(min(255, int(c * 1.7 + 14)) for c in col)
-        d.ellipse((x - 62 * sc, y - 9 * sc, x + 62 * sc, y + 9 * sc), fill=col + (255,))                    # a mound of earth hides the flat cut at the foot of the clump
+        d.ellipse((x - 62 * sc, y - 9 * sc, x + 62 * sc, y + 9 * sc), fill=tuple(int(c * 0.62) for c in col) + (255,))                    # a mound of earth hides the flat cut at the foot of the clump
         d.arc((x - 62 * sc, y - 9 * sc, x + 62 * sc, y + 9 * sc), 195, 345, fill=(226, 220, 200, 110), width=max(1, int(1.6 * sc)))
         for b in range(15):
             bx = x + (b - 7) * 7 * sc

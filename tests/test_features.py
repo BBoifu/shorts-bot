@@ -44,9 +44,9 @@ assert quiet[1] < 10.6 and quiet[0] < quiet[1], "a short silence just before the
 assert "stab" in ms.MAJOR_SOUNDS and "crunch" in ms.MAJOR_SOUNDS
 
 # 4. the opening hook
-for t in (0.05, 0.15, 0.5, 1.0, 1.6):
+for t in (0.05, 0.15, 0.5, 1.0, 1.6, 2.4):
     assert toon.hook_frame(t, (220, 190, 60)).size == (1080, 1920)
-assert abs(toon.HOOK_LEN - 1.7) < 1e-6
+assert abs(toon.HOOK_LEN - (toon.HOOK_CALM + 1.62)) < 1e-6 and toon.HOOK_CALM >= 1.0     # an uneasy calm first, then the scare
 
 # 5. the narrator is protected: the guard exists and its limits are sensible
 assert ms.VOICE_MEDIAN_DB >= 10 and ms.VOICE_P10_DB >= 5
