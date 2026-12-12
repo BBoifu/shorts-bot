@@ -188,3 +188,6 @@ Remaining reminders: reptile, dinosaur and bird faces; snake, gorilla, frog, tur
 - Key rules from it: animals must NOT be crushed black (keep base colours), no reddish halo / glow ring, no thick white sticker outline, no baked ground shadow, transparent background, scene adds contact shadows, ambient occlusion, directional + reflected light (e.g. teal in forests), dust, grass displacement, splashes.
 - Done now: `#dark` folklore grade is lighter (colours stay readable) and the red halo ring is gone (red glowing eye stays).
 - NOT done yet: scene-lighting tint on painted sprites (teal reflected light on edges, warm/cool grade by scene), contact shadow + ambient occlusion under painted feet, dust/grass/splash on walking, thinner cream rim, the ground-shadow strip on blackshuck. Do these next.
+
+## 12 Dec (night 3) - sprite files shrunk
+- GitHub web upload gave HTTP 400 on big sprite files, so all rigwalk sprites were re-encoded from lossless to lossy WEBP quality 90 (alpha quality 100): 53 MB -> 15 MB, visible-pixel difference ~4/255. rigwalk.write_sprites now writes lossy. wolf/lion untouched.

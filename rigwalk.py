@@ -318,7 +318,7 @@ def make_frames(name, n=8, scale=None):
 def write_sprites(name, frames, width=1000.0, wind=1.0):
     parts = []
     for f in frames:
-        b = io.BytesIO(); f.save(b, "WEBP", lossless=True, quality=100, method=6)
+        b = io.BytesIO(); f.save(b, "WEBP", quality=90, alpha_quality=100, method=6)
         parts.append(base64.b64encode(b.getvalue()).decode())
     fn = f"{name}sprites.py"
     with open(fn, "w") as fh:
