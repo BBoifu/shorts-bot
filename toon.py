@@ -6657,7 +6657,13 @@ LION_SPRITE = {"on": True}                                 # one switch for all 
 
 
 # the painted hybrids (made from the owner's hybrid concept pictures by rigwalk.py): name -> (parent a, parent b, head box x0,y0,x1,y1 as fractions)
-PAINTED_HYBRIDS = {"dreadmane": ("lion", "scorpion", (0.80, 0.18, 1.0, 0.60)), "nightstalker": ("wolf", "owl", (0.68, 0.0, 1.0, 0.50))}
+PAINTED_HYBRIDS = {"dreadmane": ("lion", "scorpion", (0.80, 0.18, 1.0, 0.60)), "nightstalker": ("wolf", "owl", (0.68, 0.0, 1.0, 0.50)),
+                   "cheetahjelly": ("cheetah", "jellyfish", (0.80, 0.26, 1.0, 0.50)), "bearcrab": ("bear", "crab", (0.78, 0.12, 1.0, 0.55)),
+                   "tigermoth": ("moth", "tiger", (0.78, 0.28, 1.0, 0.65)), "wolfsnake": ("snake", "wolf", (0.80, 0.15, 1.0, 0.55)),
+                   "elephantbeetle": ("beetle", "elephant", (0.68, 0.05, 1.0, 0.65)), "zebraeel": ("eel", "zebra", (0.80, 0.10, 1.0, 0.52)),
+                   "hyenavulture": ("hyena", "vulture", (0.82, 0.20, 1.0, 0.50))}
+# parents that have no code-drawn body: the code-drawn design (never shown when a painting exists) uses a stand-in
+PARENT_ALIAS = {"moth": "butterfly", "beetle": "scorpion", "eel": "snake", "hyena": "wolf", "vulture": "eagle", "tiger": "lion", "zebra": "bull"}
 DEFECTS = ("two", "twin")        # the rare birth defects: a second head, or a smaller twin trailing it
 
 
@@ -6679,12 +6685,12 @@ def _dark_frames(frames, name=None):
         _at = EYE_AT.get(name)
         if isinstance(_at, list):
             _at = _at[min(_fi, len(_at) - 1)]
-        _eye_glow(f, cv, _at)
+        _red_eye_glow(f, cv, _at)
         out.append(cv)
     return out
 
 
-def _eye_glow(orig, cv, at=None):
+def _red_eye_glow(orig, cv, at=None):
     """Find the animal's (amber/yellow) eye in the original painting and burn a red glowing eye there."""
     a = np.array(orig.convert("RGBA")).astype(np.int32)
     h, w = a.shape[:2]
@@ -8696,6 +8702,7 @@ def _mutate(g, rnd, a, b, arms):
 
 
 def _compose(a, b, rnd):
+    a, b = PARENT_ALIAS.get(a, a), PARENT_ALIAS.get(b, b)
     A, B = SPECIES[a], SPECIES[b]
     if rnd.random() < 0.5:
         D, O, dn, on = A, B, a, b
