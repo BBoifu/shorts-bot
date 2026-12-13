@@ -191,3 +191,52 @@ Remaining reminders: reptile, dinosaur and bird faces; snake, gorilla, frog, tur
 
 ## 12 Dec (night 3) - sprite files shrunk
 - GitHub web upload gave HTTP 400 on big sprite files, so all rigwalk sprites were re-encoded from lossless to lossy WEBP quality 90 (alpha quality 100): 53 MB -> 15 MB, visible-pixel difference ~4/255. rigwalk.write_sprites now writes lossy. wolf/lion untouched.
+
+
+## Hybrid sheet 2 (13 Dec 2026): 7 more painted hybrids
+- Owner's sheet `hybrid2_sheet.png` (1672x941): cheetah+jellyfish, bear+crab, tiger+moth, wolf+snake, elephant+beetle, zebra+eel, hyena+vulture.
+- Rigged with rigwalk.py (RIGS keys: cheetahjelly, bearcrab, tigermoth, wolfsnake, elephantbeetle, zebraeel, hyenavulture). New rig option `bgd=((r,g,b), threshold)` = flat known sheet background colour (this sheet is darker than the old ones); it removed the dark halo.
+- toon.py: PAINTED_HYBRIDS now has 9 pairs (head boxes are estimates). New PARENT_ALIAS (moth->butterfly, beetle->scorpion, eel->snake, hyena->wolf, vulture->eagle, tiger->lion, zebra->bull) so the code-drawn design does not crash for parents toon.py has no body for. The painting is what is shown.
+- Birth defect (every 3rd hybrid episode): the TWIN looks good on all 7. The TWO-HEADS lump is weak (second head barely visible), same known flaw as before.
+- Tests: all 13 pass one at a time. Real walk_scene render of all 7 + bearcrab#two + tigermoth#twin looked fine.
+- NOT seen yet: a real GitHub Actions run. Known flaws: tails/wings/tendrils/claws don't move; elephantbeetle has a few loose fragments near the legs; bear+crab claws barely swing; wolfsnake keeps a thin baked ground strip.
+- Files changed: toon.py, rigwalk.py, 7 new `*sprites.py`, hybrid2_sheet.png. make_short.py unchanged.
+
+
+## Natural gait (13 Dec 2026)  - owner asked for far more natural movement
+- Cause found: rigwalk strides were ~5% of body length, the walk cycle was played forward-and-back (feet slid), and the world scrolled ~3x faster than the planted feet.
+- All 35 rigwalk sprite files re-made (`python rigwalk.py <name> --gait`: stride x1.8, lift x1.5, far legs 0.8). Playback is now a true loop (blended between poses) in toon.py `_gait_frame`.
+- toon.py: `GAIT` (planted-foot travel per sprite), `GAIT_T=1.15s` per cycle, `gait_ground()` (chim_ground returns it for painted walkers so feet do not slide), `gait_steps()` (footfall times, 4 per cycle, used by walk_scene), `_gait_warp()` (bob + pitch on each footfall with feet planted, tail swing and wing/tendril flutter, table `SECOND`).
+- lion and wolf (owner's own sprites) keep the old playback.
+- Only walk_scene uses the new ground speed + footfalls. Other scenes (hunt, pounce...) still use old timing.
+- Known: front legs show some smearing at the larger stride; far legs still slide ~20%; no new poses (crouch, pounce, bite) exist yet - that needs pose sheets.
+- Bug fixed same day: my red-eye function was named _eye_glow like an older one (crashed emerging scenes); now _red_eye_glow.
+
+
+## Compositing upgrade, stage 1 (13 Dec 2026)  - from the owner's "natural creature integration" prompt (Phases 1-8)
+Done (painted walkers only = every rigwalk sprite; lion/wolf untouched):
+- Paw contact shadows (`_paw_shadows`): one dark tight shadow under every planted foot, faint on the ground under a lifted foot. Foot positions come from `FEET` (the rig's own foot track, x / down / y per pose) and the lowest real pixel of the painted foot.
+- Footfall dust / prints now land under the foot that really touches down (walk_scene `_fxx`: HF, FN, HN, FF in turn).
+- Removed the scribbled fur/feather strokes that `_detail_layers` drew over the paintings (it made them look hatched) for painted walkers.
+- Thinner pale rim and lighter outline darkening for painted walkers (`_pw` flag in `_lit_draw_creature`): the painting's own cream outline stays.
+- Tail swing no longer moves the feet (feet stay planted in `_gait_warp`).
+- Pose blending removed (it showed ghost legs): nearest of the 8 poses, GAIT_T = 1.0 s per cycle.
+- Real renders checked in dark forest, bright grassland and foggy/night swamp (tigermoth), plus dreadmane in grassland. All 13 tests pass.
+NOT done yet: scene tint / dark protection before look_grade, foreground grass that overlaps and bends at the feet, mud/water interaction at contacts, crouch / pounce / bite poses (need pose sheets), one remaining floating dark smear under feathered tails (the old cast shadow of the tail silhouette), rim colour matched to scene light.
+
+## Lion leg rig + edge fix (Dec 13)
+- Old rig bent the whole picture with one warp (torn paws, ghost copies). New segrig.py cuts each shin/paw as a rigid piece rotated about its own knee/hock (thigh stays). Test sprite: lionwalksprites.py (painted="lionwalk"); GAIT/FEET registered in toon.py. Other 35 sprites still use the OLD rig.
+- GAIT_T 1.0 -> 1.5 s (slower walk). GAIT_RATE["v"] speeds it up for a run (only a faster walk; real gallop/pounce/slash need new pose art).
+- Edge: painted walkers get alpha tightened + edge colour bleed in _lit_draw_creature; _lion_layer pastes with alpha_composite.
+- Known: flat grey ground slab under one paw, faint smudge on lifted hind knee, no 3/4 turn art, no pounce/slash poses, light not matched per scene.
+- Rejected: code-drawn lion (owner dislikes it). Keep painted references.
+- Lighting stage (Dec 13): painted walkers now mix in the scene's ambient colour (stronger low on the body) and sink belly/legs into shadow (_lit_draw_creature, _pw branch). SECOND['lionwalk']=(0.045,0.014) = tail swing + mane flutter.
+- Smooth walk (Dec 13): lionwalk now has 24 walk poses (25 frames, made by mk24.py) instead of 8; the engine takes any pose count (len(fr) in (9,25)), footfall pose = 1+(N/4)*(n%4). GAIT['lionwalk']=60 (matches the render stride). Body bob/pitch in _gait_warp halved (was the 'bouncing'). Other animals still have 8 poses.
+- Lion action poses (Dec 13): `lion` now uses the new painted lion (alias lion -> lionwalksprites; old lionsprites.py kept, unused). `lionposessprites.py` holds 8 painted poses (walk, run, crouch, coil, jump, bite, roar, slash) cut from the owner's Gemini pose pictures and colour-matched (colormatch.py, cut_poses.py = the tools). toon.py: _pose_set/_pose_pick/_pose_blend cross-fade the walk into a pose from the story state: lunge>0.12 -> jump (bite if roar>0.6), anticipate -> coil, roar>0.45 -> roar, crouch>0.15 -> crouch. Paw shadows are off while a pose is held. Not yet used: run (gallop pose, needs a leap sequence), slash (upright, humanoid-looking: redo as a four-legged swipe).
+- Workflow for the next animal: Gemini, same chat, 1 reference image -> standing, lifted paw, 2-pose images (NOT 8-pose sheets, the style drifts) -> colormatch.py -> cut_poses.py -> a <name>posessprites.py -> same engine hook.
+- Known: pose paintings are a little lighter than the walk art; sparkle/white fringe dots on a few cut-outs; walk only has the lion's own pose set (24 poses).
+- Wolf poses (Dec 13): wolfposessprites.py (walk, run, crouch, coil, jump, bite, roar=howl, slash) from the owner's Gemini sheet, colour-matched to the new standing wolf. _pose_set is now generic (<name>posessprites.py), hooked into BOTH the gait branch and the plain sprite branch of _lion_paste. New _is_painted(sp) replaces the "name in GAIT" test in the painted-look rules (own outline, scene light, no scribbled fur), so any animal with a pose file gets them. Animal rotation list (hybrid / folklore / prehistoric mixed) is in chat: wolf, Black Shuck, T. rex, Dreadmane, Kitsune, Triceratops, Tiger, Wendigo, Stegosaurus, Nightstalker, Chupacabra, Spinosaurus, Cheetah-jellyfish, Ammit, Brachiosaurus, Bear-crab, Nuckelavee, Alligator, Tiger-moth, Crocodile, Wolf-snake, Elephant-beetle, Zebra-eel, Hyena-vulture, then the parents.
+- Wolf still uses the owner's 9-frame walk (not the 24-pose segment rig); the walk is the old style. Pose art is a little finer than the walk art.
+- Black Shuck poses (Dec 13): blackshuckposessprites.py added the same way as the wolf (mkposes.py makes <name>posessprites.py from poses.pkl; colormatch.py -> cut_poses.py -> mkposes.py).
+- T. rex poses (Dec 13): trexposessprites.py (same pipeline). Standing/walk still the old rigwalk 9-frame sprite.
+- Dreadmane poses (Dec 13): dreadmaneposessprites.py from TWO Gemini sheets (8-pose + 2x2) = walk,run,jump,slash,roar,crouch,coil,sting,bite. _pose_pick also reads st['sting'] and st['swipe'] (no scene sets them yet: wire sting/swipe in the attack scenes). Pose roles: ALPHA animals get scary/attack poses, PREY get scared/flee poses, big herbivores get defend/charge poses (prompts in chat). Each pose in a sheet must have a different silhouette (describe body, legs, tail, head per pose).

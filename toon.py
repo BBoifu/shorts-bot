@@ -6798,7 +6798,7 @@ def _sprite_set(name):
         return got
     try:
         import base64, importlib, io, re
-        _alias = {"t_rex": "trex", "tyrannosaurus": "trex", "tyrannosaurus_rex": "trex", "spino": "spinosaurus", "trike": "triceratops",
+        _alias = {"lion": "lionwalk", "t_rex": "trex", "tyrannosaurus": "trex", "tyrannosaurus_rex": "trex", "spino": "spinosaurus", "trike": "triceratops",
                   "stego": "stegosaurus", "brachio": "brachiosaurus", "croc": "crocodile", "gator": "alligator", "black_panther": "panther",
                   "mammoth": "elephant", "grizzly": "bear", "grizzly_bear": "bear", "brown_bear": "bear", "stag": "deer", "hyaena": "hyena"}
         _key = re.sub(r"[^a-z0-9]+", "_", str(name).lower()).strip("_")
@@ -6869,11 +6869,14 @@ FOOT_W = {'wendigo': 0.0492, 'blackshuck': 0.0567, 'nuckelavee': 0.0588, 'chupac
 FEET['lionwalk'] = __import__('json').loads('[[[0.2803,1,432.0],[0.5,1,432.0],[0.8788,1,435.0],[0.7197,1,435.0]],[[0.2524,1,432.0],[0.5364,1,432.0],[0.8644,0,413.3],[0.7267,1,435.0]],[[0.2463,1,432.0],[0.5315,1,432.0],[0.8744,0,411.2],[0.7218,1,435.0]],[[0.2402,1,432.0],[0.5266,1,432.0],[0.8844,0,411.4],[0.717,1,435.0]],[[0.236,1,430.1],[0.5217,1,432.0],[0.8943,0,413.7],[0.7121,1,435.0]],[[0.246,0,421.0],[0.5168,1,432.0],[0.9043,0,418.3],[0.7072,1,435.0]],[[0.256,0,414.6],[0.5119,1,432.0],[0.9143,0,424.9],[0.7023,1,435.0]],[[0.2659,0,410.3],[0.507,1,432.0],[0.9242,1,435.0],[0.6974,1,435.0]],[[0.2759,0,408.2],[0.5022,1,432.0],[0.9181,1,435.0],[0.6925,1,435.0]],[[0.2859,0,408.4],[0.4973,1,432.0],[0.912,1,435.0],[0.6876,1,435.0]],[[0.2959,0,410.7],[0.4924,1,432.0],[0.9059,1,435.0],[0.6843,1,433.5]],[[0.3058,0,415.3],[0.4875,1,432.0],[0.8998,1,435.0],[0.6923,0,426.2]],[[0.3158,0,421.9],[0.4826,1,432.0],[0.8937,1,435.0],[0.7002,0,421.1]],[[0.3258,1,432.0],[0.4777,1,432.0],[0.8876,1,435.0],[0.7082,0,417.7]],[[0.3196,1,432.0],[0.4728,1,432.0],[0.8815,1,435.0],[0.7162,0,416.0]],[[0.3135,1,432.0],[0.4679,1,432.0],[0.8754,1,435.0],[0.7242,0,416.1]],[[0.3074,1,432.0],[0.4646,1,430.5],[0.8693,1,435.0],[0.7321,0,418.0]],[[0.3013,1,432.0],[0.4726,0,423.2],[0.8631,1,435.0],[0.7401,0,421.6]],[[0.2952,1,432.0],[0.4805,0,418.1],[0.857,1,435.0],[0.7481,0,426.9]],[[0.2891,1,432.0],[0.4885,0,414.7],[0.8509,1,435.0],[0.7561,1,435.0]],[[0.283,1,432.0],[0.4965,0,413.0],[0.8448,1,435.0],[0.7512,1,435.0]],[[0.2769,1,432.0],[0.5045,0,413.1],[0.8387,1,435.0],[0.7463,1,435.0]],[[0.2708,1,432.0],[0.5124,0,415.0],[0.8345,1,433.1],[0.7414,1,435.0]],[[0.2647,1,432.0],[0.5204,0,418.6],[0.8445,0,424.0],[0.7365,1,435.0]],[[0.2586,1,432.0],[0.5284,0,423.9],[0.8545,0,417.6],[0.7316,1,435.0]]]')
 FOOT_W['lionwalk'] = 0.0509
 GAIT['lionwalk'] = 60.0
+GAIT['lion'] = 60.0
+FEET['lion'] = FEET['lionwalk']
+FOOT_W['lion'] = FOOT_W['lionwalk']
 GAIT_RATE = {"v": 1.0}      # 1 = walk; the run test plays the same cycle faster (the ground speeds up with the feet)
 GAIT_T = 1.5        # seconds for one full walk cycle (four footfalls): a heavy, deliberate walk
 SECOND = {"cheetahjelly": (0.030, 0.050), "tigermoth": (0.020, 0.045), "wolfsnake": (0.060, 0.012), "elephantbeetle": (0.015, 0.010),
           "zebraeel": (0.050, 0.015), "hyenavulture": (0.020, 0.035), "bearcrab": (0.022, 0.010), "dreadmane": (0.045, 0.012),
-          "lionwalk": (0.045, 0.014), "nightstalker": (0.020, 0.035), "kitsune": (0.050, 0.012), "ammit": (0.020, 0.010)}   # (tail swing, top flutter) as a share of the height
+          "lionwalk": (0.045, 0.014), "lion": (0.045, 0.014), "nightstalker": (0.020, 0.035), "kitsune": (0.050, 0.012), "ammit": (0.020, 0.010)}   # (tail swing, top flutter) as a share of the height
 
 
 def gait_on(name):
@@ -7022,6 +7025,77 @@ def _paw_shadows(base, R, ground_dark=(4, 6, 12)):
     base.paste(ground_dark, (int(X0 / R), int(Y0 / R)), m)
 
 
+# ---------------------------------------------------------------- painted action poses (crouch, coil, jump, bite, roar, ...) for the lion
+_POSES = {}
+
+
+def _pose_set(name):
+    if name in _POSES:
+        return _POSES[name]
+    got = None
+    modn = {"lion": "lionposessprites", "lionwalk": "lionposessprites"}.get(name, f"{name}posessprites")
+    if True:
+        try:
+            import base64, importlib, io
+            mod = importlib.import_module(modn)
+            got = {k: (Image.open(io.BytesIO(base64.b64decode(v[2]))).convert("RGBA"), mod.AIR.get(k, 0.0)) for k, v in mod.POSES.items()}
+        except Exception:
+            got = None
+    _POSES[name] = got
+    return got
+
+
+
+def _is_painted(sp):
+    """A painted (not code-drawn) animal with its own artwork: the look rules for painted walkers apply (own outline, scene light, no scribbled fur)."""
+    nm = _spr_name(sp)
+    return bool((nm in GAIT or _pose_set(nm)) and _sprite_set(nm))
+
+
+def _pose_pick(st):
+    """Which painted action pose the story state asks for, and how strongly (0..1, eased)."""
+    lunge, anti, roar, crouch = st.get("lunge", 0.0) or 0.0, st.get("anticipate", 0.0) or 0.0, st.get("roar", 0.0) or 0.0, st.get("crouch", 0.0) or 0.0
+    if (st.get("sting", 0.0) or 0.0) > 0.1:
+        return "sting", min(1.0, st["sting"] * 3.0)
+    if (st.get("swipe", 0.0) or 0.0) > 0.1:
+        return "slash", min(1.0, st["swipe"] * 3.0)
+    if lunge > 0.12:
+        return ("bite" if roar > 0.6 else "jump"), min(1.0, lunge * 3.0)
+    if anti > 0.12:
+        return "coil", min(1.0, anti * 1.6)
+    if roar > 0.45:
+        return "roar", min(1.0, (roar - 0.45) * 3.0)
+    if crouch > 0.15:
+        return "crouch", min(1.0, crouch * 1.8)
+    return None, 0.0
+
+
+def _pose_blend(name, st, im, sc, flip):
+    """Cross-fade the walking picture into the painted action pose (same feet line, same body centre), eased so it never snaps."""
+    ps = _pose_set(name)
+    if not ps:
+        return im, 0.0
+    pn, w = _pose_pick(st)
+    if pn is None or pn not in ps or w <= 0.02:
+        return im, 0.0
+    w = w * w * (3 - 2 * w)
+    p, air = ps[pn]
+    key = ("pose", pn, round(sc, 3), flip)
+    pim = _SPR_SZ.get(key)
+    if pim is None:
+        pim = p.resize((max(8, int(p.width * sc)), max(8, int(p.height * sc))), Image.LANCZOS)
+        if flip:
+            pim = pim.transpose(Image.FLIP_LEFT_RIGHT)
+        _SPR_SZ[key] = pim
+    W_, H_ = max(im.width, pim.width), max(im.height, pim.height + int(air * pim.height))
+    a = Image.new("RGBA", (W_, H_), (0, 0, 0, 0)); b = Image.new("RGBA", (W_, H_), (0, 0, 0, 0))
+    a.paste(im, ((W_ - im.width) // 2, H_ - im.height))
+    b.paste(pim, ((W_ - pim.width) // 2, H_ - pim.height - int(air * pim.height)))
+    if w >= 0.98:
+        return b, 1.0
+    return _premul_blend(a, b, w), w
+
+
 def _lion_paste(img_draw, cx, gy, s, phase, facing, st, name="lion"):
     """A painted character drawn straight onto a picture or layer (feet at cx, gy)."""
     spr = _sprite_set(name)
@@ -7043,11 +7117,21 @@ def _lion_paste(img_draw, cx, gy, s, phase, facing, st, name="lion"):
             im = _sprite_scaled(fr, 0, sc, facing < 0)
         im = _gait_warp(im, name, c, moving, t, facing < 0)
         im = _sprite_motion(im, t, phase, moving, spr["wind"])
+        _pwt = 0.0
+        try:
+            im, _pwt = _pose_blend(name, st, im, sc, facing < 0)
+        except Exception as e_:
+            print(f"[toon] action pose skipped: {e_}")
         bob = 0.0
     else:
+        _pwt = 0.0
         k = _sprite_pick(fr, moving, phase / (2 * math.pi) * 4.0)
         sc = (spr["width"] * s / 1.4) * R * (1.0 + 0.04 * min(1.0, max(0.0, st.get("roar", 0)))) / fr[k].width
         im = _sprite_motion(_sprite_scaled(fr, k, sc, facing < 0), t, phase, moving, spr["wind"])
+        try:
+            im, _pwt = _pose_blend(name, st, im, sc, facing < 0)
+        except Exception as e_:
+            print(f"[toon] action pose skipped: {e_}")
         bob = -abs(math.sin(phase)) * 6 * s * R if moving else math.sin(phase * 0.4) * 2 * s * R
     x, y = int(cx * R - im.width / 2), int(gy * R - im.height + 16 * s * R + bob)
     if name in GAIT and len(fr) in (9, 25):
@@ -7062,7 +7146,7 @@ def _lion_paste(img_draw, cx, gy, s, phase, facing, st, name="lion"):
             rr = np.nonzero((col > 110).sum(1) >= 2)[0]
             _yb = (max(yc - int(0.07 * im.height), 0) + int(rr.max())) if len(rr) else yc
             _ft.append((x + xc, y + _yb, dn_))
-        _SPR_PLACE.update(ok=True, name=name, feet=_ft, R=R, sw=im.width)
+        _SPR_PLACE.update(ok=(_pwt < 0.3), name=name, feet=_ft, R=R, sw=im.width)
     if base.mode == "RGBA":
         tmp = Image.new("RGBA", base.size, (0, 0, 0, 0))
         _raw(tmp.paste, im, (x, y))
@@ -11533,7 +11617,7 @@ def _detail_layers(sp, solid, cx, gy, facing, s, x0, y0, R):
     """Layered detail drawn over the body: overlapping locks of fur, rows of feathers or scales, each with a lit top and a dark underside, so the body reads as
     built from many layers (like a painted character) instead of one smooth flat shape. Anchored to the creature, so it moves with it and never shimmers.
     Returns (lit, dark) masks 0..1, or None."""
-    if (sp.get("painted") or not sp.get("hybrid")) and LION_SPRITE["on"] and _spr_name(sp) in GAIT and _sprite_set(_spr_name(sp)):
+    if (sp.get("painted") or not sp.get("hybrid")) and LION_SPRITE["on"] and _is_painted(sp):
         return None                                    # a painted walker already has its own fur / feathers: no scribbled locks drawn over the painting
     skin = _skin_of(sp)
     kind = "fur" if skin in ("fur",) else "feather" if skin == "feathers" else "scale" if skin in ("scales", "scutes", "plated", "wrinkled", "warty", "leathery") else None
@@ -11614,7 +11698,7 @@ def _lit_draw_creature(img_draw, sp, cx, gy, phase, facing=1, scale=None, st=Non
     A = np.asarray(crop.getchannel("A"), dtype=np.float32) / 255.0
     solid = (A > 0.6).astype(np.float32)
     C = np.asarray(crop.convert("RGB"), dtype=np.float32)
-    if (sp.get("painted") or not sp.get("hybrid")) and LION_SPRITE["on"] and _spr_name(sp) in GAIT and _sprite_set(_spr_name(sp)):
+    if (sp.get("painted") or not sp.get("hybrid")) and LION_SPRITE["on"] and _is_painted(sp):
         try:                                             # edge clean-up for a painted cut-out: the semi-transparent rim carries the colour of the empty background (a grey ring). Paint it with the nearest solid colour and tighten the alpha, so the edge is the painting's own
             from scipy import ndimage as _ndi
             core = A > 0.9
@@ -11680,7 +11764,7 @@ def _lit_draw_creature(img_draw, sp, cx, gy, phase, facing=1, scale=None, st=Non
             grey = C.mean(axis=2, keepdims=True)
             C = C * 0.94 + grey * 0.06
             C = C * 0.92 + tint * 0.08
-            if (sp.get("painted") or not sp.get("hybrid")) and LION_SPRITE["on"] and _spr_name(sp) in GAIT and _sprite_set(_spr_name(sp)):
+            if (sp.get("painted") or not sp.get("hybrid")) and LION_SPRITE["on"] and _is_painted(sp):
                 # a painted walker takes the scene's light: the painting is warm and bright everywhere, so the scene's own ambient colour is mixed in (more in the shade), and the underside and the legs sink into the ground's darkness
                 amb = tint / max(float(tint.max()), 1.0) * 1.15                      # scene colour as a light multiplier
                 lum_ = C.mean(axis=2, keepdims=True) / 255.0
@@ -11698,7 +11782,7 @@ def _lit_draw_creature(img_draw, sp, cx, gy, phase, facing=1, scale=None, st=Non
             print(f"[toon] layer detail skipped: {e_}")
         if _dl is not None:
             C = C * (1.0 - 0.34 * _dl[1][..., None]) + _dl[0][..., None] * 30.0
-    _pw = bool((sp.get("painted") or not sp.get("hybrid")) and LION_SPRITE["on"] and _spr_name(sp) in GAIT and _sprite_set(_spr_name(sp)))   # a painted walker keeps its own cream outline
+    _pw = bool((sp.get("painted") or not sp.get("hybrid")) and LION_SPRITE["on"] and _is_painted(sp))   # a painted walker keeps its own cream outline
     if DETAIL["on"] and not st.get("tint"):              # clearer, more finished forms: a dark contour like a drawn character, and a crisp light edge on the top of every shape
         k_ = max(3, int(round(2.6 * max(s, 0.6) * R))) | 1
         sm = _raw(Image.fromarray((solid * 255).astype(np.uint8), "L").filter, ImageFilter.MinFilter(k_))
