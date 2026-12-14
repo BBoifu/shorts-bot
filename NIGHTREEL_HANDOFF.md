@@ -295,3 +295,17 @@ NOT done yet: scene tint / dark protection before look_grade, foreground grass t
 
 ## PACKAGE 2 (everything after nightreel_update.zip) -- files to replace/add in the repo root
 toon.py (newer), NIGHTREEL_HANDOFF.md, and these pose files: kitsune, triceratops, tiger, wendigo, stegosaurus, nightstalker, chupacabra, spinosaurus, cheetahjelly, ammit, brachiosaurus, bearcrab, nuckelavee, alligator, tigermoth, crocodile, wolfsnake, elephantbeetle, zebraeel, hyenavulture (all `<name>posessprites.py`).
+
+## Elephant (parent) defender poses (animal 25) -- PACKAGE 3 (after nightreel_update2.zip)
+`elephantposessprites.py`: walk, defend (alert, trunk up), stomp (+coil), charge (+run; just a trot, weak), swat (+slash, tusk sweep, head-on), roar (+rear, trumpet). Skipped: pose 2 (same as walk) and pose 8 (weak trunk slam). 13 tests pass.
+
+## Bear (parent) alpha poses (animal 26)
+`bearposessprites.py`: all 8 (walk, run(+charge), crouch (just a lowered walk), coil, jump (pounce), bite, roar, slash(+swipe)). Known flaws: poses 1/3/4 are similar; the watermark star sat on the slash pose's front paw, so its paw is partly eaten (faint outline left); the half-way blend into the OLD bear walk shows a stray yellow bit. 13 tests pass.
+
+## Cheetah (parent) alpha poses (animal 27)
+`cheetahposessprites.py`: walk, run (stretched gallop), charge/gallop (gathered gallop), crouch, coil, jump (leap), bite, slash(+swipe). The old cheetah walk sprite is much cruder than these poses (a painted walk would help). 13 tests pass.
+
+## Zebra (parent) PREY poses (animal 28)
+`zebraposessprites.py`: walk, crouch (graze), defend (+coil, alert), dodge (+rear, startled rear-up), flee (+run, gallop), jump (leaping escape), cower, swat (+slash, back-kick). Ground shadows trimmed below the hooves; watermark star removed by hand; faint pale speckle remains along some body edges. 13 tests pass.
+
+## PACKAGE 3 (after nightreel_update2.zip): toon.py, NIGHTREEL_HANDOFF.md, elephantposessprites.py, bearposessprites.py, cheetahposessprites.py, zebraposessprites.py
