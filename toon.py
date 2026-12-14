@@ -7055,6 +7055,9 @@ def _is_painted(sp):
 def _pose_pick(st):
     """Which painted action pose the story state asks for, and how strongly (0..1, eased)."""
     lunge, anti, roar, crouch = st.get("lunge", 0.0) or 0.0, st.get("anticipate", 0.0) or 0.0, st.get("roar", 0.0) or 0.0, st.get("crouch", 0.0) or 0.0
+    for _k in ("howl", "dodge", "flee", "cower", "defend", "charge", "rear", "stomp", "swat"):       # extra role poses (any animal that has a pose of that name uses it)
+        if (st.get(_k, 0.0) or 0.0) > 0.1:
+            return _k, min(1.0, st[_k] * 3.0)
     if (st.get("sting", 0.0) or 0.0) > 0.1:
         return "sting", min(1.0, st["sting"] * 3.0)
     if (st.get("swipe", 0.0) or 0.0) > 0.1:

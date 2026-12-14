@@ -240,3 +240,58 @@ NOT done yet: scene tint / dark protection before look_grade, foreground grass t
 - Black Shuck poses (Dec 13): blackshuckposessprites.py added the same way as the wolf (mkposes.py makes <name>posessprites.py from poses.pkl; colormatch.py -> cut_poses.py -> mkposes.py).
 - T. rex poses (Dec 13): trexposessprites.py (same pipeline). Standing/walk still the old rigwalk 9-frame sprite.
 - Dreadmane poses (Dec 13): dreadmaneposessprites.py from TWO Gemini sheets (8-pose + 2x2) = walk,run,jump,slash,roar,crouch,coil,sting,bite. _pose_pick also reads st['sting'] and st['swipe'] (no scene sets them yet: wire sting/swipe in the attack scenes). Pose roles: ALPHA animals get scary/attack poses, PREY get scared/flee poses, big herbivores get defend/charge poses (prompts in chat). Each pose in a sheet must have a different silhouette (describe body, legs, tail, head per pose).
+- Kitsune poses (Dec 14): kitsuneposessprites.py (walk,jump,run,crouch,coil,roar,bite,slash,dodge,howl). _pose_pick now also reads st['howl','dodge','flee','cower','defend','charge','rear','stomp','swat'] -> a pose of that name if the animal has one (scenes do not set these yet).
+- Triceratops poses (Dec 14): triceratopsposessprites.py from TWO Gemini sheets (walk, defend=alarm, stomp, crouch/coil=lowered horns, jump/run=charge, slash/swat=horn sweep, roar). Back-turned pose skipped (not side view).
+- Tiger poses (Dec 14): tigerposessprites.py (walk,run,crouch,coil,jump,bite,roar). Upright 'rearing slash' pose skipped (human-like). Pose cut uses manual boxes per pose because poses overlap grid cells.
+- Wendigo poses (Dec 14): wendigoposessprites.py (walk,run,crouch,coil,jump,slash/swat=antler gore,bite=skull lunge,roar=scream).
+
+## Stegosaurus action poses (animal 9)
+`stegosaurusposessprites.py`: walk, crouch/coil = tail raised ready, slash/swat = tail swing, run = retreat gallop, roar = bellow. Skipped: alarm rear (horse-like), stomp (messy head), cornered (hidden head). Defender role: scenes should set `swat`/`defend`/`stomp` keys (not wired yet). 13 tests pass.
+
+## Nightstalker action poses (animal 10)
+`nightstalkerposessprites.py` (8 poses): walk, run, crouch, coil, jump (wings spread), bite, roar (howl), slash. All used. 13 tests pass.
+
+## Chupacabra action poses (animal 11)
+`chupacabraposessprites.py` (8 poses): walk, run, crouch, coil, jump, bite, roar (screech), slash. All used. 13 tests pass.
+
+## Spinosaurus action poses (animal 12)
+`spinosaurusposessprites.py` (8 poses): walk, run, crouch (ambush), coil (charge wind-up), jump (lunging snap), bite (crushing), roar, slash (tail whip). Grey body ~ grey sheet bg, so cut thresholds are low (30/14); a faint ground-shadow sliver remains under feet in coil. Sparkle watermark painted out by hand. 13 tests pass.
+
+## Cheetah-jellyfish action poses (animal 13)
+`cheetahjellyposessprites.py` (8 poses): walk, run, crouch, coil, jump (bell visible), bite, roar (bell puffed), sting (tentacle whip, faces camera, used only for the `sting` key). 13 tests pass.
+
+## Ammit action poses (animal 14)
+`ammitposessprites.py`: walk, run + charge (same art), crouch, coil, jump, bite, roar, slash (claw rake). 13 tests pass.
+
+## Brachiosaurus defender poses (animal 15)
+`brachiosaurusposessprites.py`: walk, crouch (grazing), defend (alert freeze), stomp (+coil), charge (+run), swat (+slash, tail swing), rear (+roar, rear-up bellow), trample (spare). Needs scenes to set `defend/stomp/charge/swat/rear` keys (not wired yet). Cut fix: grey body = grey sheet bg, so cut.py fills enclosed holes (binary_fill_holes) and zeroes bg-colour only outside. 13 tests pass.
+
+## Bear-crab action poses (animal 16)
+`bearcrabposessprites.py`: walk, run (+charge), crouch, jump, slash (+swipe, claw swipe), roar. No coil/bite: sheet poses 4 and 8 were upright werewolf-like, skipped (rule: no human-like traits). 13 tests pass.
+
+## Nuckelavee action poses (animal 17)
+`nuckelaveeposessprites.py`: walk, run(+charge), crouch, coil, jump, bite, roar(+rear, rearing scream), stomp(+slash). Cut fix: pixels within 30 of the sheet grey become transparent (animal is brown) to remove grey blobs behind spines/antlers. 13 tests pass.
+
+## Alligator action poses (animal 18)
+`alligatorposessprites.py`: walk, run, crouch (flat ambush), coil (C-shape, faces camera), jump (+bite, lunge), roll (belly-up death roll, spare), roar, slash (+swat, tail whip). Grey body on grey sheet -> uses the fill-holes cut. 13 tests pass.
+
+## Tiger-moth action poses (animal 19)
+`tigermothposessprites.py`: all 8 (walk, run, crouch, coil, jump (wing-beat leap), bite, roar (wings spread), slash). Known flaw: the far wing is a bit blotchy (its colour is close to the grey sheet, so the grey knockout nibbles it). 13 tests pass.
+
+## Crocodile action poses (animal 20)
+`crocodileposessprites.py`: all 8 (walk, run, crouch, coil, jump, bite, roar, slash(+swat tail whip)). Known: the half-way blend (anticipate 0.5) shows vertical striping on the body, from the OLD crocodile walk sprite under warp, not the pose art. 13 tests pass.
+
+## Wolf-snake action poses (animal 21)
+`wolfsnakeposessprites.py`: all 8 (walk, run, crouch, coil (S-curve, head toward camera), jump, bite, roar (hissing howl), slash (tail lash + claw swipe)). 13 tests pass.
+
+## Elephant-beetle defender poses (animal 22)
+`elephantbeetleposessprites.py`: walk, crouch (foraging), defend (alert freeze, trunk up), stomp (+coil), charge (+run), swat (+slash, horn sweep, head-on view), roar (+rear, trumpet), cower (shell shield). Scenes must set `defend/stomp/charge/swat/rear/cower` (not wired yet). Cut: fill enclosed holes, then knock out only pixels within 14 of sheet grey. 13 tests pass.
+
+## Zebra-eel PREY poses (animal 23)
+`zebraeelposessprites.py`: walk, crouch (grazing), defend (+coil, alert freeze), dodge (startled rear-up), flee (+run, full flight), jump (leaping escape), cower, swat (+slash, back-kick). Prey keys `dodge/flee/cower/defend` not yet set by scenes (wiring pending). 13 tests pass.
+
+## Hyena-vulture action poses (animal 24)
+`hyenavultureposessprites.py`: all 8 (walk, run, crouch, coil, jump (wing leap), bite (beak tearing a small carcass), roar (cackle), slash(+swipe)). 13 tests pass.
+
+## PACKAGE 2 (everything after nightreel_update.zip) -- files to replace/add in the repo root
+toon.py (newer), NIGHTREEL_HANDOFF.md, and these pose files: kitsune, triceratops, tiger, wendigo, stegosaurus, nightstalker, chupacabra, spinosaurus, cheetahjelly, ammit, brachiosaurus, bearcrab, nuckelavee, alligator, tigermoth, crocodile, wolfsnake, elephantbeetle, zebraeel, hyenavulture (all `<name>posessprites.py`).
