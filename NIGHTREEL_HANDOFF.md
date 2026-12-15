@@ -341,3 +341,7 @@ Found from the owner's two videos + logs:
 - Fixed in toon.py: `_pose_smooth` (one smooth weight per creature, min hold, no flicker, one pose at a time), `_pose_scale_k` (poses scaled to the walker's size by body area, lion excluded), `_match_walk_to_poses` (old walk frames colour-matched to the painted `walk` pose), sharper short dissolve in `_pose_blend`.
 - requirements.txt now has scipy (log 2 showed "edge clean skipped: No module named scipy" ~1200 times).
 - STILL TO DO: only the lion has a real rigged walk; others still use old 8-pose walk frames. Mixed hr/lo/fast render tiers per scene (time budget) make scenes look different. Wire scene keys (sting, swipe, howl, dodge, flee, cower, defend, charge, rear, stomp, swat). Log 2: model gemini-2.5-flash gives 404.
+
+## Own walk cycles (package 7)
+Owner: "I don't want to keep asking Gemini - you do it." Walk cycles are now made from each animal's painted `walk` pose with `newwalk.py` (mesh-warp rig, same as rigwalk, joints hand-placed on the painted pose: legs HN,HF,FN,FF = [hip,knee,hock,toe]). It writes `<name>sprites.py` and adds gait/feet to `newwalkdata.json`, which toon.py loads over GAIT/FEET/FOOT_W.
+DONE: dreadmane (the Lion+Scorpion hybrid). TO DO: every other animal with a pose sheet (same recipe; old walk frames stay until redone). Old dreadmane walk kept as /tmp copy only; not needed.

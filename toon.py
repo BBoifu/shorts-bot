@@ -6903,6 +6903,14 @@ GAIT['lionwalk'] = 60.0
 GAIT['lion'] = 60.0
 FEET['lion'] = FEET['lionwalk']
 FOOT_W['lion'] = FOOT_W['lionwalk']
+try:                                                    # walk cycles made from the painted walk pose itself (newwalk.py): one art for walk and poses
+    import json as _json_nw
+    _nwp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "newwalkdata.json")
+    if os.path.exists(_nwp):
+        for _n_, _d_ in _json_nw.load(open(_nwp)).items():
+            GAIT[_n_] = float(_d_["gait"]); FEET[_n_] = _d_["feet"]; FOOT_W[_n_] = float(_d_["foot_w"])
+except Exception as _e_nw:
+    print("[toon] new walk data skipped:", _e_nw)
 GAIT_RATE = {"v": 1.0}      # 1 = walk; the run test plays the same cycle faster (the ground speeds up with the feet)
 GAIT_T = 1.5        # seconds for one full walk cycle (four footfalls): a heavy, deliberate walk
 SECOND = {"cheetahjelly": (0.030, 0.050), "tigermoth": (0.020, 0.045), "wolfsnake": (0.060, 0.012), "elephantbeetle": (0.015, 0.010),
