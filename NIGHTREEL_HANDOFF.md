@@ -334,3 +334,10 @@ toon.py (newer), NIGHTREEL_HANDOFF.md, and these pose files: kitsune, triceratop
 `porcupineposessprites.py`: walk, crouch (forage), coil (alert), defend (quills raised), stomp, cower (backward charge, head turned away), swat (+slash, tail rattle, faces camera), run (+flee, scurry). Poses 1/3/5 are similar. The watermark star on the scurry pose's front leg was inpainted, leaving a soft smudge on that paw. 13 tests pass.
 
 ## STATUS after animal 35: all 35 animals have pose sheets except Baba Yaga (human). TO DO: (1) bot run to verify; (2) wire scene keys (sting, swipe, howl, dodge, flee, cower, defend, charge, rear, stomp, swat); (3) hyena roar/slash sheet; (4) lion leftovers.
+
+## Seamless-motion fix (2026-12-15, package 6)
+Found from the owner's two videos + logs:
+- Ghost/see-through flashes of a bigger, different lion over the hybrid (1-3 frames, repeating): the old walk picture was cross-faded with the new painted pose; different size, colour and art, and the pose state flickered around thresholds.
+- Fixed in toon.py: `_pose_smooth` (one smooth weight per creature, min hold, no flicker, one pose at a time), `_pose_scale_k` (poses scaled to the walker's size by body area, lion excluded), `_match_walk_to_poses` (old walk frames colour-matched to the painted `walk` pose), sharper short dissolve in `_pose_blend`.
+- requirements.txt now has scipy (log 2 showed "edge clean skipped: No module named scipy" ~1200 times).
+- STILL TO DO: only the lion has a real rigged walk; others still use old 8-pose walk frames. Mixed hr/lo/fast render tiers per scene (time budget) make scenes look different. Wire scene keys (sting, swipe, howl, dodge, flee, cower, defend, charge, rear, stomp, swat). Log 2: model gemini-2.5-flash gives 404.

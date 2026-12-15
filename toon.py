@@ -6805,11 +6805,42 @@ def _sprite_set(name):
         mod = importlib.import_module(_alias.get(_key, _key) + "sprites")
         fr = [_sprite_blend(Image.open(io.BytesIO(base64.b64decode(b))).convert("RGBA")) for b in mod.FRAMES_B64]
         if fr:
+            try:
+                fr = _match_walk_to_poses(name, fr)
+            except Exception as e_:
+                print(f"[toon] walk/pose colour match skipped: {e_}")
             got = {"frames": fr, "width": float(getattr(mod, "WIDTH", 1000.0)), "wind": float(getattr(mod, "WIND", 1.0))}
     except Exception:
         got = None
     _SPR_SETS[name] = got
     return got
+
+
+def _match_walk_to_poses(name, frames):
+    """The older walking pictures and the newer painted poses came from different hands. Bring the walking pictures to the poses' colour
+    (per-channel average and spread of the painted body), so a change of pose is a change of position and not of paint."""
+    if name in ("lion", "lionwalk"):
+        return frames
+    ps = _pose_set(name)
+    if not ps or "walk" not in ps:
+        return frames
+    pw = np.asarray(ps["walk"][0]).astype(np.float32)
+    m = pw[..., 3] > 200
+    if m.sum() < 500:
+        return frames
+    tm, ts = pw[..., :3][m].mean(0), pw[..., :3][m].std(0) + 1e-3
+    out = []
+    for f in frames:
+        a = np.asarray(f).astype(np.float32)
+        mk = a[..., 3] > 200
+        if mk.sum() < 500:
+            out.append(f); continue
+        sm, ss = a[..., :3][mk].mean(0), a[..., :3][mk].std(0) + 1e-3
+        k = np.clip(ts / ss, 0.8, 1.25)
+        rgb = (a[..., :3] - sm) * (1 + 0.7 * (k - 1)) + sm + 0.7 * (tm - sm)
+        a[..., :3] = np.where(mk[..., None], np.clip(rgb, 0, 255), a[..., :3])
+        out.append(Image.fromarray(a.astype(np.uint8), "RGBA"))
+    return out
 
 
 def _sprite_blend(im):
@@ -7073,17 +7104,78 @@ def _pose_pick(st):
     return None, 0.0
 
 
+_PSM = {}       # per creature: the pose it is in, how far in (0..1) and the clock it was last updated at
+
+
+def _pose_smooth(name, st):
+    """One continuous pose weight per creature: it eases in and out at a fixed speed, never flickers when the story state hovers
+    around a threshold, and a new pose only starts once the old one has let go (no two action poses cross-fading at once)."""
+    pn, w = _pose_pick(st)
+    t = float(st.get("t", 0.0) or 0.0)
+    s = _PSM.get(name)
+    if s is None or t < s["t"] - 1e-6 or t - s["t"] > 0.5:           # a new shot (clock went back) or a long gap: start clean
+        s = {"pose": None, "w": 0.0, "t": t, "until": 0.0}
+    dt = max(0.0, t - s["t"])
+    if dt > 0:
+        if s["pose"] is None:
+            if pn is not None and w > 0.25:                          # ignore blips: a pose must really be asked for
+                s["pose"], s["until"] = pn, t + 0.45               # and once shown it stays at least 0.45 s
+        want = 0.0
+        if s["pose"] is not None:
+            if pn == s["pose"]:
+                want = max(w, 0.0) if w > 0.12 else 0.0
+                s["until"] = max(s["until"], t + 0.12)
+            if t < s["until"]:
+                want = max(want, s["w"] if s["w"] > 0.5 else 0.5)
+            if pn != s["pose"] and pn is not None and t >= s["until"]:
+                want = 0.0                                           # let go first, then the next pose starts
+        rate = 5.0 if want > s["w"] else 3.5                         # in about 0.2 s, out about 0.3 s
+        s["w"] = min(want, s["w"] + rate * dt) if want > s["w"] else max(want, s["w"] - rate * dt)
+        if s["w"] <= 0.001:
+            s["pose"], s["w"] = None, 0.0
+        s["t"] = t
+    _PSM[name] = s
+    return s["pose"], s["w"]
+
+
+def _pose_scale_k(name, fr):
+    """The painted action poses and the old walking picture were drawn at different sizes; this brings the poses to the walker's size
+    (the painted 'walk' pose is the yardstick), so the creature never jumps bigger or smaller when it changes pose."""
+    key = ("k", name)
+    if key in _SPR_SZ:
+        return _SPR_SZ[key]
+    k = 1.0
+    try:
+        ps = _pose_set(name)
+        if ps and "walk" in ps and name not in ("lion", "lionwalk"):
+            pw = ps["walk"][0]; f = fr[min(1, len(fr) - 1)]
+            fa = float((np.asarray(f.getchannel("A")) > 128).sum()); pa = float((np.asarray(pw.getchannel("A")) > 128).sum())
+            k = math.sqrt(fa / max(pa, 1.0)) * (f.width / fr[0].width)
+            k = min(1.8, max(0.7, k))
+    except Exception:
+        k = 1.0
+    _SPR_SZ[key] = k
+    return k
+
+
 def _pose_blend(name, st, im, sc, flip):
-    """Cross-fade the walking picture into the painted action pose (same feet line, same body centre), eased so it never snaps."""
+    """Move the walking picture into the painted action pose (same feet line, same body centre). One smooth weight, a short quick
+    cross-dissolve (so no long see-through double picture), and the pose drawn at the walker's size."""
     ps = _pose_set(name)
     if not ps:
         return im, 0.0
-    pn, w = _pose_pick(st)
+    pn, w = _pose_smooth(name, st)
     if pn is None or pn not in ps or w <= 0.02:
         return im, 0.0
+    spr = _sprite_set(name)
+    if spr:
+        sc = sc * _pose_scale_k(name, spr["frames"])
+    w = min(1.0, max(0.0, (w - 0.25) / 0.5))                    # the middle of the dissolve is brief, the ends are long
     w = w * w * (3 - 2 * w)
+    if w <= 0.02:
+        return im, 0.0
     p, air = ps[pn]
-    key = ("pose", pn, round(sc, 3), flip)
+    key = ("pose", pn, round(sc, 3), flip, name)
     pim = _SPR_SZ.get(key)
     if pim is None:
         pim = p.resize((max(8, int(p.width * sc)), max(8, int(p.height * sc))), Image.LANCZOS)
