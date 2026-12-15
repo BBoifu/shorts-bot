@@ -329,3 +329,8 @@ toon.py (newer), NIGHTREEL_HANDOFF.md, and these pose files: kitsune, triceratop
 `foxposessprites.py` (8 poses): walk, run, crouch (stalk), coil (mousing wind-up), jump (high pounce), bite, dodge (startled twist), defend (alert freeze). Watermark star removed by colour test. 13 tests pass.
 
 ## PACKAGE 4 contents: toon.py, NIGHTREEL_HANDOFF.md, hyenaposessprites.py, leopardposessprites.py, pantherposessprites.py, rhinoposessprites.py, deerposessprites.py, foxposessprites.py
+
+## Porcupine (parent) defender poses (animal 35) -- PACKAGE 5 (last parent)
+`porcupineposessprites.py`: walk, crouch (forage), coil (alert), defend (quills raised), stomp, cower (backward charge, head turned away), swat (+slash, tail rattle, faces camera), run (+flee, scurry). Poses 1/3/5 are similar. The watermark star on the scurry pose's front leg was inpainted, leaving a soft smudge on that paw. 13 tests pass.
+
+## STATUS after animal 35: all 35 animals have pose sheets except Baba Yaga (human). TO DO: (1) bot run to verify; (2) wire scene keys (sting, swipe, howl, dodge, flee, cower, defend, charge, rear, stomp, swat); (3) hyena roar/slash sheet; (4) lion leftovers.
