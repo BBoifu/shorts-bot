@@ -309,3 +309,23 @@ toon.py (newer), NIGHTREEL_HANDOFF.md, and these pose files: kitsune, triceratop
 `zebraposessprites.py`: walk, crouch (graze), defend (+coil, alert), dodge (+rear, startled rear-up), flee (+run, gallop), jump (leaping escape), cower, swat (+slash, back-kick). Ground shadows trimmed below the hooves; watermark star removed by hand; faint pale speckle remains along some body edges. 13 tests pass.
 
 ## PACKAGE 3 (after nightreel_update2.zip): toon.py, NIGHTREEL_HANDOFF.md, elephantposessprites.py, bearposessprites.py, cheetahposessprites.py, zebraposessprites.py
+
+## Hyena (parent) alpha poses (animal 29) -- PACKAGE 4 (after nightreel_update3.zip)
+`hyenaposessprites.py`: walk, run(+charge), crouch, coil, jump, bite. NO roar/slash: sheet poses 7 and 8 were upright werewolf-like (human arm, distorted face), skipped per the no-human-traits rule. Ask Gemini for four-legged roar and swipe later. The half-way blend into the OLD hyena walk shows ghosting. 13 tests pass.
+
+## Leopard (parent) alpha poses (animal 30) -- PACKAGE 4
+`leopardposessprites.py`: all 8 (walk, run(+charge), crouch, coil, jump, bite, roar, slash(+swipe)). Watermark star removed by colour test. 13 tests pass. PACKAGE 4 = toon.py, NIGHTREEL_HANDOFF.md, hyenaposessprites.py, leopardposessprites.py (+ later animals).
+
+## Panther (parent) alpha poses (animal 31) -- PACKAGE 4
+`pantherposessprites.py`: walk, run(+charge), crouch, coil, jump (+slash, +swipe: claws spread), bite, roar. Sheet pose 8 skipped (both front legs raised like arms). 13 tests pass.
+
+## Rhino (parent) defender poses (animal 32) -- PACKAGE 4
+`rhinoposessprites.py`: walk, crouch (graze), defend (alert), stomp (+coil), charge (+run, leap), swat (+slash, horn reach), roar (+rear), cower (head-lowered stand). Known: thin teal cracks (tiny holes) in the grey skin in some poses (grey body on grey sheet); roar pose draws small fangs. 13 tests pass.
+
+## Deer (parent) PREY poses (animal 33) -- PACKAGE 4
+`deerposessprites.py` (from the 2nd Gemini sheet): walk, crouch (graze), defend (+coil, alert), dodge (startled leap), flee (+run), jump (bounding escape), cower, swat (+slash, antler jab). NOTE: scale S must be set against the NATIVE sprite frame size (deer 380x450), NOT the 2x reference picture (first attempt was 2x too big). 13 tests pass.
+
+## Fox (parent) trickster poses (animal 34) -- PACKAGE 4
+`foxposessprites.py` (8 poses): walk, run, crouch (stalk), coil (mousing wind-up), jump (high pounce), bite, dodge (startled twist), defend (alert freeze). Watermark star removed by colour test. 13 tests pass.
+
+## PACKAGE 4 contents: toon.py, NIGHTREEL_HANDOFF.md, hyenaposessprites.py, leopardposessprites.py, pantherposessprites.py, rhinoposessprites.py, deerposessprites.py, foxposessprites.py
