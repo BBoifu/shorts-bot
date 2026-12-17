@@ -1,312 +1,104 @@
 {
- "series": "hybrid",
- "key": "lion+scorpion@the deep ocean",
- "a": "lion",
- "b": "scorpion",
- "place": [
-  "the deep ocean",
-  "the dark deep sea floor with faint blue light",
-  "underwater ambience",
-  "dim murky blue light from above",
-  "teal"
- ],
+ "series": "folklore",
+ "key": "folk:crocodile:The Void Step|dragon|temple|bone|Late Cretaceous, 68 million years ago|",
+ "episode": 57,
  "story": {
-  "title": "What If a Lion and a Scorpion Met in the Ocean?",
-  "creature_name": "Oceanic Manticore",
-  "prey": "giant squid",
-  "signature_move": "It pins a giant squid to the seabed with thick paws before driving its venom stinger deep into the mantle.",
-  "hybrid_look": "A heavy, slab-shouldered big-cat body with a scorpion-shaped head, lion eyes, two huge pincers, a curved venom tail, quills on its back, and tawny fur mixed with chitin texture, prowling with slow, heavy confidence.",
+  "legend_name": "The Void Step",
+  "region": "Late Cretaceous, 68 million years ago",
+  "title": "What Walked Out of the Celestial Temple?",
+  "narrator": {
+   "gender": "female",
+   "persona": "a calm, warm storyteller, like a nature documentary narrator who is quietly afraid"
+  },
+  "monster": {
+   "palette": "bone",
+   "eyes": "gold",
+   "size": "huge",
+   "body": "dragon",
+   "horn": null,
+   "cracks": false
+  },
   "sentences": [
    {
-    "text": "What if a lion-scorpion hybrid asked to enter your sunken dome?",
-    "image": "bright blue sunlight piercing down to a deep ocean trench floor",
-    "action": "walk",
+    "text": "Never walk near the celestial temple that stands inside the deep jungle gorge.",
+    "delivery": "calm",
     "speaker": "narrator",
-    "frame": false
+    "voice": ""
    },
    {
-    "text": "Meet the oceanic manticore, an imaginary beast combining a big cat with a scorpion.",
-    "image": "a vast, sunlit coral reef glowing in clear turquoise water",
-    "action": "turn",
+    "text": "A great waterfall crashes into the mist while a Tyrannosaurus marks its heavy logs far away.",
+    "delivery": "low",
     "speaker": "narrator",
-    "frame": false
+    "voice": ""
    },
    {
-    "text": "You hear it outside the glass, asking politely in a kind voice over and over.",
-    "image": "sunlit sandy ocean floor with gentle ripples from surface waves",
-    "action": "face",
+    "text": "The overhead stars line up precisely and a cold white beam touches the carved temple stones.",
+    "delivery": "hushed",
     "speaker": "narrator",
-    "frame": false
+    "voice": ""
    },
    {
-    "text": "It prowls the sunny depths with slow, heavy confidence, its quills bristling.",
-    "image": "brightly lit underwater kelp forest swaying in strong currents",
-    "action": "walk",
-    "speaker": "narrator",
-    "frame": false
-   },
-   {
-    "text": "We should have stayed inside when it first spoke.",
-    "image": "a deep ocean drop-off bathed in intense noon sunlight",
-    "action": "footprints",
-    "frame": true,
-    "speaker": "narrator"
-   },
-   {
-    "text": "It pins a giant squid to the seabed with thick paws before driving its venom stinger deep into the mantle.",
-    "image": "sunlit rocky seabed covered in white sand and shells",
-    "action": "walk",
-    "speaker": "narrator",
-    "frame": false
-   },
-   {
-    "text": "Wait, WHAT?!",
+    "text": "Wait, it makes no sound?!",
+    "delivery": "urgent",
     "speaker": "host",
-    "image": "a dramatic view of the deep ocean",
-    "action": "",
-    "frame": false
+    "voice": "host"
    },
    {
-    "text": "It needs your permission to cross any threshold, or its venom completely dissolves.",
-    "image": "bright sunlight illuminating an ancient stone archway underwater",
-    "action": "walkback",
+    "text": "Heavy stone doors crack open in absolute silence, revealing two glowing gold eyes in the dark.",
+    "delivery": "trembling",
     "speaker": "narrator",
-    "frame": false
+    "voice": ""
    },
    {
-    "text": "What should I combine next? Tell me in the comments.",
-    "image": "open sunlit blue water stretching toward the surface",
-    "action": "face",
+    "text": "It rises slowly out of the ground without a single sound, revealing a giant centipede body of pale bone.",
+    "delivery": "dread",
     "speaker": "narrator",
-    "frame": false
+    "voice": ""
+   },
+   {
+    "text": "Every cricket and bird within a mile suddenly goes completely mute as it glides forward.",
+    "delivery": "whisper",
+    "speaker": "narrator",
+    "voice": ""
+   },
+   {
+    "text": "The old king roars once at the strange shape before a single silent strike takes him down.",
+    "delivery": "low",
+    "speaker": "narrator",
+    "voice": ""
+   },
+   {
+    "text": "Now a skeletal centipede rules the gorge, so will you ever walk near the celestial temple?",
+    "delivery": "calm",
+    "speaker": "narrator",
+    "voice": ""
    }
   ],
-  "format": "Survival documentary"
- },
- "episode": 63,
- "design": {
-  "hybrid": true,
-  "parents": [
-   "lion",
-   "scorpion"
+  "host_lines": [
+   {
+    "after": 3,
+    "text": "Wait, it makes no sound?!"
+   }
   ],
-  "dominant": "lion",
-  "secondary": "scorpion",
-  "dom_weight": 0.88,
-  "torso": [
-   "barrel",
-   363.07763831838025,
-   189.95840362636548,
-   0.0
-  ],
-  "arch": 0.0,
-  "legs": [
-   "digi",
-   4,
-   180.58465143629368,
-   43.691720957313706
-  ],
-  "foot": "paw",
-  "gait": "prowl",
-  "legs_from": "lion",
-  "arms": [
-   "pincers",
-   184.5125552783405
-  ],
-  "head": {
-   "skull": [
-    44.649805650219186,
-    28.483620973311744
-   ],
-   "snout": [
-    "tiny",
-    16.0,
-    13.799999999999999,
-    12.0,
-    0.0
-   ],
-   "teeth": "fangs",
-   "ears": [
-    "round",
-    30
-   ],
-   "eyes": "fierce",
-   "brow": 0.36,
-   "extras": [
-    "scar",
-    "mane",
-    "casque"
-   ],
-   "eyecol": [
-    236,
-    168,
-    34
-   ]
+  "tracker": {
+   "main_dinosaur": "Tyrannosaurus rex",
+   "secondary_dinosaur": "none",
+   "monster": "The Void Step",
+   "environment": "jungle gorge",
+   "location": "waterfall temple",
+   "conflict": "silent territorial usurpation",
+   "monster_intro": "rising slowly out of the ground",
+   "reveal": "pale bone centipede body",
+   "ending": "question for viewers",
+   "camera": "wide cinematic pan"
   },
-  "neck": [
-   31.525267731168462,
-   0.105
-  ],
-  "neck_bow": 0.12,
-  "tail": "stinger",
-  "tail_len": 1.2132965538143494,
-  "wings": null,
-  "wingfly": false,
-  "shell": null,
-  "dorsal": [
-   "quills"
-  ],
-  "skin": "fur",
-  "skin2": "chitin",
-  "pal": [
-   [
-    168,
-    123,
-    59
-   ],
-   [
-    96,
-    52,
-    22
-   ],
-   [
-    176,
-    144,
-    91
-   ]
-  ],
-  "pat": "plain",
-  "hover": 0,
-  "temper": "regal",
-  "glow": true,
-  "ribs": false,
-  "cracks": true,
-  "strike": "stab",
-  "mutations": [
-   "head",
-   "eyes",
-   "glow"
-  ],
-  "stance": "four",
-  "sig": [
-   "quills",
-   "a prominent quills"
-  ],
-  "sigscale": {
-   "quills": 1.3,
-   "mane": 1.18
-  },
-  "donors": {
-   "body": "lion",
-   "legs": "lion",
-   "arms": "scorpion",
-   "head": "scorpion",
-   "face": "lion",
-   "mouth": "scorpion",
-   "tail": "scorpion",
-   "skin": "lion",
-   "palette": [
-    "lion",
-    "scorpion"
-   ]
-  },
-  "flies": false,
-  "words": {},
-  "name": "lion-scorpion",
-  "fingerprint": {
-   "prof": "barrel",
-   "pitch": 0,
-   "L": 2,
-   "H": 3,
-   "legs": "digi",
-   "nlegs": 4,
-   "legh": 3,
-   "neck": 1,
-   "snout": "tiny",
-   "snoutl": 0,
-   "teeth": "fangs",
-   "ears": "round",
-   "eyes": "fierce",
-   "tail": "stinger",
-   "wings": "none",
-   "shell": "none",
-   "dorsal": "quills",
-   "skin": "fur",
-   "skin2": "chitin",
-   "pat": "plain",
-   "hue": 1,
-   "light": 1,
-   "gait": "prowl",
-   "hover": false,
-   "arms": "pincers",
-   "extras": "casque+mane+scar"
-  },
-  "fp_distance": 99.0,
-  "attempt": 0
- },
- "profile": {
-  "hybrid_name": "lion-scorpion",
-  "parent_a": "lion",
-  "parent_b": "scorpion",
-  "dominant_parent": "lion",
-  "dominant": [
-   "lion body structure"
-  ],
-  "secondary": [
-   "lion eyes and face details",
-   "scorpion tail"
-  ],
-  "proportions": "barrel torso, 363x189, horizontal posture, neck 31, legs digi x4",
-  "head": "a scorpion-shaped head and the lion's eyes",
-  "limbs": "digi x4, pincers arms",
-  "texture": "fur body, chitin limbs and tail",
-  "colour": {
-   "main": [
-    168,
-    123,
-    59
-   ],
-   "accent": [
-    96,
-    52,
-    22
-   ],
-   "belly": [
-    176,
-    144,
-    91
-   ],
-   "pattern": "plain"
-  },
-  "silhouette": "barrel-stinger-quills",
-  "locomotion": "prowls with slow, heavy confidence",
-  "gait": "prowl",
-  "hovers": false,
-  "signature_ability": "stab",
-  "temperament": "regal",
-  "signature_feature": "a prominent quills",
-  "summary": [
-   "a heavy, slab-shouldered big-cat body (from the lion)",
-   "a scorpion-shaped head and the lion's eyes",
-   "thick, padded paws (from the lion)",
-   "two huge pincers",
-   "a curved tail tipped with a venom stinger (from the scorpion)",
-   "a back with quills",
-   "tawny fur mixed with chitin texture"
-  ]
- },
- "clips": [
-  {
-   "title": "Clip 1 - the reveal (plays when the hybrid first appears)",
-   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. A massive imaginary hybrid creature steps out and walks toward the camera in the deep ocean: the dark deep sea floor with faint blue light. A heavy, slab-shouldered big-cat body with a scorpion-shaped head, lion eyes, two huge pincers, a curved venom tail, quills on its back, and tawny fur mixed with chitin texture, prowling with slow, heavy confidence. It is menacing and dominant."
-  },
-  {
-   "title": "Clip 2 - the signature move on its prey (plays in the middle of the story)",
-   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. In the dark deep sea floor with faint blue light, the same hybrid creature goes after giant squid. It pins a giant squid to the seabed with thick paws before driving its venom stinger deep into the mantle.. Fast, powerful movement, camera follows the action. A heavy, slab-shouldered big-cat body with a scorpion-shaped head, lion eyes, two huge pincers, a curved venom tail, quills on its back, and tawny fur mixed with chitin texture, prowling with slow, heavy confidence."
-  },
-  {
-   "title": "Clip 3 - the close-up (plays at the end)",
-   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. Extreme close-up of the same hybrid creature's face, glowing eyes, snarling and breathing heavily, wind and dust moving around it. A heavy, slab-shouldered big-cat body with a scorpion-shaped head, lion eyes, two huge pincers, a curved venom tail, quills on its back, and tawny fur mixed with chitin texture, prowling with slow, heavy confidence."
-  }
- ]
+  "animal": "crocodile",
+  "pre_env": "waterfall",
+  "story_type": "temple",
+  "format": "prehistoric",
+  "origin": "",
+  "time": "2:48",
+  "hero": "traveller",
+  "people": "alone"
+ }
 }

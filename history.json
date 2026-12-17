@@ -118,7 +118,7 @@
  "lion+scorpion@a planet with two suns",
  "folk:crocodile:The Rolling Echo|beast|blight|charcoal|Late Cretaceous, 68 million years ago|",
  "lion+scorpion@the deep ocean",
- "scenes|folklore|43|walk,ambush,stalk,hosts,chase,hosts,aftermath,stalk",
+ "folk:crocodile:The Void Step|dragon|temple|bone|Late Cretaceous, 68 million years ago|",
  "scenes|hybrid|48|face,feed,turn,pov,loom,shoulder,hunt,walk,feed,face,turn,walkback,footprints",
  "scenes|folklore|44|valley,valley,valley,erupt,erupt,birth,birth,vista,clash,reign",
  "scenes|hybrid|49|feed,turn,pov,loom,shoulder,face,walk,turn,face,hunt,footprints,feed",
@@ -148,6 +148,7 @@
  "scenes|hybrid|62|turn,pov,loom,shoulder,face,feed,face,walk,footprints,walk,turn,feed,hunt,walkback,face",
  "scenes|folklore|56|habitat,blight,crack,hosts,blight,blight,blight,duel,newking",
  "scenes|hybrid|63|pov,loom,shoulder,face,feed,turn,walk,turn,face,walk,footprints,walk,walkback,face",
+ "scenes|folklore|57|habitat,habitat,temple,hosts,crack,temple,temple,duel,newking",
  "track|40|{\"main_dinosaur\":\"Tyrannosaurus rex\",\"secondary_dinosaur\":\"Sauropod\",\"monster\":\"The Void Strider\",\"environment\":\"valley\",\"location\":\"impact crater\",\"conflict\":\"meteor shower brings new predator\",\"monster_intro\":\"rising from smoking crater\",\"reveal\":\"towering charcoal armor\",\"ending\":\"lingering question\",\"camera\":\"wide tracking shot\"}",
  "track|41|{\"main_dinosaur\":\"Spinosaurus\",\"secondary_dinosaur\":\"none\",\"monster\":\"The River Weaver\",\"environment\":\"wetland\",\"location\":\"prehistoric river\",\"conflict\":\"ambushed from the depths\",\"monster_intro\":\"massive shadow shifts beneath\",\"reveal\":\"horned head breaks surface\",\"ending\":\"question for viewers\",\"camera\":\"wide drone tracking\"}",
  "track|44|{\"main_dinosaur\":\"Tyrannosaurus rex\",\"secondary_dinosaur\":\"Sauropod\",\"monster\":\"The Cinder Chorus\",\"environment\":\"volcanic\",\"location\":\"volcanic basin\",\"conflict\":\"volcano births new apex\",\"monster_intro\":\"rising from molten crater\",\"reveal\":\"blooming motion silences king\",\"ending\":\"question for viewers\",\"camera\":\"wide cinematic pan\"}",
@@ -155,5 +156,6 @@
  "track|48|{\"main_dinosaur\":\"Spinosaurus\",\"secondary_dinosaur\":\"none\",\"monster\":\"The Clockwork Maw\",\"environment\":\"wetland\",\"location\":\"midnight swamp\",\"conflict\":\"ambushed by temporal predator\",\"monster_intro\":\"jerking shadow beneath water\",\"reveal\":\"horned skull with gold eyes\",\"ending\":\"lingering question\",\"camera\":\"wide drone tracking\"}",
  "track|50|{\"main_dinosaur\":\"Tyrannosaurus rex\",\"secondary_dinosaur\":\"Triceratops\",\"monster\":\"The Spore Weaver\",\"environment\":\"tropical forest\",\"location\":\"deep jungle\",\"conflict\":\"viral rot corrupts herd\",\"monster_intro\":\"unfolding from split bark\",\"reveal\":\"fused wood and muscle\",\"ending\":\"question for viewers\",\"camera\":\"tracking shot through trees\"}",
  "track|51|{\"main_dinosaur\":\"Tyrannosaurus rex\",\"secondary_dinosaur\":\"Sauropod\",\"monster\":\"The Ashcrust Sovereign\",\"environment\":\"volcanic\",\"location\":\"sunlit valley\",\"conflict\":\"volcano births aging predator\",\"monster_intro\":\"rising from molten crater\",\"reveal\":\"skin of jagged rust\",\"ending\":\"question for viewers\",\"camera\":\"wide cinematic pan\"}",
- "track|56|{\"main_dinosaur\":\"Tyrannosaurus rex\",\"secondary_dinosaur\":\"Hadrosaur\",\"monster\":\"The Rolling Echo\",\"environment\":\"tropical forest\",\"location\":\"darkened jungle clearing\",\"conflict\":\"viral corruption spreads through roots\",\"monster_intro\":\"rolling forward from split bark\",\"reveal\":\"rolling timber and weeping flesh\",\"ending\":\"question for viewers\",\"camera\":\"low angle tracking shot\"}"
+ "track|56|{\"main_dinosaur\":\"Tyrannosaurus rex\",\"secondary_dinosaur\":\"Hadrosaur\",\"monster\":\"The Rolling Echo\",\"environment\":\"tropical forest\",\"location\":\"darkened jungle clearing\",\"conflict\":\"viral corruption spreads through roots\",\"monster_intro\":\"rolling forward from split bark\",\"reveal\":\"rolling timber and weeping flesh\",\"ending\":\"question for viewers\",\"camera\":\"low angle tracking shot\"}",
+ "track|57|{\"main_dinosaur\":\"Tyrannosaurus rex\",\"secondary_dinosaur\":\"none\",\"monster\":\"The Void Step\",\"environment\":\"jungle gorge\",\"location\":\"waterfall temple\",\"conflict\":\"silent territorial usurpation\",\"monster_intro\":\"rising slowly out of the ground\",\"reveal\":\"pale bone centipede body\",\"ending\":\"question for viewers\",\"camera\":\"wide cinematic pan\"}"
 ]
