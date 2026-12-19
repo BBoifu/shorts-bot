@@ -1,96 +1,96 @@
 {
  "series": "hybrid",
- "key": "owl+wolf@a land of active volcanoes",
+ "key": "owl+wolf@Antarctica",
  "a": "owl",
  "b": "wolf",
  "place": [
-  "a land of active volcanoes",
-  "black rock and glowing red lava rivers",
-  "volcano rumble",
-  "glowing orange light from lava and smoke",
-  "red"
+  "Antarctica",
+  "a frozen white ice plain under a stormy sky",
+  "arctic wind blizzard",
+  "flat cold blue overcast light",
+  "cool"
  ],
  "story": {
-  "title": "What If an Owl and a Wolf Hunted Volcanoes?",
-  "creature_name": "The Ash-Stalker",
-  "prey": "volcanic hares",
-  "signature_move": "It drops from the sulfur air with wide bird wings, pinning a running hare with razor talons before snapping its neck with an owl's crushing beak.",
-  "hybrid_look": "It has a round, upright feathered body and wolf-shaped head with glowing owl eyes, bird wings, and feathered legs ending in talons.",
+  "title": "What If an Owl and a Wolf Met in Antarctica?",
+  "creature_name": "Snow-Stalker",
+  "prey": "Emperor penguin",
+  "signature_move": "It glides silently above the ice before pinning its prey with razor-sharp talons.",
+  "hybrid_look": "A wolf-shaped head with piercing owl eyes and beak sits atop a round, upright, feathered body of soft barred feathers and thick fur, moving on feathered legs as its bird wings beat against the freezing wind.",
   "sentences": [
    {
-    "text": "It only steps out of the lava ash once a year, and I have counted every single night since the last.",
-    "image": "jagged black obsidian ridges glowing with rivers of bright orange lava under a ash-filled sky",
-    "action": "footprints",
-    "speaker": "narrator",
-    "frame": false
-   },
-   {
-    "text": "Meet the Lown, an imaginary beast built from an arctic wolf and a snowy owl, hunting just to feed its fiery hunger.",
-    "image": "steaming volcanic craters venting thick white sulfur smoke into the dark night",
+    "text": "What if an owl and a wolf ruled the ice?",
+    "image": "vast sheets of blue glacier ice under a blazing orange and purple sunset sky",
     "action": "walk",
     "speaker": "narrator",
     "frame": false
    },
    {
-    "text": "Deep in the crater basin, you find massive wolf prints suddenly ending in sharp bird talons.",
-    "image": "cracked gray ash flats covered in faint dust clouds near a bubbling mud pot",
-    "action": "footprints",
+    "text": "Meet the snowy owlelf, born from both predator worlds.",
+    "image": "deep shadow cast across a frozen ridge by the fading twilight",
+    "action": "turn",
+    "speaker": "narrator",
+    "frame": false
+   },
+   {
+    "text": "Dawn breaks as it struts upright across the glacier.",
+    "image": "jagged ice spires catching the first sharp angle of morning light",
+    "action": "walkback",
+    "speaker": "narrator",
+    "frame": false
+   },
+   {
+    "text": "At midday, it stands completely still on the white snow.",
+    "image": "blinding white snowfields stretching out toward a distant black mountain range",
+    "action": "face",
     "speaker": "narrator",
     "frame": false
    },
    {
     "text": "I saw it myself.",
+    "image": "a frozen coastal shelf where massive blue icebergs drift in the dark water",
     "frame": true,
-    "image": "a dramatic view of a land of active volcanoes",
     "action": "",
     "speaker": "narrator"
    },
    {
-    "text": "A low, vibrating howl mixed with a sharp avian screech echoes off the burning cliffs.",
-    "image": "steep volcanic canyon walls glowing red from underground magma channels",
-    "action": "pov",
+    "text": "By dusk, it silently hovers above the frozen colony.",
+    "image": "dim purple shadows lengthening across the icy ground as dusk settles",
+    "action": "walk",
     "speaker": "narrator",
     "frame": false
    },
    {
     "text": "Wait, WHAT?!",
     "speaker": "host",
-    "image": "a dramatic view of a land of active volcanoes",
+    "image": "a dramatic view of Antarctica",
     "action": "",
     "frame": false
    },
    {
-    "text": "The round, feathered body struts upright, swivelling its wolf head one hundred and eighty degrees.",
-    "image": "dark volcanic rock slopes covered in jagged black boulders under pale moonlight",
-    "action": "face",
+    "text": "It swoops down to pin an emperor penguin into the snow.",
+    "image": "a steep icy slope plunging down into a dark freezing sea",
+    "action": "walk",
     "speaker": "narrator",
     "frame": false
    },
    {
-    "text": "It drops from the sulfur air with wide bird wings, pinning a running hare with razor talons before snapping its neck with an owl's crushing beak.",
-    "image": "sparse dry brush patches clinging to the side of a sloping ash hill",
-    "action": "hunt",
+    "text": "Yet when people scream in terror, it only watches with quiet confusion.",
+    "image": "towering pillars of blue glacial ice glowing in the final orange twilight",
+    "action": "footprints",
     "speaker": "narrator",
     "frame": false
    },
    {
-    "text": "You freeze as the soft barred feathers hover silently right above your shoulder.",
-    "image": "a narrow ridge of cooled black lava rock overlooking a massive fire pit",
-    "action": "shoulder",
-    "speaker": "narrator",
-    "frame": false
-   },
-   {
-    "text": "It cannot digest cold food, so it drops dead if its meal touches snow. What should I combine next? Tell me in the comments.",
-    "image": "a deep volcanic caldera surrounded by jagged black peaks and faint mist",
-    "action": "vista",
+    "text": "It is completely alone, wishing for a friend, and what should I combine next? Tell me in the comments.",
+    "image": "dark night sky filling with brilliant green auroras over the empty ice",
+    "action": "turn",
     "speaker": "narrator",
     "frame": false
    }
   ],
-  "format": "Cryptid encounter"
+  "format": "A day in its life"
  },
- "episode": 64,
+ "episode": 65,
  "design": {
   "hybrid": true,
   "parents": [
@@ -302,15 +302,15 @@
  "clips": [
   {
    "title": "Clip 1 - the reveal (plays when the hybrid first appears)",
-   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. A massive imaginary hybrid creature steps out and walks toward the camera in a land of active volcanoes: black rock and glowing red lava rivers. It has a round, upright feathered body and wolf-shaped head with glowing owl eyes, bird wings, and feathered legs ending in talons. It is menacing and dominant."
+   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. A massive imaginary hybrid creature steps out and walks toward the camera in Antarctica: a frozen white ice plain under a stormy sky. A wolf-shaped head with piercing owl eyes and beak sits atop a round, upright, feathered body of soft barred feathers and thick fur, moving on feathered legs as its bird wings beat against the freezing wind. It is menacing and dominant."
   },
   {
    "title": "Clip 2 - the signature move on its prey (plays in the middle of the story)",
-   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. In black rock and glowing red lava rivers, the same hybrid creature goes after volcanic hares. It drops from the sulfur air with wide bird wings, pinning a running hare with razor talons before snapping its neck with an owl's crushing beak.. Fast, powerful movement, camera follows the action. It has a round, upright feathered body and wolf-shaped head with glowing owl eyes, bird wings, and feathered legs ending in talons."
+   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. In a frozen white ice plain under a stormy sky, the same hybrid creature goes after Emperor penguin. It glides silently above the ice before pinning its prey with razor-sharp talons.. Fast, powerful movement, camera follows the action. A wolf-shaped head with piercing owl eyes and beak sits atop a round, upright, feathered body of soft barred feathers and thick fur, moving on feathered legs as its bird wings beat against the freezing wind."
   },
   {
    "title": "Clip 3 - the close-up (plays at the end)",
-   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. Extreme close-up of the same hybrid creature's face, glowing eyes, snarling and breathing heavily, wind and dust moving around it. It has a round, upright feathered body and wolf-shaped head with glowing owl eyes, bird wings, and feathered legs ending in talons."
+   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. Extreme close-up of the same hybrid creature's face, glowing eyes, snarling and breathing heavily, wind and dust moving around it. A wolf-shaped head with piercing owl eyes and beak sits atop a round, upright, feathered body of soft barred feathers and thick fur, moving on feathered legs as its bird wings beat against the freezing wind."
   }
  ]
 }
