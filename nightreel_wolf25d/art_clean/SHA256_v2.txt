@@ -1,0 +1,2 @@
+1a7e0957856daea0b35e5213fec4e113d4d985e21e2c227a060b05b11e4192cb  art_clean/wolf_run_clean_v2.png
+3b3957e46611f193ff4d9b60f2ef1621dd782557c67b8bd37c530fdf83faf42a  original_art/wolf_run.png
