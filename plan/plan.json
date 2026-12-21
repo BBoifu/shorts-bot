@@ -1,312 +1,104 @@
 {
- "series": "hybrid",
- "key": "lion+scorpion@the clouds of Venus",
- "a": "lion",
- "b": "scorpion",
- "place": [
-  "the clouds of Venus",
-  "thick orange storm clouds with lightning",
-  "thunder storm",
-  "sickly orange light through thick haze",
-  "warm"
- ],
+ "series": "folklore",
+ "key": "folk:wolf:The 12 37 Stalker|crawler|camera|ash|A house in Ohio, 12:37 AM|",
+ "episode": 58,
  "story": {
-  "title": "What If a Lion Had a Scorpion Stail?",
-  "creature_name": "Skorpion",
-  "prey": "cloud-whale",
-  "signature_move": "It vaults onto the prey using thick paws, then drives its venom stinger deep into the flank.",
-  "hybrid_look": "Its heavy, slab-shouldered big-cat body has tawny fur mixed with chitin texture, ending in a scorpion-shaped head with lion eyes, two huge pincers, a curved tail tipped with a venom stinger, and a back covered in sharp quills while it prowls with slow, heavy confidence.",
+  "legend_name": "The 12:37 Stalker",
+  "region": "A house in Ohio, 12:37 AM",
+  "time": "12:37",
+  "animal": "wolf",
+  "title": "Why Does the Living Room Camera Always Send an Alert at 12:37?",
+  "narrator": {
+   "gender": "male",
+   "persona": "a night-shift worker watching his home camera"
+  },
+  "hero": "traveller",
+  "people": "alone",
+  "monster": {
+   "body": "crawler",
+   "palette": "ash",
+   "eyes": "blue",
+   "size": "medium",
+   "horn": null,
+   "spine": "bone",
+   "eye_count": 2
+  },
   "sentences": [
    {
-    "text": "Every step this beast takes leaves the ground behind it permanently altered into white grass.",
-    "image": "a pale gold dawn sky over mist-shrouded floating cliffs in the upper atmosphere",
-    "action": "footprints",
+    "text": "Never ignore the motion alert on your phone at 12:37 in Ohio.",
+    "beat": "cctv",
+    "delivery": "urgent",
     "speaker": "narrator",
-    "frame": false
+    "frame": false,
+    "voice": ""
    },
    {
-    "text": "The manticore is an imaginary hybrid inheriting a lion body and a scorpion head.",
-    "image": "cold morning fog swirling around jagged metallic crags of copper and bronze",
-    "action": "walk",
+    "text": "I was working my night shift while my cousin slept upstairs.",
+    "beat": "bedroom",
+    "delivery": "calm",
     "speaker": "narrator",
-    "frame": false
+    "frame": false,
+    "voice": ""
    },
    {
-    "text": "You can follow the warm, black stones it leaves in its wake.",
-    "image": "steaming obsidian rocks floating amidst a sea of rose-tinted vapor",
-    "action": "walkback",
+    "text": "A strong smell of burnt hair drifted through the air vents.",
+    "beat": "hallway",
+    "delivery": "hushed",
     "speaker": "narrator",
-    "frame": false
+    "frame": false,
+    "voice": ""
    },
    {
-    "text": "A deep, vibrating hiss echoes across the pale valley as it protects its hidden nest.",
-    "image": "vast canyons of frozen ammonia ice catching the first brilliant rays of sunrise",
-    "action": "turn",
+    "text": "My phone buzzed with the exact camera clip from last night.",
+    "beat": "cctv",
+    "delivery": "trembling",
     "speaker": "narrator",
-    "frame": false
+    "frame": false,
+    "voice": ""
    },
    {
-    "text": "Its heavy quills rattle as a strange shadow creeps too close to the young.",
-    "image": "steep precipice overlooking an endless abyss of dense orange clouds",
-    "action": "face",
+    "text": "The ash-colored crawler moved in broken jerks across the empty floor.",
+    "beat": "hallway",
+    "delivery": "dread",
     "speaker": "narrator",
-    "frame": false
+    "frame": false,
+    "voice": ""
    },
    {
-    "text": "The fierce mother leaps forward, pinning a giant floating glider to the cliff edge.",
-    "image": "rocky plateau battered by high-altitude winds and golden solar radiation",
-    "action": "walk",
+    "text": "It stepped three feet closer to the lens than it did yesterday.",
+    "beat": "cctv",
+    "delivery": "whisper",
     "speaker": "narrator",
-    "frame": false
+    "frame": false,
+    "voice": ""
    },
    {
-    "text": "It turns back to the nest, utterly ignoring the threat that now fades away.",
-    "image": "narrow limestone ledges glistening with heavy morning dew and frost",
-    "action": "",
+    "text": "The police report said no doors were opened.",
+    "beat": "door",
+    "delivery": "sorrow",
     "speaker": "narrator",
-    "frame": false
+    "frame": false,
+    "voice": ""
    },
    {
-    "text": "Yet despite all this terrifying power, it is completely paralyzed by the scent of common sulfur.",
-    "image": "deep subterranean cavern opening up into the bright Venusian sunrise",
-    "action": "walk",
+    "text": "It was never trying to break in because it was already inside my skin.",
+    "beat": "mirror",
+    "delivery": "shout",
     "speaker": "narrator",
-    "frame": false
+    "frame": false,
+    "voice": ""
    },
    {
-    "text": "Every step this beast takes leaves the ground behind it.",
-    "image": "silent volcanic ash plains under a brilliant amber and rose morning sky",
-    "action": "footprints",
+    "text": "Would you delete the app or stare at the lens until 12:37?",
+    "beat": "jump",
+    "delivery": "dread",
     "speaker": "narrator",
-    "frame": false
+    "frame": false,
+    "voice": ""
    }
   ],
-  "format": "Guardian of the nest"
- },
- "episode": 66,
- "design": {
-  "hybrid": true,
-  "parents": [
-   "lion",
-   "scorpion"
-  ],
-  "dominant": "lion",
-  "secondary": "scorpion",
-  "dom_weight": 0.88,
-  "torso": [
-   "barrel",
-   363.07763831838025,
-   189.95840362636548,
-   0.0
-  ],
-  "arch": 0.0,
-  "legs": [
-   "digi",
-   4,
-   180.58465143629368,
-   43.691720957313706
-  ],
-  "foot": "paw",
-  "gait": "prowl",
-  "legs_from": "lion",
-  "arms": [
-   "pincers",
-   184.5125552783405
-  ],
-  "head": {
-   "skull": [
-    44.649805650219186,
-    28.483620973311744
-   ],
-   "snout": [
-    "tiny",
-    16.0,
-    13.799999999999999,
-    12.0,
-    0.0
-   ],
-   "teeth": "fangs",
-   "ears": [
-    "round",
-    30
-   ],
-   "eyes": "fierce",
-   "brow": 0.36,
-   "extras": [
-    "scar",
-    "mane",
-    "casque"
-   ],
-   "eyecol": [
-    236,
-    168,
-    34
-   ]
-  },
-  "neck": [
-   31.525267731168462,
-   0.105
-  ],
-  "neck_bow": 0.12,
-  "tail": "stinger",
-  "tail_len": 1.2132965538143494,
-  "wings": null,
-  "wingfly": false,
-  "shell": null,
-  "dorsal": [
-   "quills"
-  ],
-  "skin": "fur",
-  "skin2": "chitin",
-  "pal": [
-   [
-    168,
-    123,
-    59
-   ],
-   [
-    96,
-    52,
-    22
-   ],
-   [
-    176,
-    144,
-    91
-   ]
-  ],
-  "pat": "plain",
-  "hover": 0,
-  "temper": "regal",
-  "glow": true,
-  "ribs": false,
-  "cracks": true,
-  "strike": "stab",
-  "mutations": [
-   "head",
-   "eyes",
-   "glow"
-  ],
-  "stance": "four",
-  "sig": [
-   "quills",
-   "a prominent quills"
-  ],
-  "sigscale": {
-   "quills": 1.3,
-   "mane": 1.18
-  },
-  "donors": {
-   "body": "lion",
-   "legs": "lion",
-   "arms": "scorpion",
-   "head": "scorpion",
-   "face": "lion",
-   "mouth": "scorpion",
-   "tail": "scorpion",
-   "skin": "lion",
-   "palette": [
-    "lion",
-    "scorpion"
-   ]
-  },
-  "flies": false,
-  "words": {},
-  "name": "lion-scorpion",
-  "fingerprint": {
-   "prof": "barrel",
-   "pitch": 0,
-   "L": 2,
-   "H": 3,
-   "legs": "digi",
-   "nlegs": 4,
-   "legh": 3,
-   "neck": 1,
-   "snout": "tiny",
-   "snoutl": 0,
-   "teeth": "fangs",
-   "ears": "round",
-   "eyes": "fierce",
-   "tail": "stinger",
-   "wings": "none",
-   "shell": "none",
-   "dorsal": "quills",
-   "skin": "fur",
-   "skin2": "chitin",
-   "pat": "plain",
-   "hue": 1,
-   "light": 1,
-   "gait": "prowl",
-   "hover": false,
-   "arms": "pincers",
-   "extras": "casque+mane+scar"
-  },
-  "fp_distance": 99.0,
-  "attempt": 0
- },
- "profile": {
-  "hybrid_name": "lion-scorpion",
-  "parent_a": "lion",
-  "parent_b": "scorpion",
-  "dominant_parent": "lion",
-  "dominant": [
-   "lion body structure"
-  ],
-  "secondary": [
-   "lion eyes and face details",
-   "scorpion tail"
-  ],
-  "proportions": "barrel torso, 363x189, horizontal posture, neck 31, legs digi x4",
-  "head": "a scorpion-shaped head and the lion's eyes",
-  "limbs": "digi x4, pincers arms",
-  "texture": "fur body, chitin limbs and tail",
-  "colour": {
-   "main": [
-    168,
-    123,
-    59
-   ],
-   "accent": [
-    96,
-    52,
-    22
-   ],
-   "belly": [
-    176,
-    144,
-    91
-   ],
-   "pattern": "plain"
-  },
-  "silhouette": "barrel-stinger-quills",
-  "locomotion": "prowls with slow, heavy confidence",
-  "gait": "prowl",
-  "hovers": false,
-  "signature_ability": "stab",
-  "temperament": "regal",
-  "signature_feature": "a prominent quills",
-  "summary": [
-   "a heavy, slab-shouldered big-cat body (from the lion)",
-   "a scorpion-shaped head and the lion's eyes",
-   "thick, padded paws (from the lion)",
-   "two huge pincers",
-   "a curved tail tipped with a venom stinger (from the scorpion)",
-   "a back with quills",
-   "tawny fur mixed with chitin texture"
-  ]
- },
- "clips": [
-  {
-   "title": "Clip 1 - the reveal (plays when the hybrid first appears)",
-   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. A massive imaginary hybrid creature steps out and walks toward the camera in the clouds of Venus: thick orange storm clouds with lightning. Its heavy, slab-shouldered big-cat body has tawny fur mixed with chitin texture, ending in a scorpion-shaped head with lion eyes, two huge pincers, a curved tail tipped with a venom stinger, and a back covered in sharp quills while it prowls with slow, heavy confidence. It is menacing and dominant."
-  },
-  {
-   "title": "Clip 2 - the signature move on its prey (plays in the middle of the story)",
-   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. In thick orange storm clouds with lightning, the same hybrid creature goes after cloud-whale. It vaults onto the prey using thick paws, then drives its venom stinger deep into the flank.. Fast, powerful movement, camera follows the action. Its heavy, slab-shouldered big-cat body has tawny fur mixed with chitin texture, ending in a scorpion-shaped head with lion eyes, two huge pincers, a curved tail tipped with a venom stinger, and a back covered in sharp quills while it prowls with slow, heavy confidence."
-  },
-  {
-   "title": "Clip 3 - the close-up (plays at the end)",
-   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. Extreme close-up of the same hybrid creature's face, glowing eyes, snarling and breathing heavily, wind and dust moving around it. Its heavy, slab-shouldered big-cat body has tawny fur mixed with chitin texture, ending in a scorpion-shaped head with lion eyes, two huge pincers, a curved tail tipped with a venom stinger, and a back covered in sharp quills while it prowls with slow, heavy confidence."
-  }
- ]
+  "story_type": "camera",
+  "format": "modern",
+  "origin": ""
+ }
 }
