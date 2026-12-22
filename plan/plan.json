@@ -1,319 +1,112 @@
 {
- "series": "hybrid",
- "key": "lion+scorpion@Antarctica",
- "a": "lion",
- "b": "scorpion",
- "place": [
-  "Antarctica",
-  "a frozen white ice plain under a stormy sky",
-  "arctic wind blizzard",
-  "flat cold blue overcast light",
-  "cool"
- ],
+ "series": "folklore",
+ "key": "folk:wolf:The Root-Bound Bloom|bloom|woods|rust|A forest cabin in Maine, 5:10 AM|",
+ "episode": 59,
  "story": {
-  "title": "What If a Lion Had a Scorpion Tail in Antarctica?",
-  "creature_name": "Antarctic Manticore",
-  "prey": "Emperor penguins",
-  "signature_move": "It sweeps its curved tail to hook a penguin while its thick paws pin the ice.",
-  "hybrid_look": "A heavy, slab-shouldered big-cat body in tawny fur mixed with chitin texture, featuring a scorpion-shaped head with lion eyes, two huge pincers, a back with quills, and a curved tail tipped with a venom stinger, prowling with slow, heavy confidence.",
+  "legend_name": "The Root-Bound Bloom",
+  "region": "A forest cabin in Maine, 5:10 AM",
+  "time": "5:10",
+  "animal": "wolf",
+  "title": "Why Did My Campmate's Hair Turn White at 5:10?",
+  "narrator": {
+   "gender": "male",
+   "persona": "a forestry student telling it a year later"
+  },
+  "hero": "traveller",
+  "people": "alone",
+  "monster": {
+   "body": "bloom",
+   "palette": "rust",
+   "eyes": "gold",
+   "size": "huge",
+   "horn": null,
+   "spine": "none",
+   "eye_count": 5
+  },
   "sentences": [
    {
-    "text": "Your frozen heartbeat will wake the lion-scorpion hunting across the ice.",
-    "image": "a blinding white expanse of the antarctic ice shelf under a harsh sun",
-    "action": "walk",
+    "text": "I should never have looked back at the pine grove, and neither should you.",
+    "beat": "woods",
+    "delivery": "dread",
     "speaker": "narrator",
+    "frame": false,
+    "voice": ""
+   },
+   {
+    "text": "My camping partner Leo and I woke to frost on our canvas at five past five.",
+    "beat": "dawn",
+    "delivery": "calm",
+    "speaker": "narrator",
+    "frame": false,
+    "voice": ""
+   },
+   {
+    "text": "The iron camping kettle rusted solid in seconds while I watched.",
+    "beat": "lamp",
+    "delivery": "urgent",
+    "speaker": "narrator",
+    "frame": false,
+    "voice": ""
+   },
+   {
+    "text": "We ran down the trail as the milk in our glass bottle turned sour and thick.",
+    "beat": "road",
+    "delivery": "trembling",
+    "speaker": "narrator",
+    "frame": false,
+    "voice": ""
+   },
+   {
+    "text": "Leo tripped over a thick root-vine that pulsed in time with my own racing heartbeat.",
+    "beat": "woods",
+    "delivery": "hushed",
+    "speaker": "narrator",
+    "frame": false,
+    "voice": ""
+   },
+   {
+    "text": "Run faster.",
+    "beat": "woods",
+    "delivery": "shout",
+    "speaker": "person",
+    "voice": "man",
     "frame": false
    },
    {
-    "text": "Meet the manticore, an imaginary beast with a heavy lion body and a venomous scorpion tail.",
-    "image": "vast blue glaciers cracking open under bright daylight",
-    "action": "turn",
+    "text": "I was there that night, and the terror still chokes me.",
+    "beat": "woods",
+    "delivery": "sorrow",
     "speaker": "narrator",
-    "frame": false
-   },
-   {
-    "text": "A sudden deep freeze grips the continent, freezing the ocean solid.",
-    "image": "jagged blue icebergs rising sharply from a frozen sea",
-    "action": "",
-    "speaker": "narrator",
-    "frame": false
-   },
-   {
-    "text": "The lion half endures the bitter cold with thick tawny fur mixed with chitin.",
-    "image": "wind whipped snow sweeping across wide frozen plains",
-    "action": "walkback",
-    "speaker": "narrator",
-    "frame": false
-   },
-   {
-    "text": "Its scorpion head tracks you with a low buzz echoing off the snow.",
-    "image": "towering pillars of blue glacial ice melting in the sun",
-    "action": "face",
-    "speaker": "narrator",
-    "frame": false
-   },
-   {
-    "text": "It sweeps its curved tail to hook a penguin while its thick paws pin the ice.",
-    "image": "deep cracks splitting a massive ice sheet wide open",
-    "action": "walk",
-    "speaker": "narrator",
-    "frame": false
-   },
-   {
-    "text": "We should have turned back.",
     "frame": true,
-    "image": "steep white snowdrifts glowing under the midday sun",
-    "action": "footprints",
-    "speaker": "narrator"
+    "voice": ""
    },
    {
-    "text": "It is completely blind and hunts only by the sound of a beating heart.",
-    "image": "frozen seawater frozen into bizarre jagged spikes",
-    "action": "walk",
+    "text": "When Leo stood up, his dark brown hair had turned stark white, and his skin was dry bark.",
+    "beat": "woods",
+    "delivery": "dread",
     "speaker": "narrator",
-    "frame": false
+    "frame": false,
+    "voice": ""
    },
    {
-    "text": "Wait, WHAT?!",
-    "speaker": "host",
-    "image": "a barren white snowfield stretching to the horizon",
-    "action": "turn",
-    "frame": false
-   },
-   {
-    "text": "So if you stay perfectly calm, you can just walk past it, because your frozen heartbeat will wake the lion-scorpion hunting across the ice. What should I combine next? Tell me in the comments.",
-    "image": "sunlight glaring off a vast endless plain of white ice",
-    "action": "walk",
+    "text": "A giant rust-colored blossom rose from the moss with five gold eyes and a ring-toothed mouth.",
+    "beat": "woods",
+    "delivery": "whisper",
     "speaker": "narrator",
-    "frame": false
+    "frame": false,
+    "voice": ""
+   },
+   {
+    "text": "Would you have looked back at the pine grove?",
+    "beat": "jump",
+    "delivery": "dread",
+    "speaker": "narrator",
+    "frame": false,
+    "voice": ""
    }
   ],
-  "format": "When the habitat changes"
- },
- "episode": 67,
- "design": {
-  "hybrid": true,
-  "parents": [
-   "lion",
-   "scorpion"
-  ],
-  "dominant": "lion",
-  "secondary": "scorpion",
-  "dom_weight": 0.88,
-  "torso": [
-   "barrel",
-   363.07763831838025,
-   189.95840362636548,
-   0.0
-  ],
-  "arch": 0.0,
-  "legs": [
-   "digi",
-   4,
-   180.58465143629368,
-   43.691720957313706
-  ],
-  "foot": "paw",
-  "gait": "prowl",
-  "legs_from": "lion",
-  "arms": [
-   "pincers",
-   184.5125552783405
-  ],
-  "head": {
-   "skull": [
-    44.649805650219186,
-    28.483620973311744
-   ],
-   "snout": [
-    "tiny",
-    16.0,
-    13.799999999999999,
-    12.0,
-    0.0
-   ],
-   "teeth": "fangs",
-   "ears": [
-    "round",
-    30
-   ],
-   "eyes": "fierce",
-   "brow": 0.36,
-   "extras": [
-    "scar",
-    "mane",
-    "casque"
-   ],
-   "eyecol": [
-    236,
-    168,
-    34
-   ]
-  },
-  "neck": [
-   31.525267731168462,
-   0.105
-  ],
-  "neck_bow": 0.12,
-  "tail": "stinger",
-  "tail_len": 1.2132965538143494,
-  "wings": null,
-  "wingfly": false,
-  "shell": null,
-  "dorsal": [
-   "quills"
-  ],
-  "skin": "fur",
-  "skin2": "chitin",
-  "pal": [
-   [
-    168,
-    123,
-    59
-   ],
-   [
-    96,
-    52,
-    22
-   ],
-   [
-    176,
-    144,
-    91
-   ]
-  ],
-  "pat": "plain",
-  "hover": 0,
-  "temper": "regal",
-  "glow": true,
-  "ribs": false,
-  "cracks": true,
-  "strike": "stab",
-  "mutations": [
-   "head",
-   "eyes",
-   "glow"
-  ],
-  "stance": "four",
-  "sig": [
-   "quills",
-   "a prominent quills"
-  ],
-  "sigscale": {
-   "quills": 1.3,
-   "mane": 1.18
-  },
-  "donors": {
-   "body": "lion",
-   "legs": "lion",
-   "arms": "scorpion",
-   "head": "scorpion",
-   "face": "lion",
-   "mouth": "scorpion",
-   "tail": "scorpion",
-   "skin": "lion",
-   "palette": [
-    "lion",
-    "scorpion"
-   ]
-  },
-  "flies": false,
-  "words": {},
-  "name": "lion-scorpion",
-  "fingerprint": {
-   "prof": "barrel",
-   "pitch": 0,
-   "L": 2,
-   "H": 3,
-   "legs": "digi",
-   "nlegs": 4,
-   "legh": 3,
-   "neck": 1,
-   "snout": "tiny",
-   "snoutl": 0,
-   "teeth": "fangs",
-   "ears": "round",
-   "eyes": "fierce",
-   "tail": "stinger",
-   "wings": "none",
-   "shell": "none",
-   "dorsal": "quills",
-   "skin": "fur",
-   "skin2": "chitin",
-   "pat": "plain",
-   "hue": 1,
-   "light": 1,
-   "gait": "prowl",
-   "hover": false,
-   "arms": "pincers",
-   "extras": "casque+mane+scar"
-  },
-  "fp_distance": 99.0,
-  "attempt": 0
- },
- "profile": {
-  "hybrid_name": "lion-scorpion",
-  "parent_a": "lion",
-  "parent_b": "scorpion",
-  "dominant_parent": "lion",
-  "dominant": [
-   "lion body structure"
-  ],
-  "secondary": [
-   "lion eyes and face details",
-   "scorpion tail"
-  ],
-  "proportions": "barrel torso, 363x189, horizontal posture, neck 31, legs digi x4",
-  "head": "a scorpion-shaped head and the lion's eyes",
-  "limbs": "digi x4, pincers arms",
-  "texture": "fur body, chitin limbs and tail",
-  "colour": {
-   "main": [
-    168,
-    123,
-    59
-   ],
-   "accent": [
-    96,
-    52,
-    22
-   ],
-   "belly": [
-    176,
-    144,
-    91
-   ],
-   "pattern": "plain"
-  },
-  "silhouette": "barrel-stinger-quills",
-  "locomotion": "prowls with slow, heavy confidence",
-  "gait": "prowl",
-  "hovers": false,
-  "signature_ability": "stab",
-  "temperament": "regal",
-  "signature_feature": "a prominent quills",
-  "summary": [
-   "a heavy, slab-shouldered big-cat body (from the lion)",
-   "a scorpion-shaped head and the lion's eyes",
-   "thick, padded paws (from the lion)",
-   "two huge pincers",
-   "a curved tail tipped with a venom stinger (from the scorpion)",
-   "a back with quills",
-   "tawny fur mixed with chitin texture"
-  ]
- },
- "clips": [
-  {
-   "title": "Clip 1 - the reveal (plays when the hybrid first appears)",
-   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. A massive imaginary hybrid creature steps out and walks toward the camera in Antarctica: a frozen white ice plain under a stormy sky. A heavy, slab-shouldered big-cat body in tawny fur mixed with chitin texture, featuring a scorpion-shaped head with lion eyes, two huge pincers, a back with quills, and a curved tail tipped with a venom stinger, prowling with slow, heavy confidence. It is menacing and dominant."
-  },
-  {
-   "title": "Clip 2 - the signature move on its prey (plays in the middle of the story)",
-   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. In a frozen white ice plain under a stormy sky, the same hybrid creature goes after Emperor penguins. It sweeps its curved tail to hook a penguin while its thick paws pin the ice.. Fast, powerful movement, camera follows the action. A heavy, slab-shouldered big-cat body in tawny fur mixed with chitin texture, featuring a scorpion-shaped head with lion eyes, two huge pincers, a back with quills, and a curved tail tipped with a venom stinger, prowling with slow, heavy confidence."
-  },
-  {
-   "title": "Clip 3 - the close-up (plays at the end)",
-   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. Extreme close-up of the same hybrid creature's face, glowing eyes, snarling and breathing heavily, wind and dust moving around it. A heavy, slab-shouldered big-cat body in tawny fur mixed with chitin texture, featuring a scorpion-shaped head with lion eyes, two huge pincers, a back with quills, and a curved tail tipped with a venom stinger, prowling with slow, heavy confidence."
-  }
- ]
+  "story_type": "woods",
+  "format": "modern",
+  "origin": ""
+ }
 }
