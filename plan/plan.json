@@ -1,112 +1,316 @@
 {
- "series": "folklore",
- "key": "folk:wolf:The Root-Bound Bloom|bloom|woods|rust|A forest cabin in Maine, 5:10 AM|",
- "episode": 59,
+ "series": "hybrid",
+ "key": "owl+wolf@the deep ocean",
+ "a": "owl",
+ "b": "wolf",
+ "place": [
+  "the deep ocean",
+  "the dark deep sea floor with faint blue light",
+  "underwater ambience",
+  "dim murky blue light from above",
+  "teal"
+ ],
  "story": {
-  "legend_name": "The Root-Bound Bloom",
-  "region": "A forest cabin in Maine, 5:10 AM",
-  "time": "5:10",
-  "animal": "wolf",
-  "title": "Why Did My Campmate's Hair Turn White at 5:10?",
-  "narrator": {
-   "gender": "male",
-   "persona": "a forestry student telling it a year later"
-  },
-  "hero": "traveller",
-  "people": "alone",
-  "monster": {
-   "body": "bloom",
-   "palette": "rust",
-   "eyes": "gold",
-   "size": "huge",
-   "horn": null,
-   "spine": "none",
-   "eye_count": 5
-  },
+  "title": "What If an Owl and a Wolf Lived in the Deep Ocean?",
+  "creature_name": "Abyssal Howler",
+  "prey": "giant siphonophore",
+  "signature_move": "It hovers off the seabed on bird wings, swivelling its wolf-shaped head before snapping the giant siphonophore in its hooked owl mouth.",
+  "hybrid_look": "A round, upright, feathered body blends soft barred feathers with thick fur, featuring feathered legs, bird wings, and a wolf-shaped head with piercing owl eyes.",
   "sentences": [
    {
-    "text": "I should never have looked back at the pine grove, and neither should you.",
-    "beat": "woods",
-    "delivery": "dread",
+    "text": "It takes three crushing days to cross the dark trench, and you know it is coming.",
+    "image": "pitch black crushing deep ocean trenches with shifting underwater silt",
+    "action": "walk",
     "speaker": "narrator",
-    "frame": false,
-    "voice": ""
-   },
-   {
-    "text": "My camping partner Leo and I woke to frost on our canvas at five past five.",
-    "beat": "dawn",
-    "delivery": "calm",
-    "speaker": "narrator",
-    "frame": false,
-    "voice": ""
-   },
-   {
-    "text": "The iron camping kettle rusted solid in seconds while I watched.",
-    "beat": "lamp",
-    "delivery": "urgent",
-    "speaker": "narrator",
-    "frame": false,
-    "voice": ""
-   },
-   {
-    "text": "We ran down the trail as the milk in our glass bottle turned sour and thick.",
-    "beat": "road",
-    "delivery": "trembling",
-    "speaker": "narrator",
-    "frame": false,
-    "voice": ""
-   },
-   {
-    "text": "Leo tripped over a thick root-vine that pulsed in time with my own racing heartbeat.",
-    "beat": "woods",
-    "delivery": "hushed",
-    "speaker": "narrator",
-    "frame": false,
-    "voice": ""
-   },
-   {
-    "text": "Run faster.",
-    "beat": "woods",
-    "delivery": "shout",
-    "speaker": "person",
-    "voice": "man",
     "frame": false
    },
    {
-    "text": "I was there that night, and the terror still chokes me.",
-    "beat": "woods",
-    "delivery": "sorrow",
+    "text": "The abyssal howler is an imaginary hybrid of an owl and a wolf that wants your warmth.",
+    "image": "smoldering deep sea hydrothermal vents venting grey mineral smoke",
+    "action": "face",
     "speaker": "narrator",
+    "frame": false
+   },
+   {
+    "text": "At midnight, its muffled howl echoes through the freezing water.",
+    "image": "dark crushing abyssal plains illuminated by faint blue hydrothermal glow",
+    "action": "turn",
+    "speaker": "narrator",
+    "frame": false
+   },
+   {
+    "text": "I heard that distant howl bounce off the basalt walls myself.",
+    "image": "jagged volcanic basalt rock pillars towering into the murky blue void",
+    "action": "",
     "frame": true,
-    "voice": ""
+    "speaker": "narrator"
    },
    {
-    "text": "When Leo stood up, his dark brown hair had turned stark white, and his skin was dry bark.",
-    "beat": "woods",
-    "delivery": "dread",
+    "text": "By dawn, you find giant siphonophore remains torn apart on the rocks.",
+    "image": "vast fields of pale white deep sea coral swaying in slow currents",
+    "action": "walk",
     "speaker": "narrator",
-    "frame": false,
-    "voice": ""
+    "frame": false
    },
    {
-    "text": "A giant rust-colored blossom rose from the moss with five gold eyes and a ring-toothed mouth.",
-    "beat": "woods",
-    "delivery": "whisper",
-    "speaker": "narrator",
-    "frame": false,
-    "voice": ""
+    "speaker": "host",
+    "text": "Wait, WHAT?!",
+    "image": "a dramatic view of the deep ocean",
+    "action": "",
+    "frame": false
    },
    {
-    "text": "Would you have looked back at the pine grove?",
-    "beat": "jump",
-    "delivery": "dread",
+    "text": "At midday, it hovers off the ground, beating broad bird wings in the heavy pressure.",
+    "image": "turbulent deep sea currents swirling grey sediment past massive underwater ledges",
+    "action": "walk",
     "speaker": "narrator",
-    "frame": false,
-    "voice": ""
+    "frame": false
+   },
+   {
+    "text": "It is terribly slow, yet it has never once failed to arrive.",
+    "image": "crushing underwater pressure zones with falling particles of dead marine snow",
+    "action": "walkback",
+    "speaker": "narrator",
+    "frame": false
+   },
+   {
+    "text": "When blinded by sudden light, it freezes instantly and forgets how to move.",
+    "image": "dark abyss lit by a single blinding white scientific probe beam",
+    "action": "footprints",
+    "speaker": "narrator",
+    "frame": false
+   },
+   {
+    "text": "It takes three crushing days to cross the dark trench.",
+    "image": "endless dark blue water stretching into total blackness at the ocean floor",
+    "action": "walk",
+    "speaker": "narrator",
+    "frame": false
    }
   ],
-  "story_type": "woods",
-  "format": "modern",
-  "origin": ""
- }
+  "format": "A day in its life"
+ },
+ "episode": 68,
+ "design": {
+  "hybrid": true,
+  "parents": [
+   "owl",
+   "wolf"
+  ],
+  "dominant": "owl",
+  "secondary": "wolf",
+  "dom_weight": 0.62,
+  "torso": [
+   "teardrop",
+   251.60715464041567,
+   140.90000659863279,
+   0.8
+  ],
+  "arch": 0.0,
+  "legs": [
+   "bird",
+   2,
+   112.72000527890623,
+   23.953001121767574
+  ],
+  "foot": "talon",
+  "gait": "strut",
+  "legs_from": "owl",
+  "arms": null,
+  "head": {
+   "skull": [
+    72.83475169960911,
+    49.94382973687482
+   ],
+   "snout": [
+    "beak_hook",
+    49.13455471799026,
+    18.497714717361042,
+    11.561071698350652,
+    0.0
+   ],
+   "teeth": "fangs",
+   "ears": [
+    "point",
+    72
+   ],
+   "eyes": "slit",
+   "brow": 0.1,
+   "extras": [
+    "facial_disc"
+   ],
+   "eyecol": [
+    240,
+    170,
+    30
+   ]
+  },
+  "neck": [
+   37.53679415010695,
+   0.26
+  ],
+  "neck_bow": 0.12,
+  "tail": "fan_short",
+  "tail_len": 0.9178973306526366,
+  "wings": [
+   "bird",
+   306.82528536767927
+  ],
+  "wingfly": true,
+  "shell": null,
+  "dorsal": [
+   "ridge"
+  ],
+  "skin": "feathers",
+  "skin2": "fur",
+  "pal": [
+   [
+    85,
+    72,
+    61
+   ],
+   [
+    255,
+    245,
+    212
+   ],
+   [
+    76,
+    64,
+    54
+   ]
+  ],
+  "pat": "stripes",
+  "hover": 78.98127331227664,
+  "temper": "stoic",
+  "glow": true,
+  "ribs": false,
+  "cracks": false,
+  "strike": "dive",
+  "mutations": [
+   "dorsal",
+   "eyes",
+   "glow"
+  ],
+  "sig": [
+   "ridge",
+   "a prominent ridge"
+  ],
+  "sigscale": {
+   "ridge": 1.3
+  },
+  "donors": {
+   "body": "owl",
+   "legs": "owl",
+   "head": "wolf",
+   "face": "owl",
+   "mouth": "owl",
+   "tail": "owl",
+   "wings": "owl",
+   "skin": "owl",
+   "palette": [
+    "owl",
+    "wolf"
+   ]
+  },
+  "flies": false,
+  "words": {},
+  "name": "owl-wolf",
+  "fingerprint": {
+   "prof": "teardrop",
+   "pitch": 2,
+   "L": 1,
+   "H": 2,
+   "legs": "bird",
+   "nlegs": 2,
+   "legh": 2,
+   "neck": 1,
+   "snout": "beak_hook",
+   "snoutl": 1,
+   "teeth": "fangs",
+   "ears": "point",
+   "eyes": "slit",
+   "tail": "fan_short",
+   "wings": "bird",
+   "shell": "none",
+   "dorsal": "ridge",
+   "skin": "feathers",
+   "skin2": "fur",
+   "pat": "stripes",
+   "hue": 0,
+   "light": 0,
+   "gait": "strut",
+   "hover": true,
+   "arms": "none",
+   "extras": "facial_disc"
+  },
+  "fp_distance": 99.0,
+  "attempt": 0
+ },
+ "profile": {
+  "hybrid_name": "owl-wolf",
+  "parent_a": "owl",
+  "parent_b": "wolf",
+  "dominant_parent": "owl",
+  "dominant": [
+   "owl body structure"
+  ],
+  "secondary": [
+   "owl eyes and face details",
+   "owl tail",
+   "owl wings"
+  ],
+  "proportions": "teardrop torso, 251x140, upright posture, neck 37, legs bird x2",
+  "head": "a wolf-shaped head with the owl's mouth and the owl's eyes",
+  "limbs": "bird x2",
+  "texture": "feathers body, fur limbs and tail",
+  "colour": {
+   "main": [
+    85,
+    72,
+    61
+   ],
+   "accent": [
+    255,
+    245,
+    212
+   ],
+   "belly": [
+    76,
+    64,
+    54
+   ],
+   "pattern": "stripes"
+  },
+  "silhouette": "teardrop-wings-fan_short-ridge",
+  "locomotion": "struts upright, head swivelling, hovers off the ground, beats its wings",
+  "gait": "strut",
+  "hovers": true,
+  "signature_ability": "dive",
+  "temperament": "stoic",
+  "signature_feature": "a prominent ridge",
+  "summary": [
+   "a round, upright, feathered body (from the owl)",
+   "a wolf-shaped head with the owl's mouth and the owl's eyes",
+   "feathered legs ending in talons (from the owl)",
+   "bird wings (from the owl)",
+   "a short fan of tail feathers (from the owl)",
+   "a back with ridge",
+   "soft barred feathers mixed with fur texture"
+  ]
+ },
+ "clips": [
+  {
+   "title": "Clip 1 - the reveal (plays when the hybrid first appears)",
+   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. A massive imaginary hybrid creature steps out and walks toward the camera in the deep ocean: the dark deep sea floor with faint blue light. A round, upright, feathered body blends soft barred feathers with thick fur, featuring feathered legs, bird wings, and a wolf-shaped head with piercing owl eyes. It is menacing and dominant."
+  },
+  {
+   "title": "Clip 2 - the signature move on its prey (plays in the middle of the story)",
+   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. In the dark deep sea floor with faint blue light, the same hybrid creature goes after giant siphonophore. It hovers off the seabed on bird wings, swivelling its wolf-shaped head before snapping the giant siphonophore in its hooked owl mouth.. Fast, powerful movement, camera follows the action. A round, upright, feathered body blends soft barred feathers with thick fur, featuring feathered legs, bird wings, and a wolf-shaped head with piercing owl eyes."
+  },
+  {
+   "title": "Clip 3 - the close-up (plays at the end)",
+   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. Extreme close-up of the same hybrid creature's face, glowing eyes, snarling and breathing heavily, wind and dust moving around it. A round, upright, feathered body blends soft barred feathers with thick fur, featuring feathered legs, bird wings, and a wolf-shaped head with piercing owl eyes."
+  }
+ ]
 }
