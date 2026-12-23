@@ -1,319 +1,112 @@
 {
- "series": "hybrid",
- "key": "lion+scorpion@a mountain peak above the clouds",
- "a": "lion",
- "b": "scorpion",
- "place": [
-  "a mountain peak above the clouds",
-  "a snowy rocky summit above a sea of clouds",
-  "mountain wind",
-  "crisp cold sunlight",
-  "cool"
- ],
+ "series": "folklore",
+ "key": "folk:snake:The Trench Leviathan|serpent|tsunami|teal|A whaling station in Norway, 7:05 PM|",
+ "episode": 61,
  "story": {
-  "title": "What If a Lion Had a Scorpion Stinger?",
-  "creature_name": "Scorpiolion",
-  "prey": "mountain ibex",
-  "signature_move": "It vaults across the ledge and drives its venom stinger into the ibex spine with lethal speed.",
-  "hybrid_look": "A heavy, slab-shouldered big-cat body blends with tawny fur and chitin texture, featuring a scorpion-shaped head, lion eyes, thick padded paws, two huge pincers, a curved tail tipped with a venom stinger, and quills along its back.",
+  "legend_name": "The Trench Leviathan",
+  "region": "A whaling station in Norway, 7:05 PM",
+  "time": "7:05",
+  "animal": "snake",
+  "title": "Why Did the North Sea Drain at 7:05 PM?",
+  "narrator": {
+   "gender": "male",
+   "persona": "a dock worker who survived the night"
+  },
+  "hero": "traveller",
+  "people": "alone",
+  "monster": {
+   "body": "serpent",
+   "palette": "teal",
+   "eyes": "gold",
+   "size": "huge",
+   "horn": null,
+   "spine": "bone",
+   "eye_count": 2
+  },
   "sentences": [
    {
-    "text": "What if a lion hunted you from empty air?",
-    "image": "bright sunlit mountain peaks above a thick, rolling ocean of white clouds",
-    "action": "walk",
+    "text": "Seven ships went into the fjord, and none of them returned with a crew.",
+    "beat": "ocean",
+    "delivery": "dread",
     "speaker": "narrator",
+    "frame": false,
+    "voice": ""
+   },
+   {
+    "text": "My brother and I manned the harbor winch when the seismic drill hit the sea floor.",
+    "beat": "tidelog",
+    "delivery": "hushed",
+    "speaker": "narrator",
+    "frame": false,
+    "voice": ""
+   },
+   {
+    "text": "At precisely seven-five, the dark water vanished from the pilings all at once.",
+    "beat": "retreat",
+    "delivery": "urgent",
+    "speaker": "narrator",
+    "frame": false,
+    "voice": ""
+   },
+   {
+    "text": "Millions of gasping silver fish littered the exposed black mud of the bay.",
+    "beat": "harbor",
+    "delivery": "trembling",
+    "speaker": "narrator",
+    "frame": false,
+    "voice": ""
+   },
+   {
+    "text": "Run for the cliffs.",
+    "beat": "radio",
+    "delivery": "shout",
+    "speaker": "person",
+    "voice": "man",
     "frame": false
    },
    {
-    "text": "The scorpiolion is an imaginary beast mixing a lion body with scorpion armor.",
-    "image": "a rocky alpine meadow bursting with yellow wildflowers under a blazing blue sky",
-    "action": "turn",
+    "text": "A towering wall of grey brine surged inward, carrying a teal serpent with gold eyes.",
+    "beat": "tsunami",
+    "delivery": "sorrow",
     "speaker": "narrator",
-    "frame": false
+    "frame": false,
+    "voice": ""
    },
    {
-    "text": "You will hear its terrifying metallic hiss echoing across the valley before you spot anything.",
-    "image": "sheer limestone cliffs dropping thousands of feet into a bright cloud layer",
-    "action": "",
+    "text": "The creature never swam, but glided a hand above the ruined harbor without a sound.",
+    "beat": "swirl",
+    "delivery": "calm",
     "speaker": "narrator",
-    "frame": false
+    "frame": false,
+    "voice": ""
    },
    {
-    "text": "Thick padded paws leave no marks on the sunlit stone.",
-    "image": "narrow mountain paths of grey gravel bordered by steep drops",
-    "action": "footprints",
+    "text": "When I begged my brother to speak, the monster only repeated his last sentence in his exact voice.",
+    "beat": "road",
+    "delivery": "whisper",
     "speaker": "narrator",
-    "frame": false
+    "frame": false,
+    "voice": ""
    },
    {
-    "text": "It prowls with slow, heavy confidence across the high altitude rocks.",
-    "image": "an exposed rocky ridge swept by gentle daytime winds",
-    "action": "walkback",
+    "text": "As the cold water claimed my lungs, I realized the serpent was never the beast that woke.",
+    "beat": "ocean",
+    "delivery": "dread",
     "speaker": "narrator",
-    "frame": false
+    "frame": false,
+    "voice": ""
    },
    {
-    "text": "It vaults across the ledge and drives its venom stinger into the ibex spine with lethal speed.",
-    "image": "a steep rocky slope bathed in glaring midday sunlight",
-    "action": "hunt",
+    "text": "Seven ships went into the fjord.",
+    "beat": "giant",
+    "delivery": "hushed",
     "speaker": "narrator",
-    "frame": false
-   },
-   {
-    "text": "Even in broad daylight, there is only an empty space where it stands.",
-    "image": "a still glacial pool reflecting the bright sky and rocky banks",
-    "action": "face",
-    "speaker": "narrator",
-    "frame": false
-   },
-   {
-    "text": "It can be seen only in reflections.",
-    "image": "the polished glass window of an empty weather observation station",
-    "action": "walk",
-    "speaker": "narrator",
-    "frame": false
-   },
-   {
-    "text": "Its only weakness is that it vanishes completely if you break every nearby mirror.",
-    "image": "shattered glass glittering in the intense afternoon sun",
-    "action": "turn",
-    "speaker": "narrator",
-    "frame": false
-   },
-   {
-    "text": "So watch where you look, because a lion hunted you from empty air.",
-    "image": "bright sunlit mountain peaks above a thick, rolling ocean of white clouds",
-    "action": "walk",
-    "speaker": "narrator",
-    "frame": false
+    "frame": false,
+    "voice": ""
    }
   ],
-  "format": "Survival documentary"
- },
- "episode": 69,
- "design": {
-  "hybrid": true,
-  "parents": [
-   "lion",
-   "scorpion"
-  ],
-  "dominant": "lion",
-  "secondary": "scorpion",
-  "dom_weight": 0.88,
-  "torso": [
-   "barrel",
-   363.07763831838025,
-   189.95840362636548,
-   0.0
-  ],
-  "arch": 0.0,
-  "legs": [
-   "digi",
-   4,
-   180.58465143629368,
-   43.691720957313706
-  ],
-  "foot": "paw",
-  "gait": "prowl",
-  "legs_from": "lion",
-  "arms": [
-   "pincers",
-   184.5125552783405
-  ],
-  "head": {
-   "skull": [
-    44.649805650219186,
-    28.483620973311744
-   ],
-   "snout": [
-    "tiny",
-    16.0,
-    13.799999999999999,
-    12.0,
-    0.0
-   ],
-   "teeth": "fangs",
-   "ears": [
-    "round",
-    30
-   ],
-   "eyes": "fierce",
-   "brow": 0.36,
-   "extras": [
-    "scar",
-    "mane",
-    "casque"
-   ],
-   "eyecol": [
-    236,
-    168,
-    34
-   ]
-  },
-  "neck": [
-   31.525267731168462,
-   0.105
-  ],
-  "neck_bow": 0.12,
-  "tail": "stinger",
-  "tail_len": 1.2132965538143494,
-  "wings": null,
-  "wingfly": false,
-  "shell": null,
-  "dorsal": [
-   "quills"
-  ],
-  "skin": "fur",
-  "skin2": "chitin",
-  "pal": [
-   [
-    168,
-    123,
-    59
-   ],
-   [
-    96,
-    52,
-    22
-   ],
-   [
-    176,
-    144,
-    91
-   ]
-  ],
-  "pat": "plain",
-  "hover": 0,
-  "temper": "regal",
-  "glow": true,
-  "ribs": false,
-  "cracks": true,
-  "strike": "stab",
-  "mutations": [
-   "head",
-   "eyes",
-   "glow"
-  ],
-  "stance": "four",
-  "sig": [
-   "quills",
-   "a prominent quills"
-  ],
-  "sigscale": {
-   "quills": 1.3,
-   "mane": 1.18
-  },
-  "donors": {
-   "body": "lion",
-   "legs": "lion",
-   "arms": "scorpion",
-   "head": "scorpion",
-   "face": "lion",
-   "mouth": "scorpion",
-   "tail": "scorpion",
-   "skin": "lion",
-   "palette": [
-    "lion",
-    "scorpion"
-   ]
-  },
-  "flies": false,
-  "words": {},
-  "name": "lion-scorpion",
-  "fingerprint": {
-   "prof": "barrel",
-   "pitch": 0,
-   "L": 2,
-   "H": 3,
-   "legs": "digi",
-   "nlegs": 4,
-   "legh": 3,
-   "neck": 1,
-   "snout": "tiny",
-   "snoutl": 0,
-   "teeth": "fangs",
-   "ears": "round",
-   "eyes": "fierce",
-   "tail": "stinger",
-   "wings": "none",
-   "shell": "none",
-   "dorsal": "quills",
-   "skin": "fur",
-   "skin2": "chitin",
-   "pat": "plain",
-   "hue": 1,
-   "light": 1,
-   "gait": "prowl",
-   "hover": false,
-   "arms": "pincers",
-   "extras": "casque+mane+scar"
-  },
-  "fp_distance": 99.0,
-  "attempt": 0
- },
- "profile": {
-  "hybrid_name": "lion-scorpion",
-  "parent_a": "lion",
-  "parent_b": "scorpion",
-  "dominant_parent": "lion",
-  "dominant": [
-   "lion body structure"
-  ],
-  "secondary": [
-   "lion eyes and face details",
-   "scorpion tail"
-  ],
-  "proportions": "barrel torso, 363x189, horizontal posture, neck 31, legs digi x4",
-  "head": "a scorpion-shaped head and the lion's eyes",
-  "limbs": "digi x4, pincers arms",
-  "texture": "fur body, chitin limbs and tail",
-  "colour": {
-   "main": [
-    168,
-    123,
-    59
-   ],
-   "accent": [
-    96,
-    52,
-    22
-   ],
-   "belly": [
-    176,
-    144,
-    91
-   ],
-   "pattern": "plain"
-  },
-  "silhouette": "barrel-stinger-quills",
-  "locomotion": "prowls with slow, heavy confidence",
-  "gait": "prowl",
-  "hovers": false,
-  "signature_ability": "stab",
-  "temperament": "regal",
-  "signature_feature": "a prominent quills",
-  "summary": [
-   "a heavy, slab-shouldered big-cat body (from the lion)",
-   "a scorpion-shaped head and the lion's eyes",
-   "thick, padded paws (from the lion)",
-   "two huge pincers",
-   "a curved tail tipped with a venom stinger (from the scorpion)",
-   "a back with quills",
-   "tawny fur mixed with chitin texture"
-  ]
- },
- "clips": [
-  {
-   "title": "Clip 1 - the reveal (plays when the hybrid first appears)",
-   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. A massive imaginary hybrid creature steps out and walks toward the camera in a mountain peak above the clouds: a snowy rocky summit above a sea of clouds. A heavy, slab-shouldered big-cat body blends with tawny fur and chitin texture, featuring a scorpion-shaped head, lion eyes, thick padded paws, two huge pincers, a curved tail tipped with a venom stinger, and quills along its back. It is menacing and dominant."
-  },
-  {
-   "title": "Clip 2 - the signature move on its prey (plays in the middle of the story)",
-   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. In a snowy rocky summit above a sea of clouds, the same hybrid creature goes after mountain ibex. It vaults across the ledge and drives its venom stinger into the ibex spine with lethal speed.. Fast, powerful movement, camera follows the action. A heavy, slab-shouldered big-cat body blends with tawny fur and chitin texture, featuring a scorpion-shaped head, lion eyes, thick padded paws, two huge pincers, a curved tail tipped with a venom stinger, and quills along its back."
-  },
-  {
-   "title": "Clip 3 - the close-up (plays at the end)",
-   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. Extreme close-up of the same hybrid creature's face, glowing eyes, snarling and breathing heavily, wind and dust moving around it. A heavy, slab-shouldered big-cat body blends with tawny fur and chitin texture, featuring a scorpion-shaped head, lion eyes, thick padded paws, two huge pincers, a curved tail tipped with a venom stinger, and quills along its back."
-  }
- ]
+  "story_type": "tsunami",
+  "format": "modern",
+  "origin": ""
+ }
 }
