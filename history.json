@@ -126,7 +126,7 @@
  "lion+scorpion@Antarctica",
  "folk:wolf:The Root-Bound Bloom|bloom|woods|rust|A forest cabin in Maine, 5:10 AM|",
  "owl+wolf@the deep ocean",
- "scenes|folklore|47|lava,tidelog,hosts,emerge,ridge,harbor,fly,lava,ridge,giant",
+ "folk:crocodile:The Pyre King|theropod|volcano|crimson|Late Cretaceous, 70 million years ago|",
  "scenes|hybrid|52|loom,shoulder,face,feed,turn,pov,footprints,walk,vista,shoulder,footprints,hunt,loom,face",
  "scenes|folklore|48|rivdrone,rivdrone,rivdrone,rivspino,rivshadow,rivattack,rivafter,rivemerge,rivemerge",
  "scenes|hybrid|53|shoulder,face,feed,turn,pov,loom,walk,face,walkback,hunt,turn,feed,footprints,walk",
@@ -156,6 +156,7 @@
  "scenes|hybrid|67|feed,turn,pov,loom,shoulder,face,walk,turn,walkback,face,walk,footprints,walk,turn,walk",
  "scenes|folklore|59|woods,hosts,dig,hosts,road,dig,hosts,road,woods,jump",
  "scenes|hybrid|68|turn,pov,loom,shoulder,face,feed,walk,face,turn,walk,walk,walkback,footprints,walk",
+ "scenes|folklore|60|valley,valley,erupt,hosts,erupt,birth,birth,hosts,clash,reign",
  "track|40|{\"main_dinosaur\":\"Tyrannosaurus rex\",\"secondary_dinosaur\":\"Sauropod\",\"monster\":\"The Void Strider\",\"environment\":\"valley\",\"location\":\"impact crater\",\"conflict\":\"meteor shower brings new predator\",\"monster_intro\":\"rising from smoking crater\",\"reveal\":\"towering charcoal armor\",\"ending\":\"lingering question\",\"camera\":\"wide tracking shot\"}",
  "track|41|{\"main_dinosaur\":\"Spinosaurus\",\"secondary_dinosaur\":\"none\",\"monster\":\"The River Weaver\",\"environment\":\"wetland\",\"location\":\"prehistoric river\",\"conflict\":\"ambushed from the depths\",\"monster_intro\":\"massive shadow shifts beneath\",\"reveal\":\"horned head breaks surface\",\"ending\":\"question for viewers\",\"camera\":\"wide drone tracking\"}",
  "track|44|{\"main_dinosaur\":\"Tyrannosaurus rex\",\"secondary_dinosaur\":\"Sauropod\",\"monster\":\"The Cinder Chorus\",\"environment\":\"volcanic\",\"location\":\"volcanic basin\",\"conflict\":\"volcano births new apex\",\"monster_intro\":\"rising from molten crater\",\"reveal\":\"blooming motion silences king\",\"ending\":\"question for viewers\",\"camera\":\"wide cinematic pan\"}",
@@ -164,5 +165,6 @@
  "track|50|{\"main_dinosaur\":\"Tyrannosaurus rex\",\"secondary_dinosaur\":\"Triceratops\",\"monster\":\"The Spore Weaver\",\"environment\":\"tropical forest\",\"location\":\"deep jungle\",\"conflict\":\"viral rot corrupts herd\",\"monster_intro\":\"unfolding from split bark\",\"reveal\":\"fused wood and muscle\",\"ending\":\"question for viewers\",\"camera\":\"tracking shot through trees\"}",
  "track|51|{\"main_dinosaur\":\"Tyrannosaurus rex\",\"secondary_dinosaur\":\"Sauropod\",\"monster\":\"The Ashcrust Sovereign\",\"environment\":\"volcanic\",\"location\":\"sunlit valley\",\"conflict\":\"volcano births aging predator\",\"monster_intro\":\"rising from molten crater\",\"reveal\":\"skin of jagged rust\",\"ending\":\"question for viewers\",\"camera\":\"wide cinematic pan\"}",
  "track|56|{\"main_dinosaur\":\"Tyrannosaurus rex\",\"secondary_dinosaur\":\"Hadrosaur\",\"monster\":\"The Rolling Echo\",\"environment\":\"tropical forest\",\"location\":\"darkened jungle clearing\",\"conflict\":\"viral corruption spreads through roots\",\"monster_intro\":\"rolling forward from split bark\",\"reveal\":\"rolling timber and weeping flesh\",\"ending\":\"question for viewers\",\"camera\":\"low angle tracking shot\"}",
- "track|57|{\"main_dinosaur\":\"Tyrannosaurus rex\",\"secondary_dinosaur\":\"none\",\"monster\":\"The Void Step\",\"environment\":\"jungle gorge\",\"location\":\"waterfall temple\",\"conflict\":\"silent territorial usurpation\",\"monster_intro\":\"rising slowly out of the ground\",\"reveal\":\"pale bone centipede body\",\"ending\":\"question for viewers\",\"camera\":\"wide cinematic pan\"}"
+ "track|57|{\"main_dinosaur\":\"Tyrannosaurus rex\",\"secondary_dinosaur\":\"none\",\"monster\":\"The Void Step\",\"environment\":\"jungle gorge\",\"location\":\"waterfall temple\",\"conflict\":\"silent territorial usurpation\",\"monster_intro\":\"rising slowly out of the ground\",\"reveal\":\"pale bone centipede body\",\"ending\":\"question for viewers\",\"camera\":\"wide cinematic pan\"}",
+ "track|60|{\"main_dinosaur\":\"Tyrannosaurus rex\",\"secondary_dinosaur\":\"Sauropod\",\"monster\":\"The Pyre King\",\"environment\":\"volcanic\",\"location\":\"sunlit valley\",\"conflict\":\"usurpation by fire born entity\",\"monster_intro\":\"shaping from molten crater\",\"reveal\":\"glowing crimson cracks and stolen skin\",\"ending\":\"question for viewers\",\"camera\":\"wide cinematic pan\"}"
 ]
