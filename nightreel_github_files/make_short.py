@@ -2445,7 +2445,9 @@ FONT_URLS = {
     "caps": ("Cinzel.ttf", "https://raw.githubusercontent.com/google/fonts/main/ofl/cinzel/Cinzel%5Bwght%5D.ttf"),
 }
 TITLECARD = {}                       # set by write_captions: what the card says and when it is on screen
-CARD_ON, CARD_OFF = 0.4, 2.8
+CARD_FAST = os.environ.get("NIGHTREEL_CARD_FAST", "1") != "0"     # step 4a: shorter card (1.7 s not 2.4 s) and a narrower title, clear of the Shorts side buttons; =0 restores the old card
+CARD_ON, CARD_OFF = (0.3, 2.0) if CARD_FAST else (0.4, 2.8)
+CARD_TITLE_W = 840 if CARD_FAST else 900
 CARD_Y0, CARD_Y1 = 250, 1000          # the band of the frame the card uses (captions keep out of it while it shows)
 CARD_ACCENTS = {"DARK FOLKLORE": (232, 185, 80), "MODERN": (150, 190, 235), "LOST WORLD": (240, 130, 70),
                 "IMPOSSIBLE ANIMALS": (140, 220, 150), "NATURE": (110, 200, 200)}
@@ -2549,7 +2551,7 @@ def title_card_png(series, episode, title, place, path, accent=None):
         out_, cur_ = [], ""
         for w_ in text.split():
             trial_ = (cur_ + " " + w_).strip()
-            if d.textlength(trial_, font=f_) <= 900 or not cur_:
+            if d.textlength(trial_, font=f_) <= CARD_TITLE_W or not cur_:
                 cur_ = trial_
             else:
                 out_.append(cur_)
@@ -2562,7 +2564,7 @@ def title_card_png(series, episode, title, place, path, accent=None):
         for sz_ in sizes:
             f_try = _card_font("script", sz_)
             ln_ = _wrap(t, f_try)
-            if len(ln_) <= max_lines and all(d.textlength(x_, font=f_try) <= 900 for x_ in ln_):
+            if len(ln_) <= max_lines and all(d.textlength(x_, font=f_try) <= CARD_TITLE_W for x_ in ln_):
                 size, lines = sz_, ln_
                 break
         if size:
@@ -2574,7 +2576,7 @@ def title_card_png(series, episode, title, place, path, accent=None):
         while len(wds_) > 2:
             wds_.pop()
             ln_ = _wrap(" ".join(wds_).rstrip(",;:-") + "...", f_try)
-            if len(ln_) <= 3 and all(d.textlength(x_, font=f_try) <= 900 for x_ in ln_):
+            if len(ln_) <= 3 and all(d.textlength(x_, font=f_try) <= CARD_TITLE_W for x_ in ln_):
                 lines = ln_
                 break
         else:
@@ -3150,12 +3152,37 @@ def toon_places():
     return toon.PLACES
 
 
+STORY_PLACE_ON = os.environ.get("NIGHTREEL_STORY_PLACE", "1") != "0"     # step 4a: the picture follows the place the story talks about; =0 restores the old choice
+COLD_RX = re.compile(r"freez|frozen|\bice\b|\bicy\b|snow|glacier|blizzard|arctic|antarctic|penguin|bitter cold")
+
+
+def story_place_for(texts, base):
+    """The place the story itself keeps talking about (most sentences naming it), else the planned place. Needs 2+ sentences."""
+    import toon
+    if not STORY_PLACE_ON:
+        return base
+    score = {}
+    for t_ in texts:
+        low_ = (t_ or "").lower()
+        hit_ = next((pl for rx, pl in TEXT_PLACES if re.search(rx, low_) and pl in toon.PLACES), None)
+        if COLD_RX.search(low_) and "Antarctica" in toon.PLACES:
+            hit_ = "Antarctica"
+        if hit_:
+            score[hit_] = score.get(hit_, 0) + 1
+    if not score:
+        return base
+    best = max(score, key=score.get)
+    return best if score[best] >= 2 and score[best] > score.get(base, 0) else base
+
+
 def choose_scene_place(i, text, base, a, b, used):
     """A different, believable place for each stretch of the story: what the sentence says first, otherwise the places the two parent
     animals really live in. The first and last shots use the episode's own place. Never the same place twice in a row when another one fits."""
     import toon
     low = (text or "").lower()
     named = next((pl for rx, pl in TEXT_PLACES if re.search(rx, low) and pl in toon.PLACES), None)
+    if STORY_PLACE_ON and COLD_RX.search(low) and "Antarctica" in toon.PLACES:
+        named = "Antarctica"                                # 'freezing the ocean' is a cold picture, not a deep-sea one
     pool = [base] + [p for p in creature_biomes(a, b) if p != base]
     for p_ in list(pool):                                   # add the neighbouring habitats so there are always several believable places
         for q_ in NEIGHBOR_PLACES.get(p_, ()):
@@ -3592,9 +3619,10 @@ def hud_filter(K, T_end, t_on):
         txt, col = f"{A} %{{eif\\:50+30*sin(t*0.45)\\:d}}  {B} %{{eif\\:50-30*sin(t*0.45)\\:d}}", "0x60E0FF"
     else:
         return ""
-    fs = max(18, round(40 * K))
+    big_ = os.environ.get("NIGHTREEL_BIG_HUD", "1") != "0"                  # step 4a: counter readable on a phone (was 40 px = 13 px on screen); =0 restores
+    fs = max(18, round(((44 if kind == "dna" else 58) if big_ else 40) * K))
     flt = (f"drawtext=fontfile={font}:text='{txt}':fontsize={fs}:fontcolor={col}:box=1:boxcolor=0x000000@0.55:boxborderw={max(6, round(12 * K))}:"
-           f"x={round(48 * K)}:y={round(210 * K)}:enable='between(t,{t_on:.2f},{max(t_on + 2, T_end - 1.4):.2f})'")
+           f"x={round(48 * K)}:y={round((240 if big_ else 210) * K)}:enable='between(t,{t_on:.2f},{max(t_on + 2, T_end - 1.4):.2f})'")
     if kind not in _HUD_OK:                     # try it once on a tiny frame: a failing filter must never cost the whole video
         try:
             r = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "color=c=black:s=270x480:d=1:r=5", "-vf", flt, "-frames:v", "3", "-f", "null", "-"],
@@ -7331,6 +7359,7 @@ def build_main():
             if sc_["ability"] or sc_["anatomy"]:
                 ABILITY_EXPECTED.append(i_)
     sh0 = sh
+    place_name = story_place_for([x.get("text", "") + " " + x.get("image", "") for x in sentences], place_name)
     _rival_at, _rival_name = None, None
     for i, sc in enumerate(scenes):
         if sc["kind"] == "open":

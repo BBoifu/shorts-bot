@@ -3712,6 +3712,48 @@ def warp_time(t, ti, W=0.5, depth=0.55):
     return T0 * (1.0 + c) + x - depth * (x / 2.0 - W / (4 * math.pi) * math.sin(2 * math.pi * x / W))
 
 
+
+# ---- step 4a: ONE bright spot per shot. A soft pool of light stays on the creature and everything else sits a little darker.
+KEYLIGHT_ON = os.environ.get("NIGHTREEL_KEYLIGHT", "1") != "0"
+KEYLIGHT_STR = float(os.environ.get("NIGHTREEL_KEYLIGHT_STR", "0.30"))      # how dark the far edges get (0.30 = 30% darker)
+_KL = {"fx": None, "fy": None}
+
+
+def _key_light(im, box, W, H, i):
+    """Darkens the frame around a smoothed point on the creature. The point follows the creature slowly, so the light never jumps."""
+    if not KEYLIGHT_ON or KEYLIGHT_STR <= 0:
+        return im
+    if i == 0:
+        _KL["fx"] = None
+    if box is not None:
+        tx, ty = (box[0] + box[2]) / 2 / W, (box[1] + box[3]) / 2 / H
+        tx, ty = min(max(tx, 0.15), 0.85), min(max(ty, 0.3), 0.8)
+    elif _KL["fx"] is None:
+        tx, ty = 0.5, 0.6
+    else:
+        tx, ty = _KL["fx"], _KL["fy"]
+    if _KL["fx"] is None:
+        _KL["fx"], _KL["fy"] = tx, ty
+    else:
+        _KL["fx"] += (tx - _KL["fx"]) * 0.12
+        _KL["fy"] += (ty - _KL["fy"]) * 0.12
+    qx, qy = round(_KL["fx"] * 40), round(_KL["fy"] * 40)
+    key = ("kl", im.size, qx, qy, round(KEYLIGHT_STR * 100))
+    if key not in _TOP:
+        if len([k for k in _TOP if isinstance(k, tuple) and k and k[0] == "kl"]) > 120:
+            for k in [k for k in _TOP if isinstance(k, tuple) and k and k[0] == "kl"][:60]:
+                del _TOP[k]
+        m = Image.new("L", (54, 96), 0)
+        px = m.load()
+        for y in range(96):
+            for x in range(54):
+                r = math.hypot((x / 53 - qx / 40) / 0.55, (y / 95 - qy / 40) / 0.42)      # an oval pool, wider than tall
+                px[x, y] = int(min(1.0, max(0.0, (r - 0.35) / 0.95)) ** 1.3 * KEYLIGHT_STR * 255)
+        _TOP[key] = m.resize(im.size, Image.BICUBIC)
+    im.paste(Image.new("RGB", im.size, (0, 0, 0)), mask=_TOP[key])
+    return im
+
+
 def _write_video(out, dur, painter, world, cwd, cam_dir, cam_fn, rs, fast=False):
     n = max(int(dur * FPS), 2)
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{OW}x{OH}",
@@ -3816,6 +3858,8 @@ def _write_video(out, dur, painter, world, cwd, cam_dir, cam_fn, rs, fast=False)
             up = zoom_now * OW / (W * rs)                  # how much the drawing was enlarged to make this frame
             if up > 1.02:                                  # enlarging softens edges: win the crispness back (more for tighter shots)
                 im = im.filter(ImageFilter.UnsharpMask(radius=1.0 + 0.5 * (up - 1.0), percent=int(min(190, 20 + 115 * (up - 1.0))), threshold=3))
+            if not _CLOSEUP[0]:
+                im = _key_light(im, box, W, H, i)
             if TOD["name"] in TOD_SKY:
                 im = tod_grade(im)
             if LOOK.get("name") in SERIES_LOOK:
