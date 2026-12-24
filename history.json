@@ -132,7 +132,7 @@
  "owl+wolf@the Sahara desert",
  "folk:wolf:The Tiding Wave|crawler|ceiling|charcoal|A top-floor flat in Leeds, 2:48 AM|",
  "owl+wolf@Mars",
- "scenes|folklore|50|habitat,blight,crack,crack,blight,blight,blight,duel,newking",
+ "folk:crocodile:Emberfang|dragon|dragon|bone|Late Cretaceous, 66 million years ago|",
  "scenes|hybrid|55|feed,turn,pov,loom,shoulder,face,walk,face,footprints,turn,walkback,hunt,feed,turn",
  "scenes|folklore|51|valley,valley,erupt,erupt,erupt,birth,birth,clash,reign",
  "scenes|hybrid|56|turn,pov,loom,shoulder,face,feed,hunt,walk,turn,face,walkback,footprints,feed,turn,face",
@@ -162,6 +162,7 @@
  "scenes|hybrid|70|loom,shoulder,face,feed,turn,pov,hunt,walk,turn,face,footprints,walk,walkback",
  "scenes|folklore|62|bedroom,hallway,stairs,hosts,door,hosts,sound,jump",
  "scenes|hybrid|71|shoulder,face,feed,turn,pov,loom,walk,turn,walkback,face,walk,walk,footprints",
+ "scenes|folklore|63|valley,skies,erupt,hosts,erupt,birth,skies,clash,reign",
  "track|40|{\"main_dinosaur\":\"Tyrannosaurus rex\",\"secondary_dinosaur\":\"Sauropod\",\"monster\":\"The Void Strider\",\"environment\":\"valley\",\"location\":\"impact crater\",\"conflict\":\"meteor shower brings new predator\",\"monster_intro\":\"rising from smoking crater\",\"reveal\":\"towering charcoal armor\",\"ending\":\"lingering question\",\"camera\":\"wide tracking shot\"}",
  "track|41|{\"main_dinosaur\":\"Spinosaurus\",\"secondary_dinosaur\":\"none\",\"monster\":\"The River Weaver\",\"environment\":\"wetland\",\"location\":\"prehistoric river\",\"conflict\":\"ambushed from the depths\",\"monster_intro\":\"massive shadow shifts beneath\",\"reveal\":\"horned head breaks surface\",\"ending\":\"question for viewers\",\"camera\":\"wide drone tracking\"}",
  "track|44|{\"main_dinosaur\":\"Tyrannosaurus rex\",\"secondary_dinosaur\":\"Sauropod\",\"monster\":\"The Cinder Chorus\",\"environment\":\"volcanic\",\"location\":\"volcanic basin\",\"conflict\":\"volcano births new apex\",\"monster_intro\":\"rising from molten crater\",\"reveal\":\"blooming motion silences king\",\"ending\":\"question for viewers\",\"camera\":\"wide cinematic pan\"}",
@@ -171,5 +172,7 @@
  "track|51|{\"main_dinosaur\":\"Tyrannosaurus rex\",\"secondary_dinosaur\":\"Sauropod\",\"monster\":\"The Ashcrust Sovereign\",\"environment\":\"volcanic\",\"location\":\"sunlit valley\",\"conflict\":\"volcano births aging predator\",\"monster_intro\":\"rising from molten crater\",\"reveal\":\"skin of jagged rust\",\"ending\":\"question for viewers\",\"camera\":\"wide cinematic pan\"}",
  "track|56|{\"main_dinosaur\":\"Tyrannosaurus rex\",\"secondary_dinosaur\":\"Hadrosaur\",\"monster\":\"The Rolling Echo\",\"environment\":\"tropical forest\",\"location\":\"darkened jungle clearing\",\"conflict\":\"viral corruption spreads through roots\",\"monster_intro\":\"rolling forward from split bark\",\"reveal\":\"rolling timber and weeping flesh\",\"ending\":\"question for viewers\",\"camera\":\"low angle tracking shot\"}",
  "track|57|{\"main_dinosaur\":\"Tyrannosaurus rex\",\"secondary_dinosaur\":\"none\",\"monster\":\"The Void Step\",\"environment\":\"jungle gorge\",\"location\":\"waterfall temple\",\"conflict\":\"silent territorial usurpation\",\"monster_intro\":\"rising slowly out of the ground\",\"reveal\":\"pale bone centipede body\",\"ending\":\"question for viewers\",\"camera\":\"wide cinematic pan\"}",
- "track|60|{\"main_dinosaur\":\"Tyrannosaurus rex\",\"secondary_dinosaur\":\"Sauropod\",\"monster\":\"The Pyre King\",\"environment\":\"volcanic\",\"location\":\"sunlit valley\",\"conflict\":\"usurpation by fire born entity\",\"monster_intro\":\"shaping from molten crater\",\"reveal\":\"glowing crimson cracks and stolen skin\",\"ending\":\"question for viewers\",\"camera\":\"wide cinematic pan\"}"
+ "track|60|{\"main_dinosaur\":\"Tyrannosaurus rex\",\"secondary_dinosaur\":\"Sauropod\",\"monster\":\"The Pyre King\",\"environment\":\"volcanic\",\"location\":\"sunlit valley\",\"conflict\":\"usurpation by fire born entity\",\"monster_intro\":\"shaping from molten crater\",\"reveal\":\"glowing crimson cracks and stolen skin\",\"ending\":\"question for viewers\",\"camera\":\"wide cinematic pan\"}",
+ "track|63|{\"main_dinosaur\":\"Tyrannosaurus rex\",\"secondary_dinosaur\":\"Pterosaurs\",\"monster\":\"Emberfang\",\"environment\":\"volcanic\",\"location\":\"sunlit valley\",\"conflict\":\"usurpation by fire born entity\",\"monster_intro\":\"shaping from molten crater\",\"reveal\":\"glowing crimson cracks and molten wings\",\"ending\":\"question for viewers\",\"camera\":\"wide cinematic pan\"}",
+ "concept|folklore|63|premise=hunt_fails,motive=revenge for something taken,event=ground that glows from below,encounter=ally,progression=revelation,ending=warning"
 ]
