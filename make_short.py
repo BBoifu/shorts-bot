@@ -133,6 +133,15 @@ PLACES = [
      "eerie dim bluish glow", "cool"),
 ]
 
+try:
+    import variety as VAR
+    VARIETY_ON = os.environ.get("NIGHTREEL_VARIETY", "1") != "0"        # Stage 2 (dev): creature selection and story-concept variety; =0 restores the old behaviour
+except Exception as _e:
+    VAR, VARIETY_ON = None, False
+if VARIETY_ON:
+    PLACES = PLACES + [p_ for p_ in VAR.NEW_PLACES if p_[0] not in [q[0] for q in PLACES]]
+CONCEPT = [None]          # this video's story concept (set when the creature is chosen, read by variety_hint)
+
 # One color grade applied to the whole frame (and the creature) so everything shares one look.
 GRADES = {
     "warm": "colorbalance=rs=0.05:bs=-0.06:rm=0.08:bm=-0.07:rh=0.06:bh=-0.05",
@@ -474,7 +483,7 @@ def _raw_history():
 
 
 def _is_mem(k):
-    return str(k).startswith((SCENE_TAG, TRACK_TAG))
+    return str(k).startswith((SCENE_TAG, TRACK_TAG, "concept|"))
 
 
 def load_history():
@@ -508,18 +517,22 @@ def load_scene_log():
     return out
 
 
-def save_history(history, scene_entry=None, track_entry=None):
+def save_history(history, scene_entry=None, track_entry=None, concept_entry=None):
     """Writes the story list and keeps the memory lines (adding this video's lines, replacing an older line of the same video)."""
     old = [k for k in _raw_history() if _is_mem(k)]
     mem = [k for k in old if str(k).startswith(SCENE_TAG)]
     trk = [k for k in old if str(k).startswith(TRACK_TAG)]
+    cpt = [k for k in old if str(k).startswith("concept|")]
+    if concept_entry:
+        head = "|".join(concept_entry.split("|", 3)[:3]) + "|"
+        cpt = [k for k in cpt if not str(k).startswith(head)] + [concept_entry]
     if scene_entry:
         head = "|".join(scene_entry.split("|", 3)[:3]) + "|"
         mem = [k for k in mem if not str(k).startswith(head)] + [scene_entry]
     if track_entry:
         head = "|".join(track_entry.split("|", 2)[:2]) + "|"
         trk = [k for k in trk if not str(k).startswith(head)] + [track_entry]
-    HISTORY_FILE.write_text(json.dumps(list(history) + mem[-30:] + trk[-30:], indent=1))
+    HISTORY_FILE.write_text(json.dumps(list(history) + mem[-30:] + trk[-30:] + cpt[-40:], indent=1))
 
 
 def clean_tracker(tr, story=None):
@@ -675,10 +688,11 @@ def variety_hint():
     """A line for the story writer: events the latest videos were built around (so a legend that allows it gets a different event)."""
     skip = {"walktoward", "walkaway", "walkclimb", "walk", "stalk", "attack", "aftermath", "hosts", "omen", "jump", "hold", "frame", "reign"}
     names = [k for k, v in sorted(SCENE_RECENCY.items(), key=lambda kv: -kv[1]) if k not in skip][:6]
+    _cpt = ("\n\n" + CONCEPT[0]["text"]) if (VARIETY_ON and CONCEPT[0]) else ""
     if not names:
-        return CONTINUITY[0] + CRAFT
+        return CONTINUITY[0] + CRAFT + _cpt
     return CONTINUITY[0] + CRAFT + ("\n\nVARIETY: the latest videos were built around these scenes: " + ", ".join(names) +
-            ". Where this legend allows it, build the story around different events and places. Never change the legend to avoid them.")
+            ". Where this legend allows it, build the story around different events and places. Never change the legend to avoid them." + _cpt)
 
 
 def load_designs():
@@ -704,6 +718,14 @@ def painted_pair(history):
 
 
 def pick_idea(history):
+    if VARIETY_ON:
+        try:
+            import toon
+            key, a, b, place, info = VAR.pick_hybrid(history, toon.painted_pairs(), PLACES)
+            log(f"Variety: hybrid {a}+{b} ({'painted ' + info['painted'] if info['painted'] else 'procedural'}), place fit {info['fit']}")
+            return key, a, b, place
+        except Exception as e_:
+            log(f"Variety picker failed ({e_}); using the old picker.")
     for _ in range(500):
         a, b = sorted(random.sample(ANIMALS, 2))
         _pp = painted_pair(history)
@@ -2445,7 +2467,9 @@ FONT_URLS = {
     "caps": ("Cinzel.ttf", "https://raw.githubusercontent.com/google/fonts/main/ofl/cinzel/Cinzel%5Bwght%5D.ttf"),
 }
 TITLECARD = {}                       # set by write_captions: what the card says and when it is on screen
-CARD_ON, CARD_OFF = 0.4, 2.8
+CARD_FAST = os.environ.get("NIGHTREEL_CARD_FAST", "1") != "0"     # step 4a: shorter card (1.7 s not 2.4 s) and a narrower title, clear of the Shorts side buttons; =0 restores the old card
+CARD_ON, CARD_OFF = (0.3, 2.0) if CARD_FAST else (0.4, 2.8)
+CARD_TITLE_W = 840 if CARD_FAST else 900
 CARD_Y0, CARD_Y1 = 250, 1000          # the band of the frame the card uses (captions keep out of it while it shows)
 CARD_ACCENTS = {"DARK FOLKLORE": (232, 185, 80), "MODERN": (150, 190, 235), "LOST WORLD": (240, 130, 70),
                 "IMPOSSIBLE ANIMALS": (140, 220, 150), "NATURE": (110, 200, 200)}
@@ -2549,7 +2573,7 @@ def title_card_png(series, episode, title, place, path, accent=None):
         out_, cur_ = [], ""
         for w_ in text.split():
             trial_ = (cur_ + " " + w_).strip()
-            if d.textlength(trial_, font=f_) <= 900 or not cur_:
+            if d.textlength(trial_, font=f_) <= CARD_TITLE_W or not cur_:
                 cur_ = trial_
             else:
                 out_.append(cur_)
@@ -2562,7 +2586,7 @@ def title_card_png(series, episode, title, place, path, accent=None):
         for sz_ in sizes:
             f_try = _card_font("script", sz_)
             ln_ = _wrap(t, f_try)
-            if len(ln_) <= max_lines and all(d.textlength(x_, font=f_try) <= 900 for x_ in ln_):
+            if len(ln_) <= max_lines and all(d.textlength(x_, font=f_try) <= CARD_TITLE_W for x_ in ln_):
                 size, lines = sz_, ln_
                 break
         if size:
@@ -2574,7 +2598,7 @@ def title_card_png(series, episode, title, place, path, accent=None):
         while len(wds_) > 2:
             wds_.pop()
             ln_ = _wrap(" ".join(wds_).rstrip(",;:-") + "...", f_try)
-            if len(ln_) <= 3 and all(d.textlength(x_, font=f_try) <= 900 for x_ in ln_):
+            if len(ln_) <= 3 and all(d.textlength(x_, font=f_try) <= CARD_TITLE_W for x_ in ln_):
                 lines = ln_
                 break
         else:
@@ -3150,12 +3174,37 @@ def toon_places():
     return toon.PLACES
 
 
+STORY_PLACE_ON = os.environ.get("NIGHTREEL_STORY_PLACE", "1") != "0"     # step 4a: the picture follows the place the story talks about; =0 restores the old choice
+COLD_RX = re.compile(r"freez|frozen|\bice\b|\bicy\b|snow|glacier|blizzard|arctic|antarctic|penguin|bitter cold")
+
+
+def story_place_for(texts, base):
+    """The place the story itself keeps talking about (most sentences naming it), else the planned place. Needs 2+ sentences."""
+    import toon
+    if not STORY_PLACE_ON:
+        return base
+    score = {}
+    for t_ in texts:
+        low_ = (t_ or "").lower()
+        hit_ = next((pl for rx, pl in TEXT_PLACES if re.search(rx, low_) and pl in toon.PLACES), None)
+        if COLD_RX.search(low_) and "Antarctica" in toon.PLACES:
+            hit_ = "Antarctica"
+        if hit_:
+            score[hit_] = score.get(hit_, 0) + 1
+    if not score:
+        return base
+    best = max(score, key=score.get)
+    return best if score[best] >= 2 and score[best] > score.get(base, 0) else base
+
+
 def choose_scene_place(i, text, base, a, b, used):
     """A different, believable place for each stretch of the story: what the sentence says first, otherwise the places the two parent
     animals really live in. The first and last shots use the episode's own place. Never the same place twice in a row when another one fits."""
     import toon
     low = (text or "").lower()
     named = next((pl for rx, pl in TEXT_PLACES if re.search(rx, low) and pl in toon.PLACES), None)
+    if STORY_PLACE_ON and COLD_RX.search(low) and "Antarctica" in toon.PLACES:
+        named = "Antarctica"                                # 'freezing the ocean' is a cold picture, not a deep-sea one
     pool = [base] + [p for p in creature_biomes(a, b) if p != base]
     for p_ in list(pool):                                   # add the neighbouring habitats so there are always several believable places
         for q_ in NEIGHBOR_PLACES.get(p_, ()):
@@ -3193,6 +3242,31 @@ def choose_scene_place(i, text, base, a, b, used):
     return pick
 
 
+CAMERA_PLAN_ON = os.environ.get("NIGHTREEL_CAMERA_PLAN", "1") != "0"     # step 4a: every shot has a start, an end and a reason; =0 restores 'push on every other shot, otherwise locked'
+
+
+def camera_plan(i, sc, hunt_at, n):
+    """(push, pull, reason). push = starts wide, ends closer; pull = starts close, ends wider. The move is eased (smoothstep) in the renderer.
+    - the shot before the strike pushes in hard: the danger is closing in
+    - the strike shot pushes in a little: we are drawn to it
+    - the shot after it pulls back: the aftermath, taking in what happened
+    - the closing hold pulls back slowly: the camera leaves
+    - the rest alternate gently: push (we move closer) / pull (we see how big the place is), never a locked frame"""
+    if not CAMERA_PLAN_ON:
+        return (0.18 if i % 2 == 0 else 0.0), 0.0, "old: push on even shots"
+    if sc.get("kind") == "hold":
+        return 0.0, 0.20, "the camera leaves: slow pull-back on the ending"
+    if hunt_at is not None and i == hunt_at - 1:
+        return 0.24, 0.0, "danger closing in: push-in before the strike"
+    if hunt_at is not None and i == hunt_at:
+        return 0.12, 0.0, "the strike: a short push to stay with it"
+    if hunt_at is not None and i == hunt_at + 1:
+        return 0.0, 0.18, "aftermath: pull back to see what happened"
+    if i % 2 == 0:
+        return 0.16, 0.0, "moving closer to the creature"
+    return 0.0, 0.14, "pulling back to show the place and the size"
+
+
 def plan_scenes(sentences, total, ds=None):
     """Split the audio time across sentences, then decide what to show for each."""
     if ds is None:
@@ -3212,6 +3286,129 @@ def plan_scenes(sentences, total, ds=None):
         i += 1
     scenes.append({"kind": "hold", "dur": ds[n - 1] + 0.3})
     return scenes
+
+
+HOST_OBSERVER_RX = re.compile(r"\b(we|i|us|our|my|me)\b")
+HOST_WITNESS_RX = re.compile(r"\b(saw|seen|watch\w*|heard|hear\w*|stay\w*|inside|outside|window|door|camp|fire|hid\w*|hide|stood|waited|felt|knew|looked|told|warned|found|followed|there|night)\b")
+HOST_GAP = 3        # at least this many scenes between two scenes of the observers: they are not a reaction shot to put after everything
+
+
+HOST_PRESENCE_RX = re.compile(r"\b(we|i|us)\b[^.!?]{0,40}\b(were|was|am|are|stayed|stay|stood|waited|camped|hid|hiding|sat|slept|arrived|came|drove|walked|lived|live|watched|watching|rented|visited|worked|work)\b")
+HOST_STOP = set("the a an and or but of to in on at it its is was were we i us our my me you your he she they them this that with for from as by be had has have not no so then there here just very what when where who how".split())
+
+
+def _words(txt):
+    return {w for w in re.findall(r"[a-z']+", str(txt).lower()) if len(w) > 3 and w not in HOST_STOP}
+
+
+HOST_GENERIC = set("night dark darkness something nothing thing things people time times place later never again every always still around before after through under while about would could should there their these those other something someone anyone everyone really whole little through between against without within".split())
+HOST_PLACE_NOUNS = set("window door camp fire inside outside house room cabin tent road forest woods shore cave barn hallway porch cliff river lake bridge field village town valley canyon desert beach island mine tunnel attic cellar basement garden".split())
+
+
+def _strong(txt):
+    """Content words that can count as evidence: 5+ letters and not a generic filler word (a shared 'night' or 'something' proves nothing)."""
+    return {w for w in _words(txt) if len(w) >= 5 and w not in HOST_GENERIC}
+
+
+def host_context(sentences, si, place=""):
+    """Three SEPARATE checks that all have to pass before the observers are shown. Returns (ok, report) where report is
+    {"presence": (bool, why), "place": (bool, why), "shots": (bool, why)}; the log prints each one on its own.
+    PRESENCE: an EARLIER host/frame line says the observers were there (we were camping, we watched ...).
+    PLACE: the observer line or the presence line names the story place or the scene setting, or one of them names a place object (door, camp, shore ...)
+           that also appears in the sentence before or after. A generic shared word does not count.
+    SHOTS: the observer line shares a STRONG word (5+ letters, not generic) with the sentence before or after, i.e. it talks about what the pictures around it show."""
+    rep = {"presence": (False, "no sentence"), "place": (False, "not checked"), "shots": (False, "not checked")}
+    if si is None or si >= len(sentences):
+        return False, rep
+    own = str(sentences[si].get("text", "")).lower()
+    est = None
+    for j in range(0, si):          # the story must have introduced them BEFORE the observer shot (the line itself cannot vouch for itself)
+        sj = sentences[j]
+        if (sj.get("speaker") == "host" or sj.get("frame")) and HOST_PRESENCE_RX.search(str(sj.get("text", "")).lower()):
+            est = j
+            break
+    if est is None:
+        rep["presence"] = (False, "no host line says the observers were there")
+        return False, rep
+    est_txt = str(sentences[est].get("text", "")).lower()
+    rep["presence"] = (True, "sentence %d: %r" % (est, est_txt[:60]))
+    around = " ".join(str(sentences[j].get("text", "")).lower() for j in (si - 1, si + 1) if 0 <= j < len(sentences))
+    near_s = _strong(around)
+    here_s = _strong(own) | _strong(est_txt)
+    place_hit = _strong(place) & here_s
+    settings = set()
+    for j in (est, si, si - 1, si + 1):
+        if 0 <= j < len(sentences):
+            settings |= _strong(sentences[j].get("setting", ""))
+    set_hit = settings & here_s
+    obj_hit = ((_words(own) | _words(est_txt)) & HOST_PLACE_NOUNS) & _words(around)
+    if place_hit:
+        rep["place"] = (True, "story place word(s) %s" % sorted(place_hit))
+    elif set_hit:
+        rep["place"] = (True, "scene setting word(s) %s" % sorted(set_hit))
+    elif obj_hit:
+        rep["place"] = (True, "place object %s also in the neighbouring narration" % sorted(obj_hit))
+    else:
+        rep["place"] = (False, "no story place, setting or shared place object")
+    shared = _strong(own) & near_s
+    rep["shots"] = (True, "strong shared word(s) %s" % sorted(shared)) if shared else (False, "no strong word shared with the neighbouring sentences")
+    return all(v[0] for v in rep.values()), rep
+
+
+def host_reason(sentence, prev_is_host, since_last_host, position, n_scenes):
+    """Placement rules (unchanged): the line is a witness line (observers say what they themselves saw, heard or did), they are not the very first or
+    last picture, the shot before is not them again and the last time they appeared is at least HOST_GAP scenes ago. A keyword match alone is NOT
+    enough any more: gate_hosts also asks host_context()."""
+    txt = str(sentence.get("text", "")).lower()
+    if not (HOST_OBSERVER_RX.search(txt) and HOST_WITNESS_RX.search(txt)):
+        return None
+    if prev_is_host or since_last_host < HOST_GAP or position <= 1 or position >= n_scenes - 1:
+        return None
+    return "witness line"
+
+
+def gate_hosts(scenes, sentences, place=""):
+    """Turns the observer scenes that have no reason to be there back into ordinary scenes (the sentence is still spoken, the picture is the story). Returns how many were removed."""
+    removed, last_host, n = 0, -99, len(scenes)
+    for i, sc in enumerate(scenes):
+        if sc.get("kind") != "scene" or not sc.get("host"):
+            continue
+        si = sc.get("si")
+        sen = sentences[si] if si is not None and si < len(sentences) else {}
+        prev_host = i > 0 and bool(scenes[i - 1].get("host"))
+        why = host_reason(sen, prev_host, i - last_host, i, n)
+        ctx_ok, rep = host_context(sentences, si, place) if why else (False, None)
+        if why and ctx_ok:
+            last_host = i
+            log(f"Scene {i}: observers kept. Presence: {rep['presence'][1]}. Place: {rep['place'][1]}. Shots: {rep['shots'][1]}.")
+        else:
+            sc["host"] = False
+            removed += 1
+            if rep:
+                log(f"Scene {i}: observers NOT shown. Presence [{'ok' if rep['presence'][0] else 'FAIL'}]: {rep['presence'][1]}. Place [{'ok' if rep['place'][0] else 'FAIL'}]: {rep['place'][1]}. Shots [{'ok' if rep['shots'][0] else 'FAIL'}]: {rep['shots'][1]}. The story picture is shown instead.")
+            else:
+                log(f"Scene {i}: observers NOT shown (not a witness line, or placement rule: first/last picture, after another host shot, or inside the {HOST_GAP}-scene gap). The story picture is shown instead.")
+    return removed
+
+
+HOLD_WALK_CAP = 2          # the creature walking is shown at most this many times in a story; the closing hold counts too
+
+
+def hold_alternatives(prev_shot):
+    """The two angles for a long closing line once the walk is used up: a looming shot, then a close face (never the same kind as the shot before)."""
+    first = "loom" if prev_shot != "loom" else "shoulder"
+    return (first, "face")
+
+
+def shot_runs(kinds):
+    """How repetitive a list of shot kinds is: (longest run of the same kind in a row, number of walk-type shots)."""
+    best = run = 0
+    prev = None
+    for k in kinds:
+        run = run + 1 if k == prev else 1
+        best = max(best, run)
+        prev = k
+    return best, sum(1 for k in kinds if k in ("walk", "walkback"))
 
 
 HOOK_EYES = 2                # how many eyes the creature has (0 to 6): the opening hook shows exactly that many
@@ -3469,9 +3666,10 @@ def hud_filter(K, T_end, t_on):
         txt, col = f"{A} %{{eif\\:50+30*sin(t*0.45)\\:d}}  {B} %{{eif\\:50-30*sin(t*0.45)\\:d}}", "0x60E0FF"
     else:
         return ""
-    fs = max(18, round(40 * K))
+    big_ = os.environ.get("NIGHTREEL_BIG_HUD", "1") != "0"                  # step 4a: counter readable on a phone (was 40 px = 13 px on screen); =0 restores
+    fs = max(18, round(((44 if kind == "dna" else 58) if big_ else 40) * K))
     flt = (f"drawtext=fontfile={font}:text='{txt}':fontsize={fs}:fontcolor={col}:box=1:boxcolor=0x000000@0.55:boxborderw={max(6, round(12 * K))}:"
-           f"x={round(48 * K)}:y={round(210 * K)}:enable='between(t,{t_on:.2f},{max(t_on + 2, T_end - 1.4):.2f})'")
+           f"x={round(48 * K)}:y={round((240 if big_ else 210) * K)}:enable='between(t,{t_on:.2f},{max(t_on + 2, T_end - 1.4):.2f})'")
     if kind not in _HUD_OK:                     # try it once on a tiny frame: a failing filter must never cost the whole video
         try:
             r = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "color=c=black:s=270x480:d=1:r=5", "-vf", flt, "-frames:v", "3", "-f", "null", "-"],
@@ -3643,6 +3841,52 @@ def sound_events(scenes, sounds, hunt=None, steps_file=None):
     return ev
 
 
+SOUND_PLAN_ON = os.environ.get("NIGHTREEL_SOUND_PLAN", "1") != "0"     # step 4a: every big move gets a sound and one moment is silent; =0 restores the old mix
+
+
+def big_move_events(sounds, scenes, hunt=None):
+    """Hybrid series. Returns (extra sound events, quiet windows). A sound for each big move the picture makes:
+    - an entrance: eyes in the fog (low tone), the footsteps' heart-beat, then silence, then the roar on the frame it roars (78% of the shot)
+    - an ability: flap + whoosh (fly), splash (swim), scrape + tap (defend), a strange tone (camouflage)
+    - a rival beast: a growl
+    - the shot before the strike: a riser that builds
+    ONE moment of near silence per video: the second before the strike lands (else the second before an entrance roar)."""
+    if not SOUND_PLAN_ON:
+        return [], []
+    ev, quiet, at = [], [], 0.0
+    silence_taken = False
+    n = len(scenes)
+    for i, sc in enumerate(scenes):
+        d = sc["dur"]
+        if i == 0:
+            at += d
+            continue
+        if sc.get("entrance"):
+            ev.append({"file": sounds["eerie"], "at": at + 0.14 * d, "vol": 0.5})
+            ev.append({"file": sounds["heart"], "at": at + 0.30 * d, "vol": 0.8})
+            ev.append({"file": sounds["rumble"], "at": at + 0.40 * d, "vol": 0.6, "max": d * 0.35})
+            ev.append({"file": sounds["boom"], "at": at + 0.78 * d, "vol": 0.9})
+            ev.append({"file": sounds["roar"], "at": at + 0.78 * d + 0.02, "vol": 0.9, "max": 2.4})
+            if not (hunt and any(x.get("hunt") for x in scenes)):
+                quiet.append((at + 0.78 * d - 0.8, at + 0.78 * d - 0.05))
+                silence_taken = True
+        elif sc.get("ability"):
+            ab = sc["ability"]
+            k = {"fly": ("flap", "whoosh"), "swim": ("splash", "gust"), "defend": ("scrape", "tap"), "camouflage": ("eerie", "gust")}.get(ab, ("whoosh", "gust"))
+            ev.append({"file": sounds[k[0]], "at": at + 0.25 * d, "vol": 0.85})
+            ev.append({"file": sounds[k[1]], "at": at + 0.25 * d + 0.1, "vol": 0.5})
+        elif sc.get("rival"):
+            ev.append({"file": sounds["growl"], "at": at + 0.4 * d, "vol": 0.6})
+        if i + 1 < n and scenes[i + 1].get("hunt") and hunt and sc["kind"] == "scene" and not sc.get("entrance") and d >= 1.6:
+            ev.append({"file": sounds["riser"], "at": at + 0.1, "vol": 0.5, "max": d - 0.15})      # the camera is pushing in: the sound builds with it
+        if sc.get("hunt") and hunt and not silence_taken:
+            lunge = at + hunt["lunge_at"]
+            quiet.append((max(at, lunge - 1.0), lunge - 0.12))
+            silence_taken = True
+        at += d
+    return ev, quiet
+
+
 # ---------------------------------------------------------------- upload
 def upload_to_youtube(video_path, title, description, tags):
     from google.oauth2.credentials import Credentials
@@ -3803,6 +4047,8 @@ def clip_prompts(look, place_name, place_desc, prey="a small animal", move="it p
 
 # ---------------------------------------------------------------- series 2: dark folklore
 FOLK_ANIMALS = ["bull", "wolf", "bear", "fox", "snake", "owl", "lion", "cheetah", "crocodile", "bat"]
+if VARIETY_ON:
+    FOLK_ANIMALS = list(VAR.FOLK_ANIMALS_EXT)        # + tiger, leopard, panther, hyena, alligator, deer (all have a painting and real legends)
 FOLK_REGIONS = ["Kerala, India", "Scotland", "Japan", "Mexico", "Romania", "Nigeria", "the Philippines",
                 "Iceland", "Brazil", "Russia", "Ireland", "Turkey", "Indonesia", "Greece", "Korea"]
 FOLK_PLACE = ("a village at night", "a dark village path under a full moon", "night crickets ambience",
@@ -4217,6 +4463,20 @@ def _format_of(p):
     return "modern" if p["type"] in MODERN_TYPES else "prehistoric" if p["type"] in PRE_TYPES else "legend"
 
 
+def _set_concept(series, env_tags, cls, rivals=()):
+    """The story concept for this video (premise, drive, event, other creature, progression, ending), never the recent ones."""
+    CONCEPT[0] = None
+    if not VARIETY_ON:
+        return
+    try:
+        CONCEPT[0] = VAR.make_concept(env_tags, cls, VAR.parse_concepts(_raw_history()), rivals=rivals)
+        c = CONCEPT[0]
+        log(f"Concept: {c['premise']} | {c['motive']} | {c['event']} | meets {c['encounter']} | {c['progression']} | ends {c['ending']}")
+    except Exception as e_:
+        log(f"Concept failed ({e_}); story written without it.")
+        CONCEPT[0] = None
+
+
 def folk_variety(history):
     """Decide the plot shape, hook, ending, region and monster look for the next legend, avoiding recent ones."""
     past = [p for p in (_parse_folk_key(k) for k in history) if p]
@@ -4234,7 +4494,7 @@ def folk_variety(history):
     types = [k for k in pool if k not in recent("type", len(pool) // 2 + 1)] or list(pool)
     allowed = MODERN_BODIES if fmt == "modern" else ("beast", "arachnid", "serpent", "wraith", "owlman", "dragon")
     allowed = tuple(b for b in allowed if b not in BANNED_BODIES)
-    bodies = [b for b in allowed if b not in recent("body", 3)] or [allowed[0]]
+    bodies = ([b for b in allowed if b not in recent("body", 3)] or [allowed[0]]) if not VARIETY_ON else VAR.balanced_order(allowed, recent("body", 12))
     palettes = [c for c in PALETTE_NAMES if c not in recent("palette", 4)] or list(PALETTE_NAMES)
     regions = [r for r in FOLK_REGIONS if r not in recent("region", 6)] or FOLK_REGIONS
     origins = [k for k in ORIGINS if k not in recent("origin", 6)] or list(ORIGINS)
@@ -4243,6 +4503,8 @@ def folk_variety(history):
         bodies = list(PRE_BODIES[stype])
     elif stype in NATURE_BODIES:
         bodies = [b for b in NATURE_BODIES[stype] if b not in recent("body", 3)] or list(NATURE_BODIES[stype])
+        if VARIETY_ON:
+            bodies = VAR.balanced_order(NATURE_BODIES[stype], recent("body", 12), hard_block=1)
     if stype == "lamp":
         bodies = ["djinn"]
     elif "djinn" in bodies:
@@ -4255,11 +4517,26 @@ def folk_variety(history):
         pool_ = PRE_STRANGE.get(stype) if fmt == "prehistoric" else NATURE_STRANGE.get(stype) if stype in NATURE_BODIES else STRANGE_BODIES
         if pool_:
             fresh = [b for b in pool_ if b not in recent("body", 2)] or list(pool_)
+            if VARIETY_ON:
+                fresh = VAR.balanced_order(pool_, recent("body", 12), hard_block=2)
             bodies, strange_body = [cycle_pick(fresh, n_ep, 11)], True
-    return {"format": fmt, "origin": random.choice(origins), "type": stype, "hook": cycle_pick(HOOKS, n_ep, 21), "ending": cycle_pick(ENDINGS, n_ep, 23),
+    _apref = None
+    if VARIETY_ON:
+        _animals_recent = VAR.recent_animal_stream(history)
+        _apref = VAR.balanced_order(FOLK_ANIMALS, _animals_recent, window=10, hard_block=4)
+        random.shuffle(_apref)
+        _apref = _apref[:3]
+        _set_concept("folklore", VAR.env_for_type(stype, fmt), VAR.creature_class(None, (), bodies[0] if len(bodies) == 1 else None))
+    return {"format": fmt, "animal_pref": _apref, "origin": random.choice(origins), "type": stype, "hook": cycle_pick(HOOKS, n_ep, 21), "ending": cycle_pick(ENDINGS, n_ep, 23),
             "bodies": bodies, "palettes": palettes, "region": random.choice(regions),
             "legends": [p["legend"] for p in past if p["legend"]],
             "strange": strange_pack(n_ep), "strange_body": strange_body}
+
+
+def animal_pref(var):
+    """A soft nudge for the animal word: the animals used least lately (the legend still decides; this only breaks ties)."""
+    ap = var.get("animal_pref") if VARIETY_ON else None
+    return f" (strong preference, if the legend allows: {', '.join(ap)}; these have not appeared lately)" if ap else ""
 
 
 def ask_folklore(history):
@@ -4296,7 +4573,7 @@ Return ONLY valid JSON, no markdown, in exactly this shape:
 {{
   "legend_name": "the name of the legend or creature, 1 to 3 words",
   "region": "short place name, for example Kerala, India",
-  "animal": "ONE word from this list that best matches the creature: {", ".join(FOLK_ANIMALS)}",
+  "animal": "ONE word from this list that best matches the creature: {", ".join(FOLK_ANIMALS)}{animal_pref(var)}",
   "title": "{TITLE_FOLK}",
   "narrator": {{"gender": "male or female", "persona": "who is telling this, for example an old villager, a frightened witness, a grandmother"}},
   "hero": "the main person, ONE of: traveller, farmer, hunter, priest, shepherd, doctor, soldier, girl, worker",
@@ -4510,7 +4787,7 @@ Return ONLY valid JSON, no markdown, in exactly this shape:
   "legend_name": "what the thing is called, 1 to 3 words, for example The Hanging Man",
   "region": "short place and time, for example A house in Ohio, 2:48 AM",
   "time": "the minute it happens, like 2:48",
-  "animal": "ONE word from this list that best matches the creature: {", ".join(FOLK_ANIMALS)}",
+  "animal": "ONE word from this list that best matches the creature: {", ".join(FOLK_ANIMALS)}{animal_pref(var)}",
   "title": "{TITLE_MODERN}",
   "narrator": {{"gender": "male or female", "persona": "the narrator, for example a night-shift nurse telling it a year later"}},
   "hero": "traveller",
@@ -6980,6 +7257,11 @@ def plan_main():
         key, a, b, place = pick_idea(history)
         place_name, place_desc = place[0], place[1]
         log(f"Hybrid #{episode}: {a} + {b} in {place_name}")
+        if VARIETY_ON:
+            _tags = VAR.place_tags(place_name)
+            _set_concept("hybrid", _tags, VAR.creature_class(None, (a, b)), rivals=VAR.rivals_for(_tags, (a, b)))
+        else:
+            CONCEPT[0] = None
         import toon
         designs = load_designs()
         avoid = [d["fingerprint"] for d in designs if "fingerprint" in d]
@@ -7007,7 +7289,11 @@ def plan_main():
         lines += ["## The story that will be spoken", "", " ".join(x["text"] for x in story["sentences"]), ""]
     (PLAN_DIR / "plan.json").write_text(json.dumps(plan, indent=1))
     history.append(plan["key"])
-    save_history(history, plan_scene_entry(plan, series, episode), plan_track_entry(plan, episode))
+    _ce = VAR.concept_entry(series, episode, CONCEPT[0]) if (VARIETY_ON and CONCEPT[0]) else None
+    if _ce:
+        plan["concept"] = {k: v for k, v in CONCEPT[0].items() if k != "text"}
+        (PLAN_DIR / "plan.json").write_text(json.dumps(plan, indent=1))
+    save_history(history, plan_scene_entry(plan, series, episode), plan_track_entry(plan, episode), _ce)
     md = "\n".join(lines)
     (OUT / "PROMPTS.md").write_text(md)
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
@@ -7131,6 +7417,7 @@ def build_main():
     else:
         sh = toon.hybrid_spec_from(toon.design_hybrid(a, b), painted=_painted)
     scenes = plan_scenes(sentences, total, sent_durs)
+    gate_hosts(scenes, sentences, place_name)             # the two observers only appear where the story gives them a reason to be there
     END_TAIL_S = HYBRID_TAIL_S          # a proper ending: after the last word the picture and the sound get time to land (and the loop begins)
     try:
         run(["ffmpeg", "-y", "-i", audio_name, "-af", f"apad=pad_dur={END_TAIL_S}", "-ar", "44100", "-ac", "1", "voice_end.wav"], cwd=WORK)
@@ -7207,6 +7494,7 @@ def build_main():
             if sc_["ability"] or sc_["anatomy"]:
                 ABILITY_EXPECTED.append(i_)
     sh0 = sh
+    place_name = story_place_for([x.get("text", "") + " " + x.get("image", "") for x in sentences], place_name)
     _rival_at, _rival_name = None, None
     for i, sc in enumerate(scenes):
         if sc["kind"] == "open":
@@ -7223,14 +7511,15 @@ def build_main():
         sc["place"] = loc
         w = toon.World(loc, i + 2)
         w.focus_y = 0.70
-        w.push = 0.18 if i % 2 == 0 else 0.0     # a slow push-in on every other shot, otherwise a locked frame
+        w.push, w.pull, _why = camera_plan(i, sc, hunt_at, len(scenes))
+        sc["camera_why"] = _why
         w.angle = hybrid_angle(i, sc, hunt_at, ANGLES_USED[-1] if ANGLES_USED else None)
         ANGLES_USED.append(w.angle)
         PLACES_USED.append(sc.get("place", place_name))
         _sent = sentences[sc["si"]] if sc.get("si") is not None and sc["si"] < len(sentences) else {}      # the closing "hold" scene has no sentence of its own
         try:
             print(f"Scene {i}: {sc['dur']:.1f}s, {sc['kind']}{' host' if sc.get('host') else ''}{' hunt' if i == hunt_at else ''}, action {_sent.get('action')}, "
-                  f"camera {w.angle}, eyes {toon.eye_count_of(sh)}, place {loc} | {_sent.get('text', '')[:60]}")
+                  f"camera {w.angle} ({sc.get('camera_why', '')}), eyes {toon.eye_count_of(sh)}, place {loc} | {_sent.get('text', '')[:60]}")
         except Exception as e_:        # a log line must never stop a video
             print("Scene", i, "(log line failed:", e_, ")")
         out = str(WORK / f"toon_s{i}.mp4")
@@ -7239,8 +7528,14 @@ def build_main():
             d1 = sc["dur"] * 0.5
             d2 = sc["dur"] - d1 + 0.25
             pa, pb = str(WORK / f"toon_s{i}_a.mp4"), str(WORK / f"toon_s{i}_b.mp4")
-            toon.walk_scene(pa, d1, w, sh, 1, (1.0, 1.12), cwd=WORK)
-            toon.walk_scene(pb, d2, w, sh, -1, (1.3, 1.05), cwd=WORK, outro=(sh, min(1.5, d2 * 0.6)))
+            if walk_n >= HOLD_WALK_CAP:       # the walk was already shown twice: the closing shot is another angle on the creature, not a third walk
+                _hk = hold_alternatives(prev_shot)
+                getattr(toon, _hk[0] + "_scene")(pa, d1, w, sh, cwd=WORK)
+                getattr(toon, _hk[1] + "_scene")(pb, d2, w, sh, cwd=WORK)
+                WALK_LOG.append(("hold not a walk", i))
+            else:
+                toon.walk_scene(pa, d1, w, sh, 1, (1.0, 1.12), cwd=WORK)
+                toon.walk_scene(pb, d2, w, sh, -1, (1.3, 1.05), cwd=WORK, outro=(sh, min(1.5, d2 * 0.6)))
             try:
                 run(["ffmpeg", "-y", "-i", pa, "-i", pb, "-filter_complex", f"[0:v][1:v]xfade=transition=fade:duration=0.25:offset={d1 - 0.25:.3f}[v]",
                      "-map", "[v]", "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", out], cwd=WORK)
@@ -7248,7 +7543,11 @@ def build_main():
                 print("Long closing shot: joining failed, using one shot:", e_)
                 toon.walk_scene(out, sc["dur"], w, sh, 1, (1.0, 1.15), cwd=WORK, outro=(sh, min(1.5, sc["dur"] * 0.6)))
         elif sc["kind"] == "hold":
-            toon.walk_scene(out, sc["dur"], w, sh, 1, (1.0, 1.15), cwd=WORK, outro=(sh, min(1.5, sc["dur"] * 0.6)))
+            if walk_n >= HOLD_WALK_CAP:
+                toon.face_scene(out, sc["dur"], w, sh, cwd=WORK)
+                WALK_LOG.append(("hold not a walk", i))
+            else:
+                toon.walk_scene(out, sc["dur"], w, sh, 1, (1.0, 1.15), cwd=WORK, outro=(sh, min(1.5, sc["dur"] * 0.6)))
         elif sentences[sc["si"]].get("action") == "hunt" and i != hunt_at:     # a second kill sentence: the close-up of claws and jaws
             if os.environ.get("HYBRID_GORE", "1") == "1":
                 toon.maul_scene(out, sc["dur"], w, sh, story.get("prey", ""), cwd=WORK)
@@ -7426,6 +7725,12 @@ def build_main():
             if _tod:
                 log(f"Scene {i}: {_tod} look, because the narration says so.")
     match_report(MATCH_ROWS, " (hybrid)")
+    try:                                    # how repetitive the picture is: scene functions in a row and walk shots (information only, never stops a video)
+        _fn = [str(r[2]) for r in MATCH_ROWS if len(r) > 2]
+        _run, _walks = shot_runs([x.replace("_scene", "") for x in _fn])
+        log(f"Variety: {len(_fn)} shots, {len(set(_fn))} kinds, longest run of one kind {_run}, walk shots {_walks} (cap {HOLD_WALK_CAP})" + (" - WARNING: too many walks" if _walks > HOLD_WALK_CAP else ""))
+    except Exception as e_:
+        log(f"Variety: not measured ({e_})")
     ct, at0 = [], 0.0                       # subtitles step out of the creature's way in this series too
     for i, sc in enumerate(scenes):
         ct += [(at0 + tt, bb) for tt, bb in scene_tracks.get(i, [])]
@@ -7448,7 +7753,11 @@ def build_main():
     steps_file = make_steps(step_abs, toon.chim_mass(sh), "steps.wav", total) if step_abs else None
     clock("all scenes are drawn")
     events = sound_events(scenes, sounds, hunt_info, steps_file)
-    build_audio(audio_name, total, events, sounds["ambient"], "mix.wav", score=ramp_score(total))
+    _bm_ev, _bm_quiet = big_move_events(sounds, scenes, hunt_info)
+    events += _bm_ev
+    if _bm_ev or _bm_quiet:
+        log(f"Sound plan: {len(_bm_ev)} extra sounds for big moves, {len(_bm_quiet)} held silence(s) at {[(round(a_, 1), round(b_, 1)) for a_, b_ in _bm_quiet]}.")
+    build_audio(audio_name, total, events, sounds["ambient"], "mix.wav", _bm_quiet or None, score=ramp_score(total))
     if EXTRA_LOG and not os.environ.get("NIGHTREEL_SAFE"):
         explainer_sound("mix.wav", scenes, list(EXTRA_LOG))
 

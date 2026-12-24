@@ -1,0 +1,34 @@
+PASS inventory: 37 unique painted creatures, no overlap between categories
+PASS inventory: every sprite file on disk is listed exactly once
+PASS inventory: all 14 procedural folklore bodies have a drawing function in toon.KINDS
+PASS all 9 painted hybrids load (hyb2 on the path) | ['bearcrab', 'cheetahjelly', 'dreadmane', 'elephantbeetle', 'hyenavulture', 'nightstalker', 'tigermoth', 'wolfsnake', 'zebraeel']
+PASS every painted hybrid loads: 9+ walk frames, pose set with walk, gait entry, found by painted_hybrid_for
+PASS sensible_pair: wolf+owl ok, ant+whale no, camel+crab no, lion+jellyfish (procedural) no
+PASS place_fit: whale on Mars = 0, camel in the Sahara = 3
+PASS OLD logic crashes (ran out of ideas) in a long run, NEW does not | Ran out of unused ideas. Add more animals/places. (at episode 107)
+PASS all 9 painted hybrids selected in the 300-episode run
+PASS hybrids: at least 40 distinct pairs in 150 hybrid episodes (old: 2) | 73
+PASS hybrids: no pair takes more than 8% of hybrid episodes | 0.073
+PASS painted hybrids get about half of the hybrid episodes | 0.56
+PASS folklore: all 16 allowed animals appear
+PASS folklore: no animal above 11% of folklore episodes | 0.1
+PASS folklore: at least 13 of 14 body shapes appear
+PASS folklore: no body above 14% | 0.12
+PASS repetition: no pair in the last 12 hybrids, no parent in the last 3 hybrids | {'pair_repeat_within_12': 0, 'parent_repeat_within_3_hybrids': 0, 'same_animal_in_adjacent_videos': 2, 'same_premise_in_last_3': 0, 'same_body_in_last_3_folk': 13, 'env_incompatible_hybrids': 0, 'nonsensical_procedural_pairs': 0, 'same_place_in_last_4': 0}
+PASS repetition: no same place in the last 4 hybrids
+PASS repetition: same animal in adjacent videos at most 2% of episodes | 2
+PASS environment: no hybrid with a water-bound parent on a dry place, no nonsensical procedural pair
+PASS story concepts: premise never repeats within 3 episodes; every episode has a different combination | 300/300
+PASS story concepts: top premise share <= 0.12 | 0.09
+PASS story concepts: top progression share <= 0.25 | 0.173
+PASS story concepts: top ending share <= 0.2 | 0.14
+PASS story concepts: top encounter share <= 0.3 | 0.18
+PASS story concepts: all 14 premises used | 14
+PASS no new dominant group: top-3 hybrid pairs < 25% (by design the 9 painted hybrids take half: 3 x 5.5% = 17% expected); top-3 folk animals not above what pure random picking gives (95th percentile) | (0.213, 0.287, 0.307)
+PASS switch OFF: variety_hint has no concept block
+PASS switch ON: variety_hint carries the concept block
+PASS concept memory line round-trips
+PASS concept memory lines are not counted as stories
+PASS painted folklore: all painted animals in the folk list resolve to a painting
+
+ALL PASS []

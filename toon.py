@@ -11,6 +11,12 @@ from PIL import ImageOps
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance, ImageChops
 import numpy as np
 
+# Stage 2 (dev): the seven second-sheet painted hybrids keep their walking pictures in hyb2/ ; without this line only two of the nine hybrids could ever load.
+if os.environ.get("NIGHTREEL_HYB2", "1") != "0":
+    _HYB2 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hyb2")
+    if os.path.isdir(_HYB2) and _HYB2 not in sys.path:
+        sys.path.append(_HYB2)
+
 
 def _plain(v):
     """A numpy number (for example a scene length that came from the audio analysis) is turned into a normal float: PIL compares a blur
@@ -3712,6 +3718,48 @@ def warp_time(t, ti, W=0.5, depth=0.55):
     return T0 * (1.0 + c) + x - depth * (x / 2.0 - W / (4 * math.pi) * math.sin(2 * math.pi * x / W))
 
 
+
+# ---- step 4a: ONE bright spot per shot. A soft pool of light stays on the creature and everything else sits a little darker.
+KEYLIGHT_ON = os.environ.get("NIGHTREEL_KEYLIGHT", "1") != "0"
+KEYLIGHT_STR = float(os.environ.get("NIGHTREEL_KEYLIGHT_STR", "0.30"))      # how dark the far edges get (0.30 = 30% darker)
+_KL = {"fx": None, "fy": None}
+
+
+def _key_light(im, box, W, H, i):
+    """Darkens the frame around a smoothed point on the creature. The point follows the creature slowly, so the light never jumps."""
+    if not KEYLIGHT_ON or KEYLIGHT_STR <= 0:
+        return im
+    if i == 0:
+        _KL["fx"] = None
+    if box is not None:
+        tx, ty = (box[0] + box[2]) / 2 / W, (box[1] + box[3]) / 2 / H
+        tx, ty = min(max(tx, 0.15), 0.85), min(max(ty, 0.3), 0.8)
+    elif _KL["fx"] is None:
+        tx, ty = 0.5, 0.6
+    else:
+        tx, ty = _KL["fx"], _KL["fy"]
+    if _KL["fx"] is None:
+        _KL["fx"], _KL["fy"] = tx, ty
+    else:
+        _KL["fx"] += (tx - _KL["fx"]) * 0.12
+        _KL["fy"] += (ty - _KL["fy"]) * 0.12
+    qx, qy = round(_KL["fx"] * 40), round(_KL["fy"] * 40)
+    key = ("kl", im.size, qx, qy, round(KEYLIGHT_STR * 100))
+    if key not in _TOP:
+        if len([k for k in _TOP if isinstance(k, tuple) and k and k[0] == "kl"]) > 120:
+            for k in [k for k in _TOP if isinstance(k, tuple) and k and k[0] == "kl"][:60]:
+                del _TOP[k]
+        m = Image.new("L", (54, 96), 0)
+        px = m.load()
+        for y in range(96):
+            for x in range(54):
+                r = math.hypot((x / 53 - qx / 40) / 0.55, (y / 95 - qy / 40) / 0.42)      # an oval pool, wider than tall
+                px[x, y] = int(min(1.0, max(0.0, (r - 0.35) / 0.95)) ** 1.3 * KEYLIGHT_STR * 255)
+        _TOP[key] = m.resize(im.size, Image.BICUBIC)
+    im.paste(Image.new("RGB", im.size, (0, 0, 0)), mask=_TOP[key])
+    return im
+
+
 def _write_video(out, dur, painter, world, cwd, cam_dir, cam_fn, rs, fast=False):
     n = max(int(dur * FPS), 2)
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{OW}x{OH}",
@@ -3816,6 +3864,8 @@ def _write_video(out, dur, painter, world, cwd, cam_dir, cam_fn, rs, fast=False)
             up = zoom_now * OW / (W * rs)                  # how much the drawing was enlarged to make this frame
             if up > 1.02:                                  # enlarging softens edges: win the crispness back (more for tighter shots)
                 im = im.filter(ImageFilter.UnsharpMask(radius=1.0 + 0.5 * (up - 1.0), percent=int(min(190, 20 + 115 * (up - 1.0))), threshold=3))
+            if not _CLOSEUP[0]:
+                im = _key_light(im, box, W, H, i)
             if TOD["name"] in TOD_SKY:
                 im = tod_grade(im)
             if LOOK.get("name") in SERIES_LOOK:
@@ -3841,6 +3891,33 @@ def _write_video(out, dur, painter, world, cwd, cam_dir, cam_fn, rs, fast=False)
     if rc != 0:
         raise RuntimeError(f"toon render failed (ffmpeg code {rc})")
     LAST_TRACK[:] = track
+    try:                        # information only: how often the picture's own edge cuts the creature (a face close-up is judged by its face box, so it never counts)
+        rep = framing_report(track)
+        FRAMING_LOG.append((os.path.basename(str(out)), rep))
+        if rep["cut_frac"] > 0.25 and os.environ.get("RENDER_LOG", "1") != "0":
+            print(f"[toon] framing: {os.path.basename(str(out))}: the creature touches the picture edge in {rep['cut_frac'] * 100:.0f}% of frames "
+                  f"(left {rep['left_frac'] * 100:.0f}%, right {rep['right_frac'] * 100:.0f}%, top {rep['top_frac'] * 100:.0f}%)", flush=True)
+    except Exception:
+        pass
+
+
+FRAMING_LOG = []
+
+
+def framing_report(track, margin=2.0):
+    """From the per-frame creature boxes (picture coordinates): the share of frames in which the creature touches the left, right or top edge."""
+    n = l = r = tp = c = 0
+    for _t, b in track:
+        if b is None:
+            continue
+        n += 1
+        lc, rc, tc = b[0] <= margin, b[2] >= W - margin, b[1] <= margin
+        l += lc
+        r += rc
+        tp += tc
+        c += (lc or rc or tc)
+    n = max(n, 1)
+    return {"frames": n, "cut_frac": c / n, "left_frac": l / n, "right_frac": r / n, "top_frac": tp / n}
 
 
 WALK_PX = 176.0                      # how fast the ground scrolls under a walking monster (px/s): heavy, deliberate
@@ -7062,6 +7139,65 @@ def _paw_shadows(base, R, ground_dark=(4, 6, 12)):
     if R != 1.0:
         _hr_reg(m)
     base.paste(ground_dark, (int(X0 / R), int(Y0 / R)), m)
+
+
+CONTACT = {"on": True}      # Step 3: contact shadows for code-drawn creatures (set NIGHTREEL_NO_CONTACT=1 to switch off)
+
+
+def _vec_contact_shadows(base, solid, x0, y0, R, s, ground, ground_dark=(4, 6, 12)):
+    """Contact shadow for a code-drawn creature, only where a limb REALLY touches the ground. Measured against the ground line (`ground`, the line the
+    cast shadow stands on), not the lowest pixel. A column group counts as a planted foot when (a) its lowest point is within 8 px of the ground line,
+    (b) it is foot sized, not wider than 30% of the whole silhouette (a hanging belly or a long dragging body is not a foot) and (c) it is a limb: it
+    continues upward for at least 24 px. Anything else gets NO shadow: a lifted paw (gap above 8 px) keeps no planted shadow, and nothing is drawn for a
+    body in the air. Returns [(True, gap_px)] for the feet that got a shadow, so a hover audit can read it."""
+    occ = solid > 0.5
+    h, w = occ.shape
+    gr = int(round((ground - y0) * R))
+    top, bot = max(gr - int(34 * R), 0), min(gr + int(10 * R), h)
+    if bot - top < 4:
+        return []
+    allx = np.nonzero(occ.any(axis=0))[0]
+    if not len(allx):
+        return []
+    body_w = int(allx.max() - allx.min() + 1)
+    xs = np.nonzero(occ[top:bot].any(axis=0))[0]
+    if not len(xs):
+        return []
+    groups, g0, prev = [], int(xs[0]), int(xs[0])
+    for x in xs[1:]:
+        if x - prev > max(int(4 * R), 2):
+            groups.append((g0, prev)); g0 = int(x)
+        prev = int(x)
+    groups.append((g0, prev))
+    m = _raw(Image.new, "L", (w, int(min(bot + 14 * R, h + 14 * R))), 0)
+    dm = _raw(ImageDraw.Draw, m)
+    out = []
+    for c0, c1 in groups:
+        gw = c1 - c0 + 1
+        if gw < max(int(5 * R), 3) or gw > 0.30 * body_w:
+            continue
+        sub = occ[:, c0:c1 + 1].any(axis=1)
+        rows_ = np.nonzero(sub[:bot])[0]
+        if not len(rows_):
+            continue
+        b_ = int(rows_.max())
+        if (gr - b_) / R > 8:
+            continue                                          # lifted: no planted shadow
+        k = int(rows_.max()) - int(24 * R)
+        if k < 0 or not sub[max(k, 0):b_ + 1].all():
+            continue                                          # not a limb that continues upward
+        rx = min(gw * 0.5 + 4 * R, 80 * s * R)
+        ry = max(3.5 * R, min(rx * 0.30, 12 * R))
+        cx_ = (c0 + c1) * 0.5
+        dm.ellipse((cx_ - rx, b_ - ry * 0.6, cx_ + rx, b_ + ry * 1.4), fill=205)
+        out.append((True, round((gr - b_) / R, 1)))
+    if not out:
+        return out
+    m = _raw(m.filter, ImageFilter.GaussianBlur(max(1.5, 2.2 * R)))
+    if R != 1.0:
+        _hr_reg(m)
+    base.paste(ground_dark, (int(x0), int(y0)), m)
+    return out
 
 
 # ---------------------------------------------------------------- painted action poses (crouch, coil, jump, bite, roar, ...) for the lion
@@ -11314,6 +11450,23 @@ def turn_scene(out, dur, world, sp, cwd=None, zoom=(0.95, 1.0)):
     return {"turn_at": t_turn, "steps": steps}
 
 
+def _kill_push(im, fx, fy, k, zmax=1.35):
+    """A continuous camera push-in on the live scene (no cut): eases from the full frame to `zmax` times around the point (fx, fy) given in the
+    1080x1920 drawing space, keeping the creature's head and the prey inside the frame. Returns a new image of the same size."""
+    s_ = 1.0 + (zmax - 1.0) * max(0.0, min(1.0, k))
+    if s_ <= 1.001:
+        return None
+    fw, fh = im.size
+    kx, ky = fw / float(W), fh / float(H)
+    cw, ch = fw / s_, fh / s_
+    x0 = min(max(fx * kx - cw / 2, 0.0), fw - cw)
+    y0 = min(max(fy * ky - ch / 2, 0.0), fh - ch)
+    return im.crop((int(round(x0)), int(round(y0)), int(round(x0 + cw)), int(round(y0 + ch)))).resize((fw, fh), Image.LANCZOS)
+
+
+EASE_PLAN_ON = os.environ.get("NIGHTREEL_EASE_PLAN", "1") != "0"     # step 4a: pull-back before the leap, a skid-and-settle after it; =0 restores
+
+
 def pounce_scene(out, dur, world, sp, prey_text="", cwd=None):
     """A real hunt, done with bodies: stalk, the prey notices and bolts, the hybrid sprints, crouches, leaps, lands on it
     (dust, body compressing), then feeds. No flashes, no slash marks, no bursts."""
@@ -11332,11 +11485,11 @@ def pounce_scene(out, dur, world, sp, prey_text="", cwd=None):
     front = max(sp["bbox"][2], 100.0)                       # how far ahead of its middle the creature reaches
     back_ = max(-sp["bbox"][0], 100.0)
     # shrink the creature until the chase fits: tail end on screen, prey well ahead of the nose, room to run
-    zc = _clip((1080 - 150 - 330) / ((front + back_) * s0 + 1.0), 0.5, 1.0)
+    zc = _clip((1080 - 150 - 470) / ((front + back_) * s0 + 1.0), 0.5, 1.0)       # room on the right: the head and the prey must stay inside the picture when the camera pushes in
     cx = int(90 + back_ * s0 * zc)
 
     def paint(im, d, t, u, cam):
-        if t >= t_cut:
+        if t >= t_cut and os.environ.get("NIGHTREEL_KILL_CUT") == "1":      # rollback switch: the old hard cut to the stand-alone texture close-up
             _BOXES.append((100, 540, 980, 1240))
             return maul_frame(im, t, (t - t_cut) / max(dur - t_cut, 0.1), sp, pcol, "fur", seed=11)
         m = m_at(t)
@@ -11344,7 +11497,7 @@ def pounce_scene(out, dur, world, sp, prey_text="", cwd=None):
         s_ = s0 * z
         # prey: grazing, startles (freezes, head up), then bolts away to the right until it is caught
         px0 = cx + front * s_ + 300
-        flee = min(190, 1010 - px0)
+        flee = max(30, min(190, 900 - px0))
         if t < t2:
             px = px0
         elif t < t3:
@@ -11358,17 +11511,19 @@ def pounce_scene(out, dur, world, sp, prey_text="", cwd=None):
             hx = cx + (land_x - cx) * 0.55 * _ease((t - t2) / (t3 - t2))
         crouch = anti = lunge = land = 0.0
         gy_off = 0.0
+        pull = 44.0 * s_ if EASE_PLAN_ON else 0.0          # step 4a: the body drops BACK before it springs forward
         if t2 <= t < t3:
             near = _ease((t - (t3 - 0.45)) / 0.45)
             crouch, anti = 0.6 * near, near
+            hx -= pull * near
         if t3 <= t < t4:
             k = (t - t3) / (t4 - t3)
-            hx = cx + (land_x - cx) * (0.55 + 0.45 * k)
+            hx = cx + (land_x - cx) * (0.55 + 0.45 * k) - pull * max(0.0, 1.0 - 3.0 * k) ** 2       # released fast: the spring snaps forward
             lunge = math.sin(math.pi * min(k * 1.15, 1.0))
             gy_off = -170 * math.sin(math.pi * k)
             crouch = 0.5 * (1 - k)
         if t >= t4:
-            hx = land_x
+            hx = land_x + (40.0 * s_ * (1.0 - (1.0 - min(1.0, (t - t4) / 0.35)) ** 3) if EASE_PLAN_ON else 0.0)      # it skids a little and eases to a stop
             land = max(0.0, 1.0 - (t - t4) / 0.55)
             gy_off = 0.0
         ground = G
@@ -11394,6 +11549,8 @@ def pounce_scene(out, dur, world, sp, prey_text="", cwd=None):
         if t4 <= t < t4 + 0.7:
             _dust(d, hx + 60, GROUND + 14, (t - t4) / 0.7, seed=4, size=1.2)
             _dust(d, hx - 100, GROUND + 14, (t - t4) / 0.7, seed=9, size=0.9)
+        if t >= t4:                                       # the "close-up" is the same animal and the same ground: the camera eases in on the head and prey
+            return _kill_push(im, hx + reach_x * s_ - 150, GROUND - 140, _ease((t - t4) / max(dur - t4, 0.1)))
 
     steps = _contacts(sp, Pf, dur, lambda t: m_at(t) > 0.18 and not (t3 <= t < t4) and t < t4)
     write_video(out, dur, paint, world, cwd, cam_dir=1, cam_fn=lambda t: G * Pf(t))
@@ -11768,6 +11925,9 @@ def _detail_layers(sp, solid, cx, gy, facing, s, x0, y0, R):
     return hi * solid, lo * solid
 
 
+VEIL_KEEP = {"detail": 1.0}          # how much of the painted detail a veiled (dark, suspense) creature keeps; 0 = the old flat dark shape
+
+
 def _lit_draw_creature(img_draw, sp, cx, gy, phase, facing=1, scale=None, st=None, focus=None):
     st = st or {}
     if not LIGHT["on"] or st.get("nolight") or st.get("noemerge") or not hasattr(img_draw, "_image"):
@@ -11848,6 +12008,11 @@ def _lit_draw_creature(img_draw, sp, cx, gy, phase, facing=1, scale=None, st=Non
             _paw_shadows(base, R)                          # tight dark contact shadow under each foot that is down
         except Exception as e_:
             print(f"[toon] paw shadows skipped: {e_}")
+    if CONTACT["on"] and not os.environ.get("NIGHTREEL_NO_CONTACT") and not _SPR_PLACE.get("ok") and not st.get("fly") and sp.get("kind") not in ("bird", "float", "swim", "wraith", "djinn"):
+        try:
+            _vec_contact_shadows(base, solid, x0, y0, R, s, ground)      # code-drawn creature: tight shadow under every part that touches the ground
+        except Exception as e_:
+            print(f"[toon] contact shadows skipped: {e_}")
     # --- light spill from glowing eyes / fire onto the ground ---
     ec = sp.get("eye") if isinstance(sp, dict) else None
     if ec and (sp.get("hybrid") or sp.get("kind") in ("hollow", "wraith", "djinn", "stalker", "owlman", "crawler")):
@@ -11908,7 +12073,16 @@ def _lit_draw_creature(img_draw, sp, cx, gy, phase, facing=1, scale=None, st=Non
     if v > 0:       # suspense: before the reveal the creature is only a dark shape in the fog, with its eyes still glowing
         sat = (((C.max(axis=2) - C.min(axis=2)) > 95) & (C.max(axis=2) > 190))[..., None].astype(np.float32)
         dark = np.array(rgb(world.st["sky"][1]), dtype=np.float32) * 0.22 if world is not None else np.array((8, 8, 14), dtype=np.float32)
-        C = (C * (1 - 0.90 * v) + dark * 0.90 * v) * (1 - sat) + C * sat
+        if VEIL_KEEP["detail"] > 0 and not os.environ.get("NIGHTREEL_FLAT_VEIL"):
+            # the creature still goes dark (the same average level as before), but its painted detail (fur strokes, markings, the face) is kept at
+            # (detail) of its strength instead of being flattened into one dark colour: darken the soft base, keep the fine structure on top
+            _rad = max(2.0, 7.0 * max(s, 0.6) * R)
+            _soft = np.stack([np.asarray(_raw(Image.fromarray(np.clip(C[..., k_], 0, 255).astype(np.uint8), "L").filter, ImageFilter.GaussianBlur(_rad)), dtype=np.float32) for k_ in range(3)], axis=2)
+            _dk = _soft * (1 - 0.90 * v) + dark * 0.90 * v
+            _keep = VEIL_KEEP["detail"] * (1 - 0.35 * v)
+            C = ((_dk + (C - _soft) * _keep) * (1 - sat) + C * sat)
+        else:
+            C = (C * (1 - 0.90 * v) + dark * 0.90 * v) * (1 - sat) + C * sat
         A = A * (1 - 0.18 * v)
     C = 255.0 * (np.clip(C, 0, 255) / 255.0) ** 1.07              # deeper darks: the body keeps real shadow, not a milky grey
     out = np.zeros((h, w, 4), dtype=np.uint8)
@@ -16137,6 +16311,164 @@ def _cf_depth(self, im, cam, t):
 
 
 World.cinema_front = _cf_depth
+
+# ---------------------------------------------------------------- Step 3 / P3.2: foreground overlap that follows the creature
+# Low tufts (grass worlds) or rubble (rocky worlds) sit on TWO rows of the ground: a row BEHIND the feet (drawn before the creature, so the body covers
+# it) and a row IN FRONT of the feet (drawn after the creature, so it covers the toes and the ankles). Which row a tuft belongs to never changes, so
+# nothing pops between layers. The tufts are fixed in the world: they pass the creature only because the ground scrolls or the creature walks. Grass near
+# the creature leans away from it in proportion to how fast it really moves (ground scroll + body movement) and answers real footfalls and roars
+# (`_shock`); a creature that stands still leaves the grass still. The front row is capped to a small fraction of the creature's height, so faces and
+# upper anatomy are never covered, and every value (bend, cap, visibility) is smoothed over time, so nothing flickers.
+# Switch off: NIGHTREEL_NO_FGOVERLAP=1.  Not drawn in close-ups, for flyers, or when no creature stands on the ground in the picture.
+FGO = {"on": True, "rise_frac": 0.12, "rise_min": 8.0, "rise_max": 34.0, "front_base": 48, "back_base": 14}
+
+
+def _fgo_set(world):
+    if hasattr(world, "_fgo_set"):
+        return world._fgo_set
+    st = world.st
+    kind = _scatter_kind(st)
+    out = {"kind": None, "tufts": []}
+    gcol = rgb(st["ground"]) if isinstance(st.get("ground"), str) else (60, 50, 45)
+    lum = 0.299 * gcol[0] + 0.587 * gcol[1] + 0.114 * gcol[2]
+    green = gcol[1] > gcol[0] + 10 and gcol[1] > gcol[2] + 6
+    if kind is None or st.get("sil") == "clouds" or lum > 170 or st.get("part") in ("bubbles", "stars"):
+        world._fgo_set = out                      # snow and ice, open sky, deep water, space: nothing is placed (selective)
+        return out
+    if st.get("sil") in ("reeds", "wheat", "trees", "pines", "dead", "graves") or green:
+        out["kind"] = "grass"
+    elif st.get("sil") in ("cones", "mesas", "dunes", "rocks", "peaks"):
+        out["kind"] = "rock"
+    else:
+        world._fgo_set = out
+        return out
+    rnd = random.Random(zlib.crc32(repr(("fgo", st.get("sky"), st.get("ground"), st.get("sil"))).encode()))
+    g = rgb(st["ground"]) if isinstance(st.get("ground"), str) else (60, 50, 45)
+    hz = rgb(st["sky"][1])
+    P = 1500.0
+    for row, n, k in (("b", 6, 0.99), ("f", 4, 1.04)):
+        for i in range(n):
+            base_c = g if out["kind"] == "grass" else tuple(int(0.55 * n_ + 0.45 * f_) for n_, f_ in zip(rgb(st["near"]), rgb(st["far"])))     # rubble takes the place's own rock tone, so it reads against a dark floor
+            col = mix(tuple(int(c * (0.30 if row == "f" else 0.50) * (1.0 if out["kind"] == "grass" else 1.5)) for c in base_c), hz, 0.15 if row == "f" else 0.28)
+            out["tufts"].append({"row": row, "ox": (i + rnd.uniform(0.1, 0.9)) * P / n, "k": k, "h": rnd.uniform(34, 62) if row == "b" else rnd.uniform(44, 74),
+                                 "n": rnd.randint(7, 11), "w": rnd.uniform(46, 78), "seed": rnd.randint(1, 99999), "col": col, "bend": 0.0, "id": len(out["tufts"])})
+    world._fgo_set = out
+    return out
+
+
+def _fgo_update(world, cam, t):
+    """Once per frame (the front and behind hooks share it): smooth speed, visibility, creature height and every tuft's lean."""
+    S = getattr(world, "_fgo", None)
+    boxes = list(_BOXES)
+    box = None
+    if boxes:
+        box = [min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes)]
+    if S is not None and S["t"] == t:
+        return S
+    if S is None or t < S["t"] or t - S["t"] > 0.25:
+        S = {"t": t, "cam": cam, "cx": None, "speed": 0.0, "vis": 0.0, "boxh": 220.0, "last_box": None}
+        world._fgo = S
+        fresh = True
+    else:
+        fresh = False
+    dt = max(t - S["t"], 1.0 / 30) if not fresh else 1.0 / 30
+    grounded = bool(box) and (GROUND - 80 <= box[3] <= GROUND + 140) and not _CLOSEUP[0] and (box[3] - box[1]) > 40
+    cx = (box[0] + box[2]) / 2 if box else S["cx"]
+    box_v = abs(cx - S["cx"]) / dt if (box and S["cx"] is not None and not fresh) else 0.0
+    cam_v = abs(cam - S["cam"]) / dt if not fresh else 0.0
+    raw = min(1.0, (cam_v + 0.5 * box_v) / 220.0)
+    a = 1.0 - math.exp(-dt * 5.0)
+    S["speed"] += (raw - S["speed"]) * a
+    S["vis"] = (1.0 if grounded else 0.0) if fresh else S["vis"] + ((1.0 if grounded else 0.0) - S["vis"]) * (1.0 - math.exp(-dt * 4.0))
+    if box:
+        S["boxh"] += ((box[3] - box[1]) - S["boxh"]) * (1.0 - math.exp(-dt * 3.0)) if not fresh else ((box[3] - box[1]) - S["boxh"])
+        S["last_box"] = box
+        S["cx"] = cx
+    S["cam"], S["t"] = cam, t
+    lb = S["last_box"]
+    P = 1500.0
+    for tf in _fgo_set(world)["tufts"]:
+        x = (tf["ox"] - cam * tf["k"]) % P - 220
+        tgt = 0.0
+        if lb is not None and S["speed"] > 0.03:
+            hw = (lb[2] - lb[0]) / 2
+            dist = max(0.0, abs(x - S["cx"]) - hw)
+            tgt = math.tanh((x - S["cx"]) / (0.6 * hw + 60.0)) * math.exp(-dist / 160.0) * S["speed"]      # continuous: a tuft passing under the body stands upright, it never flips sides in one frame
+        sw, _hop = _shock(t, x)
+        tgt += max(-0.5, min(0.5, sw * 0.5))
+        tf["bend"] += (tgt - tf["bend"]) * (1.0 - math.exp(-dt * 8.0)) if not fresh else (tgt - tf["bend"])
+    return S
+
+
+def _fgo_tuft(d, x, y, h, bend, col, alpha, seed, nb, w):
+    rnd = random.Random(seed)
+    for i in range(nb):
+        fx = (i - (nb - 1) / 2.0) / (nb / 2.0)
+        bh = h * (0.55 + 0.45 * rnd.random()) * (1 - 0.35 * abs(fx))
+        bx = x + fx * w * 0.5
+        lean = fx * 0.30 * bh + bend * bh * 0.85
+        bw = 2.6 + 2.0 * rnd.random()
+        d.polygon([(bx - bw, y), (bx + lean * 0.35, y - bh * 0.55), (bx + lean, y - bh), (bx + lean * 0.35 + bw * 0.5, y - bh * 0.55), (bx + bw, y)], fill=col + (alpha,))
+
+
+def _fgo_stone(d, x, y, h, col, alpha, seed, w):
+    rnd = random.Random(seed)
+    pts = [(x - w * 0.5, y), (x - w * 0.42, y - h * 0.55), (x - w * 0.1, y - h), (x + w * 0.28, y - h * 0.85), (x + w * 0.5, y - h * 0.25), (x + w * 0.45, y)]
+    d.polygon(pts, fill=col + (alpha,))
+    d.line([pts[1], pts[2], pts[3]], fill=tuple(min(255, c + 22) for c in col) + (int(alpha * 0.6),), width=2)
+
+
+def _fgo_draw(world, im, cam, t, row):
+    if not FGO["on"] or os.environ.get("NIGHTREEL_NO_FGOVERLAP") or getattr(world, "no_fg", False) or getattr(world, "no_scatter", False) or _CLOSEUP[0] and row == "f":
+        return
+    cfg = _fgo_set(world)
+    if cfg["kind"] is None:
+        return
+    S = _fgo_update(world, cam, t)
+    if S["vis"] < 0.02:
+        return
+    d = ImageDraw.Draw(im, "RGBA")
+    rise = max(FGO["rise_min"], min(FGO["rise_max"], FGO["rise_frac"] * S["boxh"]))
+    P = 1500.0
+    for tf in cfg["tufts"]:
+        if tf["row"] != row:
+            continue
+        x = (tf["ox"] - cam * tf["k"]) % P - 220
+        if not (-120 < x < W + 120):
+            continue
+        al = int(235 * S["vis"])
+        if row == "f":
+            base = GROUND + FGO["front_base"]
+            h = min(tf["h"], (base - (GROUND + 20)) + rise)             # only the toes/ankles: the rise above the foot line is a small share of body height
+        else:
+            base = GROUND + FGO["back_base"]
+            h = min(tf["h"], max(20.0, 0.45 * S["boxh"]))
+        if cfg["kind"] == "grass":
+            _fgo_tuft(d, x, base, h, tf["bend"], tf["col"], al, tf["seed"], tf["n"], tf["w"])
+        else:
+            _, hop = _shock(t, x)
+            _fgo_stone(d, x, base - hop * 6, min(h, 30 if row == "f" else 26) * 0.8, tf["col"], al, tf["seed"], tf["w"] * 0.8)
+
+
+_wf_fgo0 = World.frame
+
+
+def _wf_fgo(self, cam, t):
+    im = _wf_fgo0(self, cam, t)
+    _fgo_draw(self, im, cam, t, "b")
+    return im
+
+
+World.frame = _wf_fgo
+_cf_fgo0 = World.cinema_front
+
+
+def _cf_fgo(self, im, cam, t):
+    _fgo_draw(self, im, cam, t, "f")               # before haze, mist and vignette, so it sits in the same light as everything else
+    return _cf_fgo0(self, im, cam, t)
+
+
+World.cinema_front = _cf_fgo
 
 _dc_prev = draw_creature
 
