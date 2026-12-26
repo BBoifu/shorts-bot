@@ -1,324 +1,113 @@
 {
- "series": "hybrid",
- "key": "moth+tiger@a dense tropical jungle",
- "a": "moth",
- "b": "tiger",
- "place": [
-  "a dense tropical jungle",
-  "thick green jungle with hanging vines and shafts of light",
-  "jungle ambience",
-  "dim green light through the canopy",
-  "green"
- ],
+ "series": "folklore",
+ "key": "folk:deer:The Floating Eyeball|orb|titan|rust|A mountain ridge in Vermont, 5:10 AM|",
+ "episode": 64,
  "story": {
-  "title": "What If a Tiger Had Moth Wings?",
-  "creature_name": "Noctis",
-  "prey": "tree frog",
-  "signature_move": "It glides silently above the canopy before dropping heavy paws to pin a tree frog to the bark.",
-  "hybrid_look": "A slab-shouldered lion body with thick padded paws and tawny chitin-fused fur, carrying massive butterfly wings and a butterfly-shaped head.",
+  "legend_name": "The Floating Eyeball",
+  "region": "A mountain ridge in Vermont, 5:10 AM",
+  "time": "5:10",
+  "animal": "deer",
+  "title": "Why Does the Eyeball Watch at 5:10?",
+  "narrator": {
+   "gender": "male",
+   "persona": "a mountain guide"
+  },
+  "hero": "traveller",
+  "people": "alone",
+  "monster": {
+   "body": "orb",
+   "palette": "rust",
+   "eyes": "red",
+   "size": "huge",
+   "horn": null,
+   "spine": "none",
+   "eye_count": 1
+  },
   "sentences": [
    {
-    "text": "It can never cross the ring of fire.",
-    "image": "dense tropical jungle at midnight with thick tangled vines hanging over muddy ground",
-    "action": "footprints",
+    "text": "What would you do if a giant floating eyeball with toothed mouth and trailing nerves stared down at you on the ridge at 5:10?",
+    "beat": "woods",
+    "delivery": "hushed",
     "speaker": "narrator",
-    "frame": false
+    "frame": false,
+    "voice": ""
    },
    {
-    "text": "This is Noctis, a heavy jungle hybrid born from a lion and a giant moth.",
-    "image": "deep tropical ravine under pale moonlight with broad fern leaves glistening with dew",
-    "action": "walk",
+    "text": "I was guiding my brother through the frosty pine trees when the flickering house lights far below warned us it was the one night of the year it hunts.",
+    "beat": "ridge",
+    "delivery": "dread",
     "speaker": "narrator",
-    "frame": false
+    "frame": false,
+    "voice": ""
    },
    {
-    "text": "You find massive padded paw prints pressed deep into the muddy riverbank.",
-    "image": "dark riverbank with tangled roots winding into murky water under a canopy of trees",
-    "action": "footprints",
+    "text": "It appeared closer every time the cabin lights flickered, staying completely frozen while the bulbs stayed steady.",
+    "beat": "road",
+    "delivery": "urgent",
     "speaker": "narrator",
+    "frame": false,
+    "voice": ""
+   },
+   {
+    "text": "Run!",
+    "beat": "woods",
+    "delivery": "shout",
+    "speaker": "person",
+    "voice": "man",
     "frame": false
    },
    {
-    "text": "A low, buzzing hum vibrates through the humid night air.",
-    "image": "thick jungle foliage glowing faintly with bioluminescent fungi on wet tree trunks",
-    "action": "",
+    "text": "My brother shouted the warning just one sentence too late as the crimson pupil drifted three feet above our heads.",
+    "beat": "giant",
+    "delivery": "trembling",
     "speaker": "narrator",
-    "frame": false
+    "frame": false,
+    "voice": ""
    },
    {
-    "text": "I saw it myself near the camp.",
-    "image": "abandoned ranger tent pitched beneath towering mahogany trees shrouded in heavy vines",
-    "frame": true,
-    "action": "pov",
-    "speaker": "narrator"
-   },
-   {
-    "text": "It hovers off the ground, beating massive powdery wings above your head.",
-    "image": "narrow jungle path blocked by fallen logs and twisted lianas under starry sky",
-    "action": "loom",
+    "text": "A tiny shivering deer darted between its exposed nerves, chewing on a frozen berry as if mocking the hovering terror.",
+    "beat": "dawn",
+    "delivery": "calm",
     "speaker": "narrator",
-    "frame": false
+    "frame": false,
+    "voice": ""
    },
    {
-    "text": "Wait, WHAT?!",
-    "speaker": "host",
-    "image": "shadowy thicket with dense undergrowth and hanging moss swaying in a sudden breeze",
-    "action": "face",
-    "frame": false
-   },
-   {
-    "text": "It drops down to pin a bright green tree frog against the rough bark.",
-    "image": "mossy tree trunk with creeping vines and wet bark reflecting moonlight",
-    "action": "walk",
+    "text": "Then I realized the giant red orb was not hunting us at all, but guarding my brother from the thunderous white avalanche rolling down the peak.",
+    "beat": "giant",
+    "delivery": "low",
     "speaker": "narrator",
-    "frame": false
+    "frame": false,
+    "voice": ""
    },
    {
-    "text": "Then you realize it only hunts because it cannot cross light.",
-    "image": "small campfire burning brightly with orange flames casting long shadows on trees",
-    "action": "face",
+    "text": "My brother was saved from the snow, but when I looked in the mirror at sunrise, only trailing nerves and a single red iris stared back at me.",
+    "beat": "mirror",
+    "delivery": "sorrow",
     "speaker": "narrator",
-    "frame": false
+    "frame": false,
+    "voice": ""
    },
    {
-    "text": "So keep the lantern burning until dawn.",
-    "image": "glowing kerosene lantern sitting on a wooden post surrounded by pitch-black jungle",
-    "action": "vista",
+    "text": "What would you do if the floating eyeball in your house was not yours?",
+    "beat": "giant",
+    "delivery": "awe",
     "speaker": "narrator",
-    "frame": false
+    "frame": false,
+    "voice": ""
    }
   ],
-  "format": "Cryptid encounter"
+  "story_type": "titan",
+  "format": "modern",
+  "origin": ""
  },
- "episode": 72,
- "design": {
-  "hybrid": true,
-  "parents": [
-   "butterfly",
-   "lion"
-  ],
-  "dominant": "butterfly",
-  "secondary": "lion",
-  "dom_weight": 0.62,
-  "torso": [
-   "barrel",
-   298.8732622674012,
-   132.6657205210028,
-   0.04000000000000001
-  ],
-  "arch": 0.0,
-  "legs": [
-   "digi",
-   4,
-   156.2169376727591,
-   35.81974454067076
-  ],
-  "foot": "paw",
-  "gait": "hover",
-  "legs_from": "lion",
-  "arms": null,
-  "head": {
-   "skull": [
-    29.459024025971328,
-    22.444970686454344
-   ],
-   "snout": [
-    "tiny",
-    12,
-    10,
-    8,
-    0.0
-   ],
-   "teeth": "fangs",
-   "ears": [
-    "round",
-    38.25847276100172
-   ],
-   "eyes": "compound",
-   "brow": 0.0,
-   "extras": [
-    "scar",
-    "antennae_club"
-   ],
-   "eyecol": [
-    236,
-    168,
-    34
-   ]
-  },
-  "neck": [
-   22.12912472459878,
-   0.105
-  ],
-  "neck_bow": 0.12,
-  "tail": "tuft",
-  "tail_len": 0.9931304709626437,
-  "wings": [
-   "butterfly",
-   283.9295991540311
-  ],
-  "wingfly": true,
-  "shell": null,
-  "dorsal": [
-   "osteoderm"
-  ],
-  "skin": "fur",
-  "skin2": "chitin",
-  "pal": [
-   [
-    139,
-    90,
-    28
-   ],
-   [
-    190,
-    90,
-    255
-   ],
-   [
-    125,
-    81,
-    25
-   ]
-  ],
-  "pat": "bands",
-  "hover": 188.8245676435472,
-  "temper": "regal",
-  "glow": true,
-  "ribs": false,
-  "cracks": false,
-  "strike": "pounce",
-  "mutations": [
-   "glow"
-  ],
-  "sig": [
-   "wings",
-   "a pair of enormous wings"
-  ],
-  "sigscale": {
-   "wings": 1.3
-  },
-  "donors": {
-   "body": "lion",
-   "legs": "lion",
-   "head": "butterfly",
-   "face": "lion",
-   "mouth": "butterfly",
-   "tail": "lion",
-   "wings": "butterfly",
-   "skin": "lion",
-   "palette": [
-    "butterfly",
-    "lion"
-   ]
-  },
-  "flies": false,
-  "words": {},
-  "name": "moth-tiger",
-  "fingerprint": {
-   "prof": "barrel",
-   "pitch": 0,
-   "L": 2,
-   "H": 2,
-   "legs": "digi",
-   "nlegs": 4,
-   "legh": 2,
-   "neck": 0,
-   "snout": "tiny",
-   "snoutl": 0,
-   "teeth": "fangs",
-   "ears": "round",
-   "eyes": "compound",
-   "tail": "tuft",
-   "wings": "butterfly",
-   "shell": "none",
-   "dorsal": "osteoderm",
-   "skin": "fur",
-   "skin2": "chitin",
-   "pat": "bands",
-   "hue": 1,
-   "light": 1,
-   "gait": "hover",
-   "hover": true,
-   "arms": "none",
-   "extras": "antennae_club+scar"
-  },
-  "fp_distance": 99.0,
-  "attempt": 0
- },
- "profile": {
-  "hybrid_name": "moth-tiger",
-  "parent_a": "butterfly",
-  "parent_b": "lion",
-  "dominant_parent": "butterfly",
-  "dominant": [
-   "lion body structure"
-  ],
-  "secondary": [
-   "lion eyes and face details",
-   "lion tail",
-   "butterfly wings"
-  ],
-  "proportions": "barrel torso, 298x132, horizontal posture, neck 22, legs digi x4",
-  "head": "a butterfly-shaped head and the lion's eyes",
-  "limbs": "digi x4",
-  "texture": "fur body, chitin limbs and tail",
-  "colour": {
-   "main": [
-    139,
-    90,
-    28
-   ],
-   "accent": [
-    190,
-    90,
-    255
-   ],
-   "belly": [
-    125,
-    81,
-    25
-   ],
-   "pattern": "bands"
-  },
-  "silhouette": "barrel-wings-tuft-osteoderm",
-  "locomotion": "prowls with slow, heavy confidence, hovers off the ground, beats its wings",
-  "gait": "hover",
-  "hovers": true,
-  "signature_ability": "pounce",
-  "temperament": "regal",
-  "signature_feature": "a pair of enormous wings",
-  "summary": [
-   "a heavy, slab-shouldered big-cat body (from the lion)",
-   "a butterfly-shaped head and the lion's eyes",
-   "thick, padded paws (from the lion)",
-   "butterfly wings (from the butterfly)",
-   "a long tail ending in a dark tuft (from the lion)",
-   "a back with osteoderm",
-   "tawny fur mixed with chitin texture"
-  ]
- },
- "clips": [
-  {
-   "title": "Clip 1 - the reveal (plays when the hybrid first appears)",
-   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. A massive imaginary hybrid creature steps out and walks toward the camera in a dense tropical jungle: thick green jungle with hanging vines and shafts of light. A slab-shouldered lion body with thick padded paws and tawny chitin-fused fur, carrying massive butterfly wings and a butterfly-shaped head. It is menacing and dominant."
-  },
-  {
-   "title": "Clip 2 - the signature move on its prey (plays in the middle of the story)",
-   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. In thick green jungle with hanging vines and shafts of light, the same hybrid creature goes after tree frog. It glides silently above the canopy before dropping heavy paws to pin a tree frog to the bark.. Fast, powerful movement, camera follows the action. A slab-shouldered lion body with thick padded paws and tawny chitin-fused fur, carrying massive butterfly wings and a butterfly-shaped head."
-  },
-  {
-   "title": "Clip 3 - the close-up (plays at the end)",
-   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. Extreme close-up of the same hybrid creature's face, glowing eyes, snarling and breathing heavily, wind and dust moving around it. A slab-shouldered lion body with thick padded paws and tawny chitin-fused fur, carrying massive butterfly wings and a butterfly-shaped head."
-  }
- ],
  "concept": {
-  "premise": "encounter",
-  "motive": "guilt over an earlier mistake",
-  "event": "a silence that spreads from one side of the forest",
-  "encounter": "predator",
-  "progression": "slow_build",
-  "ending": "escape",
-  "class": "predator"
+  "premise": "protect",
+  "motive": "thirst or cold",
+  "event": "an avalanche heard but not yet seen",
+  "encounter": "prey",
+  "progression": "chase",
+  "ending": "victory",
+  "class": "floating"
  }
 }
