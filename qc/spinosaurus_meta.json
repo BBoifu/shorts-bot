@@ -1,0 +1,31 @@
+{
+  "title": "The sail that ruled the river #Shorts",
+  "description": "The sail that ruled the river: a wildlife story about one spinosaurus, told with the animation made by software. Fiction inspired by real animal behaviour and science; the narration uses a synthetic voice and the sound effects are synthesized or CC0.\n\n#shorts #wildlife #nature #dinosaurs #prehistoric",
+  "narration": "In the river deltas of ancient Africa, the best hunter was half land animal, half fisher. A Spinosaurus waded into the shallows at first light, its sail catching the sun. Its long narrow jaws are lined with cone shaped teeth made for slippery fish. It stood very still in the water, listening for ripples. A giant crocodile slid off the bank and watched. The sail swayed, a warning that the river already had a king. The crocodile sank away, and the big fish began to run. The Spinosaurus struck, and the water exploded around its jaws. How would you fish in a river full of giants?",
+  "series": "folklore",
+  "format": "dino",
+  "star": "spinosaurus",
+  "beats": [
+    "walk",
+    "walk",
+    "face",
+    "water",
+    "meet",
+    "water",
+    "meet",
+    "water",
+    "walk"
+  ],
+  "places": [
+    "a Cretaceous river delta",
+    "a Cretaceous river delta",
+    "a Cretaceous mangrove swamp",
+    "a Cretaceous river delta",
+    "a Cretaceous river delta",
+    "a Cretaceous river delta",
+    "a Cretaceous mangrove swamp",
+    "a Cretaceous river delta",
+    "a Cretaceous river delta"
+  ],
+  "voice": "TEST VOICE (flite), not the production voice"
+}

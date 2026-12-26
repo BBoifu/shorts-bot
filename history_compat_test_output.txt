@@ -1,0 +1,22 @@
+PASS new save: no concept| line in history.json
+PASS new save: separate variety_memory file written with a version number
+PASS new save: the new story is in history.json and all older stories are kept
+PASS old code reads the new history.json: exactly the same story list
+PASS old code: series turn (len%2) identical to the new code
+PASS evidence: old code counts a legacy concept| line as a story (risk is real, and no longer written)
+PASS old save leaves variety_memory.json untouched
+PASS new code still reads the history that old code saved
+PASS new code on old history, no memory file: stories identical to old code's view
+PASS new code on old history, no memory file: empty concept memory, no crash
+PASS legacy concept| line is not counted as a story
+PASS legacy concept| line is dropped on the next save
+PASS memory file corrupt json: ignored, empty concept memory
+PASS memory file newer version: ignored, empty concept memory
+PASS memory file wrong shape: ignored, empty concept memory
+PASS memory file empty file: ignored, empty concept memory
+PASS saving over a corrupt memory file repairs it
+PASS memory file keeps only the last 60 concepts
+PASS plan.yml: adds variety_memory.json only if present
+PASS daily.yml: adds variety_memory.json only if present
+
+ALL PASS

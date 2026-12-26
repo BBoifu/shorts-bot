@@ -1,0 +1,64 @@
+Building nature episode: triceratops | A herd, a calf, and a shadow in the trees | d_family
+Voice: TEST VOICE (flite), not the production voice
+Scenes: walk, family, turn, walk, meet, family, walk, family, walk
+[clock] speed test: the final video pass runs at 11.6 s of work per video second on this machine
+[clock] the voice is ready, the scenes start: 0.4 min into the run (limit 40 min, of which the job's own set-up takes about 5)
+[clock] all scenes must be drawn by minute 17.9 of the run (the steps after them are planned at about 14.1 min)
+Places: a Late Cretaceous conifer forest, a Late Cretaceous conifer forest, a Late Cretaceous floodplain, a Late Cretaceous floodplain, a Late Cretaceous conifer forest, a Late Cretaceous conifer forest, a Late Cretaceous floodplain, a Late Cretaceous floodplain, a Late Cretaceous conifer forest
+Scene 1/9: 6.6s walk | a Late Cretaceous conifer forest | A Triceratops mother led her herd across the floodplain, her calf at h
+[toon] time is short: toon_s0.mp4 is drawn the normal way
+[toon] toon_s0.mp4: 6.6s of video drawn lo in 134s
+Scene 2/9: 5.1s family | a Late Cretaceous conifer forest | The calf stayed close, its small horns just beginning to show.
+[toon] time is short: toon_s1.mp4 is drawn the normal way
+[toon] framing: toon_s1.mp4: the creature touches the picture edge in 75% of frames (left 75%, right 0%, top 0%)
+[toon] toon_s1.mp4: 5.1s of video drawn lo in 105s
+Scene 3/9: 4.1s turn | a Late Cretaceous floodplain | They stopped to feed on ferns beside the conifer forest.
+[toon] time is short: toon_s2.mp4 is drawn the normal way
+[toon] toon_s2.mp4: 4.1s of video drawn lo in 81s
+Scene 4/9: 4.1s walk | a Late Cretaceous floodplain | Then something made the matriarch lift her head and listen.
+[toon] time is short: toon_s3.mp4 is drawn the normal way
+[toon] toon_s3.mp4: 4.1s of video drawn lo in 72s
+Scene 5/9: 4.0s meet | a Late Cretaceous conifer forest | Between the trees, a Tyrannosaurus stood watching them.
+[toon] toon_s4.mp4: 4.0s of video drawn hr in 148s
+Scene 6/9: 4.9s family | a Late Cretaceous conifer forest | The adults closed ranks, calves in the middle, horns facing out.
+[toon] time is short: toon_s5.mp4 is drawn the normal way
+[toon] framing: toon_s5.mp4: the creature touches the picture edge in 74% of frames (left 74%, right 0%, top 0%)
+[toon] toon_s5.mp4: 4.9s of video drawn lo in 87s
+Scene 7/9: 4.8s walk | a Late Cretaceous floodplain | The hunter looked at the wall of horns and frills, and thought better 
+[toon] toon_s6.mp4: 4.8s of video drawn hr in 209s
+Scene 8/9: 4.9s family | a Late Cretaceous floodplain | It turned away, and the herd walked on, the calf beside its mother.
+[toon] time is short: toon_s7.mp4 is drawn the normal way
+[toon] framing: toon_s7.mp4: the creature touches the picture edge in 74% of frames (left 74%, right 0%, top 0%)
+[toon] toon_s7.mp4: 4.9s of video drawn lo in 93s
+Scene 9/9: 4.4s walk | a Late Cretaceous conifer forest | Would you stand with the herd or run?
+[toon] time is short: toon_s8.mp4 is drawn the normal way
+[toon] toon_s8.mp4: 4.4s of video drawn lo in 75s
+[clock] all scenes are drawn: 17.2 min into the run (limit 40 min, of which the job's own set-up takes about 5)
+Caption check: 26 captions, 3 moved out of the way, 1 split, 0 left out rather than cover the creature (0 of 100 words), 0 collisions left
+Sound sync check: 0 narrator pause(s), 0 loud sound(s) overlapped speech, 0 turned down.
+No background score found; using narration, ambience, and sound effects only. Add a licensed track to music/ or set MUSIC_FILE.
+No background score found; using narration, ambience, and sound effects only. Add a licensed track to music/ or set MUSIC_FILE.
+Voice dominance OK: the narrator is 32.8 dB above everything else (weakest moments 24.1 dB), bed trimmed 0.0 dB.
+Used video clip toon_s0.mp4 for 6.6s
+Used video clip toon_s1.mp4 for 5.1s
+Used video clip toon_s2.mp4 for 4.1s
+Used video clip toon_s3.mp4 for 4.1s
+Used video clip toon_s4.mp4 for 4.0s
+Used video clip toon_s5.mp4 for 4.9s
+Used video clip toon_s6.mp4 for 4.8s
+Used video clip toon_s7.mp4 for 4.9s
+Used video clip toon_s8.mp4 for 4.4s
+Title card check passed: 5 elements, title 150px, no overlaps.
+Video ready: /mnt/user-data/outputs/nightreel_dev/stage2/episodes/triceratops/output/short.mp4 (42.9s)
+QC PASS - Voice approved: the narrator voice is approved
+QC PASS - Title card: no overlaps, readable at phone size
+QC PASS - Captions: no caption covers a face (0 phrase(s) left out = 0 of 100 words, 0 ride over a giant creature's legs)
+QC PASS - Sound and narration: 0 narrator pause(s), 0 overlap(s) fixed
+QC PASS - Narrator louder than music: narrator is 32.8 dB above the rest (weakest moments 24.1 dB)
+QC PASS - Movement: 14 creature shots, the biggest move between two frames is 5px (limit 200px)
+QC PASS - File: 43.0s long
+QC PASS - Ending: 2.3s between the last word and the end
+QC PASS - Picture: 0 blank frame(s) in 11 samples
+QC PASS - Title card visible: the title's letters are 36 brighter than their surroundings at 1.2s (0 before it appears)
+Not uploading (dry run, or YouTube is not set up yet). Download the video from the run's Artifacts.
+EPISODE_DONE triceratops 1545s

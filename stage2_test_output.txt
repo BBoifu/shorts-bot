@@ -5,6 +5,501 @@ PASS all 9 painted hybrids load (hyb2 on the path) | ['bearcrab', 'cheetahjelly'
 PASS every painted hybrid loads: 9+ walk frames, pose set with walk, gait entry, found by painted_hybrid_for
 PASS sensible_pair: wolf+owl ok, ant+whale no, camel+crab no, lion+jellyfish (procedural) no
 PASS place_fit: whale on Mars = 0, camel in the Sahara = 3
+Variety: hybrid beetle+elephant (painted elephantbeetle), place fit 3
+Concept: mystery | thirst or cold | a silence that spreads from one side of the forest | meets prey | standoff | ends escape
+Concept: ritual | hunger it cannot ignore | a bell that rings with no one near it | meets none | chase | ends warning
+Variety: hybrid bear+crab (painted bearcrab), place fit 1
+Concept: discovery | pride and the need to prove itself | a lightning storm all around | meets bystander | cycle | ends victory
+Concept: exploration | the instinct to follow its own kind | a downdraft that drops everything | meets predator | slow_build | ends irony
+Variety: hybrid eel+zebra (painted zebraeel), place fit 3
+Concept: migration | curiosity that overrides fear | a current that drags everything one way | meets none | revelation | ends truce
+Concept: storm | fear of something it cannot see | every light flickers in order, one after another | meets stranger | reversal | ends warning
+Variety: hybrid hyena+vulture (painted hyenavulture), place fit 0.5
+Concept: survival | loneliness | a drifting wreck | meets predator | standoff | ends change
+Concept: ritual | protecting something small | a fire on the ridge | meets bystander | chase | ends loss
+Variety: hybrid penguin+spider (procedural), place fit 3
+Concept: territory | defending its territory | a deep fog that muffles every step | meets ally | reversal | ends unresolved
+Concept: protect | thirst or cold | a knock that repeats in a pattern | meets predator | slow_build | ends truce
+Variety: hybrid snake+wolf (painted wolfsnake), place fit 3
+Concept: hunt_fails | revenge for something taken | a flood rising faster than anything can climb | meets prey | chase | ends victory
+Concept: mystery | curiosity that overrides fear | glowing spores in the dark | meets stranger | cycle | ends irony
+Variety: hybrid lizard+turtle (procedural), place fit 3
+Concept: guardian | a call it cannot explain | a whiteout that hides the horizon | meets predator | revelation | ends escape
+Concept: encounter | hunger it cannot ignore | a door that was locked is now open | meets none | slow_build | ends change
+Variety: hybrid eel+gecko (procedural), place fit 3
+Concept: territory | pride and the need to prove itself | a current that drags everything one way | meets bystander | chase | ends truce
+Concept: outcast | loneliness | rising water at night | meets prey | standoff | ends irony
+Variety: hybrid moth+tiger (painted tigermoth), place fit 3
+Concept: discovery | guilt over an earlier mistake | a flash flood through the undergrowth | meets none | reversal | ends loss
+Concept: exploration | defending its territory | a fire that starts in the wrong place | meets predator | revelation | ends victory
+Variety: hybrid cheetah+jellyfish (painted cheetahjelly), place fit 3
+Concept: guardian | a call it cannot explain | a fog that swallows the shoreline | meets ally | standoff | ends unresolved
+Concept: survival | revenge for something taken | a stranger waiting at the crossing | meets prey | reversal | ends warning
+Variety: hybrid lion+scorpion (painted dreadmane), place fit 0
+Concept: ritual | thirst or cold | a night that lasts too long | meets stranger | slow_build | ends irony
+Concept: protect | protecting something small | an avalanche heard but not yet seen | meets none | chase | ends escape
+Variety: hybrid eagle+zebra (procedural), place fit 0.5
+Concept: storm | guilt over an earlier mistake | a silence that spreads from one side of the forest | meets ally | cycle | ends victory
+Concept: guardian | fear of something it cannot see | a tide that does not return | meets prey | slow_build | ends unresolved
+Variety: hybrid owl+wolf (painted nightstalker), place fit 3
+Concept: hunt_fails | curiosity that overrides fear | a seal hole that is not what it seems | meets stranger | standoff | ends change
+Concept: territory | the instinct to follow its own kind | every dog in the village falling silent at once | meets bystander | revelation | ends truce
+Variety: hybrid ant+frog (procedural), place fit 3
+Concept: encounter | defending its territory | a flash flood through the undergrowth | meets ally | reversal | ends escape
+Concept: outcast | pride and the need to prove itself | a branch breaking where nothing should be | meets none | standoff | ends loss
+Variety: hybrid crab+gecko (procedural), place fit 3
+Concept: exploration | revenge for something taken | a light that moves in the dark | meets predator | cycle | ends irony
+Concept: rivalry | hunger it cannot ignore | every light flickers in order, one after another | meets bystander | chase | ends warning
+Variety: hybrid hummingbird+penguin (procedural), place fit 3
+Concept: outcast | thirst or cold | a silence that spreads from one side of the forest | meets bystander | cycle | ends warning
+Concept: exploration | the instinct to follow its own kind | the power cuts out for exactly one minute | meets prey | standoff | ends victory
+Variety: hybrid bear+crab (painted bearcrab), place fit 3
+Concept: guardian | guilt over an earlier mistake | a snowfall that buries the tracks | meets stranger | chase | ends loss
+Concept: territory | hunger it cannot ignore | a sandstorm that erases every landmark | meets none | reversal | ends unresolved
+Variety: hybrid ant+spider (procedural), place fit 0.5
+Concept: storm | loneliness | a seal hole that is not what it seems | meets ally | standoff | ends change
+Concept: ritual | pride and the need to prove itself | dripping that turns into a rhythm | meets prey | revelation | ends escape
+Variety: hybrid snake+wolf (painted wolfsnake), place fit 3
+Concept: encounter | fear of something it cannot see | a tide that does not return | meets predator | slow_build | ends truce
+Concept: rivalry | protecting something small | a door that was locked is now open | meets stranger | reversal | ends irony
+Variety: hybrid moth+tiger (painted tigermoth), place fit 3
+Concept: discovery | defending its territory | a night that lasts too long | meets none | standoff | ends unresolved
+Concept: mystery | curiosity that overrides fear | ground that glows from below | meets bystander | revelation | ends victory
+Variety: hybrid owl+penguin (procedural), place fit 3
+Concept: survival | a call it cannot explain | heat so strong the ground shimmers | meets ally | slow_build | ends change
+Concept: outcast | thirst or cold | a fire on the ridge | meets predator | cycle | ends loss
+Variety: hybrid gecko+seal (procedural), place fit 3
+Concept: protect | loneliness | a fog that swallows the shoreline | meets none | chase | ends warning
+Concept: guardian | protecting something small | a knock that repeats in a pattern | meets stranger | standoff | ends escape
+Variety: hybrid beetle+turtle (procedural), place fit 3
+Concept: rivalry | the instinct to follow its own kind | thin ice that cracks underfoot | meets prey | cycle | ends irony
+Concept: territory | hunger it cannot ignore | a dust storm of glowing grains | meets predator | chase | ends truce
+Variety: hybrid crab+jellyfish (procedural), place fit 3
+Concept: hunt_fails | pride and the need to prove itself | a sound from the deep that stops all other sound | meets bystander | revelation | ends unresolved
+Concept: storm | revenge for something taken | a knock that repeats in a pattern | meets ally | cycle | ends victory
+Variety: hybrid eel+zebra (painted zebraeel), place fit 3
+Concept: encounter | loneliness | a bubbling pool that does not stop | meets prey | standoff | ends change
+Concept: discovery | a call it cannot explain | a rockslide | meets none | reversal | ends truce
+Variety: hybrid lizard+moth (procedural), place fit 3
+Concept: mystery | thirst or cold | a stampede of something much bigger | meets ally | chase | ends irony
+Concept: exploration | fear of something it cannot see | a seal hole that is not what it seems | meets bystander | slow_build | ends loss
+Variety: hybrid crocodile+elephant (procedural), place fit 3
+Concept: ritual | revenge for something taken | an avalanche heard but not yet seen | meets none | revelation | ends change
+Concept: guardian | curiosity that overrides fear | a deep fog that muffles every step | meets ally | chase | ends victory
+Variety: hybrid hyena+vulture (painted hyenavulture), place fit 3
+Concept: rivalry | the instinct to follow its own kind | a sandstorm that erases every landmark | meets stranger | cycle | ends warning
+Concept: mystery | pride and the need to prove itself | a sound from the deep that stops all other sound | meets predator | slow_build | ends escape
+Variety: hybrid cheetah+jellyfish (painted cheetahjelly), place fit 3
+Concept: migration | loneliness | a drifting wreck | meets ally | revelation | ends loss
+Concept: protect | a call it cannot explain | a river of lava changing course | meets bystander | reversal | ends unresolved
+Variety: hybrid bear+crab (painted bearcrab), place fit 3
+Concept: outcast | hunger it cannot ignore | a whiteout that hides the horizon | meets stranger | chase | ends warning
+Concept: exploration | defending its territory | a snowfall that buries the tracks | meets none | standoff | ends irony
+Variety: hybrid gorilla+turtle (procedural), place fit 3
+Concept: territory | guilt over an earlier mistake | a current that drags everything one way | meets prey | cycle | ends truce
+Concept: survival | revenge for something taken | a tunnel that is longer than it should be | meets ally | chase | ends loss
+Variety: hybrid beetle+elephant (painted elephantbeetle), place fit 3
+Concept: discovery | thirst or cold | a night with no moon and no sound | meets bystander | reversal | ends victory
+Concept: ritual | the instinct to follow its own kind | an eruption that is early | meets predator | revelation | ends escape
+Variety: hybrid fox+scorpion (procedural), place fit 3
+Concept: encounter | a call it cannot explain | a dry well found at the worst moment | meets ally | slow_build | ends change
+Concept: territory | fear of something it cannot see | a sound from the deep that stops all other sound | meets bystander | reversal | ends warning
+Variety: hybrid moth+tiger (painted tigermoth), place fit 0.5
+Concept: hunt_fails | pride and the need to prove itself | a whirlpool that appears from nowhere | meets predator | cycle | ends unresolved
+Concept: survival | protecting something small | a stranger waiting at the crossing | meets prey | revelation | ends truce
+Variety: hybrid hyena+wolf (procedural), place fit 3
+Concept: guardian | guilt over an earlier mistake | a branch breaking where nothing should be | meets stranger | slow_build | ends loss
+Concept: outcast | the instinct to follow its own kind | a flood rising faster than anything can climb | meets none | chase | ends change
+Variety: hybrid lion+owl (procedural), place fit 0.5
+Concept: rivalry | thirst or cold | a silence that spreads from one side of the forest | meets ally | standoff | ends escape
+Concept: protect | defending its territory | rising water at night | meets predator | revelation | ends warning
+Variety: hybrid snake+vulture (procedural), place fit 3
+Concept: exploration | revenge for something taken | a deep fog that muffles every step | meets prey | chase | ends victory
+Concept: survival | loneliness | every light flickers in order, one after another | meets bystander | cycle | ends irony
+Variety: hybrid eel+zebra (painted zebraeel), place fit 0
+Concept: ritual | curiosity that overrides fear | a night that lasts too long | meets none | standoff | ends truce
+Concept: encounter | hunger it cannot ignore | dripping that turns into a rhythm | meets prey | reversal | ends unresolved
+Variety: hybrid chameleon+penguin (procedural), place fit 3
+Concept: storm | defending its territory | a storm that turns the surface black | meets ally | slow_build | ends warning
+Concept: hunt_fails | a call it cannot explain | a meteor shower | meets stranger | revelation | ends change
+Variety: hybrid owl+wolf (painted nightstalker), place fit 3
+Concept: discovery | protecting something small | a bridge of ice that is melting | meets predator | reversal | ends escape
+Concept: guardian | guilt over an earlier mistake | a thin air that makes every move slow | meets bystander | standoff | ends loss
+Variety: hybrid hyena+vulture (painted hyenavulture), place fit 0.5
+Concept: mystery | thirst or cold | a deep fog that muffles every step | meets none | cycle | ends unresolved
+Concept: ritual | fear of something it cannot see | the power cuts out for exactly one minute | meets stranger | slow_build | ends victory
+Variety: hybrid lion+scorpion (painted dreadmane), place fit 3
+Concept: exploration | a call it cannot explain | a tunnel that is longer than it should be | meets bystander | chase | ends truce
+Concept: rivalry | pride and the need to prove itself | a sound from the floor above that should be empty | meets none | cycle | ends change
+Variety: hybrid bear+crab (painted bearcrab), place fit 3
+Concept: survival | revenge for something taken | a snowfall that buries the tracks | meets predator | revelation | ends irony
+Concept: territory | guilt over an earlier mistake | ground that glows from below | meets bystander | reversal | ends warning
+Variety: hybrid eel+turtle (procedural), place fit 3
+Concept: guardian | thirst or cold | a tree that falls and opens the sky | meets ally | chase | ends victory
+Concept: exploration | curiosity that overrides fear | an avalanche heard but not yet seen | meets predator | standoff | ends truce
+Variety: hybrid fox+gorilla (procedural), place fit 3
+Concept: storm | loneliness | a branch breaking where nothing should be | meets prey | slow_build | ends irony
+Concept: ritual | protecting something small | a lightning storm all around | meets bystander | reversal | ends change
+Variety: hybrid eagle+seal (procedural), place fit 3
+Concept: protect | a call it cannot explain | a fog that swallows the shoreline | meets stranger | chase | ends loss
+Concept: territory | defending its territory | dripping that turns into a rhythm | meets ally | standoff | ends escape
+Variety: hybrid beetle+elephant (painted elephantbeetle), place fit 3
+Concept: discovery | the instinct to follow its own kind | a whiteout that hides the horizon | meets none | revelation | ends victory
+Concept: encounter | guilt over an earlier mistake | a fire on the ridge | meets stranger | slow_build | ends truce
+Variety: hybrid snake+wolf (painted wolfsnake), place fit 3
+Concept: storm | hunger it cannot ignore | a branch breaking where nothing should be | meets predator | cycle | ends unresolved
+Concept: hunt_fails | thirst or cold | a car that will not start | meets none | revelation | ends escape
+Variety: hybrid cheetah+jellyfish (painted cheetahjelly), place fit 0
+Concept: ritual | pride and the need to prove itself | heat so strong the ground shimmers | meets prey | standoff | ends loss
+Concept: mystery | defending its territory | a bubbling pool that does not stop | meets bystander | chase | ends truce
+Variety: hybrid moth+tiger (painted tigermoth), place fit 3
+Concept: outcast | revenge for something taken | a flash flood through the undergrowth | meets ally | reversal | ends warning
+Concept: protect | hunger it cannot ignore | the power cuts out for exactly one minute | meets stranger | standoff | ends irony
+Variety: hybrid eel+zebra (painted zebraeel), place fit 3
+Concept: territory | protecting something small | a tide that does not return | meets predator | cycle | ends victory
+Concept: encounter | curiosity that overrides fear | fog on a road with no side turnings | meets bystander | reversal | ends escape
+Variety: hybrid bear+turtle (procedural), place fit 3
+Concept: survival | thirst or cold | a night that lasts too long | meets ally | chase | ends change
+Concept: rivalry | loneliness | a market night that goes wrong | meets prey | slow_build | ends warning
+Variety: hybrid owl+wolf (painted nightstalker), place fit 3
+Concept: exploration | the instinct to follow its own kind | a river of lava changing course | meets none | reversal | ends unresolved
+Concept: guardian | fear of something it cannot see | a bell that rings with no one near it | meets predator | chase | ends victory
+Variety: hybrid hyena+vulture (painted hyenavulture), place fit 1
+Concept: storm | guilt over an earlier mistake | a signal from the sky | meets bystander | slow_build | ends change
+Concept: encounter | a call it cannot explain | a sound from the floor above that should be empty | meets prey | revelation | ends truce
+Variety: hybrid lion+scorpion (painted dreadmane), place fit 0
+Concept: discovery | revenge for something taken | glowing spores in the dark | meets predator | cycle | ends loss
+Concept: outcast | pride and the need to prove itself | a thin air that makes every move slow | meets stranger | slow_build | ends escape
+Variety: hybrid bear+crab (painted bearcrab), place fit 3
+Concept: protect | hunger it cannot ignore | a sound from the deep that stops all other sound | meets bystander | standoff | ends unresolved
+Concept: hunt_fails | protecting something small | a branch breaking where nothing should be | meets prey | reversal | ends irony
+Variety: hybrid camel+chameleon (procedural), place fit 3
+Concept: encounter | thirst or cold | a dry well found at the worst moment | meets ally | chase | ends warning
+Concept: rivalry | revenge for something taken | every light flickers in order, one after another | meets bystander | revelation | ends victory
+Variety: hybrid spider+vulture (procedural), place fit 3
+Concept: survival | loneliness | a tunnel that is longer than it should be | meets none | standoff | ends truce
+Concept: territory | pride and the need to prove itself | a bell that rings with no one near it | meets ally | cycle | ends irony
+Variety: hybrid ant+dragonfly (procedural), place fit 3
+Concept: exploration | curiosity that overrides fear | a mirage that leads somewhere real | meets stranger | reversal | ends escape
+Concept: mystery | guilt over an earlier mistake | a flood rising faster than anything can climb | meets predator | chase | ends loss
+Variety: hybrid bear+hyena (procedural), place fit 3
+Concept: guardian | fear of something it cannot see | a snowfall that buries the tracks | meets ally | standoff | ends victory
+Concept: discovery | revenge for something taken | a rockslide | meets none | slow_build | ends warning
+Variety: hybrid gorilla+penguin (procedural), place fit 0.5
+Concept: survival | pride and the need to prove itself | mist that moves against the wind | meets predator | reversal | ends change
+Concept: ritual | the instinct to follow its own kind | a bubbling pool that does not stop | meets bystander | revelation | ends loss
+Variety: hybrid beetle+elephant (painted elephantbeetle), place fit 3
+Concept: storm | hunger it cannot ignore | a grass fire racing downwind | meets prey | slow_build | ends truce
+Concept: territory | loneliness | a door that was locked is now open | meets stranger | reversal | ends unresolved
+Variety: hybrid moth+tiger (painted tigermoth), place fit 3
+Concept: protect | protecting something small | a flash flood through the undergrowth | meets none | chase | ends change
+Concept: hunt_fails | thirst or cold | lights over the mud | meets bystander | revelation | ends warning
+Variety: hybrid eel+zebra (painted zebraeel), place fit 3
+Concept: migration | curiosity that overrides fear | a current that drags everything one way | meets predator | cycle | ends truce
+Concept: exploration | fear of something it cannot see | a river of lava changing course | meets prey | chase | ends escape
+Variety: hybrid owl+scorpion (procedural), place fit 3
+Concept: mystery | guilt over an earlier mistake | an avalanche heard but not yet seen | meets ally | standoff | ends unresolved
+Concept: protect | the instinct to follow its own kind | a silence that spreads from one side of the forest | meets predator | cycle | ends victory
+Variety: hybrid cheetah+jellyfish (painted cheetahjelly), place fit 0
+Concept: outcast | thirst or cold | glowing spores in the dark | meets stranger | reversal | ends irony
+Concept: encounter | pride and the need to prove itself | every dog in the village falling silent at once | meets prey | slow_build | ends escape
+Variety: hybrid snake+wolf (painted wolfsnake), place fit 3
+Concept: survival | defending its territory | a river that is suddenly dry | meets predator | cycle | ends change
+Concept: territory | a call it cannot explain | a bridge of ice that is melting | meets ally | chase | ends unresolved
+Variety: hybrid hyena+vulture (painted hyenavulture), place fit 3
+Concept: hunt_fails | hunger it cannot ignore | a fire on the ridge | meets bystander | reversal | ends warning
+Concept: storm | curiosity that overrides fear | a fire that starts in the wrong place | meets stranger | slow_build | ends loss
+Variety: hybrid lion+scorpion (painted dreadmane), place fit 3
+Concept: exploration | protecting something small | dripping that turns into a rhythm | meets none | standoff | ends change
+Concept: outcast | revenge for something taken | rising water at night | meets bystander | revelation | ends truce
+Variety: hybrid bear+crab (painted bearcrab), place fit 3
+Concept: territory | fear of something it cannot see | thin ice that cracks underfoot | meets ally | slow_build | ends warning
+Concept: ritual | guilt over an earlier mistake | a snowfall that buries the tracks | meets prey | standoff | ends loss
+Variety: hybrid owl+wolf (painted nightstalker), place fit 0.5
+Concept: mystery | loneliness | a fog that swallows the shoreline | meets none | cycle | ends irony
+Concept: protect | thirst or cold | ash that blots out the sun | meets stranger | revelation | ends unresolved
+Variety: hybrid chameleon+moth (procedural), place fit 3
+Concept: rivalry | protecting something small | a branch breaking where nothing should be | meets ally | reversal | ends truce
+Concept: encounter | the instinct to follow its own kind | a market night that goes wrong | meets predator | chase | ends escape
+Variety: hybrid beetle+snake (procedural), place fit 3
+Concept: guardian | a call it cannot explain | a tree that falls and opens the sky | meets bystander | cycle | ends victory
+Concept: discovery | hunger it cannot ignore | glowing spores in the dark | meets ally | reversal | ends irony
+Variety: hybrid dragonfly+penguin (procedural), place fit 3
+Concept: mystery | defending its territory | a whiteout that hides the horizon | meets predator | slow_build | ends change
+Concept: hunt_fails | curiosity that overrides fear | ground that glows from below | meets bystander | chase | ends warning
+Variety: hybrid eagle+lizard (procedural), place fit 3
+Concept: survival | thirst or cold | heat so strong the ground shimmers | meets stranger | reversal | ends victory
+Concept: exploration | guilt over an earlier mistake | a thin air that makes every move slow | meets prey | standoff | ends escape
+Variety: hybrid gecko+wolf (procedural), place fit 3
+Concept: territory | fear of something it cannot see | a bridge of ice that is melting | meets bystander | slow_build | ends loss
+Concept: rivalry | loneliness | a storm that turns the surface black | meets none | revelation | ends irony
+Variety: hybrid snake+spider (procedural), place fit 3
+Concept: encounter | revenge for something taken | a river that is suddenly dry | meets ally | chase | ends unresolved
+Concept: storm | a call it cannot explain | a bell that rings with no one near it | meets prey | cycle | ends truce
+Variety: hybrid ant+scorpion (procedural), place fit 3
+Concept: protect | the instinct to follow its own kind | a flood rising faster than anything can climb | meets bystander | standoff | ends change
+Concept: ritual | guilt over an earlier mistake | a fire on the ridge | meets stranger | chase | ends loss
+Variety: hybrid eel+zebra (painted zebraeel), place fit 3
+Concept: exploration | fear of something it cannot see | a sound from the deep that stops all other sound | meets none | slow_build | ends escape
+Concept: hunt_fails | hunger it cannot ignore | a car that will not start | meets predator | cycle | ends unresolved
+Variety: hybrid eagle+penguin (procedural), place fit 3
+Concept: outcast | protecting something small | a drifting wreck | meets prey | reversal | ends warning
+Concept: mystery | defending its territory | every light flickers in order, one after another | meets none | chase | ends truce
+Variety: hybrid moth+tiger (painted tigermoth), place fit 0.5
+Concept: territory | thirst or cold | a grass fire racing downwind | meets predator | slow_build | ends victory
+Concept: survival | curiosity that overrides fear | a rockslide | meets stranger | cycle | ends irony
+Variety: hybrid beetle+elephant (painted elephantbeetle), place fit 3
+Concept: encounter | pride and the need to prove itself | a river of lava changing course | meets ally | reversal | ends loss
+Concept: outcast | a call it cannot explain | a market night that goes wrong | meets bystander | chase | ends change
+Variety: hybrid hyena+vulture (painted hyenavulture), place fit 3
+Concept: discovery | revenge for something taken | a sandstorm that erases every landmark | meets prey | cycle | ends escape
+Concept: storm | the instinct to follow its own kind | a fire that starts in the wrong place | meets predator | revelation | ends warning
+Variety: hybrid bear+crab (painted bearcrab), place fit 3
+Concept: territory | thirst or cold | a whiteout that hides the horizon | meets bystander | slow_build | ends irony
+Concept: ritual | fear of something it cannot see | a tide that does not return | meets ally | standoff | ends change
+Variety: hybrid lizard+octopus (procedural), place fit 3
+Concept: exploration | hunger it cannot ignore | a storm that turns the surface black | meets stranger | revelation | ends loss
+Concept: rivalry | loneliness | a snowfall that buries the tracks | meets predator | reversal | ends unresolved
+Variety: hybrid snake+wolf (painted wolfsnake), place fit 3
+Concept: protect | guilt over an earlier mistake | a deep fog that muffles every step | meets none | chase | ends victory
+Concept: hunt_fails | revenge for something taken | a ceiling that groans | meets prey | cycle | ends truce
+Variety: hybrid lion+scorpion (painted dreadmane), place fit 3
+Concept: survival | defending its territory | a dry well found at the worst moment | meets ally | slow_build | ends change
+Concept: encounter | protecting something small | every dog in the village falling silent at once | meets none | revelation | ends irony
+Variety: hybrid beetle+spider (procedural), place fit 3
+Concept: outcast | thirst or cold | a deep fog that muffles every step | meets stranger | reversal | ends escape
+Concept: ritual | a call it cannot explain | a sound from the floor above that should be empty | meets predator | cycle | ends warning
+Variety: hybrid ant+turtle (procedural), place fit 1
+Concept: discovery | the instinct to follow its own kind | a gravity shift that lifts loose stones | meets bystander | chase | ends truce
+Concept: guardian | curiosity that overrides fear | every light flickers in order, one after another | meets prey | reversal | ends loss
+Variety: hybrid cheetah+jellyfish (painted cheetahjelly), place fit 3
+Concept: storm | loneliness | a flood rising faster than anything can climb | meets predator | standoff | ends irony
+Concept: territory | protecting something small | a market night that goes wrong | meets bystander | revelation | ends change
+Variety: hybrid owl+wolf (painted nightstalker), place fit 3
+Concept: mystery | pride and the need to prove itself | thin ice that cracks underfoot | meets ally | chase | ends warning
+Concept: exploration | fear of something it cannot see | a door that was locked is now open | meets prey | slow_build | ends escape
+Variety: hybrid eel+zebra (painted zebraeel), place fit 0
+Concept: hunt_fails | revenge for something taken | a branch breaking where nothing should be | meets none | revelation | ends unresolved
+Concept: survival | guilt over an earlier mistake | a whirlpool that appears from nowhere | meets stranger | cycle | ends victory
+Variety: hybrid hummingbird+snake (procedural), place fit 3
+Concept: territory | hunger it cannot ignore | a sandstorm that erases every landmark | meets bystander | slow_build | ends irony
+Concept: protect | thirst or cold | glowing spores in the dark | meets predator | standoff | ends escape
+Variety: hybrid moth+tiger (painted tigermoth), place fit 3
+Concept: outcast | loneliness | a thin air that makes every move slow | meets ally | chase | ends loss
+Concept: rivalry | a call it cannot explain | the power cuts out for exactly one minute | meets none | cycle | ends truce
+Variety: hybrid cheetah+hyena (procedural), place fit 1
+Concept: guardian | defending its territory | a double sunrise that burns the ground | meets prey | reversal | ends warning
+Concept: exploration | the instinct to follow its own kind | a shadow moving under the surface | meets stranger | standoff | ends unresolved
+Variety: hybrid crocodile+penguin (procedural), place fit 3
+Concept: ritual | protecting something small | a tide that does not return | meets predator | chase | ends irony
+Concept: discovery | pride and the need to prove itself | a fire on the ridge | meets ally | revelation | ends victory
+Variety: hybrid bear+gorilla (procedural), place fit 3
+Concept: storm | thirst or cold | a tree that falls and opens the sky | meets stranger | slow_build | ends change
+Concept: territory | revenge for something taken | a knock that repeats in a pattern | meets none | reversal | ends truce
+Variety: hybrid beetle+elephant (painted elephantbeetle), place fit 0.5
+Concept: survival | fear of something it cannot see | a fog that swallows the shoreline | meets bystander | cycle | ends warning
+Concept: guardian | curiosity that overrides fear | a river of lava changing course | meets prey | standoff | ends loss
+Variety: hybrid hyena+vulture (painted hyenavulture), place fit 3
+Concept: protect | hunger it cannot ignore | a bridge of ice that is melting | meets none | slow_build | ends escape
+Concept: encounter | guilt over an earlier mistake | a flash flood through the undergrowth | meets bystander | revelation | ends change
+Variety: hybrid lion+scorpion (painted dreadmane), place fit 3
+Concept: outcast | revenge for something taken | a river that is suddenly dry | meets ally | chase | ends truce
+Concept: mystery | defending its territory | a bell that rings with no one near it | meets none | cycle | ends irony
+Variety: hybrid tiger+zebra (procedural), place fit 3
+Concept: exploration | loneliness | a grass fire racing downwind | meets prey | revelation | ends escape
+Concept: survival | hunger it cannot ignore | a door that was locked is now open | meets predator | standoff | ends warning
+Variety: hybrid snake+wolf (painted wolfsnake), place fit 3
+Concept: discovery | protecting something small | rising water at night | meets stranger | chase | ends victory
+Concept: guardian | the instinct to follow its own kind | a fire that starts in the wrong place | meets none | slow_build | ends unresolved
+Variety: hybrid cheetah+jellyfish (painted cheetahjelly), place fit 3
+Concept: storm | a call it cannot explain | a whirlpool that appears from nowhere | meets ally | reversal | ends change
+Concept: exploration | guilt over an earlier mistake | ash that blots out the sun | meets prey | chase | ends warning
+Variety: hybrid bear+crab (painted bearcrab), place fit 3
+Concept: protect | fear of something it cannot see | a night that lasts too long | meets bystander | revelation | ends loss
+Concept: ritual | thirst or cold | a deep fog that muffles every step | meets predator | standoff | ends escape
+Variety: hybrid eel+zebra (painted zebraeel), place fit 0
+Concept: encounter | pride and the need to prove itself | a rockslide | meets prey | cycle | ends change
+Concept: rivalry | curiosity that overrides fear | dripping that turns into a rhythm | meets stranger | reversal | ends irony
+Variety: hybrid owl+wolf (painted nightstalker), place fit 3
+Concept: storm | revenge for something taken | lights over the mud | meets none | chase | ends unresolved
+Concept: mystery | fear of something it cannot see | a snowfall that buries the tracks | meets bystander | revelation | ends truce
+Variety: hybrid moth+tiger (painted tigermoth), place fit 1
+Concept: discovery | defending its territory | a lightning storm all around | meets ally | cycle | ends victory
+Concept: survival | the instinct to follow its own kind | the power cuts out for exactly one minute | meets predator | chase | ends change
+Variety: hybrid elephant+hyena (procedural), place fit 3
+Concept: guardian | loneliness | a night with no moon and no sound | meets none | slow_build | ends loss
+Concept: outcast | protecting something small | a whiteout that hides the horizon | meets stranger | standoff | ends unresolved
+Variety: hybrid snake+turtle (procedural), place fit 3
+Concept: territory | guilt over an earlier mistake | a tide that does not return | meets predator | reversal | ends victory
+Concept: discovery | hunger it cannot ignore | a branch breaking where nothing should be | meets none | revelation | ends warning
+Variety: hybrid bear+fox (procedural), place fit 3
+Concept: ritual | a call it cannot explain | a sandstorm that erases every landmark | meets prey | cycle | ends loss
+Concept: encounter | loneliness | a flood rising faster than anything can climb | meets ally | slow_build | ends change
+Variety: hybrid ant+dragonfly (procedural), place fit 3
+Concept: exploration | the instinct to follow its own kind | a seal hole that is not what it seems | meets stranger | reversal | ends escape
+Concept: protect | curiosity that overrides fear | a market night that goes wrong | meets none | standoff | ends irony
+Variety: hybrid eagle+wolf (procedural), place fit 1
+Concept: mystery | pride and the need to prove itself | a meteor shower | meets bystander | cycle | ends unresolved
+Concept: hunt_fails | thirst or cold | a fire on the ridge | meets ally | revelation | ends victory
+Variety: hybrid hyena+vulture (painted hyenavulture), place fit 1
+Concept: survival | revenge for something taken | a double sunrise that burns the ground | meets stranger | chase | ends truce
+Concept: ritual | fear of something it cannot see | a bell that rings with no one near it | meets prey | standoff | ends change
+Variety: hybrid beetle+hummingbird (procedural), place fit 3
+Concept: outcast | hunger it cannot ignore | glowing spores in the dark | meets bystander | slow_build | ends unresolved
+Concept: rivalry | the instinct to follow its own kind | rising water at night | meets predator | revelation | ends escape
+Variety: hybrid lion+scorpion (painted dreadmane), place fit 1
+Concept: storm | a call it cannot explain | a signal from the sky | meets prey | cycle | ends warning
+Concept: territory | defending its territory | ash that blots out the sun | meets stranger | chase | ends victory
+Variety: hybrid snake+wolf (painted wolfsnake), place fit 3
+Concept: guardian | loneliness | a whirlpool that appears from nowhere | meets none | revelation | ends loss
+Concept: ritual | guilt over an earlier mistake | a door that was locked is now open | meets bystander | reversal | ends change
+Variety: hybrid cheetah+jellyfish (painted cheetahjelly), place fit 3
+Concept: encounter | protecting something small | a current that drags everything one way | meets ally | standoff | ends escape
+Concept: protect | pride and the need to prove itself | every light flickers in order, one after another | meets predator | cycle | ends truce
+Variety: hybrid beetle+elephant (painted elephantbeetle), place fit 3
+Concept: discovery | hunger it cannot ignore | a flash flood through the undergrowth | meets none | slow_build | ends irony
+Concept: exploration | thirst or cold | heat so strong the ground shimmers | meets stranger | reversal | ends warning
+Variety: hybrid bear+crab (painted bearcrab), place fit 3
+Concept: survival | revenge for something taken | a tree that falls and opens the sky | meets ally | revelation | ends change
+Concept: ritual | loneliness | a bridge of ice that is melting | meets predator | standoff | ends unresolved
+Variety: hybrid ant+eagle (procedural), place fit 3
+Concept: guardian | fear of something it cannot see | a fire on the ridge | meets bystander | slow_build | ends truce
+Concept: mystery | pride and the need to prove itself | a knock that repeats in a pattern | meets prey | reversal | ends irony
+Variety: hybrid eel+zebra (painted zebraeel), place fit 0
+Concept: discovery | a call it cannot explain | a night that lasts too long | meets stranger | chase | ends escape
+Concept: territory | defending its territory | a fire that starts in the wrong place | meets none | revelation | ends victory
+Variety: hybrid elephant+penguin (procedural), place fit 3
+Concept: rivalry | hunger it cannot ignore | a whiteout that hides the horizon | meets bystander | cycle | ends unresolved
+Concept: outcast | curiosity that overrides fear | a bubbling pool that does not stop | meets prey | standoff | ends warning
+Variety: hybrid gorilla+polar bear (procedural), place fit 3
+Concept: storm | protecting something small | thin ice that cracks underfoot | meets stranger | reversal | ends change
+Concept: mystery | guilt over an earlier mistake | the power cuts out for exactly one minute | meets none | slow_build | ends loss
+Variety: hybrid moth+tiger (painted tigermoth), place fit 3
+Concept: discovery | pride and the need to prove itself | a shadow moving under the surface | meets predator | revelation | ends unresolved
+Concept: exploration | a call it cannot explain | a branch breaking where nothing should be | meets ally | cycle | ends irony
+Variety: hybrid lizard+owl (procedural), place fit 3
+Concept: rivalry | hunger it cannot ignore | an avalanche heard but not yet seen | meets bystander | reversal | ends escape
+Concept: protect | loneliness | a deep fog that muffles every step | meets predator | slow_build | ends victory
+Variety: hybrid hyena+vulture (painted hyenavulture), place fit 1
+Concept: guardian | thirst or cold | a dust storm of glowing grains | meets ally | standoff | ends truce
+Concept: encounter | fear of something it cannot see | fog on a road with no side turnings | meets none | chase | ends loss
+Variety: hybrid chameleon+snake (procedural), place fit 3
+Concept: ritual | revenge for something taken | a dry well found at the worst moment | meets stranger | revelation | ends irony
+Concept: territory | curiosity that overrides fear | a rockslide | meets bystander | cycle | ends change
+Variety: hybrid bear+crocodile (procedural), place fit 3
+Concept: survival | defending its territory | a flood rising faster than anything can climb | meets prey | standoff | ends escape
+Concept: discovery | hunger it cannot ignore | a silence that spreads from one side of the forest | meets none | slow_build | ends warning
+Variety: hybrid owl+wolf (painted nightstalker), place fit 0.5
+Concept: outcast | fear of something it cannot see | a fog that swallows the shoreline | meets bystander | reversal | ends victory
+Concept: hunt_fails | guilt over an earlier mistake | a sound from the floor above that should be empty | meets stranger | standoff | ends loss
+Variety: hybrid cheetah+jellyfish (painted cheetahjelly), place fit 0
+Concept: exploration | the instinct to follow its own kind | a gravity shift that lifts loose stones | meets none | cycle | ends unresolved
+Concept: encounter | thirst or cold | lights over the mud | meets prey | chase | ends warning
+Variety: hybrid beetle+elephant (painted elephantbeetle), place fit 3
+Concept: storm | loneliness | a thin air that makes every move slow | meets predator | revelation | ends change
+Concept: rivalry | pride and the need to prove itself | a sound from the floor above that should be empty | meets bystander | reversal | ends truce
+Variety: hybrid eagle+scorpion (procedural), place fit 3
+Concept: territory | a call it cannot explain | a stampede of something much bigger | meets ally | slow_build | ends victory
+Concept: ritual | revenge for something taken | a market night that goes wrong | meets stranger | revelation | ends loss
+Variety: hybrid snake+wolf (painted wolfsnake), place fit 3
+Concept: exploration | defending its territory | a flash flood through the undergrowth | meets bystander | standoff | ends unresolved
+Concept: mystery | guilt over an earlier mistake | an avalanche heard but not yet seen | meets prey | chase | ends escape
+Variety: hybrid bear+crab (painted bearcrab), place fit 1
+Concept: outcast | hunger it cannot ignore | a double sunrise that burns the ground | meets ally | cycle | ends irony
+Concept: rivalry | protecting something small | every dog in the village falling silent at once | meets predator | standoff | ends victory
+Variety: hybrid bat+lizard (procedural), place fit 3
+Concept: survival | fear of something it cannot see | glowing spores in the dark | meets none | chase | ends truce
+Concept: guardian | defending its territory | the power cuts out for exactly one minute | meets stranger | slow_build | ends warning
+Variety: hybrid eel+zebra (painted zebraeel), place fit 3
+Concept: protect | the instinct to follow its own kind | a flood wave from upstream | meets prey | revelation | ends unresolved
+Concept: encounter | pride and the need to prove itself | a deep fog that muffles every step | meets ally | cycle | ends escape
+Variety: hybrid lion+scorpion (painted dreadmane), place fit 0
+Concept: hunt_fails | curiosity that overrides fear | a river of lava changing course | meets stranger | reversal | ends change
+Concept: discovery | thirst or cold | a fire that starts in the wrong place | meets bystander | slow_build | ends irony
+Variety: hybrid moth+tiger (painted tigermoth), place fit 3
+Concept: ritual | hunger it cannot ignore | glowing spores in the dark | meets ally | standoff | ends truce
+Concept: survival | revenge for something taken | a wall of cloud that closes in | meets stranger | reversal | ends warning
+Variety: hybrid chameleon+gorilla (procedural), place fit 3
+Concept: storm | guilt over an earlier mistake | a fire on the ridge | meets none | chase | ends loss
+Concept: territory | the instinct to follow its own kind | a bridge of ice that is melting | meets prey | revelation | ends irony
+Variety: hybrid lizard+penguin (procedural), place fit 3
+Concept: hunt_fails | pride and the need to prove itself | a whiteout that hides the horizon | meets predator | cycle | ends unresolved
+Concept: ritual | a call it cannot explain | a bell that rings with no one near it | meets none | chase | ends victory
+Variety: hybrid hyena+vulture (painted hyenavulture), place fit 0.5
+Concept: outcast | defending its territory | a bubbling pool that does not stop | meets stranger | slow_build | ends truce
+Concept: rivalry | fear of something it cannot see | a market night that goes wrong | meets prey | standoff | ends change
+Variety: hybrid owl+wolf (painted nightstalker), place fit 3
+Concept: protect | loneliness | a thin air that makes every move slow | meets none | chase | ends escape
+Concept: exploration | protecting something small | every light flickers in order, one after another | meets predator | cycle | ends victory
+Variety: hybrid eel+shark (procedural), place fit 3
+Concept: discovery | curiosity that overrides fear | a storm that turns the surface black | meets ally | revelation | ends unresolved
+Concept: encounter | defending its territory | every dog in the village falling silent at once | meets bystander | slow_build | ends warning
+Variety: hybrid chameleon+fox (procedural), place fit 1
+Concept: guardian | revenge for something taken | a gravity shift that lifts loose stones | meets stranger | reversal | ends loss
+Concept: hunt_fails | hunger it cannot ignore | a river of lava changing course | meets none | standoff | ends truce
+Variety: hybrid eagle+elephant (procedural), place fit 3
+Concept: exploration | guilt over an earlier mistake | a deep fog that muffles every step | meets predator | cycle | ends change
+Concept: territory | the instinct to follow its own kind | a knock that repeats in a pattern | meets bystander | chase | ends warning
+Variety: hybrid beetle+gecko (procedural), place fit 3
+Concept: ritual | a call it cannot explain | dripping that turns into a rhythm | meets none | revelation | ends irony
+Concept: mystery | fear of something it cannot see | a mirage that leads somewhere real | meets prey | cycle | ends loss
+Variety: hybrid bear+crab (painted bearcrab), place fit 3
+Concept: outcast | hunger it cannot ignore | a flood rising faster than anything can climb | meets ally | slow_build | ends unresolved
+Concept: protect | thirst or cold | a fire that starts in the wrong place | meets stranger | reversal | ends truce
+Variety: hybrid snake+wolf (painted wolfsnake), place fit 3
+Concept: guardian | pride and the need to prove itself | a fire on the ridge | meets predator | revelation | ends victory
+Concept: discovery | protecting something small | a door that was locked is now open | meets none | standoff | ends loss
+Variety: hybrid eel+zebra (painted zebraeel), place fit 0
+Concept: survival | the instinct to follow its own kind | a mirage that leads somewhere real | meets bystander | chase | ends irony
+Concept: exploration | curiosity that overrides fear | a thin air that makes every move slow | meets predator | slow_build | ends change
+Variety: hybrid jellyfish+turtle (procedural), place fit 3
+Concept: mystery | fear of something it cannot see | a whirlpool that appears from nowhere | meets prey | reversal | ends unresolved
+Concept: protect | guilt over an earlier mistake | a market night that goes wrong | meets stranger | cycle | ends truce
+Variety: hybrid beetle+elephant (painted elephantbeetle), place fit 3
+Concept: rivalry | defending its territory | ash that blots out the sun | meets none | revelation | ends escape
+Concept: hunt_fails | a call it cannot explain | a light that moves in the dark | meets bystander | standoff | ends warning
+Variety: hybrid moth+tiger (painted tigermoth), place fit 3
+Concept: territory | revenge for something taken | a flash flood through the undergrowth | meets prey | slow_build | ends loss
+Concept: guardian | hunger it cannot ignore | fog on a road with no side turnings | meets predator | cycle | ends change
+Variety: hybrid dragonfly+scorpion (procedural), place fit 3
+Concept: storm | thirst or cold | a rockslide | meets stranger | standoff | ends victory
+Concept: ritual | curiosity that overrides fear | a bubbling pool that does not stop | meets bystander | reversal | ends escape
+Variety: hybrid hyena+vulture (painted hyenavulture), place fit 3
+Concept: encounter | protecting something small | a river that is suddenly dry | meets ally | chase | ends warning
+Concept: rivalry | fear of something it cannot see | a signal from the sky | meets none | revelation | ends irony
+Variety: hybrid cheetah+jellyfish (painted cheetahjelly), place fit 0
+Concept: discovery | pride and the need to prove itself | a branch breaking where nothing should be | meets bystander | cycle | ends loss
+Concept: mystery | a call it cannot explain | a deep fog that muffles every step | meets stranger | standoff | ends unresolved
+Variety: hybrid owl+wolf (painted nightstalker), place fit 1
+Concept: outcast | curiosity that overrides fear | a gravity shift that lifts loose stones | meets predator | slow_build | ends truce
+Concept: survival | protecting something small | a fire on the ridge | meets none | chase | ends change
+Variety: hybrid lion+scorpion (painted dreadmane), place fit 1
+Concept: territory | guilt over an earlier mistake | a double sunrise that burns the ground | meets stranger | revelation | ends warning
+Concept: exploration | revenge for something taken | the power cuts out for exactly one minute | meets prey | slow_build | ends victory
+Variety: hybrid chameleon+eagle (procedural), place fit 3
+Concept: guardian | hunger it cannot ignore | a flood rising faster than anything can climb | meets predator | cycle | ends truce
+Concept: rivalry | the instinct to follow its own kind | ash that blots out the sun | meets none | reversal | ends change
+Variety: hybrid ant+beetle (procedural), place fit 0.5
+Concept: hunt_fails | thirst or cold | a whiteout that hides the horizon | meets ally | slow_build | ends escape
+Concept: protect | defending its territory | a snowfall that buries the tracks | meets stranger | standoff | ends victory
+Variety: hybrid bear+crab (painted bearcrab), place fit 3
+Concept: territory | loneliness | a flood rising faster than anything can climb | meets none | revelation | ends truce
+Concept: encounter | fear of something it cannot see | a rockslide | meets ally | cycle | ends irony
+Variety: hybrid snake+wolf (painted wolfsnake), place fit 3
+Concept: ritual | pride and the need to prove itself | a night that lasts too long | meets stranger | standoff | ends warning
+Concept: outcast | a call it cannot explain | a stranger waiting at the crossing | meets bystander | reversal | ends unresolved
+Variety: hybrid eel+zebra (painted zebraeel), place fit 3
+Concept: migration | curiosity that overrides fear | a whirlpool that appears from nowhere | meets prey | chase | ends loss
+Concept: discovery | protecting something small | a sound from the floor above that should be empty | meets predator | standoff | ends irony
+Variety: hybrid spider+vulture (procedural), place fit 3
+Concept: exploration | guilt over an earlier mistake | a flood rising faster than anything can climb | meets bystander | reversal | ends truce
+Concept: guardian | hunger it cannot ignore | a thin air that makes every move slow | meets prey | cycle | ends change
+Variety: hybrid bat+lion (procedural), place fit 1
+Concept: survival | revenge for something taken | a gravity shift that lifts loose stones | meets none | chase | ends escape
+Concept: rivalry | fear of something it cannot see | a door that was locked is now open | meets ally | slow_build | ends victory
+Variety: hybrid beetle+elephant (painted elephantbeetle), place fit 0.5
+Concept: mystery | the instinct to follow its own kind | a tide that does not return | meets bystander | reversal | ends loss
+Concept: ritual | pride and the need to prove itself | a log jam that blocks the only crossing | meets none | revelation | ends change
 PASS OLD logic crashes (ran out of ideas) in a long run, NEW does not | Ran out of unused ideas. Add more animals/places. (at episode 107)
 PASS all 9 painted hybrids selected in the 300-episode run
 PASS hybrids: at least 40 distinct pairs in 150 hybrid episodes (old: 2) | 73
@@ -27,8 +522,7 @@ PASS story concepts: all 14 premises used | 14
 PASS no new dominant group: top-3 hybrid pairs < 25% (by design the 9 painted hybrids take half: 3 x 5.5% = 17% expected); top-3 folk animals not above what pure random picking gives (95th percentile) | (0.213, 0.287, 0.307)
 PASS switch OFF: variety_hint has no concept block
 PASS switch ON: variety_hint carries the concept block
-PASS concept memory line round-trips
-PASS concept memory lines are not counted as stories
+PASS concept memory is not a history line any more (legacy concept| lines are still filtered)
 PASS painted folklore: all painted animals in the folk list resolve to a painting
 
 ALL PASS []

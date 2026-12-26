@@ -1,0 +1,31 @@
+{
+  "title": "A herd, a calf, and a shadow in the trees #Shorts",
+  "description": "A herd, a calf, and a shadow in the trees: a wildlife story about one triceratops, told with the animation made by software. Fiction inspired by real animal behaviour and science; the narration uses a synthetic voice and the sound effects are synthesized or CC0.\n\n#shorts #wildlife #nature #dinosaurs #prehistoric",
+  "narration": "A Triceratops mother led her herd across the floodplain, her calf at her side. The calf stayed close, its small horns just beginning to show. They stopped to feed on ferns beside the conifer forest. Then something made the matriarch lift her head and listen. Between the trees, a Tyrannosaurus stood watching them. The adults closed ranks, calves in the middle, horns facing out. The hunter looked at the wall of horns and frills, and thought better of it. It turned away, and the herd walked on, the calf beside its mother. Would you stand with the herd or run?",
+  "series": "folklore",
+  "format": "dino",
+  "star": "triceratops",
+  "beats": [
+    "walk",
+    "family",
+    "turn",
+    "walk",
+    "meet",
+    "family",
+    "walk",
+    "family",
+    "walk"
+  ],
+  "places": [
+    "a Late Cretaceous conifer forest",
+    "a Late Cretaceous conifer forest",
+    "a Late Cretaceous floodplain",
+    "a Late Cretaceous floodplain",
+    "a Late Cretaceous conifer forest",
+    "a Late Cretaceous conifer forest",
+    "a Late Cretaceous floodplain",
+    "a Late Cretaceous floodplain",
+    "a Late Cretaceous conifer forest"
+  ],
+  "voice": "TEST VOICE (flite), not the production voice"
+}

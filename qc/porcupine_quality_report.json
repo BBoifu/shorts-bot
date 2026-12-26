@@ -1,0 +1,50 @@
+{
+ "production_ready": true,
+ "checks": [
+  {
+   "stage": "Voice approved",
+   "passed": true,
+   "detail": "the narrator voice is approved"
+  },
+  {
+   "stage": "Title card",
+   "passed": true,
+   "detail": "no overlaps, readable at phone size"
+  },
+  {
+   "stage": "Captions",
+   "passed": true,
+   "detail": "no caption covers a face (0 phrase(s) left out = 0 of 93 words, 2 ride over a giant creature's legs)"
+  },
+  {
+   "stage": "Sound and narration",
+   "passed": true,
+   "detail": "0 narrator pause(s), 0 overlap(s) fixed"
+  },
+  {
+   "stage": "Narrator louder than music",
+   "passed": true,
+   "detail": "narrator is 32.0 dB above the rest (weakest moments 22.9 dB)"
+  },
+  {
+   "stage": "File",
+   "passed": true,
+   "detail": "38.8s long"
+  },
+  {
+   "stage": "Ending",
+   "passed": true,
+   "detail": "2.3s between the last word and the end"
+  },
+  {
+   "stage": "Picture",
+   "passed": true,
+   "detail": "0 blank frame(s) in 11 samples"
+  },
+  {
+   "stage": "Title card visible",
+   "passed": true,
+   "detail": "the title's letters are 22 brighter than their surroundings at 1.2s (1 before it appears)"
+  }
+ ]
+}

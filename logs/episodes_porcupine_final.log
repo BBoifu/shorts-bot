@@ -1,0 +1,72 @@
+Building nature episode: porcupine | The porcupine that said no to a leopard | w_encounter
+Voice: TEST VOICE (flite), not the production voice
+Scenes: walk, graze, walk, walk, turn, meet, turn, walk, walk
+[clock] speed test: the final video pass runs at 12.0 s of work per video second on this machine
+[clock] the voice is ready, the scenes start: 0.4 min into the run (limit 40 min, of which the job's own set-up takes about 5)
+[clock] all scenes must be drawn by minute 18.7 of the run (the steps after them are planned at about 13.3 min)
+Places: a sunlit woodland, a sunlit woodland, a forest floor, a forest floor, a rocky hillside, a rocky hillside, a sunlit woodland, a sunlit woodland, a forest floor
+Scene 1/9: 4.7s walk | a sunlit woodland | In the sunlit woodland, the quiet was an illusion.
+Scene 1: reusing the drawn file
+Scene 2/9: 4.8s graze | a sunlit woodland | A crested porcupine slipped from her burrow to search for roots and ba
+Scene 2: reusing the drawn file
+Scene 3/9: 4.0s walk | a forest floor | She found a fallen tree and began to gnaw its bark.
+Scene 3: reusing the drawn file
+Scene 4/9: 4.5s walk | a forest floor | Her quills are not for hunting, only for being left alone.
+Scene 4: reusing the drawn file
+Scene 5/9: 3.6s turn | a rocky hillside | A rustle behind her made her freeze and listen.
+Scene 5: reusing the drawn file
+Scene 6/9: 3.9s meet | a rocky hillside | A leopard stepped out of the shade, calm and patient.
+Scene 6: reusing the drawn file
+Scene 7/9: 4.6s turn | a sunlit woodland | She turned her back, raised every quill and rattled them in warning.
+Scene 7: reusing the drawn file
+Scene 8/9: 4.5s walk | a sunlit woodland | The big cat studied the wall of spikes, and padded away.
+Scene 8: reusing the drawn file
+Scene 9/9: 4.2s walk | a forest floor | Would you pick a fight with that?
+Scene 9: reusing the drawn file
+[clock] all scenes are drawn: 0.8 min into the run (limit 40 min, of which the job's own set-up takes about 5)
+Caption check: 23 captions, 5 moved out of the way, 0 split, 0 left out rather than cover the creature (0 of 93 words), 0 collisions left
+Sound sync check: 0 narrator pause(s), 0 loud sound(s) overlapped speech, 0 turned down.
+No background score found; using narration, ambience, and sound effects only. Add a licensed track to music/ or set MUSIC_FILE.
+No background score found; using narration, ambience, and sound effects only. Add a licensed track to music/ or set MUSIC_FILE.
+Voice dominance OK: the narrator is 32.0 dB above everything else (weakest moments 23.5 dB), bed trimmed 0.0 dB.
+Used video clip toon_s0.mp4 for 4.7s
+Used video clip toon_s1.mp4 for 4.8s
+Used video clip toon_s2.mp4 for 4.0s
+Used video clip toon_s3.mp4 for 4.5s
+Used video clip toon_s4.mp4 for 3.6s
+Used video clip toon_s5.mp4 for 3.9s
+Used video clip toon_s6.mp4 for 4.6s
+Used video clip toon_s7.mp4 for 4.5s
+Used video clip toon_s8.mp4 for 4.2s
+Title card check passed: 5 elements, title 150px, no overlaps.
+Video ready: /mnt/user-data/outputs/nightreel_dev/stage2/episodes/porcupine/output/short.mp4 (38.8s)
+QC PASS - Voice approved: the narrator voice is approved
+QC PASS - Title card: no overlaps, readable at phone size
+QC PASS - Captions: no caption covers a face (0 phrase(s) left out = 0 of 93 words, 2 ride over a giant creature's legs)
+QC PASS - Sound and narration: 0 narrator pause(s), 0 overlap(s) fixed
+QC PASS - Narrator louder than music: narrator is 32.0 dB above the rest (weakest moments 23.5 dB)
+QC PASS - File: 38.8s long
+QC PASS - Ending: 2.3s between the last word and the end
+QC PASS - Picture: 0 blank frame(s) in 11 samples
+QC FAIL - Title card visible: the title's letters are 22 brighter than their surroundings at 1.2s (1 before it appears)
+QC: re-rendering once to try to repair: Title card visible
+Used video clip toon_s0.mp4 for 4.7s
+Used video clip toon_s1.mp4 for 4.8s
+Used video clip toon_s2.mp4 for 4.0s
+Used video clip toon_s3.mp4 for 4.5s
+Used video clip toon_s4.mp4 for 3.6s
+Used video clip toon_s5.mp4 for 3.9s
+Used video clip toon_s6.mp4 for 4.6s
+Used video clip toon_s7.mp4 for 4.5s
+Used video clip toon_s8.mp4 for 4.2s
+Title card check passed: 5 elements, title 150px, no overlaps.
+QC PASS - Voice approved: the narrator voice is approved
+QC PASS - Title card: no overlaps, readable at phone size
+QC PASS - Captions: no caption covers a face (0 phrase(s) left out = 0 of 93 words, 2 ride over a giant creature's legs)
+QC PASS - Sound and narration: 0 narrator pause(s), 0 overlap(s) fixed
+QC PASS - Narrator louder than music: narrator is 32.0 dB above the rest (weakest moments 23.5 dB)
+QC PASS - File: 38.8s long
+QC PASS - Ending: 2.3s between the last word and the end
+QC PASS - Picture: 0 blank frame(s) in 11 samples
+QC FAIL - Title card visible: the title's letters are 22 brighter than their surroundings at 1.2s (1 before it appears)
+STOPPED - NOT APPROVED, nothing uploaded. Failed checks: Title card visible (the title's letters are 22 brighter than their surroundings at 1.2s (1 before it appears)). See output/quality_report.json. (Set the variable QC_ENFORCE to 0 only if you want to publish anyway.)

@@ -1,0 +1,66 @@
+Building nature episode: spinosaurus | The sail that ruled the river | d_survival
+Voice: TEST VOICE (flite), not the production voice
+Scenes: walk, walk, face, water, meet, water, meet, water, walk
+[clock] speed test: the final video pass runs at 8.2 s of work per video second on this machine
+[clock] the voice is ready, the scenes start: 0.3 min into the run (limit 40 min, of which the job's own set-up takes about 5)
+[clock] all scenes must be drawn by minute 21.0 of the run (the steps after them are planned at about 11.0 min)
+Places: a Cretaceous river delta, a Cretaceous river delta, a Cretaceous mangrove swamp, a Cretaceous river delta, a Cretaceous river delta, a Cretaceous river delta, a Cretaceous mangrove swamp, a Cretaceous river delta, a Cretaceous river delta
+Scene 1/9: 7.0s walk | a Cretaceous river delta | In the river deltas of ancient Africa, the best hunter was half land a
+[toon] time is short: toon_s0.mp4 is drawn the normal way
+[toon] toon_s0.mp4: 7.0s of video drawn lo in 118s
+Scene 2/9: 5.9s walk | a Cretaceous river delta | A Spinosaurus waded into the shallows at first light, its sail catchin
+[toon] time is short: toon_s1.mp4 is drawn the normal way
+[toon] toon_s1.mp4: 5.9s of video drawn lo in 135s
+Scene 3/9: 5.3s face | a Cretaceous mangrove swamp | Its long narrow jaws are lined with cone shaped teeth made for slipper
+[toon] time is short: toon_s2.mp4 is drawn the normal way
+[toon] toon_s2.mp4: 5.3s of video drawn lo in 265s
+Scene 4/9: 4.0s water | a Cretaceous river delta | It stood very still in the water, listening for ripples.
+[toon] time is very short: toon_s3.mp4 is drawn in the emergency mode (half the frames)
+[toon] toon_s3.mp4: 4.0s of video drawn fast in 55s
+Scene 5/9: 3.7s meet | a Cretaceous river delta | A giant crocodile slid off the bank and watched.
+[toon] time is short: toon_s4.mp4 is drawn the normal way
+[toon] framing: toon_s4.mp4: the creature touches the picture edge in 35% of frames (left 0%, right 35%, top 0%)
+[toon] toon_s4.mp4: 3.7s of video drawn lo in 98s
+Scene 6/9: 4.4s water | a Cretaceous river delta | The sail swayed, a warning that the river already had a king.
+[toon] time is short: toon_s5.mp4 is drawn the normal way
+[toon] toon_s5.mp4: 4.4s of video drawn lo in 159s
+Scene 7/9: 4.6s meet | a Cretaceous mangrove swamp | The crocodile sank away, and the big fish began to run.
+[toon] time is very short: toon_s6.mp4 is drawn in the emergency mode (half the frames)
+[toon] framing: toon_s6.mp4: the creature touches the picture edge in 35% of frames (left 0%, right 35%, top 0%)
+[toon] toon_s6.mp4: 4.6s of video drawn fast in 78s
+Scene 8/9: 5.1s water | a Cretaceous river delta | The Spinosaurus struck, and the water exploded around its jaws.
+[toon] time is short: toon_s7.mp4 is drawn the normal way
+[toon] toon_s7.mp4: 5.1s of video drawn lo in 165s
+Scene 9/9: 5.5s walk | a Cretaceous river delta | How would you fish in a river full of giants?
+[toon] time is short: toon_s8.mp4 is drawn the normal way
+[toon] toon_s8.mp4: 5.5s of video drawn lo in 217s
+[clock] all scenes are drawn: 21.8 min into the run (limit 40 min, of which the job's own set-up takes about 5)
+Caption check: 28 captions, 4 moved out of the way, 0 split, 0 left out rather than cover the creature (0 of 106 words), 0 collisions left
+Sound sync check: 0 narrator pause(s), 0 loud sound(s) overlapped speech, 0 turned down.
+No background score found; using narration, ambience, and sound effects only. Add a licensed track to music/ or set MUSIC_FILE.
+No background score found; using narration, ambience, and sound effects only. Add a licensed track to music/ or set MUSIC_FILE.
+Voice dominance OK: the narrator is 31.8 dB above everything else (weakest moments 22.8 dB), bed trimmed 0.0 dB.
+Used video clip toon_s0.mp4 for 7.0s
+Used video clip toon_s1.mp4 for 5.9s
+Used video clip toon_s2.mp4 for 5.3s
+Used video clip toon_s3.mp4 for 4.0s
+Used video clip toon_s4.mp4 for 3.7s
+Used video clip toon_s5.mp4 for 4.4s
+Used video clip toon_s6.mp4 for 4.6s
+Used video clip toon_s7.mp4 for 5.1s
+Used video clip toon_s8.mp4 for 5.5s
+Title card check passed: 5 elements, title 150px, no overlaps.
+Video ready: /mnt/user-data/outputs/nightreel_dev/stage2/episodes/spinosaurus/output/short.mp4 (45.6s)
+QC PASS - Voice approved: the narrator voice is approved
+QC PASS - Title card: no overlaps, readable at phone size
+QC PASS - Captions: no caption covers a face (0 phrase(s) left out = 0 of 106 words, 0 ride over a giant creature's legs)
+QC PASS - Sound and narration: 0 narrator pause(s), 0 overlap(s) fixed
+QC PASS - Narrator louder than music: narrator is 31.8 dB above the rest (weakest moments 22.8 dB)
+QC PASS - Movement: 11 creature shots, the biggest move between two frames is 14px (limit 200px)
+QC PASS - File: 45.6s long
+QC PASS - Ending: 2.3s between the last word and the end
+QC PASS - Picture: 0 blank frame(s) in 11 samples
+QC PASS - Title card visible: the title's letters are 31 brighter than their surroundings at 1.2s (2 before it appears)
+QC FAIL - Loop: the loop ending was not applied
+QC: no time left for a second render (the run has a time limit), so the video is checked as it is.
+STOPPED - NOT APPROVED, nothing uploaded. Failed checks: Loop (the loop ending was not applied). See output/quality_report.json. (Set the variable QC_ENFORCE to 0 only if you want to publish anyway.)

@@ -1,0 +1,63 @@
+Building nature episode: rhino | The rhino who waited for the rain | w_event
+Voice: TEST VOICE (flite), not the production voice
+Scenes: walk, water, face, turn, meet, water, event, walk, walk
+[clock] speed test: the final video pass runs at 9.5 s of work per video second on this machine
+[clock] the voice is ready, the scenes start: 0.3 min into the run (limit 40 min, of which the job's own set-up takes about 5)
+[clock] all scenes must be drawn by minute 19.9 of the run (the steps after them are planned at about 12.1 min)
+Places: an African savanna, a savanna waterhole, a savanna waterhole, a savanna waterhole, an African savanna, a savanna waterhole, a storm over the plains, an African savanna, a savanna waterhole
+Scene 1/9: 5.8s walk | an African savanna | The dry season had lasted so long the grass crackled like paper.
+[toon] time is short: toon_s0.mp4 is drawn the normal way
+[toon] toon_s0.mp4: 5.8s of video drawn lo in 118s
+Scene 2/9: 5.7s water | a savanna waterhole | An old white rhino walked the path to the last waterhole, as she had f
+[toon] time is short: toon_s1.mp4 is drawn the normal way
+[toon] toon_s1.mp4: 5.7s of video drawn lo in 119s
+Scene 3/9: 4.2s face | a savanna waterhole | Her eyes are weak, but her nose and ears read the whole plain.
+[toon] toon_s2.mp4: 4.2s of video drawn hr in 839s
+Scene 4/9: 4.3s turn | a savanna waterhole | She lifted her head, smelling something besides dust.
+[toon] time is very short: toon_s3.mp4 is drawn in the emergency mode (half the frames)
+[toon] toon_s3.mp4: 4.3s of video drawn fast in 42s
+Scene 5/9: 4.4s meet | an African savanna | At the waterhole, zebras stood tense, watching her come.
+[toon] time is very short: toon_s4.mp4 is drawn in the emergency mode (half the frames)
+[toon] toon_s4.mp4: 4.4s of video drawn fast in 37s
+Scene 6/9: 4.1s water | a savanna waterhole | She drank beside them, slowly, and they let her.
+[toon] time is very short: toon_s5.mp4 is drawn in the emergency mode (half the frames)
+[toon] toon_s5.mp4: 4.1s of video drawn fast in 37s
+Scene 7/9: 4.3s event | a storm over the plains | Then the sky turned grey, and thunder rolled across the plain.
+[toon] time is very short: toon_s6.mp4 is drawn in the emergency mode (half the frames)
+[toon] toon_s6.mp4: 4.3s of video drawn fast in 46s
+Scene 8/9: 5.1s walk | an African savanna | The first rain in months drummed on her back, and she stood in it, hea
+[toon] time is very short: toon_s7.mp4 is drawn in the emergency mode (half the frames)
+[toon] toon_s7.mp4: 5.1s of video drawn fast in 60s
+Scene 9/9: 5.8s walk | a savanna waterhole | Would you have waited for the rain, or kept on walking?
+[toon] time is very short: toon_s8.mp4 is drawn in the emergency mode (half the frames)
+[toon] toon_s8.mp4: 5.8s of video drawn fast in 69s
+[clock] all scenes are drawn: 23.1 min into the run (limit 40 min, of which the job's own set-up takes about 5)
+Caption check: 27 captions, 4 moved out of the way, 0 split, 0 left out rather than cover the creature (0 of 105 words), 0 collisions left
+Sound sync check: 0 narrator pause(s), 0 loud sound(s) overlapped speech, 0 turned down.
+No background score found; using narration, ambience, and sound effects only. Add a licensed track to music/ or set MUSIC_FILE.
+No background score found; using narration, ambience, and sound effects only. Add a licensed track to music/ or set MUSIC_FILE.
+Voice dominance OK: the narrator is 32.2 dB above everything else (weakest moments 24.5 dB), bed trimmed 0.0 dB.
+Used video clip toon_s0.mp4 for 5.8s
+Used video clip toon_s1.mp4 for 5.7s
+Used video clip toon_s2.mp4 for 4.2s
+Used video clip toon_s3.mp4 for 4.3s
+Used video clip toon_s4.mp4 for 4.4s
+Used video clip toon_s5.mp4 for 4.1s
+Used video clip toon_s6.mp4 for 4.3s
+Used video clip toon_s7.mp4 for 5.1s
+Used video clip toon_s8.mp4 for 5.8s
+Title card check passed: 5 elements, title 150px, no overlaps.
+Video ready: /mnt/user-data/outputs/nightreel_dev/stage2/episodes/rhino/output/short.mp4 (43.8s)
+QC PASS - Voice approved: the narrator voice is approved
+QC PASS - Title card: no overlaps, readable at phone size
+QC PASS - Captions: no caption covers a face (0 phrase(s) left out = 0 of 105 words, 1 ride over a giant creature's legs)
+QC PASS - Sound and narration: 0 narrator pause(s), 0 overlap(s) fixed
+QC PASS - Narrator louder than music: narrator is 32.2 dB above the rest (weakest moments 24.5 dB)
+QC PASS - Movement: 11 creature shots, the biggest move between two frames is 14px (limit 200px)
+QC PASS - File: 43.8s long
+QC PASS - Ending: 2.2s between the last word and the end
+QC PASS - Picture: 0 blank frame(s) in 11 samples
+QC PASS - Title card visible: the title's letters are 32 brighter than their surroundings at 1.2s (-4 before it appears)
+QC FAIL - Loop: the loop ending was not applied
+QC: no time left for a second render (the run has a time limit), so the video is checked as it is.
+STOPPED - NOT APPROVED, nothing uploaded. Failed checks: Loop (the loop ending was not applied). See output/quality_report.json. (Set the variable QC_ENFORCE to 0 only if you want to publish anyway.)

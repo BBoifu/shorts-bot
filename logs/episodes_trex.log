@@ -1,0 +1,15 @@
+Building nature episode: trex | The tyrant of the floodplain | d_territory
+Voice: TEST VOICE (flite), not the production voice
+Scenes: walk, walk, face, water, meet, walk, walk, turn, walk
+[clock] speed test: the final video pass runs at 14.0 s of work per video second on this machine
+[clock] the voice is ready, the scenes start: 0.5 min into the run (limit 40 min, of which the job's own set-up takes about 5)
+[clock] all scenes must be drawn by minute 15.5 of the run (the steps after them are planned at about 16.5 min)
+Places: a Late Cretaceous floodplain, a Late Cretaceous floodplain, a Late Cretaceous conifer forest, a Cretaceous river delta, a Late Cretaceous floodplain, a Late Cretaceous floodplain, a Late Cretaceous conifer forest, a Late Cretaceous conifer forest, a Late Cretaceous floodplain
+Scene 1/9: 6.4s walk | a Late Cretaceous floodplain | Sixty-seven million years ago, this floodplain belonged to one animal.
+[toon] time is short: toon_s0.mp4 is drawn the normal way
+[toon] toon_s0.mp4: 6.4s of video drawn lo in 184s
+Scene 2/9: 4.9s walk | a Late Cretaceous floodplain | A Tyrannosaurus walked its territory at dawn, as it had for years.
+[toon] time is very short: toon_s1.mp4 is drawn in the emergency mode (half the frames)
+[toon] toon_s1.mp4: 4.9s of video drawn fast in 78s
+Scene 3/9: 6.2s face | a Late Cretaceous conifer forest | Its forward-facing eyes judge distance, and its nose finds meat from f
+[toon] time is very short: toon_s2.mp4 is drawn in the emergency mode (half the frames)

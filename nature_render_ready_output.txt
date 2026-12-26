@@ -1,0 +1,101 @@
+PASS rhino: whole body inside the frame (margin >= 40 px each side, top >= 40 px) at every zoom 0.95-1.12, both directions, 2 strides | (92, 987, 829)
+PASS rhino: creature spec is natural and painted
+PASS porcupine: whole body inside the frame (margin >= 40 px each side, top >= 40 px) at every zoom 0.95-1.12, both directions, 2 strides | (170, 908, 854)
+PASS porcupine: creature spec is natural and painted
+PASS trex: whole body inside the frame (margin >= 40 px each side, top >= 40 px) at every zoom 0.95-1.12, both directions, 2 strides | (81, 998, 912)
+PASS trex: creature spec is natural and painted
+PASS spinosaurus: whole body inside the frame (margin >= 40 px each side, top >= 40 px) at every zoom 0.95-1.12, both directions, 2 strides | (81, 998, 1026)
+PASS spinosaurus: creature spec is natural and painted
+PASS triceratops: whole body inside the frame (margin >= 40 px each side, top >= 40 px) at every zoom 0.95-1.12, both directions, 2 strides | (92, 987, 933)
+PASS triceratops: creature spec is natural and painted
+PASS stegosaurus: whole body inside the frame (margin >= 40 px each side, top >= 40 px) at every zoom 0.95-1.12, both directions, 2 strides | (103, 975, 856)
+PASS stegosaurus: creature spec is natural and painted
+PASS brachiosaurus: whole body inside the frame (margin >= 40 px each side, top >= 40 px) at every zoom 0.95-1.12, both directions, 2 strides | (81, 998, 715)
+PASS brachiosaurus: creature spec is natural and painted
+PASS rhino meets zebra: both inside the frame and a gap between them at the standoff | ((np.int64(92), np.int64(507)), (np.int64(630), np.int64(1028)))
+PASS rhino: family scene fits the frame | ((np.int64(220), np.int64(718)), (np.int64(710), np.int64(1009)))
+PASS porcupine meets leopard: both inside the frame and a gap between them at the standoff | ((np.int64(128), np.int64(470)), (np.int64(630), np.int64(1028)))
+PASS porcupine: family scene fits the frame | ((np.int64(264), np.int64(674)), (np.int64(710), np.int64(1009)))
+PASS trex meets triceratops: both inside the frame and a gap between them at the standoff | ((np.int64(87), np.int64(512)), (np.int64(630), np.int64(1028)))
+PASS trex: family scene fits the frame | ((np.int64(214), np.int64(724)), (np.int64(710), np.int64(1009)))
+PASS spinosaurus meets crocodile: both inside the frame and a gap between them at the standoff | ((np.int64(87), np.int64(512)), (np.int64(630), np.int64(1028)))
+PASS spinosaurus: family scene fits the frame | ((np.int64(214), np.int64(724)), (np.int64(710), np.int64(1009)))
+PASS triceratops meets trex: both inside the frame and a gap between them at the standoff | ((np.int64(92), np.int64(507)), (np.int64(630), np.int64(1029)))
+PASS triceratops: family scene fits the frame | ((np.int64(220), np.int64(718)), (np.int64(710), np.int64(1009)))
+PASS stegosaurus meets brachiosaurus: both inside the frame and a gap between them at the standoff | ((np.int64(97), np.int64(501)), (np.int64(630), np.int64(1028)))
+PASS stegosaurus: family scene fits the frame | ((np.int64(227), np.int64(712)), (np.int64(710), np.int64(1009)))
+PASS brachiosaurus meets stegosaurus: both inside the frame and a gap between them at the standoff | ((np.int64(87), np.int64(512)), (np.int64(630), np.int64(1028)))
+PASS brachiosaurus: family scene fits the frame | ((np.int64(214), np.int64(724)), (np.int64(710), np.int64(1009)))
+PASS porcupine_q: same width, only taller by the headroom for the new quills
+PASS porcupine_q: at least 80% of the painted pixels are exactly the owner's painting in every frame | [np.float64(0.03), np.float64(0.03), np.float64(0.03)]
+PASS porcupine_q: feet and gait tables moved with the headroom (feet y +pad)
+PASS porcupine silhouette: quills stand >= 25 px above the old outline along most of the back (a coat, not one fan) | [0.92, 0.91, 0.91, 0.91]
+PASS rhino: place exists and is a daylight nature place: an African savanna | an African savanna
+PASS rhino: place exists and is a daylight nature place: a savanna waterhole | a savanna waterhole
+PASS rhino: place exists and is a daylight nature place: a savanna waterhole | a savanna waterhole
+PASS rhino: place exists and is a daylight nature place: a storm over the plains | a storm over the plains
+PASS porcupine: place exists and is a daylight nature place: a sunlit woodland | a sunlit woodland
+PASS porcupine: place exists and is a daylight nature place: a forest floor | a forest floor
+PASS porcupine: place exists and is a daylight nature place: a rocky hillside | a rocky hillside
+PASS porcupine: place exists and is a daylight nature place: a woodland stream | a woodland stream
+PASS porcupine: place exists and is a daylight nature place: a forest floor | a forest floor
+PASS trex: place exists and is a daylight nature place: a Late Cretaceous floodplain | a Late Cretaceous floodplain
+PASS trex: place exists and is a daylight nature place: a Late Cretaceous conifer forest | a Late Cretaceous conifer forest
+PASS trex: place exists and is a daylight nature place: a Cretaceous river delta | a Cretaceous river delta
+PASS trex: place exists and is a daylight nature place: a Late Cretaceous floodplain | a Late Cretaceous floodplain
+PASS spinosaurus: place exists and is a daylight nature place: a Cretaceous river delta | a Cretaceous river delta
+PASS spinosaurus: place exists and is a daylight nature place: a Cretaceous mangrove swamp | a Cretaceous mangrove swamp
+PASS spinosaurus: place exists and is a daylight nature place: a Cretaceous river delta | a Cretaceous river delta
+PASS spinosaurus: place exists and is a daylight nature place: a Cretaceous mangrove swamp | a Cretaceous mangrove swamp
+PASS triceratops: place exists and is a daylight nature place: a Late Cretaceous conifer forest | a Late Cretaceous conifer forest
+PASS triceratops: place exists and is a daylight nature place: a Late Cretaceous floodplain | a Late Cretaceous floodplain
+PASS triceratops: place exists and is a daylight nature place: a Cretaceous river delta | a Cretaceous river delta
+PASS triceratops: place exists and is a daylight nature place: a Late Cretaceous floodplain | a Late Cretaceous floodplain
+PASS stegosaurus: place exists and is a daylight nature place: a Jurassic floodplain | a Jurassic floodplain
+PASS stegosaurus: place exists and is a daylight nature place: a Jurassic fern prairie | a Jurassic fern prairie
+PASS stegosaurus: place exists and is a daylight nature place: a Jurassic river bend | a Jurassic river bend
+PASS stegosaurus: place exists and is a daylight nature place: a Jurassic floodplain | a Jurassic floodplain
+PASS brachiosaurus: place exists and is a daylight nature place: a Jurassic conifer woodland | a Jurassic conifer woodland
+PASS brachiosaurus: place exists and is a daylight nature place: a Jurassic fern prairie | a Jurassic fern prairie
+PASS brachiosaurus: place exists and is a daylight nature place: a Jurassic river bend | a Jurassic river bend
+PASS brachiosaurus: place exists and is a daylight nature place: a Jurassic conifer woodland | a Jurassic conifer woodland
+PASS every star's main place has a daylight sky (bright upper third) | {'rhino': 180, 'porcupine': 195, 'trex': 188, 'spinosaurus': 187, 'triceratops': 194, 'stegosaurus': 189, 'brachiosaurus': 195}
+PASS the seven main places differ from each other (mean pixel difference >= 6 for every pair except the two Late Cretaceous / two Jurassic cousins)
+PASS silhouette kinds used by the places are real (acacia, trunks, boulders, cycads, araucaria, reeds)
+PASS era: no modern savanna or woodland place used for a dinosaur, no prehistoric place for the rhino and porcupine
+PASS period fit: T. rex/Triceratops = Late Cretaceous places, Stegosaurus/Brachiosaurus = Jurassic, Spinosaurus = Cretaceous river/swamp
+PASS Spinosaurus: river and wetland only
+PASS build_main dispatches wildlife/dino plans to build_nature_main
+PASS nature episodes are always daylight and use the nature look (set inside build_nature_main)
+PASS rhino: stand-in story has the shape ask_nature returns and is within the prompt's word limit | 105
+PASS rhino: scene kinds follow the sentences (6 different kinds, none repeated except plain walks) | ['walk', 'water', 'face', 'turn', 'meet', 'water', 'event', 'walk', 'walk']
+PASS rhino: story is built on a premise category its own table has
+PASS rhino: the scene memory line can be made for it | scenes|folklore|1|walk,water,face,turn,meet,water,
+PASS porcupine: stand-in story has the shape ask_nature returns and is within the prompt's word limit | 93
+PASS porcupine: scene kinds follow the sentences (4 different kinds, none repeated except plain walks) | ['walk', 'graze', 'walk', 'walk', 'turn', 'meet', 'turn', 'walk', 'walk']
+PASS porcupine: story is built on a premise category its own table has
+PASS porcupine: the scene memory line can be made for it | scenes|folklore|1|walk,graze,walk,walk,turn,meet,t
+PASS trex: stand-in story has the shape ask_nature returns and is within the prompt's word limit | 93
+PASS trex: scene kinds follow the sentences (5 different kinds, none repeated except plain walks) | ['walk', 'walk', 'face', 'water', 'meet', 'walk', 'walk', 'turn', 'walk']
+PASS trex: story is built on a premise category its own table has
+PASS trex: the scene memory line can be made for it | scenes|folklore|1|walk,walk,face,water,meet,walk,w
+PASS spinosaurus: stand-in story has the shape ask_nature returns and is within the prompt's word limit | 106
+PASS spinosaurus: scene kinds follow the sentences (4 different kinds, none repeated except plain walks) | ['walk', 'walk', 'face', 'water', 'meet', 'water', 'meet', 'water', 'walk']
+PASS spinosaurus: story is built on a premise category its own table has
+PASS spinosaurus: the scene memory line can be made for it | scenes|folklore|1|walk,walk,face,water,meet,water,
+PASS triceratops: stand-in story has the shape ask_nature returns and is within the prompt's word limit | 100
+PASS triceratops: scene kinds follow the sentences (4 different kinds, none repeated except plain walks) | ['walk', 'family', 'turn', 'walk', 'meet', 'family', 'walk', 'family', 'walk']
+PASS triceratops: story is built on a premise category its own table has
+PASS triceratops: the scene memory line can be made for it | scenes|folklore|1|walk,family,turn,walk,meet,famil
+PASS stegosaurus: stand-in story has the shape ask_nature returns and is within the prompt's word limit | 92
+PASS stegosaurus: scene kinds follow the sentences (4 different kinds, none repeated except plain walks) | ['walk', 'walk', 'graze', 'walk', 'turn', 'meet', 'walk', 'turn', 'walk']
+PASS stegosaurus: story is built on a premise category its own table has
+PASS stegosaurus: the scene memory line can be made for it | scenes|folklore|1|walk,walk,graze,walk,turn,meet,w
+PASS brachiosaurus: stand-in story has the shape ask_nature returns and is within the prompt's word limit | 105
+PASS brachiosaurus: scene kinds follow the sentences (5 different kinds, none repeated except plain walks) | ['walk', 'family', 'meet', 'family', 'water', 'graze', 'family', 'walk', 'walk']
+PASS brachiosaurus: story is built on a premise category its own table has
+PASS brachiosaurus: the scene memory line can be made for it | scenes|folklore|1|walk,family,meet,family,water,gr
+PASS the seven stand-in stories use at least 5 different story kinds | ['d_discovery', 'd_family', 'd_migration', 'd_survival', 'd_territory', 'w_encounter', 'w_event']
+PASS beats never use horror scene kinds
+
+ALL PASS

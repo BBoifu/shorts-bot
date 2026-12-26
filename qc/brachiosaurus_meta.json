@@ -1,0 +1,31 @@
+{
+  "title": "The long walk of the tallest herd #Shorts",
+  "description": "The long walk of the tallest herd: a wildlife story about one brachiosaurus, told with the animation made by software. Fiction inspired by real animal behaviour and science; the narration uses a synthetic voice and the sound effects are synthesized or CC0.\n\n#shorts #wildlife #nature #dinosaurs #prehistoric",
+  "narration": "The land was drying out, and the tallest herd on Earth had to move. A Brachiosaurus led its family along an old trail beneath towering conifers. Its neck lifts its head higher than any other animal could reach. The young walked in the middle, safe among giant legs. At the river, they waded across the shallow bend, one by one. On the far side, the highest treetops were still green. The herd stretched up and began to feed on the needles. The long walk was over, and the family stood together in the shade. How far would you walk to find food for your family?",
+  "series": "folklore",
+  "format": "dino",
+  "star": "brachiosaurus",
+  "beats": [
+    "walk",
+    "family",
+    "meet",
+    "family",
+    "water",
+    "graze",
+    "family",
+    "walk",
+    "walk"
+  ],
+  "places": [
+    "a Jurassic conifer woodland",
+    "a Jurassic conifer woodland",
+    "a Jurassic fern prairie",
+    "a Jurassic fern prairie",
+    "a Jurassic river bend",
+    "a Jurassic fern prairie",
+    "a Jurassic conifer woodland",
+    "a Jurassic conifer woodland",
+    "a Jurassic fern prairie"
+  ],
+  "voice": "TEST VOICE (flite), not the production voice"
+}

@@ -1,0 +1,62 @@
+Building nature episode: trex | The tyrant of the floodplain | d_territory
+Voice: TEST VOICE (flite), not the production voice
+Scenes: walk, walk, face, water, meet, walk, walk, turn, walk
+[clock] speed test: the final video pass runs at 8.2 s of work per video second on this machine
+[clock] the voice is ready, the scenes start: 0.3 min into the run (limit 40 min, of which the job's own set-up takes about 5)
+[clock] all scenes must be drawn by minute 21.7 of the run (the steps after them are planned at about 10.3 min)
+Places: a Late Cretaceous floodplain, a Late Cretaceous floodplain, a Late Cretaceous conifer forest, a Cretaceous river delta, a Late Cretaceous floodplain, a Late Cretaceous floodplain, a Late Cretaceous conifer forest, a Late Cretaceous conifer forest, a Late Cretaceous floodplain
+Scene 1/9: 6.4s walk | a Late Cretaceous floodplain | Sixty-seven million years ago, this floodplain belonged to one animal.
+Scene 1: reusing the drawn file
+Scene 2/9: 4.9s walk | a Late Cretaceous floodplain | A Tyrannosaurus walked its territory at dawn, as it had for years.
+Scene 2: reusing the drawn file
+Scene 3/9: 6.2s face | a Late Cretaceous conifer forest | Its forward-facing eyes judge distance, and its nose finds meat from f
+[toon] time is short: toon_s2.mp4 is drawn the normal way
+[toon] toon_s2.mp4: 6.2s of video drawn lo in 415s
+Scene 4/9: 2.7s water | a Cretaceous river delta | At the river it stopped to drink.
+[toon] time is very short: toon_s3.mp4 is drawn in the emergency mode (half the frames)
+[toon] toon_s3.mp4: 2.7s of video drawn fast in 26s
+Scene 5/9: 4.2s meet | a Late Cretaceous floodplain | Across the bank, a herd of Triceratops raised their heads.
+[toon] time is very short: toon_s4.mp4 is drawn in the emergency mode (half the frames)
+[toon] framing: toon_s4.mp4: the creature touches the picture edge in 27% of frames (left 0%, right 27%, top 0%)
+[toon] toon_s4.mp4: 4.2s of video drawn fast in 36s
+Scene 6/9: 4.1s walk | a Late Cretaceous floodplain | A young bull lowered its three horns and stood its ground.
+[toon] time is very short: toon_s5.mp4 is drawn in the emergency mode (half the frames)
+[toon] toon_s5.mp4: 4.1s of video drawn fast in 44s
+Scene 7/9: 4.8s walk | a Late Cretaceous conifer forest | The hunter weighed those horns against the heavy body behind them.
+[toon] time is very short: toon_s6.mp4 is drawn in the emergency mode (half the frames)
+[toon] toon_s6.mp4: 4.8s of video drawn fast in 45s
+Scene 8/9: 4.0s turn | a Late Cretaceous conifer forest | Today, it seemed, hunger could wait for easier prey.
+[toon] time is very short: toon_s7.mp4 is drawn in the emergency mode (half the frames)
+[toon] toon_s7.mp4: 4.0s of video drawn fast in 40s
+Scene 9/9: 5.1s walk | a Late Cretaceous floodplain | Would you have walked away from a fight like that?
+[toon] time is very short: toon_s8.mp4 is drawn in the emergency mode (half the frames)
+[toon] toon_s8.mp4: 5.1s of video drawn fast in 53s
+[clock] all scenes are drawn: 11.4 min into the run (limit 40 min, of which the job's own set-up takes about 5)
+Caption check: 27 captions, 4 moved out of the way, 1 split, 0 left out rather than cover the creature (0 of 93 words), 0 collisions left
+Sound sync check: 0 narrator pause(s), 0 loud sound(s) overlapped speech, 0 turned down.
+No background score found; using narration, ambience, and sound effects only. Add a licensed track to music/ or set MUSIC_FILE.
+No background score found; using narration, ambience, and sound effects only. Add a licensed track to music/ or set MUSIC_FILE.
+Voice dominance OK: the narrator is 31.7 dB above everything else (weakest moments 23.0 dB), bed trimmed 0.0 dB.
+Used video clip toon_s0.mp4 for 6.4s
+Used video clip toon_s1.mp4 for 4.9s
+Used video clip toon_s2.mp4 for 6.2s
+Used video clip toon_s3.mp4 for 2.7s
+Used video clip toon_s4.mp4 for 4.2s
+Used video clip toon_s5.mp4 for 4.1s
+Used video clip toon_s6.mp4 for 4.8s
+Used video clip toon_s7.mp4 for 4.0s
+Used video clip toon_s8.mp4 for 5.1s
+Title card check passed: 5 elements, title 150px, no overlaps.
+Video ready: /mnt/user-data/outputs/nightreel_dev/stage2/episodes/trex/output/short.mp4 (42.4s)
+QC PASS - Voice approved: the narrator voice is approved
+QC PASS - Title card: no overlaps, readable at phone size
+QC PASS - Captions: no caption covers a face (0 phrase(s) left out = 0 of 93 words, 0 ride over a giant creature's legs)
+QC PASS - Sound and narration: 0 narrator pause(s), 0 overlap(s) fixed
+QC PASS - Narrator louder than music: narrator is 31.7 dB above the rest (weakest moments 23.0 dB)
+QC PASS - Movement: 9 creature shots, the biggest move between two frames is 11px (limit 200px)
+QC PASS - File: 42.4s long
+QC PASS - Ending: 2.2s between the last word and the end
+QC PASS - Picture: 0 blank frame(s) in 11 samples
+QC PASS - Title card visible: the title's letters are 34 brighter than their surroundings at 1.2s (2 before it appears)
+Not uploading (dry run, or YouTube is not set up yet). Download the video from the run's Artifacts.
+EPISODE_DONE trex 1134s
