@@ -1,0 +1,1114 @@
+{
+ "ant": {
+  "animal_spec": {
+   "kind": "bug",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  },
+  "pure_spec": {
+   "kind": "chimera",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  }
+ },
+ "axolotl": {
+  "animal_spec": {
+   "kind": "quad",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  },
+  "pure_spec": {
+   "kind": "chimera",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  }
+ },
+ "bat": {
+  "animal_spec": {
+   "kind": "bird",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  },
+  "pure_spec": {
+   "kind": "chimera",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  }
+ },
+ "bear": {
+  "animal_spec": {
+   "kind": "quad",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  },
+  "pure_spec": {
+   "kind": "chimera",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  }
+ },
+ "bull": {
+  "animal_spec": {
+   "kind": "quad",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  },
+  "pure_spec": {
+   "kind": "chimera",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  }
+ },
+ "camel": {
+  "animal_spec": {
+   "kind": "quad",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  },
+  "pure_spec": {
+   "kind": "chimera",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  }
+ },
+ "chameleon": {
+  "animal_spec": {
+   "kind": "quad",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  },
+  "pure_spec": {
+   "kind": "chimera",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  }
+ },
+ "cheetah": {
+  "animal_spec": {
+   "kind": "quad",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  },
+  "pure_spec": {
+   "kind": "chimera",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  }
+ },
+ "crab": {
+  "animal_spec": {
+   "kind": "crab",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  },
+  "pure_spec": {
+   "kind": "chimera",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  }
+ },
+ "crocodile": {
+  "animal_spec": {
+   "kind": "quad",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  },
+  "pure_spec": {
+   "kind": "chimera",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  }
+ },
+ "dragonfly": {
+  "animal_spec": {
+   "kind": "bird",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  },
+  "pure_spec": {
+   "kind": "chimera",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  }
+ },
+ "eagle": {
+  "animal_spec": {
+   "kind": "bird",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  },
+  "pure_spec": {
+   "kind": "chimera",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  }
+ },
+ "elephant": {
+  "animal_spec": {
+   "kind": "quad",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  },
+  "pure_spec": {
+   "kind": "chimera",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  }
+ },
+ "fox": {
+  "animal_spec": {
+   "kind": "quad",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  },
+  "pure_spec": {
+   "kind": "chimera",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  }
+ },
+ "frog": {
+  "animal_spec": {
+   "kind": "quad",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  },
+  "pure_spec": {
+   "kind": "chimera",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  }
+ },
+ "gecko": {
+  "animal_spec": {
+   "kind": "quad",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  },
+  "pure_spec": {
+   "kind": "chimera",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  }
+ },
+ "gorilla": {
+  "animal_spec": {
+   "kind": "quad",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  },
+  "pure_spec": {
+   "kind": "chimera",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  }
+ },
+ "hummingbird": {
+  "animal_spec": {
+   "kind": "bird",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  },
+  "pure_spec": {
+   "kind": "chimera",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  }
+ },
+ "jellyfish": {
+  "animal_spec": {
+   "kind": "float",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  },
+  "pure_spec": {
+   "kind": "chimera",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  }
+ },
+ "lion": {
+  "animal_spec": {
+   "kind": "quad",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  },
+  "pure_spec": {
+   "kind": "chimera",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  }
+ },
+ "lizard": {
+  "animal_spec": {
+   "kind": "quad",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  },
+  "pure_spec": {
+   "kind": "chimera",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  }
+ },
+ "octopus": {
+  "animal_spec": {
+   "kind": "float",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  },
+  "pure_spec": {
+   "kind": "chimera",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  }
+ },
+ "owl": {
+  "animal_spec": {
+   "kind": "bird",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  },
+  "pure_spec": {
+   "kind": "chimera",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  }
+ },
+ "penguin": {
+  "animal_spec": {
+   "kind": "bird",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  },
+  "pure_spec": {
+   "kind": "chimera",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  }
+ },
+ "polar bear": {
+  "animal_spec": {
+   "kind": "quad",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  },
+  "pure_spec": {
+   "kind": "chimera",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  }
+ },
+ "scorpion": {
+  "animal_spec": {
+   "kind": "bug",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  },
+  "pure_spec": {
+   "kind": "chimera",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  }
+ },
+ "seal": {
+  "animal_spec": {
+   "kind": "quad",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  },
+  "pure_spec": {
+   "kind": "chimera",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  }
+ },
+ "shark": {
+  "animal_spec": {
+   "kind": "swim",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  },
+  "pure_spec": {
+   "kind": "chimera",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  }
+ },
+ "snake": {
+  "animal_spec": {
+   "kind": "snake",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  },
+  "pure_spec": {
+   "kind": "chimera",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  }
+ },
+ "spider": {
+  "animal_spec": {
+   "kind": "bug",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  },
+  "pure_spec": {
+   "kind": "chimera",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  }
+ },
+ "turtle": {
+  "animal_spec": {
+   "kind": "quad",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  },
+  "pure_spec": {
+   "kind": "chimera",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  }
+ },
+ "whale": {
+  "animal_spec": {
+   "kind": "swim",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  },
+  "pure_spec": {
+   "kind": "chimera",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  }
+ },
+ "wolf": {
+  "animal_spec": {
+   "kind": "quad",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  },
+  "pure_spec": {
+   "kind": "chimera",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  }
+ },
+ "trex": {
+  "animal_spec": {
+   "kind": "quad",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  },
+  "pure_spec": {
+   "kind": "quad",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  }
+ },
+ "spinosaurus": {
+  "animal_spec": {
+   "kind": "quad",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  },
+  "pure_spec": {
+   "kind": "quad",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  }
+ },
+ "triceratops": {
+  "animal_spec": {
+   "kind": "quad",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  },
+  "pure_spec": {
+   "kind": "quad",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  }
+ },
+ "stegosaurus": {
+  "animal_spec": {
+   "kind": "quad",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  },
+  "pure_spec": {
+   "kind": "quad",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  }
+ },
+ "brachiosaurus": {
+  "animal_spec": {
+   "kind": "quad",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  },
+  "pure_spec": {
+   "kind": "quad",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  }
+ },
+ "rhino": {
+  "animal_spec": {
+   "kind": "quad",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  },
+  "pure_spec": {
+   "kind": "chimera",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  }
+ },
+ "zebra": {
+  "animal_spec": {
+   "kind": "quad",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  },
+  "pure_spec": {
+   "kind": "quad",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  }
+ },
+ "deer": {
+  "animal_spec": {
+   "kind": "quad",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  },
+  "pure_spec": {
+   "kind": "quad",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  }
+ },
+ "porcupine": {
+  "animal_spec": {
+   "kind": "quad",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  },
+  "pure_spec": {
+   "kind": "chimera",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  }
+ },
+ "tiger": {
+  "animal_spec": {
+   "kind": "quad",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  },
+  "pure_spec": {
+   "kind": "quad",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  }
+ },
+ "leopard": {
+  "animal_spec": {
+   "kind": "quad",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  },
+  "pure_spec": {
+   "kind": "quad",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  }
+ },
+ "panther": {
+  "animal_spec": {
+   "kind": "quad",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  },
+  "pure_spec": {
+   "kind": "quad",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  }
+ },
+ "hyena": {
+  "animal_spec": {
+   "kind": "quad",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  },
+  "pure_spec": {
+   "kind": "quad",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  }
+ },
+ "alligator": {
+  "animal_spec": {
+   "kind": "quad",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  },
+  "pure_spec": {
+   "kind": "quad",
+   "hybrid": false,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  }
+ },
+ "folk_wolf": {
+  "beast": {
+   "kind": "chimera",
+   "hybrid": true,
+   "painted_key": "babayaga",
+   "sprite": true,
+   "is_painted": true
+  },
+  "serpent": {
+   "kind": "serpent",
+   "hybrid": true,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  },
+  "theropod": {
+   "kind": "theropod",
+   "hybrid": true,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  },
+  "dragon": {
+   "kind": "dragon",
+   "hybrid": true,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  }
+ },
+ "folk_fox": {
+  "beast": {
+   "kind": "chimera",
+   "hybrid": true,
+   "painted_key": "chupacabra",
+   "sprite": true,
+   "is_painted": true
+  },
+  "serpent": {
+   "kind": "serpent",
+   "hybrid": true,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  },
+  "theropod": {
+   "kind": "theropod",
+   "hybrid": true,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  },
+  "dragon": {
+   "kind": "dragon",
+   "hybrid": true,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  }
+ },
+ "folk_bull": {
+  "beast": {
+   "kind": "chimera",
+   "hybrid": true,
+   "painted_key": "nuckelavee",
+   "sprite": true,
+   "is_painted": true
+  },
+  "serpent": {
+   "kind": "serpent",
+   "hybrid": true,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  },
+  "theropod": {
+   "kind": "theropod",
+   "hybrid": true,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  },
+  "dragon": {
+   "kind": "dragon",
+   "hybrid": true,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  }
+ },
+ "folk_bear": {
+  "beast": {
+   "kind": "chimera",
+   "hybrid": true,
+   "painted_key": "wendigo",
+   "sprite": true,
+   "is_painted": true
+  },
+  "serpent": {
+   "kind": "serpent",
+   "hybrid": true,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  },
+  "theropod": {
+   "kind": "theropod",
+   "hybrid": true,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  },
+  "dragon": {
+   "kind": "dragon",
+   "hybrid": true,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  }
+ },
+ "folk_lion": {
+  "beast": {
+   "kind": "chimera",
+   "hybrid": true,
+   "painted_key": "blackshuck",
+   "sprite": true,
+   "is_painted": true
+  },
+  "serpent": {
+   "kind": "serpent",
+   "hybrid": true,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  },
+  "theropod": {
+   "kind": "theropod",
+   "hybrid": true,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  },
+  "dragon": {
+   "kind": "dragon",
+   "hybrid": true,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  }
+ },
+ "folk_cheetah": {
+  "beast": {
+   "kind": "chimera",
+   "hybrid": true,
+   "painted_key": "ammit",
+   "sprite": true,
+   "is_painted": true
+  },
+  "serpent": {
+   "kind": "serpent",
+   "hybrid": true,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  },
+  "theropod": {
+   "kind": "theropod",
+   "hybrid": true,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  },
+  "dragon": {
+   "kind": "dragon",
+   "hybrid": true,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  }
+ },
+ "folk_crocodile": {
+  "beast": {
+   "kind": "chimera",
+   "hybrid": true,
+   "painted_key": "chupacabra",
+   "sprite": true,
+   "is_painted": true
+  },
+  "serpent": {
+   "kind": "serpent",
+   "hybrid": true,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  },
+  "theropod": {
+   "kind": "theropod",
+   "hybrid": true,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  },
+  "dragon": {
+   "kind": "dragon",
+   "hybrid": true,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  }
+ },
+ "folk_hyena": {
+  "beast": {
+   "kind": "chimera",
+   "hybrid": true,
+   "painted_key": "chupacabra",
+   "sprite": true,
+   "is_painted": true
+  },
+  "serpent": {
+   "kind": "serpent",
+   "hybrid": true,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  },
+  "theropod": {
+   "kind": "theropod",
+   "hybrid": true,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  },
+  "dragon": {
+   "kind": "dragon",
+   "hybrid": true,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  }
+ },
+ "folk_deer": {
+  "beast": {
+   "kind": "chimera",
+   "hybrid": true,
+   "painted_key": "wendigo",
+   "sprite": true,
+   "is_painted": true
+  },
+  "serpent": {
+   "kind": "serpent",
+   "hybrid": true,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  },
+  "theropod": {
+   "kind": "theropod",
+   "hybrid": true,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  },
+  "dragon": {
+   "kind": "dragon",
+   "hybrid": true,
+   "painted_key": null,
+   "sprite": true,
+   "is_painted": true
+  }
+ },
+ "folk_snake": {
+  "beast": {
+   "kind": "chimera",
+   "hybrid": true,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  },
+  "serpent": {
+   "kind": "serpent",
+   "hybrid": true,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  },
+  "theropod": {
+   "kind": "theropod",
+   "hybrid": true,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  },
+  "dragon": {
+   "kind": "dragon",
+   "hybrid": true,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  }
+ },
+ "folk_owl": {
+  "beast": {
+   "kind": "chimera",
+   "hybrid": true,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  },
+  "serpent": {
+   "kind": "serpent",
+   "hybrid": true,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  },
+  "theropod": {
+   "kind": "theropod",
+   "hybrid": true,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  },
+  "dragon": {
+   "kind": "dragon",
+   "hybrid": true,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  }
+ },
+ "folk_bat": {
+  "beast": {
+   "kind": "chimera",
+   "hybrid": true,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  },
+  "serpent": {
+   "kind": "serpent",
+   "hybrid": true,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  },
+  "theropod": {
+   "kind": "theropod",
+   "hybrid": true,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  },
+  "dragon": {
+   "kind": "dragon",
+   "hybrid": true,
+   "painted_key": null,
+   "sprite": false,
+   "is_painted": false
+  }
+ }
+}
