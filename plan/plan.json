@@ -1,113 +1,319 @@
 {
- "series": "folklore",
- "key": "folk:crocodile:The Weeping Orb|tendril|meteor|violet|Late Cretaceous, 72 million years ago|",
- "episode": 65,
+ "series": "hybrid",
+ "key": "eel+zebra@a coral reef",
+ "a": "eel",
+ "b": "zebra",
+ "place": [
+  "a coral reef",
+  "a bright shallow reef with coral towers and drifting fish",
+  "underwater ambience",
+  "blue-green light rippling from above",
+  "teal"
+ ],
  "story": {
-  "legend_name": "The Weeping Orb",
-  "region": "Late Cretaceous, 72 million years ago",
-  "title": "What Fell From the Dusk Sky?",
-  "narrator": {
-   "gender": "male",
-   "persona": "a calm, warm storyteller, like a nature documentary narrator who is quietly afraid"
-  },
-  "monster": {
-   "palette": "violet",
-   "eyes": "gold",
-   "size": "huge",
-   "body": "tendril",
-   "horn": null,
-   "cracks": false
-  },
+  "title": "What If an Eel and a Zebra Built a Home?",
+  "creature_name": "Zebreel",
+  "prey": "striped damselfish",
+  "signature_move": "It lunges with snake-like speed, pinning a damselfish against the coral with its hard hooves.",
+  "hybrid_look": "The creature has a thick, muscled bull-like shoulder and hard-hooved legs, a snake-shaped head with dark coarse hide mixed with scales, and a tapering tail.",
   "sentences": [
    {
-    "text": "At the edge of the crimson desert, the old king watched the orange sky turn to purple.",
-    "delivery": "calm",
+    "text": "Never speak the name aloud in the deep night.",
+    "image": "a pitch-black coral lagoon under a silver moon with pale blue water",
+    "action": "walk",
     "speaker": "narrator",
-    "voice": ""
+    "frame": false
    },
    {
-    "text": "Long-necked sauropods crossed the dunes while flocks of pterosaurs fled toward the rocky peaks.",
-    "delivery": "hushed",
+    "text": "This imaginary zebreel inherits an eel tail and zebra stripes to hunt.",
+    "image": "submerged coral pillars casting long grey shadows across the sandy seafloor",
+    "action": "turn",
     "speaker": "narrator",
-    "voice": ""
+    "frame": false
    },
    {
-    "text": "A star in the fading light split into ten burning shards and rained fire across the sand.",
-    "delivery": "trembling",
+    "text": "It finds a strange iron chest buried deep in the reef sand.",
+    "image": "a silent underwater trench lined with glowing purple sea anemones",
+    "action": "walk",
     "speaker": "narrator",
-    "voice": ""
+    "frame": false
    },
    {
-    "text": "Wait, are those stars falling?!",
-    "delivery": "urgent",
-    "speaker": "host",
-    "voice": "host"
+    "text": "I watched it drag the heavy metal box across the reef.",
+    "image": "a dense cluster of branching staghorn coral swaying in slow currents",
+    "action": "face",
+    "speaker": "narrator",
+    "frame": false
    },
    {
-    "text": "Every herbivore bolted into the shadows as white-hot boulders struck the dry valley floor.",
-    "delivery": "urgent",
+    "text": "A thick sea fog swallows the shoreline as it trots forward.",
+    "image": "a hazy white mist resting heavily over the shallow reef flats",
+    "action": "hunt",
     "speaker": "narrator",
-    "voice": ""
+    "frame": false
    },
    {
-    "text": "Inside the largest smoking crater, a floating mass of violet flesh with one huge gold eye began to stir.",
-    "delivery": "low",
+    "text": "It pins a striped damselfish against the coral with its hard hooves.",
+    "image": "a sharp ridge of bleached white coral surrounded by murky water",
+    "action": "face",
     "speaker": "narrator",
-    "voice": ""
+    "frame": false
    },
    {
-    "text": "It drifted upward on no wind, swaying like an underwater thing above a ring of sharp teeth and trailing tentacles.",
-    "delivery": "awe",
+    "text": "A friendly octopus helps push the chest into a dark sea cave.",
+    "image": "a deep limestone cavern opening into the side of the reef wall",
+    "action": "footprints",
     "speaker": "narrator",
-    "voice": ""
+    "frame": false
    },
    {
-    "text": "The tyrant lizard charged with jaws wide, but one silent pulse of gold light ended the roar.",
-    "delivery": "dread",
+    "text": "The creature grows larger every single time someone says its forbidden name.",
+    "image": "a vast underwater canyon filled with swirling grey silt and shadows",
+    "action": "walk",
     "speaker": "narrator",
-    "voice": ""
+    "frame": false
    },
    {
-    "text": "Now at the edge of the crimson desert, what watches the lonely dunes drift by?",
-    "delivery": "sorrow",
+    "text": "It has no teeth to open the chest, relying only on patience.",
+    "image": "an empty patch of white sand lit by a faint sliver of moonlight",
+    "action": "turn",
     "speaker": "narrator",
-    "voice": ""
+    "frame": false
+   },
+   {
+    "text": "Never speak the name aloud in the deep night. What should I combine next? Tell me in the comments.",
+    "image": "a quiet midnight ocean surface rippling under pale starry skies",
+    "action": "walk",
+    "speaker": "narrator",
+    "frame": false
    }
   ],
-  "host_lines": [
-   {
-    "after": 3,
-    "text": "Wait, are those stars falling?!"
-   }
-  ],
-  "tracker": {
-   "main_dinosaur": "Tyrannosaurus rex",
-   "secondary_dinosaur": "Sauropod",
-   "monster": "The Weeping Orb",
-   "environment": "rocky valley",
-   "location": "crimson desert dunes",
-   "conflict": "cosmic arrival displaces apex predator",
-   "monster_intro": "stirring inside the largest smoking crater",
-   "reveal": "floating violet flesh with one gold eye",
-   "ending": "question for viewers",
-   "camera": "wide cinematic pan"
-  },
-  "animal": "crocodile",
-  "pre_env": "desert",
-  "story_type": "meteor",
-  "format": "prehistoric",
-  "origin": "",
-  "time": "2:48",
-  "hero": "traveller",
-  "people": "alone"
+  "format": "A day in its life"
  },
+ "episode": 74,
+ "design": {
+  "hybrid": true,
+  "parents": [
+   "snake",
+   "bull"
+  ],
+  "dominant": "bull",
+  "secondary": "snake",
+  "dom_weight": 0.75,
+  "torso": [
+   "barrel",
+   353.2300655724147,
+   156.49865273700362,
+   0.0
+  ],
+  "arch": 0.0,
+  "legs": [
+   "digi",
+   4,
+   162.8519011681075,
+   32.6723973269532
+  ],
+  "foot": "hoof",
+  "gait": "trot",
+  "legs_from": "bull",
+  "arms": null,
+  "head": {
+   "skull": [
+    49.281992431728916,
+    31.290153924907255
+   ],
+   "snout": [
+    "snout",
+    64.5,
+    31.2,
+    27.2,
+    0.025
+   ],
+   "teeth": "fangs",
+   "ears": [
+    "point",
+    59.9727950227389
+   ],
+   "eyes": "compound",
+   "brow": 0.0,
+   "extras": [
+    "antennae"
+   ],
+   "eyecol": [
+    240,
+    200,
+    40
+   ]
+  },
+  "neck": [
+   11.183808214330861,
+   0.034999999999999996
+  ],
+  "neck_bow": 0.12,
+  "tail": "taper",
+  "tail_len": 0.9892851682316138,
+  "wings": null,
+  "wingfly": false,
+  "shell": null,
+  "dorsal": [
+   "osteoderm"
+  ],
+  "skin": "fur",
+  "skin2": "scales",
+  "pal": [
+   [
+    47,
+    52,
+    34
+   ],
+   [
+    134,
+    139,
+    111
+   ],
+   [
+    42,
+    46,
+    30
+   ]
+  ],
+  "pat": "diamond",
+  "hover": 0,
+  "temper": "savage",
+  "glow": true,
+  "ribs": true,
+  "cracks": false,
+  "strike": "snap",
+  "mutations": [
+   "head",
+   "eyes"
+  ],
+  "stance": "four",
+  "sig": [
+   "antennae",
+   "a striking antennae"
+  ],
+  "sigscale": {
+   "antennae": 1.3
+  },
+  "donors": {
+   "body": "bull",
+   "legs": "bull",
+   "head": "snake",
+   "face": "bull",
+   "mouth": "snake",
+   "tail": "snake",
+   "skin": "bull",
+   "palette": [
+    "bull",
+    "snake"
+   ]
+  },
+  "flies": false,
+  "words": {},
+  "name": "eel-zebra",
+  "fingerprint": {
+   "prof": "barrel",
+   "pitch": 0,
+   "L": 2,
+   "H": 2,
+   "legs": "digi",
+   "nlegs": 4,
+   "legh": 2,
+   "neck": 0,
+   "snout": "snout",
+   "snoutl": 1,
+   "teeth": "fangs",
+   "ears": "point",
+   "eyes": "compound",
+   "tail": "taper",
+   "wings": "none",
+   "shell": "none",
+   "dorsal": "osteoderm",
+   "skin": "fur",
+   "skin2": "scales",
+   "pat": "diamond",
+   "hue": 2,
+   "light": 0,
+   "gait": "trot",
+   "hover": false,
+   "arms": "none",
+   "extras": "antennae"
+  },
+  "fp_distance": 99.0,
+  "attempt": 0
+ },
+ "profile": {
+  "hybrid_name": "eel-zebra",
+  "parent_a": "snake",
+  "parent_b": "bull",
+  "dominant_parent": "bull",
+  "dominant": [
+   "bull body structure"
+  ],
+  "secondary": [
+   "bull eyes and face details",
+   "snake tail"
+  ],
+  "proportions": "barrel torso, 353x156, horizontal posture, neck 11, legs digi x4",
+  "head": "a snake-shaped head and the bull's eyes",
+  "limbs": "digi x4",
+  "texture": "fur body, scales limbs and tail",
+  "colour": {
+   "main": [
+    47,
+    52,
+    34
+   ],
+   "accent": [
+    134,
+    139,
+    111
+   ],
+   "belly": [
+    42,
+    46,
+    30
+   ],
+   "pattern": "diamond"
+  },
+  "silhouette": "barrel-taper-osteoderm",
+  "locomotion": "trots and charges head-down",
+  "gait": "trot",
+  "hovers": false,
+  "signature_ability": "snap",
+  "temperament": "savage",
+  "signature_feature": "a striking antennae",
+  "summary": [
+   "a thick, muscled shoulder-heavy body (from the bull)",
+   "a snake-shaped head and the bull's eyes",
+   "hard-hoofed legs (from the bull)",
+   "a tapering tail (from the snake)",
+   "a back with osteoderm",
+   "dark coarse hide mixed with scales texture"
+  ]
+ },
+ "clips": [
+  {
+   "title": "Clip 1 - the reveal (plays when the hybrid first appears)",
+   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. A massive imaginary hybrid creature steps out and walks toward the camera in a coral reef: a bright shallow reef with coral towers and drifting fish. The creature has a thick, muscled bull-like shoulder and hard-hooved legs, a snake-shaped head with dark coarse hide mixed with scales, and a tapering tail. It is menacing and dominant."
+  },
+  {
+   "title": "Clip 2 - the signature move on its prey (plays in the middle of the story)",
+   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. In a bright shallow reef with coral towers and drifting fish, the same hybrid creature goes after striped damselfish. It lunges with snake-like speed, pinning a damselfish against the coral with its hard hooves.. Fast, powerful movement, camera follows the action. The creature has a thick, muscled bull-like shoulder and hard-hooved legs, a snake-shaped head with dark coarse hide mixed with scales, and a tapering tail."
+  },
+  {
+   "title": "Clip 3 - the close-up (plays at the end)",
+   "prompt": "Photorealistic cinematic footage, handheld camera, natural lighting, realistic motion, real fur, skin and scale texture, vertical 9:16, no text, no people. Extreme close-up of the same hybrid creature's face, glowing eyes, snarling and breathing heavily, wind and dust moving around it. The creature has a thick, muscled bull-like shoulder and hard-hooved legs, a snake-shaped head with dark coarse hide mixed with scales, and a tapering tail."
+  }
+ ],
  "concept": {
-  "premise": "mystery",
-  "motive": "a call it cannot explain",
-  "event": "a mirage that leads somewhere real",
-  "encounter": "stranger",
-  "progression": "standoff",
-  "ending": "change",
-  "class": "floating"
+  "premise": "discovery",
+  "motive": "the instinct to follow its own kind",
+  "event": "a fog that swallows the shoreline",
+  "encounter": "ally",
+  "progression": "revelation",
+  "ending": "unresolved",
+  "class": "water"
  }
 }
