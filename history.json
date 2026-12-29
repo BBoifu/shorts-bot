@@ -138,7 +138,7 @@
  "gecko+scorpion@a salt flat under the stars",
  "folk:crocodile:The Weeping Orb|tendril|meteor|violet|Late Cretaceous, 72 million years ago|",
  "eel+zebra@a coral reef",
- "scenes|folklore|53|walk,omen,window,home,ambush,pov,loom,aftermath,stalk",
+ "folk:crocodile:The Sporewood Stalker|beast|blight|green|Early Cretaceous, 125 million years ago|",
  "scenes|hybrid|58|shoulder,face,feed,turn,loom,pov,walk,turn,footprints,face,walkback,hunt,feed,walk,turn",
  "scenes|folklore|54|ocean,hosts,tsunami,door,ocean,hosts,swirl,sizecomp,retreat,giant",
  "scenes|hybrid|59|shoulder,face,feed,turn,loom,pov,turn,walk,face,walkback,walk,face,footprints,turn",
@@ -168,6 +168,7 @@
  "scenes|hybrid|73|feed,turn,pov,loom,shoulder,face,walk,face,footprints,turn,walk,face,walkback,turn,face,walk",
  "scenes|folklore|65|valley,valley,erupt,hosts,erupt,birth,birth,clash,reign",
  "scenes|hybrid|74|turn,pov,loom,shoulder,face,feed,walk,turn,walk,face,hunt,face,footprints,walk,turn,walk",
+ "scenes|folklore|66|habitat,blight,crack,hosts,blight,blight,blight,duel,newking",
  "track|40|{\"main_dinosaur\":\"Tyrannosaurus rex\",\"secondary_dinosaur\":\"Sauropod\",\"monster\":\"The Void Strider\",\"environment\":\"valley\",\"location\":\"impact crater\",\"conflict\":\"meteor shower brings new predator\",\"monster_intro\":\"rising from smoking crater\",\"reveal\":\"towering charcoal armor\",\"ending\":\"lingering question\",\"camera\":\"wide tracking shot\"}",
  "track|41|{\"main_dinosaur\":\"Spinosaurus\",\"secondary_dinosaur\":\"none\",\"monster\":\"The River Weaver\",\"environment\":\"wetland\",\"location\":\"prehistoric river\",\"conflict\":\"ambushed from the depths\",\"monster_intro\":\"massive shadow shifts beneath\",\"reveal\":\"horned head breaks surface\",\"ending\":\"question for viewers\",\"camera\":\"wide drone tracking\"}",
  "track|44|{\"main_dinosaur\":\"Tyrannosaurus rex\",\"secondary_dinosaur\":\"Sauropod\",\"monster\":\"The Cinder Chorus\",\"environment\":\"volcanic\",\"location\":\"volcanic basin\",\"conflict\":\"volcano births new apex\",\"monster_intro\":\"rising from molten crater\",\"reveal\":\"blooming motion silences king\",\"ending\":\"question for viewers\",\"camera\":\"wide cinematic pan\"}",
@@ -180,10 +181,12 @@
  "track|60|{\"main_dinosaur\":\"Tyrannosaurus rex\",\"secondary_dinosaur\":\"Sauropod\",\"monster\":\"The Pyre King\",\"environment\":\"volcanic\",\"location\":\"sunlit valley\",\"conflict\":\"usurpation by fire born entity\",\"monster_intro\":\"shaping from molten crater\",\"reveal\":\"glowing crimson cracks and stolen skin\",\"ending\":\"question for viewers\",\"camera\":\"wide cinematic pan\"}",
  "track|63|{\"main_dinosaur\":\"Tyrannosaurus rex\",\"secondary_dinosaur\":\"Pterosaurs\",\"monster\":\"Emberfang\",\"environment\":\"volcanic\",\"location\":\"sunlit valley\",\"conflict\":\"usurpation by fire born entity\",\"monster_intro\":\"shaping from molten crater\",\"reveal\":\"glowing crimson cracks and molten wings\",\"ending\":\"question for viewers\",\"camera\":\"wide cinematic pan\"}",
  "track|65|{\"main_dinosaur\":\"Tyrannosaurus rex\",\"secondary_dinosaur\":\"Sauropod\",\"monster\":\"The Weeping Orb\",\"environment\":\"rocky valley\",\"location\":\"crimson desert dunes\",\"conflict\":\"cosmic arrival displaces apex predator\",\"monster_intro\":\"stirring inside the largest smoking crater\",\"reveal\":\"floating violet flesh with one gold eye\",\"ending\":\"question for viewers\",\"camera\":\"wide cinematic pan\"}",
+ "track|66|{\"main_dinosaur\":\"Iguanodon\",\"secondary_dinosaur\":\"Sauropod\",\"monster\":\"The Sporewood Stalker\",\"environment\":\"tropical forest\",\"location\":\"sunlit jungle heart\",\"conflict\":\"viral rot corrupts the food chain\",\"monster_intro\":\"sliding out from split bark\",\"reveal\":\"half timber half muscle\",\"ending\":\"question for viewers\",\"camera\":\"wide cinematic pan\"}",
  "concept|folklore|63|premise=hunt_fails,motive=revenge for something taken,event=ground that glows from below,encounter=ally,progression=revelation,ending=warning",
  "concept|hybrid|72|premise=encounter,motive=guilt over an earlier mistake,event=a silence that spreads from one side of the forest,encounter=predator,progression=slow_build,ending=escape",
  "concept|folklore|64|premise=protect,motive=thirst or cold,event=an avalanche heard but not yet seen,encounter=prey,progression=chase,ending=victory",
  "concept|hybrid|73|premise=rivalry,motive=protecting something small,event=a dry well found at the worst moment,encounter=bystander,progression=cycle,ending=truce",
  "concept|folklore|65|premise=mystery,motive=a call it cannot explain,event=a mirage that leads somewhere real,encounter=stranger,progression=standoff,ending=change",
- "concept|hybrid|74|premise=discovery,motive=the instinct to follow its own kind,event=a fog that swallows the shoreline,encounter=ally,progression=revelation,ending=unresolved"
+ "concept|hybrid|74|premise=discovery,motive=the instinct to follow its own kind,event=a fog that swallows the shoreline,encounter=ally,progression=revelation,ending=unresolved",
+ "concept|folklore|66|premise=hunt_fails,motive=hunger it cannot ignore,event=a bubbling pool that does not stop,encounter=none,progression=reversal,ending=warning"
 ]
