@@ -1,0 +1,63 @@
+name: Daily Short (plan + build)
+
+on:
+  schedule:
+    - cron: "30 3 * * *"   # every day at 03:30 UTC (9:00 AM India time)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  daily:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install video tools
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core fonts-liberation
+      - run: pip install -r requirements.txt
+      - name: Write today's story
+        run: python make_short.py plan
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - name: Save the plan and story history
+        run: |
+          git config user.name "shorts-bot"
+          git config user.email "shorts-bot@users.noreply.github.com"
+          git add plan history.json
+          git diff --cached --quiet || git commit -m "New plan"
+          # Stage 3: the plan must be published BEFORE the video is made. Up to three attempts (merging anything you pushed meanwhile);
+          # if the plan still cannot be saved, this step fails, so the build and upload are skipped and no video is made from an unpublished plan.
+          ok=0
+          for i in 1 2 3; do
+            if git pull --rebase && git push; then ok=1; break; fi
+            git rebase --abort 2>/dev/null || true
+            sleep $((i * 10))
+          done
+          if [ "$ok" != 1 ]; then
+            echo "::error::The plan could not be saved to the repository. Stopping so that no video is made from an unpublished plan. Re-run the job."
+            exit 1
+          fi
+      - name: Build the Short
+        run: python make_short.py build
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          FREESOUND_API_KEY: ${{ secrets.FREESOUND_API_KEY }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          PRIVACY: private
+          NIGHTREEL_REQUIRE_SAME_RUN: "1"   # Stage 3: only build the plan this very run wrote and published
+          # Stays "1" (make the video, do NOT upload) until you add a repo variable DRY_RUN = 0
+          DRY_RUN: ${{ vars.DRY_RUN || '1' }}
+      - name: Keep the video for download
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: short
+          path: output/
+          if-no-files-found: ignore

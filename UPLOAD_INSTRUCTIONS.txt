@@ -1,0 +1,18 @@
+NightReel - upload of the Stage 3 patch + crash fix (built on production c4e30a0)
+23 files: 7 replace existing files, 16 are new. Nothing is deleted.
+
+IMPORTANT
+- Do NOT upload to main until you have done the GitHub checks and told Claude the results.
+- Upload to a NEW BRANCH ("Create a new branch for this commit and start a pull request"), never straight to main.
+- GitHub cannot unzip. Unzip first, then upload the CONTENTS of the folder "nightreel_upload".
+
+STEPS
+1. Unzip nightreel_upload.zip on your computer.
+2. On github.com/BBoifu/shorts-bot click Add file > Upload files.
+3. Open the unzipped "nightreel_upload" folder and drag EVERYTHING INSIDE it (the folders .github, docs, hyb_boundary, tests and the three files make_short.py, variety.py, NIGHTREEL_HANDOFF.md) into the page. Do not drag the "nightreel_upload" folder itself - the paths must start at .github, docs, tests, etc.
+   (.github is a hidden-looking folder; on Windows turn on View > Hidden items if you cannot see it.)
+4. Commit message: "Stage 3 integration + Cryptid hunt_at fix".
+5. Choose "Create a new branch for this commit and start a pull request", name it stage3-final, click Propose changes.
+6. Do not merge. Tell Claude the branch is up; Claude will compare it with the patch.
+
+Check: the pull request should show 23 changed files (7 modified, 16 added).
