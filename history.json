@@ -142,7 +142,7 @@
  "cheetah+jellyfish@a canyon in the desert",
  "folk:wolf:The Glass Iris|orb|lake|crimson|A misty cabin on Clear Lake, 4:04 AM|",
  "beetle+elephant@a misty mountain bamboo forest",
- "scenes|hybrid|60|face,feed,turn,shoulder,pov,loom,walk,turn,footprints,face,hunt,walk,walkback",
+ "folk:wolf:The Hollow Swarm|swarm|monitor|charcoal|A house in Ohio, 5:45 AM|",
  "scenes|hybrid|61|feed,turn,shoulder,face,pov,loom,footprints,walk,footprints,walk,face,loom,shoulder,chase,vista",
  "scenes|folklore|55|door,hosts,window,sizecomp,hosts,hallway,curtain,hosts,hallway,jump",
  "scenes|hybrid|62|turn,pov,loom,shoulder,face,feed,face,walk,footprints,walk,turn,feed,hunt,walkback,face",
@@ -172,6 +172,7 @@
  "scenes|hybrid|75|pov,loom,shoulder,face,feed,turn,walk,face,turn,face,walk,walkback,footprints,walk,face",
  "scenes|folklore|67|lake,stairs,sizecomp,hosts,woods,hosts,lake,giant",
  "scenes|hybrid|76|loom,shoulder,face,feed,turn,pov,walk,face,walkback,hunt,turn,walk,footprints",
+ "scenes|folklore|68|bedroom,hosts,bedroom,sound,hosts,door,door,entrance,hosts,jump",
  "track|40|{\"main_dinosaur\":\"Tyrannosaurus rex\",\"secondary_dinosaur\":\"Sauropod\",\"monster\":\"The Void Strider\",\"environment\":\"valley\",\"location\":\"impact crater\",\"conflict\":\"meteor shower brings new predator\",\"monster_intro\":\"rising from smoking crater\",\"reveal\":\"towering charcoal armor\",\"ending\":\"lingering question\",\"camera\":\"wide tracking shot\"}",
  "track|41|{\"main_dinosaur\":\"Spinosaurus\",\"secondary_dinosaur\":\"none\",\"monster\":\"The River Weaver\",\"environment\":\"wetland\",\"location\":\"prehistoric river\",\"conflict\":\"ambushed from the depths\",\"monster_intro\":\"massive shadow shifts beneath\",\"reveal\":\"horned head breaks surface\",\"ending\":\"question for viewers\",\"camera\":\"wide drone tracking\"}",
  "track|44|{\"main_dinosaur\":\"Tyrannosaurus rex\",\"secondary_dinosaur\":\"Sauropod\",\"monster\":\"The Cinder Chorus\",\"environment\":\"volcanic\",\"location\":\"volcanic basin\",\"conflict\":\"volcano births new apex\",\"monster_intro\":\"rising from molten crater\",\"reveal\":\"blooming motion silences king\",\"ending\":\"question for viewers\",\"camera\":\"wide cinematic pan\"}",
@@ -194,5 +195,6 @@
  "concept|folklore|66|premise=hunt_fails,motive=hunger it cannot ignore,event=a bubbling pool that does not stop,encounter=none,progression=reversal,ending=warning",
  "concept|hybrid|75|premise=survival,motive=revenge for something taken,event=a grass fire racing downwind,encounter=predator,progression=chase,ending=loss",
  "concept|folklore|67|premise=guardian,motive=pride and the need to prove itself,event=rising water at night,encounter=prey,progression=cycle,ending=victory",
- "concept|hybrid|76|premise=territory,motive=fear of something it cannot see,event=a tree that falls and opens the sky,encounter=stranger,progression=revelation,ending=irony"
+ "concept|hybrid|76|premise=territory,motive=fear of something it cannot see,event=a tree that falls and opens the sky,encounter=stranger,progression=revelation,ending=irony",
+ "concept|folklore|68|premise=storm,motive=curiosity that overrides fear,event=every light flickers in order, one after another,encounter=none,progression=standoff,ending=truce"
 ]
